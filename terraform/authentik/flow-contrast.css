@@ -45,3 +45,21 @@ input[readonly] {
   -webkit-text-fill-color: #e6edf3;
   opacity: 1;
 }
+
+/* MFA method pickers render long stage names and descriptions inside
+   PatternFly buttons, which default to white-space: nowrap and clip the text. */
+.authenticator-button,
+ak-stage-authenticator-validate.style-scope .authenticator-button {
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  grid-template-columns: minmax(auto, 2rem) minmax(0, 1fr);
+}
+
+.authenticator-button .content,
+.authenticator-button .pf-c-title,
+.authenticator-button .pf-c-form__helper-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
