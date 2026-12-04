@@ -48,3 +48,10 @@ resource "authentik_policy_binding" "cloudflare_access_firefly_user" {
   order          = 1
   failure_result = false
 }
+
+resource "authentik_policy_binding" "cloudflare_access_firefly_user_2" {
+  target         = authentik_application.cloudflare_access.uuid
+  user           = tonumber(data.sops_file.secrets.data["firefly.extra_user_id"])
+  order          = 2
+  failure_result = false
+}
