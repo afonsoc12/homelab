@@ -66,6 +66,7 @@ module "tunnels" {
   firefly_access_emails = [
     data.sops_file.authentik.data["cloudflare_access.email"],
     data.sops_file.authentik.data["firefly.additional_user_email"],
+    data.sops_file.authentik.data["firefly.extra_user_email"],
   ]
   owner_access_email = data.sops_file.authentik.data["cloudflare_access.email"]
   access_team_name   = trimsuffix(data.sops_file.authentik.data["cloudflare_access.team_domain"], ".cloudflareaccess.com")
