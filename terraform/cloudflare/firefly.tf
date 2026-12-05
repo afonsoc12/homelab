@@ -13,7 +13,8 @@ resource "cloudflare_zero_trust_access_identity_provider" "authentik" {
     auth_url         = "${trimsuffix(data.sops_file.authentik.data["url"], "/")}/application/o/authorize/"
     token_url        = "${trimsuffix(data.sops_file.authentik.data["url"], "/")}/application/o/token/"
     certs_url        = "${trimsuffix(data.sops_file.authentik.data["url"], "/")}/application/o/cloudflare-access/jwks/"
-    scopes           = ["openid", "email", "profile"]
+    scopes           = ["openid", "email", "profile", "groups"]
+    claims           = ["groups"]
     email_claim_name = "email"
     pkce_enabled     = true
   }

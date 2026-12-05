@@ -43,10 +43,10 @@ moved {
   to   = authentik_policy_binding.firefly_admins
 }
 
-# Shared Firefly users are members of the guests group (managed in the UI).
+# Shared Firefly users are members of its app group (managed in the UI).
 resource "authentik_policy_binding" "firefly_guests" {
   target         = authentik_application.firefly.uuid
-  group          = authentik_group.access["g3"].id
+  group          = authentik_group.cloudflare_app["firefly"].id
   order          = 1
   failure_result = false
 }

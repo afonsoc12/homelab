@@ -283,20 +283,14 @@ locals {
   k3s_cluster_subdomains = toset(["calibre", "firefly", "home", "music-assistant-alexa-skill", "music-assistant-stream", "rss", "seerr", "split", "sso", "status", "wallabag"])
 }
 
-# Additional public access policy for Spliit's hostname.
+# Spliit access follows the "app-split" group in Authentik.
 resource "cloudflare_zero_trust_access_policy" "spliit" {
   account_id       = var.account_id
   name             = "Allow Spliit friends"
   decision         = "allow"
   session_duration = "8h"
   require          = [{ login_method = { id = var.authentik_idp_id } }]
-  include = [
-    for e in var.spliit_access_emails : {
-      email = {
-        email = e
-      }
-    }
-  ]
+  include          = local.group_includes["split"]
 }
 
 resource "cloudflare_zero_trust_access_application" "spliit" {

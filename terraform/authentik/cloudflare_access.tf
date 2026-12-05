@@ -23,6 +23,7 @@ resource "authentik_provider_oauth2" "cloudflare_access" {
     authentik_property_mapping_provider_scope.oidc_openid.id,
     authentik_property_mapping_provider_scope.oidc_email.id,
     authentik_property_mapping_provider_scope.oidc_profile.id,
+    authentik_property_mapping_provider_scope.cloudflare_groups.id,
   ]
 }
 
@@ -32,26 +33,12 @@ resource "authentik_application" "cloudflare_access" {
   name               = "Cloudflare Access"
   slug               = "cloudflare-access"
   protocol_provider  = authentik_provider_oauth2.cloudflare_access.id
-  policy_engine_mode = "any"
+  policy_engine_mode = "all"
 }
 
-resource "authentik_policy_binding" "cloudflare_access_admins" {
+resource "authentik_policy_binding" "cloudflare_access_enrolled" {
   target         = authentik_application.cloudflare_access.uuid
-  group          = authentik_group.access["g1"].id
+  policy         = authentik_policy_expression.enrolled_user.id
   order          = 0
   failure_result = false
-}
-
-# Guests (shared Firefly users) may use Cloudflare Access login. Cloudflare
-# policies still decide which hostnames each identity can reach.
-resource "authentik_policy_binding" "cloudflare_access_guests" {
-  target         = authentik_application.cloudflare_access.uuid
-  group          = authentik_group.access["g3"].id
-  order          = 1
-  failure_result = false
-}
-
-moved {
-  from = authentik_policy_binding.cloudflare_access_firefly_user
-  to   = authentik_policy_binding.cloudflare_access_guests
 }

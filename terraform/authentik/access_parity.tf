@@ -22,7 +22,7 @@ resource "authentik_stage_deny" "admin_passkey_required" {
 }
 
 # Passes (so the Deny stage runs) only for administrators reaching this point in
-# a password or Plex flow. The passkey flow never contains this stage.
+# a password flow. The passkey flow never contains this stage.
 resource "authentik_policy_expression" "admin_requires_passkey" {
   name              = "Homelab - Administrator Requires Passkey"
   execution_logging = false
@@ -37,7 +37,6 @@ resource "authentik_policy_expression" "admin_requires_passkey" {
 resource "authentik_flow_stage_binding" "admin_passkey_required" {
   for_each = {
     login = { flow = authentik_flow.login.uuid, order = 25 }
-    plex  = { flow = authentik_flow.plex_auth.uuid, order = 18 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_deny.admin_passkey_required.id
