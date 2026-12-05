@@ -4,7 +4,7 @@
 # able to lock the real owner out of their own account.
 #
 # Failures are read from Authentik's own login-failed events for the account in
-# the last 24 hours. 5 failures lock the password/code path; 3 recovery-code
+# the last 24 hours. 5 failures lock the password/code path; 2 recovery-code
 # failures lock it too. Because each wrong code restarts the sign-in, the check
 # below runs again before the next code can be tried.
 #
@@ -49,7 +49,7 @@ resource "authentik_policy_expression" "account_lockout" {
         Q(context__device_class="static") | Q(context__auth_method_args__device_class="static")
     ).count()
     # True runs the Deny stage: the account is locked.
-    return failures.count() >= 5 or recovery >= 3
+    return failures.count() >= 5 or recovery >= 2
   PY
 }
 
