@@ -128,7 +128,7 @@ resource "authentik_flow_stage_binding" "sensitive_action_mfa" {
   evaluate_on_plan        = false
   re_evaluate_policies    = true
   policy_engine_mode      = "all"
-  invalid_response_action = "retry"
+  invalid_response_action = "restart"
 }
 
 # Present single-use recovery codes after primary MFA enrollment, before login.
