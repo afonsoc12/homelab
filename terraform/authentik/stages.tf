@@ -33,13 +33,13 @@ resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
     authentik_stage_authenticator_duo.mfa_duo_setup.id,
   ]
   device_classes                = ["webauthn", "totp", "duo"]
-  email_otp_throttling_factor   = 300
+  email_otp_throttling_factor   = 0
   last_auth_threshold           = "seconds=0"
   name                          = "Homelab - Login MFA Validation"
   not_configured_action         = "configure"
-  sms_otp_throttling_factor     = 300
-  static_otp_throttling_factor  = 3600
-  totp_otp_throttling_factor    = 300
+  sms_otp_throttling_factor     = 0
+  static_otp_throttling_factor  = 0
+  totp_otp_throttling_factor    = 0
   webauthn_allowed_device_types = []
   webauthn_hints                = []
   webauthn_user_verification    = "required"

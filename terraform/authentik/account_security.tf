@@ -104,8 +104,8 @@ resource "authentik_stage_authenticator_validate" "existing_mfa" {
   configuration_stages         = []
   not_configured_action        = "deny"
   last_auth_threshold          = "seconds=0"
-  static_otp_throttling_factor = 3600
-  totp_otp_throttling_factor   = 300
+  static_otp_throttling_factor = 0
+  totp_otp_throttling_factor   = 0
   webauthn_user_verification   = "required"
 }
 

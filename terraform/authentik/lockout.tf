@@ -1,18 +1,19 @@
-# Hard account lockout for every credential that can be guessed (password,
-# authenticator codes, recovery codes). Passkeys cannot be guessed and are
-# deliberately NOT locked: an attacker who only knows a username must never be
-# able to lock the real owner out of their own account.
+# Lockout for every credential that can be guessed (password, authenticator
+# codes, recovery codes). Passkeys cannot be guessed and are deliberately NOT
+# locked: an attacker who only knows a username must never be able to lock the
+# real owner out of their own account.
 #
-# Failures are read from Authentik's own login-failed events for the account in
-# the last 24 hours. 5 failures lock the password/code path; 2 recovery-code
-# failures lock it too. Because each wrong code restarts the sign-in, the check
-# below runs again before the next code can be tried.
+# Failures come from Authentik's own login-failed events for the account:
+#   - 3 wrong passwords/codes within 15 minutes: wait 5 minutes after the last
+#   - 2 wrong recovery codes: wait 1 hour after the last
+#   - 5 failures in 24 hours: locked until they age out or an administrator resets
+# A wrong code restarts the sign-in, so this check runs before every new try.
 #
 # Administrator unlock: set the user attribute homelab_lock_reset_at to the
 # current UTC time (ISO 8601). Only failures after that moment are counted.
 resource "authentik_stage_deny" "account_locked" {
   name         = "Homelab - Account Locked"
-  deny_message = "Sign-in is unavailable for this account. Contact the administrator."
+  deny_message = "Too many attempts. Try again later, or contact the administrator."
 }
 
 resource "authentik_policy_expression" "account_lockout" {
@@ -36,7 +37,8 @@ resource "authentik_policy_expression" "account_lockout" {
     if not current:
         return False
 
-    since = now() - timedelta(hours=24)
+    current_time = now()
+    since = current_time - timedelta(hours=24)
     reset = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
     if reset and reset.tzinfo is not None and reset > since:
         since = reset
@@ -45,11 +47,18 @@ resource "authentik_policy_expression" "account_lockout" {
     if current.email:
         who |= Q(context__username=current.email)
     failures = Event.objects.filter(who, action=EventAction.LOGIN_FAILED, created__gte=since)
-    recovery = failures.filter(
-        Q(context__device_class="static") | Q(context__auth_method_args__device_class="static")
-    ).count()
-    # True runs the Deny stage: the account is locked.
-    return failures.count() >= 5 or recovery >= 2
+    is_recovery = Q(context__device_class="static") | Q(context__auth_method_args__device_class="static")
+
+    # True runs the Deny stage: the account is locked or must wait.
+    if failures.count() >= 5:
+        return True
+    recovery = failures.filter(is_recovery).order_by("-created")
+    if recovery.count() >= 2 and current_time - recovery.first().created < timedelta(hours=1):
+        return True
+    recent = failures.exclude(is_recovery).filter(created__gte=current_time - timedelta(minutes=15)).order_by("-created")
+    if recent.count() >= 3 and current_time - recent.first().created < timedelta(minutes=5):
+        return True
+    return False
   PY
 }
 
