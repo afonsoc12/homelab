@@ -38,7 +38,7 @@ resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
   name                          = "Homelab - Login MFA Validation"
   not_configured_action         = "configure"
   sms_otp_throttling_factor     = 1
-  static_otp_throttling_factor  = 3
+  static_otp_throttling_factor  = 1
   totp_otp_throttling_factor    = 3
   webauthn_allowed_device_types = []
   webauthn_hints                = []
