@@ -26,11 +26,11 @@ secret:
         TUNNEL_TOKEN: ENC[AES256_GCM,data:vo6TFJBEz0UvTgWEVo4pZtr7FLJLgFSiC6kjsZg3HV2QNxaj+iaeNMrklpI5V2MrqR/xHuS1kGUjoEk1aRgBDVyNXDW20aaBQKwP4vChK8iE9Cxy6NFmubFMnB8HRUBefB87EnTjhyB5TUiUoYUWEDOsGhvUIn29XvUfpYwWZ33MMYHJE20+wWcSwEaOEa+a8T/sHFU273Tt+Rb8nFySjfZjDUU2+0ZrYP1Wkx+4t3A+sYwN,iv:GwjDxf291vSGLyKzlia/szdOW9HGdEBMKQ4PbEog38g=,tag:haPQC0OfRmWkSiK6OxpQKw==,type:str]
 resources:
     limits:
-        cpu: 25m
-        memory: 32Mi
+        cpu: 200m
+        memory: 128Mi
     requests:
-        cpu: 10m
-        memory: 16Mi
+        cpu: 50m
+        memory: 128Mi
 
 livenessProbe:
     httpGet:
