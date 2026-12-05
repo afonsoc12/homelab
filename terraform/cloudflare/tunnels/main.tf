@@ -288,7 +288,7 @@ resource "cloudflare_zero_trust_access_policy" "spliit" {
   account_id       = var.account_id
   name             = "Allow Spliit friends"
   decision         = "allow"
-  session_duration = "8h"
+  session_duration = "1h"
   require          = [{ login_method = { id = var.authentik_idp_id } }]
   include          = local.group_includes["split"]
 }
@@ -298,7 +298,7 @@ resource "cloudflare_zero_trust_access_application" "spliit" {
   name                       = "Spliit"
   domain                     = "split.${var.domain}"
   type                       = "self_hosted"
-  session_duration           = "8h"
+  session_duration           = "1h"
   allowed_idps               = [var.authentik_idp_id]
   http_only_cookie_attribute = true
   policies = [

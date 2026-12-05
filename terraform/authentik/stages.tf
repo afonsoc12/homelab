@@ -164,7 +164,7 @@ resource "authentik_stage_user_login" "login_login" {
   network_binding          = "no_binding"
   remember_device          = "seconds=0"
   remember_me_offset       = "seconds=0"
-  session_duration         = "hours=6"
+  session_duration         = "hours=8"
   terminate_other_sessions = false
 }
 
@@ -174,7 +174,7 @@ resource "authentik_stage_user_login" "source_enrollment_login" {
   network_binding          = "no_binding"
   remember_device          = "seconds=0"
   remember_me_offset       = "seconds=0"
-  session_duration         = "hours=6"
+  session_duration         = "hours=8"
   terminate_other_sessions = false
 }
 

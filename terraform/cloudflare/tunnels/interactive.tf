@@ -34,7 +34,7 @@ resource "cloudflare_zero_trust_access_policy" "interactive" {
   account_id       = var.account_id
   name             = "Allow app-${each.key} group through Authentik"
   decision         = "allow"
-  session_duration = "8h"
+  session_duration = "1h"
   include          = local.group_includes[each.key]
   require          = [{ login_method = { id = var.authentik_idp_id } }]
 }
@@ -45,7 +45,7 @@ resource "cloudflare_zero_trust_access_application" "interactive" {
   name                       = each.value
   domain                     = "${each.key}.${var.domain}"
   type                       = "self_hosted"
-  session_duration           = "8h"
+  session_duration           = "1h"
   allowed_idps               = [var.authentik_idp_id]
   http_only_cookie_attribute = true
   policies = [{
