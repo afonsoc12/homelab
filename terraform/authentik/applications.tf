@@ -159,8 +159,9 @@ resource "authentik_provider_oauth2" "node_red" {
 }
 
 resource "authentik_provider_proxy" "uptime_kuma" {
-  access_token_validity         = "hours=24"
-  authentication_flow           = authentik_flow.login.uuid
+  access_token_validity         = "hours=1"
+  authentication_flow           = authentik_flow.login_choice.uuid
+  depends_on                    = [authentik_flow_stage_binding.login_choice]
   authorization_flow            = authentik_flow.provider_consent.uuid
   basic_auth_enabled            = false
   basic_auth_password_attribute = ""
@@ -175,6 +176,6 @@ resource "authentik_provider_proxy" "uptime_kuma" {
   mode                          = "proxy"
   name                          = "Uptime Kuma Proxy"
   property_mappings             = [authentik_property_mapping_provider_scope.proxy_outpost.id, authentik_property_mapping_provider_scope.oidc_entitlements.id, authentik_property_mapping_provider_scope.oidc_openid.id, authentik_property_mapping_provider_scope.oidc_email.id, authentik_property_mapping_provider_scope.oidc_profile.id]
-  refresh_token_validity        = "days=30"
+  refresh_token_validity        = "hours=8"
   skip_path_regex               = ""
 }
