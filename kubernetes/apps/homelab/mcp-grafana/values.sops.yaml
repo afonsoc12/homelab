@@ -21,6 +21,8 @@ args:
     - -allowed-hosts
     - mcp-grafana.homelab.svc.cluster.local:8000,mcp-grafana.homelab.svc.cluster.local,mcp-grafana
     - -disable-write
+    - -require-user-credentials
+    - -log-tool-calls
 ports:
     - containerPort: 8000
       name: http
@@ -28,11 +30,11 @@ ports:
       service: true
 service:
     enabled: true
-secret:
+configmap:
     mountEnv: true
-    stringData:
-        GRAFANA_URL: ENC[AES256_GCM,data:fgCfL/MvRhKBYyMKsw35bc7l2pLosC6kccFzkZOt96GJto/QIuUxn+fg6w==,iv:y7+MBRRzBkeE3YJpAgN762+hjsNi9dqwbi7flTwTETE=,tag:zZSyf9RTNcJomyWRJDQEpA==,type:str]
-        GRAFANA_SERVICE_ACCOUNT_TOKEN: ENC[AES256_GCM,data:lzMcI2xYQKRqg0ZmftprUALoxrljQcgX6Cx/lyKB4H6jwC+UFNbHxWCpyizsPg==,iv:MlP3pfNx/UYh+Rap7ZO/OnAz3sam0F2rOu26Re7DhCM=,tag:9X3JKtpTlpheDISmZNkm2A==,type:str]
+    data:
+        GRAFANA_URL: http://grafana.monitoring.svc.cluster.local
+        GRAFANA_FORWARD_HEADERS: Authorization
 podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65532
@@ -70,29 +72,29 @@ resources:
         memory: 256Mi
 sops:
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-05T14:19:29Z"
-    mac: ENC[AES256_GCM,data:1rXLxZsPbiHiilwkE4LNVOoC+tUUmzys6Fa6KsYJk47Eey9MZCO6C+qfTqBfp10IzPTJwQ9HhD6Lrf4JyRIHj5GvpOkvcIPaAg53Esa+axPKo/uwYqjjxA+1YgAJfBbHs2JC+Ww3NNCEiY19MG+bZCRX6GzVAz7yGEGUrB9zlUM=,iv:aOX2ajK2qBNWKdMnTYeLNgXugyrj8Y9h3w1FOP5btzU=,tag:XJT5kjxIjbU5x4dSY8N6TQ==,type:str]
+    lastmodified: "2026-12-05T14:41:34Z"
+    mac: ENC[AES256_GCM,data:C7gV3Pl2kWk9ebVv7km6o9dZTNkuCKiV71MSniJ0lHcuEcPW+VUkOUxLQ1V1ZEG1jlNkzc+g/Gwe8gKbblmu84pxNxXYcz1MVYg/1IQ3QGIRZKHe7o13ThoSoiKwbPw2GQblhf3wdFTQt5VddkmGv5MiXLNhDTckMlsl1NH1Nr0=,iv:L6ndOgex+/finRMmdA0vVJGHPvePvzd35QTH+jHC4D4=,tag:5hBjbLpnSQj/6oGPlyZRxw==,type:str]
     mac_only_encrypted: true
     pgp:
-        - created_at: "2026-12-05T14:19:29Z"
+        - created_at: "2026-12-05T14:41:34Z"
           enc: |-
             -----BEGIN PGP MESSAGE-----
 
-            hQIMA5NT/LvuRqeGAQ/7B79h0X0srX1Dhf4gpmtKopz6aarQN7fAcSIVZE2HrKL8
-            XEBJ5dIGOqf+aqZ4r3BUGgcRJCFCMwruYb/KggvxcipGDULINYAEyGlTGIrmhx3Z
-            00V+wOuYmWA4mRCxfdBekXqSwh1ifC3NJRGELYT5arYXXVCo3aQtcvlYLPPMNXk7
-            AmJyVLkqUye95qFXPwNXIM1xLgNMv1YxH6qEr3ARYoUa7R0oX8p+LsyDrJpqe71u
-            umEADT1IzV/a8tR+y0K9Hr/O4yg+XjuXbTvO5wAJdN4QnFIDT9OUQYzU+jRkR6Zb
-            Rg4yruRnjuKzsO1xrBvn2mN0WQRebC4xSQV7Hutav2KQ1NBJvIIVMwTLCFTXsIM3
-            lvqJT4gVCL/iAfey76klJiL8Azu30wUB64lpiuMWJFHKk2KuUVqL9w05K8kW5046
-            cQswwAe+I3kzncNwy5xIu06tFx7SpWlpyuFVfX9CWdzz86HFi0RnbMXObwjEaa7B
-            GFOFwlQ0WtftriifNGYRMFj/k2yW3sdSOO5ZkU1ZHeH3lUgl9+QW5OszFTY/e2o1
-            ZuTZPOSEZr2/6kSAwcZ173NebVUo2VIxlKMJDxVAxoPVh1NbzJGgpeumNfAOGJ4r
-            piuLHjaG2UqTPbSL7VIE7P6gVWte9kDkQZFthrkJ2GuuAYWIsuSVfFm6PFyr44LU
-            aAEJAhC14ZXPudSXmPFmfgkMr2TT9sJppgQvZXjuGjx7U9AmKJLm7zjUYA+vyXpL
-            HCNalraNKqoHX7qEGOUXvmvivFLqBeh8C0aFUjKwVZNRBoVq34I6Pk60zm4v93P9
-            uWEuBpMmekA3
-            =k6mk
+            hQIMA5NT/LvuRqeGARAAopUnmh/qTz8DVuUW6rlNt8+jOrueqqes39IadNh8SG4b
+            Drw3O/ZbLLcdHUkWmN0zF+D4/zS9piMFRPtYxXN+rJucUX/yqQAAAisr0zpEQvW8
+            oNl7L7z2hxgM2VzF98TooyvfWFO/l3zLUNWTu54U4r7uanZwRXl++Ye2O1sl4Th4
+            YgPnvxMpfJXbnZpyZd6xknZb5sopxWvtoBvtY1fgTAFjDy+Wpu3XwH9SKdWq08Nb
+            XBf+uIDeN/tNb69NS+2coKPB0QMI/lmEptNuN/RFLmzXO4RnkxTy2T9fLxd0m7oh
+            eAsIgGGBt2pnEB/2CZTNLO/V4uUZ1wyDsUWbIfpufP5sWKlQsTURc6XfsGnk1D13
+            eV0gxV+cnrDlTOzo8LlpsXQ3XhIbpUKqcdvnb9t7w+GcTMINQMlE7tTbpYF8SKf9
+            wyCPtdNjvm7r2UhJWKLfS2ku1g3M8gicMxUSgxFVucvhX/Tmdtn1fUkWGAgwGKsZ
+            qkrzTazw8rBS1DkGidZo/6azQKZWBlYNHERY8chqG8DqMh5JM8PPGzlWtqukQfn1
+            25eERwXgvZMmnZDgLkOWBqYtRpsXrRM1XdE6/1c1ouPd/KoPYaZTOGmtJUJfjUkA
+            K4s+/GB2Eb4kFlI9RoE+EcQF57IHzk5UTlQx2XXfVC2NNXsYeDQxaRBudqEo/0/U
+            aAEJAhDZTT70BPLkWKXvk7SIvM+eECZWZNTagAzP8DMDsclNbbjoGfBLOa8M/2Bh
+            ca8ll7m5UCVeZX7fTGU5NyH+wH9CDRwcf/Nhrt835U6zsAHYSZ1Z5lqQqN5bwTCl
+            K8Y5Cowi4FkU
+            =vcpm
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3
