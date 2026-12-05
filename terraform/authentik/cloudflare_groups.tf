@@ -37,7 +37,9 @@ resource "authentik_property_mapping_provider_scope" "cloudflare_groups" {
   scope_name  = "groups"
   description = "App access groups for Cloudflare Access"
   expression  = <<-PY
-    names = [g.name for g in request.user.ak_groups.all() if g.name.startswith("app-")]
+    # "app-admin" is computed below from the administrators group; a real group
+    # with that name must never grant it.
+    names = [g.name for g in request.user.ak_groups.all() if g.name.startswith("app-") and g.name != "app-admin"]
     if ak_is_group_member(request.user, pk="${authentik_group.access["g1"].id}"):
         names.append("app-admin")
     return {"groups": sorted(set(names))}
