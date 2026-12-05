@@ -32,12 +32,6 @@ variable "authentik_idp_id" {
   type        = string
 }
 
-variable "firefly_access_emails" {
-  description = "Accounts allowed to access Firefly"
-  type        = list(string)
-  sensitive   = true
-}
-
 variable "access_team_name" {
   description = "Cloudflare Access team name used to validate tunnel JWTs"
   type        = string

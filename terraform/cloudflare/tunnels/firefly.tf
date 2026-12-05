@@ -3,10 +3,9 @@ resource "cloudflare_zero_trust_access_policy" "firefly" {
   name             = "Allow Firefly users"
   decision         = "allow"
   session_duration = "8h"
-  include = [for email in var.firefly_access_emails : {
-    email = { email = email }
-  }]
-  require = [{
+  # Authentik decides who may obtain a Cloudflare Access login: administrators
+  # and the guests group. Membership is managed in Authentik, not here.
+  include = [{
     login_method = { id = var.authentik_idp_id }
   }]
 }

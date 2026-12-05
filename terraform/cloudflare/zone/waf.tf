@@ -11,6 +11,12 @@ locals {
   aws_callback_expr = length(var.aws_callback_endpoints) > 0 ? "(ip.src.asnum eq 16509 and ssl and http.request.method eq \"POST\" and (${local.aws_callback_paths_expr}))" : "false"
 
   waf_rules = concat(
+    [for host, paths in var.blocked_paths : {
+      action      = "block"
+      description = "Block ${host} admin paths from the internet"
+      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}))"
+      enabled     = true
+    }],
     [for host, paths in var.machine_endpoints : {
       action      = "block"
       description = "Restrict machine endpoint methods and raw paths"
@@ -87,8 +93,8 @@ resource "cloudflare_ruleset" "oauth_rate_limit" {
   kind    = "zone"
   phase   = "http_ratelimit"
   rules = [{
-    description = "Limit OAuth token requests"
-    expression  = "(http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\")"
+    description = "Limit Home Assistant token and SSO login/token requests"
+    expression  = "((http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\") or (http.host eq ${jsonencode("sso.${var.domain}")} and (starts_with(http.request.uri.path, \"/api/v3/flows/executor/\") or http.request.uri.path eq \"/application/o/token/\")))"
     action      = "block"
     ratelimit = {
       characteristics     = ["cf.colo.id", "ip.src"]

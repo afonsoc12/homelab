@@ -80,6 +80,12 @@ variable "github_webhook_rules" {
   default = null
 }
 
+variable "blocked_paths" {
+  description = "Hostname label => path prefixes that are blocked at the edge (reachable only from the LAN/VPN)"
+  type        = map(set(string))
+  default     = {}
+}
+
 variable "machine_endpoints" {
   description = "Exact POST-only machine paths; other paths keep their existing routing"
   type        = map(set(string))

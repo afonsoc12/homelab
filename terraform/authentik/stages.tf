@@ -25,20 +25,21 @@ resource "authentik_stage_authenticator_totp" "mfa_totp_setup" {
 
 resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
   # MFA is mandatory: users without a device must enroll a passkey, TOTP or Duo.
-  # Static recovery codes are accepted here but never offered for enrollment.
+  # Static recovery codes are not accepted at sign-in; they only work in the
+  # recovery and sensitive-action flows (see existing_mfa).
   configuration_stages = [
     authentik_stage_authenticator_webauthn.mfa_webauthn_setup.id,
     authentik_stage_authenticator_totp.mfa_totp_setup.id,
     authentik_stage_authenticator_duo.mfa_duo_setup.id,
   ]
-  device_classes                = ["webauthn", "totp", "duo", "static"]
+  device_classes                = ["webauthn", "totp", "duo"]
   email_otp_throttling_factor   = 1
   last_auth_threshold           = "seconds=0"
   name                          = "Homelab - Login MFA Validation"
   not_configured_action         = "configure"
   sms_otp_throttling_factor     = 1
-  static_otp_throttling_factor  = 1
-  totp_otp_throttling_factor    = 1
+  static_otp_throttling_factor  = 3
+  totp_otp_throttling_factor    = 3
   webauthn_allowed_device_types = []
   webauthn_hints                = []
   webauthn_user_verification    = "required"
@@ -171,9 +172,9 @@ resource "authentik_stage_user_login" "source_enrollment_login" {
   geoip_binding            = "no_binding"
   name                     = "Homelab - Source Enrollment Login"
   network_binding          = "no_binding"
-  remember_device          = "days=30"
+  remember_device          = "seconds=0"
   remember_me_offset       = "seconds=0"
-  session_duration         = "seconds=0"
+  session_duration         = "hours=6"
   terminate_other_sessions = false
 }
 

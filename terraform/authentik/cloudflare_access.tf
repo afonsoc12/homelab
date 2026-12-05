@@ -42,16 +42,16 @@ resource "authentik_policy_binding" "cloudflare_access_admins" {
   failure_result = false
 }
 
-resource "authentik_policy_binding" "cloudflare_access_firefly_user" {
+# Guests (shared Firefly users) may use Cloudflare Access login. Cloudflare
+# policies still decide which hostnames each identity can reach.
+resource "authentik_policy_binding" "cloudflare_access_guests" {
   target         = authentik_application.cloudflare_access.uuid
-  user           = tonumber(data.sops_file.secrets.data["firefly.additional_user_id"])
+  group          = authentik_group.access["g3"].id
   order          = 1
   failure_result = false
 }
 
-resource "authentik_policy_binding" "cloudflare_access_firefly_user_2" {
-  target         = authentik_application.cloudflare_access.uuid
-  user           = tonumber(data.sops_file.secrets.data["firefly.extra_user_id"])
-  order          = 2
-  failure_result = false
+moved {
+  from = authentik_policy_binding.cloudflare_access_firefly_user
+  to   = authentik_policy_binding.cloudflare_access_guests
 }

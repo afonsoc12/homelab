@@ -37,6 +37,10 @@ module "zone_homelab" {
   machine_endpoints = {
     home = ["/api/alexa/smart_home", "/auth/token"]
   }
+  # The identity provider's admin UI is only for the LAN/VPN.
+  blocked_paths = {
+    sso = ["/if/admin"]
+  }
   geo_block_enabled = true
   geo_allowlist     = ["PT", "GB"]
 
@@ -63,11 +67,6 @@ module "tunnels" {
   domain             = data.sops_file.secrets.data["zones.0.domain"]
   k3s_cluster_secret = data.sops_file.secrets.data["tunnels.k3s_cluster.secret"]
   authentik_idp_id   = cloudflare_zero_trust_access_identity_provider.authentik.id
-  firefly_access_emails = [
-    data.sops_file.authentik.data["cloudflare_access.email"],
-    data.sops_file.authentik.data["firefly.additional_user_email"],
-    data.sops_file.authentik.data["firefly.extra_user_email"],
-  ]
   owner_access_email = data.sops_file.authentik.data["cloudflare_access.email"]
   access_team_name   = trimsuffix(data.sops_file.authentik.data["cloudflare_access.team_domain"], ".cloudflareaccess.com")
   # sops_file flattens lists to dot-indexed keys — add an index here for each

@@ -14,7 +14,13 @@ Identity provider for single sign-on and multi-factor authentication, with [Plex
 
 Security reference: [Authentik hardening](https://docs.goauthentik.io/security/security-hardening/) and [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html).
 
-Invitation enrollment asks invitees to enter their own full name during sign-up. Sign-in screens provide accessible dark styling and guidance for email confirmation and authenticator setup.
+Invitation enrollment asks invitees to enter their own full name during sign-up. Sign-in is deliberately strict:
+
+- MFA is mandatory for everyone: a passkey, authenticator app or Duo. Static recovery codes work only in the recovery and sensitive-action flows, never at sign-in.
+- Administrators must sign in with a passkey. The password and Plex paths deny administrator accounts.
+- The passkey path asks for the password again every 30 days. Passwords need 15 or more characters with mixed character types and are rotated yearly; breached and predictable passwords are rejected.
+- Every application authorizes through the two provider flows, which require a verified sign-in email. Access is granted to groups, never to individual users: administrators, the home group, and a guests group for shared Firefly and Cloudflare Access users.
+- Authentik's admin UI is blocked at the Cloudflare edge and is reachable only from the LAN or VPN. Cloudflare blocks bots and countries outside the allowlist on the homelab zone, and rate-limits the Home Assistant token and the SSO login and token endpoints. Authentik adds its own IP reputation limit, a five-attempt password cutoff and exponential back-off on one-time codes. Sign-in screens provide accessible dark styling and guidance for email confirmation and authenticator setup.
 
 [:octicons-book-16: Documentation](https://docs.goauthentik.io/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/authentik/values.sops.yaml)
 

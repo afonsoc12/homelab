@@ -43,9 +43,15 @@ moved {
   to   = authentik_policy_binding.firefly_admins
 }
 
-resource "authentik_policy_binding" "firefly_shared_user" {
+# Shared Firefly users are members of the guests group (managed in the UI).
+resource "authentik_policy_binding" "firefly_guests" {
   target         = authentik_application.firefly.uuid
-  user           = tonumber(data.sops_file.secrets.data["firefly.additional_user_id"])
+  group          = authentik_group.access["g3"].id
   order          = 1
   failure_result = false
+}
+
+moved {
+  from = authentik_policy_binding.firefly_shared_user
+  to   = authentik_policy_binding.firefly_guests
 }
