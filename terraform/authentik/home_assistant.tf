@@ -34,13 +34,16 @@ resource "authentik_application" "home_assistant" {
   policy_engine_mode = "any"
 }
 
-# These are the existing Authentik accounts matched to the two remotely enabled
-# Home Assistant users. New users require a separate access grant.
+# Home Assistant access follows the home group, managed in the Authentik UI.
 resource "authentik_policy_binding" "home_assistant" {
-  for_each       = toset(["owner", "household"])
   target         = authentik_application.home_assistant.uuid
-  user           = tonumber(data.sops_file.secrets.data["home_assistant.oidc_${each.key}_user_id"])
-  order          = index(["owner", "household"], each.key)
+  group          = authentik_group.access["g2"].id
+  order          = 0
   enabled        = true
   failure_result = false
+}
+
+moved {
+  from = authentik_policy_binding.home_assistant["owner"]
+  to   = authentik_policy_binding.home_assistant
 }
