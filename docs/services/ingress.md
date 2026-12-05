@@ -22,6 +22,12 @@ Invitation enrollment asks invitees to enter their own full name during sign-up.
 - Every application authorizes through the two provider flows, which require a verified sign-in email. Access is granted to groups, never to individual users: administrators, the home group, and one `app-<host>` group per Cloudflare-protected hostname.
 - Every enrolled (non-service) user can obtain a Cloudflare Access login, but Cloudflare only lets them through to a hostname when their Authentik token carries that app's group (or `app-admin`). To give someone access to an app, add them to its `app-<host>` group in the Authentik UI; no Terraform change is needed. Adding a new hostname needs the app group and the Cloudflare app/policy added in Terraform once.
 - Recovery codes work only in the recovery and sensitive-action flows (password, profile and MFA-device changes, which all require a fresh second factor), never at sign-in.
+- Authentik is in front of every web hostname: either its proxy outpost, or native OIDC with the local login turned off (Argo CD, Grafana and Mealie). Documented exceptions:
+    - **Plex** keeps its own account login, because TV and phone clients cannot follow an SSO redirect.
+    - **Kopia** is TLS passthrough so backup clients keep native authentication; a proxy would break them.
+    - **Home Assistant** keeps its local login as a break-glass path beside Authentik OIDC.
+    - **Forgejo** keeps its local sign-in form until the administrator has linked their Authentik account once; then set `service.ENABLE_PASSWORD_SIGNIN_FORM` to `false`.
+    - **MQTT, MariaDB, PostgreSQL, Redis and the VPN port** are not HTTP, so they rely on network restriction and their own credentials.
 - Authentik's admin UI is blocked at the Cloudflare edge and is reachable only from the LAN or VPN. Cloudflare blocks bots and countries outside the allowlist on the homelab zone, and rate-limits the Home Assistant token and the SSO login and token endpoints. Authentik adds its own IP reputation limit, a five-attempt password cutoff and exponential back-off on one-time codes. Sign-in screens provide accessible dark styling and guidance for email confirmation and authenticator setup.
 
 [:octicons-book-16: Documentation](https://docs.goauthentik.io/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/authentik/values.sops.yaml)
