@@ -175,6 +175,29 @@
       "groupName": "ansible"
     },
     {
+      "description": "Keep the Argo CD chart in the ArgoCD Application and the bootstrap helmfile in one PR, majors included — both must always run the same version",
+      "matchManagers": ["argocd", "helmfile"],
+      "matchDepNames": ["argo-cd"],
+      "groupName": "argocd app definitions"
+    },
+    {
+      "description": "Group the hotio digest (custom regex manager) with argocd app definitions",
+      "matchPackageNames": ["ghcr.io/hotio/cloudflareddns"],
+      "groupName": "argocd app definitions"
+    },
+    {
+      "description": "Group database image minor/patch updates across k8s values, docker compose and Airflow — kept out of the general argocd group so a database bump never blocks or hides behind app updates",
+      "matchPackageNames": ["mariadb", "docker.io/mariadb", "redis", "docker.io/redis", "postgres", "docker.io/postgres"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "databases"
+    },
+    {
+      "description": "Database major updates are data migrations: group them together across files, but never with minor/patch bumps",
+      "matchPackageNames": ["mariadb", "docker.io/mariadb", "redis", "docker.io/redis", "postgres", "docker.io/postgres"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "databases (major)"
+    },
+    {
       "description": "linuxserver.io images carry stale orphaned tags from ~2021 (dev/nightly builds, or unrelated numeric fragments like an embedded Ubuntu base version) that outrank the real current version under naive numeric sort. bazarr/tautulli junk is huge random numbers or a year-stamp, nowhere near a plausible real version, so a generous <1000.0.0 bound leaves headroom for real future majors with no meaningful cap.",
       "matchPackageNames": ["ghcr.io/linuxserver/bazarr", "ghcr.io/linuxserver/tautulli"],
       "allowedVersions": "<1000.0.0"
