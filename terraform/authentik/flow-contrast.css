@@ -1,16 +1,48 @@
-/* Custom branding is injected into flow component shadow roots. Set inherited
-   colors there too: the email and MFA stages contain unclassed text nodes. */
+/* Homelab sign-in theme. Injected into the flow shell and its shadow roots, so
+   tokens are set on :root and :host. Dark only; no external assets or fonts. */
 :root,
 :host {
-  --pf-global--Color--100: #e6edf3;
-  --pf-global--Color--200: #b8c4d0;
-  --pf-global--Color--light-100: #e6edf3;
-  --pf-global--Color--light-200: #b8c4d0;
-  --pf-global--link--Color: #7dd3fc;
-  --pf-global--link--Color--hover: #a5edff;
+  --hl-bg: #0b0f14;
+  --hl-surface: #111720;
+  --hl-surface-2: #151c26;
+  --hl-border: #2a3442;
+  --hl-border-strong: #4b5b70;
+  --hl-text: #e8edf3;
+  --hl-muted: #a3aebd;
+  --hl-accent: #38bdf8;
+  --hl-accent-hover: #7dd3fc;
+  --hl-on-accent: #06202e;
+  --hl-danger: #fca5a5;
+  --hl-radius: 12px;
+
+  /* PatternFly variables, so unclassed text and links inherit the theme. */
+  --pf-global--Color--100: var(--hl-text);
+  --pf-global--Color--200: var(--hl-muted);
+  --pf-global--Color--light-100: var(--hl-text);
+  --pf-global--Color--light-200: var(--hl-muted);
+  --pf-global--link--Color: var(--hl-accent-hover);
+  --pf-global--link--Color--hover: #bae6fd;
   --pf-global--link--Color--visited: #c4b5fd;
-  color: #e6edf3;
+  color: var(--hl-text);
   color-scheme: dark;
+}
+
+body,
+.pf-c-login {
+  background: var(--hl-bg);
+}
+
+/* Card */
+.pf-c-login__main {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 40%);
+  max-width: 440px;
+}
+
+.pf-c-login__main-body {
+  padding: 8px 24px 28px;
 }
 
 .pf-c-login__main,
@@ -20,13 +52,27 @@
 .pf-c-form p,
 .pf-c-form label,
 .pf-c-form legend,
-.pf-c-form__helper-text {
-  color: #e6edf3 !important;
+.pf-c-form__label-text {
+  color: var(--hl-text) !important;
 }
 
+.pf-c-form__helper-text,
+.pf-c-form__helper-text * {
+  color: var(--hl-muted) !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pf-c-title {
+  color: var(--hl-text);
+  letter-spacing: -0.01em;
+}
+
+/* Links */
 a,
 a:link {
-  color: #7dd3fc;
+  color: var(--hl-accent-hover);
+  text-underline-offset: 3px;
 }
 
 a:visited {
@@ -35,25 +81,77 @@ a:visited {
 
 a:hover,
 a:focus-visible {
-  color: #a5edff;
+  color: #bae6fd;
 }
 
-/* Preserve readability for invitation fields that cannot be edited. */
+/* Fields: 16px stops iOS Safari zooming on focus; 48px is a comfortable target. */
+.pf-c-form-control,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background: var(--hl-bg);
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  color: var(--hl-text);
+  font-size: 16px;
+  min-height: 48px;
+  padding-inline: 14px;
+}
+
+.pf-c-form-control:hover,
+input:hover {
+  border-color: var(--hl-border-strong);
+}
+
+.pf-c-form-control:focus,
+input:focus {
+  border-color: var(--hl-accent);
+  outline: 2px solid var(--hl-accent);
+  outline-offset: 0;
+}
+
 .pf-c-form-control[readonly],
 input[readonly] {
-  color: #e6edf3 !important;
-  -webkit-text-fill-color: #e6edf3;
+  color: var(--hl-text) !important;
+  -webkit-text-fill-color: var(--hl-text);
   opacity: 1;
 }
 
-/* MFA method pickers render long stage names and descriptions inside
-   PatternFly buttons, which default to white-space: nowrap and clip the text. */
+/* Buttons */
+.pf-c-button {
+  border-radius: 10px;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+.pf-c-button.pf-m-primary {
+  background: var(--hl-accent);
+  border: 0;
+  color: var(--hl-on-accent);
+}
+
+.pf-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:focus-visible {
+  background: var(--hl-accent-hover);
+}
+
+/* MFA method picker (sign-in and enrollment). PatternFly buttons default to
+   white-space: nowrap, which clipped long names and descriptions. */
 .authenticator-button,
 ak-stage-authenticator-validate.style-scope .authenticator-button {
-  height: auto;
-  white-space: normal;
-  text-align: left;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
   grid-template-columns: minmax(auto, 2rem) minmax(0, 1fr);
+  height: auto;
+  text-align: left;
+  white-space: normal;
+}
+
+.authenticator-button:hover {
+  background: #1a2330;
+  border-color: var(--hl-border-strong);
 }
 
 .authenticator-button .content,
@@ -64,35 +162,36 @@ ak-stage-authenticator-validate.style-scope .authenticator-button {
   white-space: normal;
 }
 
-/* Mobile and accessibility baseline for every flow page. */
-.pf-c-form-control,
-input,
-select,
-textarea {
-  /* 16px stops iOS Safari from zooming the page when a field is focused. */
-  font-size: 16px;
-  min-height: 44px;
+/* Alerts */
+.pf-c-alert,
+.pf-m-danger {
+  border-radius: 10px;
 }
 
-.pf-c-button {
-  min-height: 44px;
+.pf-c-form__helper-text.pf-m-error,
+.pf-c-form__helper-text.pf-m-error * {
+  color: var(--hl-danger) !important;
 }
 
+/* Keyboard focus everywhere */
 :focus-visible {
-  outline: 2px solid #7dd3fc;
+  outline: 2px solid var(--hl-accent-hover);
   outline-offset: 2px;
 }
 
+/* Phones: full-bleed card, safe-area aware, no horizontal scroll */
 @media (max-width: 576px) {
   .pf-c-login__main {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
+    border-inline: 0;
     border-radius: 0;
+    box-shadow: none;
+    max-width: 100%;
+    width: 100%;
   }
 
   .pf-c-login__main-body {
-    padding-inline: max(16px, env(safe-area-inset-left));
+    padding-inline: max(20px, env(safe-area-inset-left));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
 }
 

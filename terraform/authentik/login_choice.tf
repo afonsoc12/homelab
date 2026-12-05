@@ -4,67 +4,46 @@ locals {
   login_choice_markup = <<-HTML
     <style>
     .pf-c-form:has(#hl-login-options) > .pf-m-action { display: none !important; }
-    #hl-login-options { display: grid; gap: 14px; width: 100%; margin: 4px 0 8px; }
-    #hl-login-options .hl-login-intro { margin: 0 0 12px; color: #9da7b7; font-size: 14px; line-height: 1.6; }
-    #hl-login-options .hl-login-method {
-      display: flex; align-items: center; gap: 16px; padding: 18px;
-      border: 1px solid #30343e; border-radius: 13px; background: #13171e;
-      color: #f5f7fa !important; text-decoration: none !important;
-      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    #hl-login-options { display: grid; gap: 12px; width: 100%; margin: 0; }
+    #hl-login-options .hl-lead { margin: 0 0 4px; color: #a3aebd; font-size: 15px; line-height: 1.5; }
+    #hl-login-options .hl-method {
+      display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 16px;
+      border: 1px solid #2a3442; border-radius: 12px; background: #151c26;
+      color: #e8edf3 !important; text-decoration: none !important;
+      transition: border-color .15s ease, background .15s ease;
     }
-    #hl-login-options .hl-login-method:hover { border-color: var(--provider); background: #191e27; transform: translateY(-1px); }
-    #hl-login-options .hl-login-method:focus-visible { outline: 2px solid var(--provider); outline-offset: 4px; }
-    #hl-login-options .hl-authentik { --provider: #fd4b2d; }
-    #hl-login-options .hl-passkey { --provider: #64b5f6; }
-    #hl-login-options .hl-plex { --provider: #e5a00d; }
-    #hl-login-options .hl-login-mark { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; border-radius: 11px; }
-    #hl-login-options .hl-authentik .hl-login-mark { background: #fd4b2d18; }
-    #hl-login-options .hl-passkey .hl-login-mark { background: #64b5f618; color: #64b5f6; font-size: 25px; }
-    #hl-login-options .hl-plex .hl-login-mark { background: #e5a00d18; }
-    #hl-login-options .hl-provider-logo { width: 29px; height: 29px; display: block; }
-    #hl-login-options .hl-login-copy { display: grid; gap: 5px; }
-    #hl-login-options .hl-login-name { color: #f5f7fa; font-size: 16px; line-height: 1.3; font-weight: 650; letter-spacing: -.015em; }
-    #hl-login-options .hl-login-detail { color: #a3aebd; font-size: 13px; line-height: 1.4; }
-    #hl-login-options .hl-login-arrow { color: #6d788a; margin-left: auto; font-size: 23px; line-height: 1; font-weight: 300; }
-    #hl-login-options .hl-login-method:hover .hl-login-arrow { color: var(--provider); }
-    #hl-login-options .hl-login-security { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 15px 0 0; color: #9aa6b6; font-size: 12px; }
-    #hl-login-options .hl-login-security svg { width: 13px; height: 13px; }
-    #hl-login-options .hl-more-options summary { cursor: pointer; padding: 13px 16px; border: 1px solid #30343e; border-radius: 10px; color: #c7d0dd; text-align: center; list-style: none; }
-    #hl-login-options .hl-more-options summary::-webkit-details-marker { display: none; }
-    #hl-login-options .hl-more-options summary:hover { border-color: #8f9baa; }
-    #hl-login-options .hl-more-options summary:focus-visible { outline: 2px solid #64b5f6; outline-offset: 4px; }
-    #hl-login-options .hl-more-options[open] .hl-login-method { margin-top: 14px; }
-    #hl-login-options .hl-more-options .hl-recovery { display: inline-block; margin-top: 14px; }
-    #hl-login-options .hl-login-method, #hl-login-options .hl-more-options summary { min-height: 56px; }
-    @media (max-width: 480px) {
-      #hl-login-options { gap: 12px; }
-      #hl-login-options .hl-login-method { padding: 14px; gap: 12px; }
-      #hl-login-options .hl-login-mark { width: 40px; height: 40px; flex-basis: 40px; }
-    }
-    @media (prefers-reduced-motion: reduce) { #hl-login-options .hl-login-method { transition: none; } }
+    #hl-login-options .hl-method:hover { border-color: #4b5b70; background: #1a2330; }
+    #hl-login-options .hl-method:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    #hl-login-options .hl-primary { border-color: #38bdf8; background: #38bdf8; color: #06202e !important; }
+    #hl-login-options .hl-primary:hover { border-color: #7dd3fc; background: #7dd3fc; }
+    #hl-login-options .hl-icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; }
+    #hl-login-options .hl-icon svg { width: 26px; height: 26px; display: block; }
+    #hl-login-options .hl-text { display: grid; gap: 2px; min-width: 0; }
+    #hl-login-options .hl-name { font-size: 16px; line-height: 1.3; font-weight: 600; }
+    #hl-login-options .hl-hint { font-size: 13px; line-height: 1.4; color: #a3aebd; }
+    #hl-login-options .hl-primary .hl-hint { color: #0b3a52; }
+    #hl-login-options .hl-divider { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; color: #7f8b9b; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    #hl-login-options .hl-divider::before, #hl-login-options .hl-divider::after { content: ""; flex: 1; height: 1px; background: #2a3442; }
+    #hl-login-options .hl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 8px 0 0; font-size: 13px; color: #a3aebd; }
+    #hl-login-options .hl-foot a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #hl-login-options .hl-method { transition: none; } }
     </style>
     <div id="hl-login-options">
-      <span class="hl-login-intro">Sign in with your passkey.</span>
-      <a class="hl-login-method hl-passkey" href="__PASSKEY_URL__">
-        <span class="hl-login-mark" aria-hidden="true">&#128273;</span>
-        <span class="hl-login-copy"><span class="hl-login-name">Sign in with a passkey</span><span class="hl-login-detail">Use your device or security key. A local password is requested every 30 days.</span></span>
-        <span class="hl-login-arrow" aria-hidden="true">&#8250;</span>
+      <p class="hl-lead">Choose how to sign in. Two-factor authentication is always required.</p>
+      <a class="hl-method hl-primary" href="__PASSKEY_URL__">
+        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3m-3 3 3 3m-6-0 2 2"/></svg></span>
+        <span class="hl-text"><span class="hl-name">Sign in with a passkey</span><span class="hl-hint">Fastest. Uses your device or security key.</span></span>
       </a>
-      <details class="hl-more-options">
-        <summary>More options</summary>
-      <a class="hl-login-method hl-authentik" href="__AUTHENTIK_URL__">
-        <span class="hl-login-mark"><svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 512 512" aria-hidden="true" class="hl-provider-logo"><path d="M511.8 131.1c-.4-3.6-1.1-7.2-2-10.8-.3-1.1-.7-2.3-1-3.4-.1-.2-.2-.5-.3-.8-.1-.6-.3-1.1-.5-1.7s-.4-1.2-.6-1.7c-.2-.6-.5-1.2-.7-1.8-.3-.6-.6-1.2-.8-1.8-2-4.8-4.4-9.3-7.3-13.6l-.1-.1c-.8-1.1-1.5-2.1-2.3-3.2-.7-.9-1.3-1.8-2-2.6-.8-.9-1.6-1.9-2.4-2.8-.7-.9-1.6-1.8-2.4-2.6-3.4-3.4-7.1-6.6-11-9.4-.9-.6-1.8-1.3-2.8-1.9-1.1-.7-2.2-1.3-3.3-2-2.1-1.2-4.3-2.4-6.5-3.4-.7-.4-1.4-.7-2.1-1-3.1-1.3-6.2-2.5-9.4-3.4-1.2-.4-2.4-.7-3.7-1-.6-.1-1.2-.3-1.8-.4-3.6-.8-7.2-1.3-10.9-1.6l-1.6-.1h-.8c-1.2-.1-2.5-.1-3.7-.1H200.5c-1.3 0-2.5 0-3.7.1h-.8l-1.6.1c-3.7.3-7.3.8-10.9 1.6-.6.1-1.2.2-1.8.4-1.2.3-2.5.6-3.7 1-3.2.9-6.3 2.1-9.4 3.4-.7.3-1.4.7-2.1 1-2.3 1-4.4 2.2-6.5 3.4-1.1.6-2.2 1.3-3.3 2-.9.6-1.9 1.2-2.8 1.9-3.4 2.4-6.6 5.1-9.6 8-.5.5-1 .9-1.4 1.4l-.1.1c-.8.8-1.6 1.7-2.4 2.6s-1.6 1.9-2.4 2.8c-.7.9-1.3 1.7-2 2.6-.8 1.1-1.6 2.1-2.3 3.2l-.1.1c-2.9 4.3-5.3 8.9-7.3 13.6-.3.6-.6 1.2-.8 1.8s-.5 1.2-.7 1.8-.4 1.2-.6 1.7c-.1.6-.3 1.1-.5 1.7-.1.2-.2.5-.3.8-.4 1.1-.7 2.3-1 3.4-.9 3.5-1.6 7.1-2 10.8-.3 3-.5 6.1-.5 9.2v94.4c-.8-1.1-1.5-2.2-2.3-3.2-12.6-17.1-31.4-34.3-52.3-34.3-24 0-45.9 13.2-57.3 34.2h-.1C-15.9 273 17 329 65.3 327.8c37.4 0 68.2-55.5 68.2-65.3 0-3.6-4.2-13.5-11.5-24.5h131.6v-78.2h26.3v32.4h17.9v-32.4h28.7v19h17.9v-19h34v139H120v72.8c0 44.3 36 80.4 80.4 80.4h34.1v-78.8h163V452h34.1c44.3 0 80.4-36.1 80.4-80.4V140.3c0-3.1-.2-6.1-.2-9.2M38.2 231.6c13.6-11.6 33.1-15 47.2 0h.1c10.7 9.7 19.9 23.6 23.2 30.8-41.9 87.5-115.2 13-70.5-30.8" style="fill:#fd4b2d" /></svg></span>
-        <span class="hl-login-copy"><span class="hl-login-name">Authentik password + MFA</span><span class="hl-login-detail">Use your homelab account</span></span>
-        <span class="hl-login-arrow" aria-hidden="true">&#8250;</span>
+      <div class="hl-divider" aria-hidden="true">or</div>
+      <a class="hl-method" href="__AUTHENTIK_URL__">
+        <span class="hl-icon"><svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 512 512" aria-hidden="true"><path d="M511.8 131.1c-.4-3.6-1.1-7.2-2-10.8-.3-1.1-.7-2.3-1-3.4-.1-.2-.2-.5-.3-.8-.1-.6-.3-1.1-.5-1.7s-.4-1.2-.6-1.7c-.2-.6-.5-1.2-.7-1.8-.3-.6-.6-1.2-.8-1.8-2-4.8-4.4-9.3-7.3-13.6l-.1-.1c-.8-1.1-1.5-2.1-2.3-3.2-.7-.9-1.3-1.8-2-2.6-.8-.9-1.6-1.9-2.4-2.8-.7-.9-1.6-1.8-2.4-2.6-3.4-3.4-7.1-6.6-11-9.4-.9-.6-1.8-1.3-2.8-1.9-1.1-.7-2.2-1.3-3.3-2-2.1-1.2-4.3-2.4-6.5-3.4-.7-.4-1.4-.7-2.1-1-3.1-1.3-6.2-2.5-9.4-3.4-1.2-.4-2.4-.7-3.7-1-.6-.1-1.2-.3-1.8-.4-3.6-.8-7.2-1.3-10.9-1.6l-1.6-.1h-.8c-1.2-.1-2.5-.1-3.7-.1H200.5c-1.3 0-2.5 0-3.7.1h-.8l-1.6.1c-3.7.3-7.3.8-10.9 1.6-.6.1-1.2.2-1.8.4-1.2.3-2.5.6-3.7 1-3.2.9-6.3 2.1-9.4 3.4-.7.3-1.4.7-2.1 1-2.3 1-4.4 2.2-6.5 3.4-1.1.6-2.2 1.3-3.3 2-.9.6-1.9 1.2-2.8 1.9-3.4 2.4-6.6 5.1-9.6 8-.5.5-1 .9-1.4 1.4l-.1.1c-.8.8-1.6 1.7-2.4 2.6s-1.6 1.9-2.4 2.8c-.7.9-1.3 1.7-2 2.6-.8 1.1-1.6 2.1-2.3 3.2l-.1.1c-2.9 4.3-5.3 8.9-7.3 13.6-.3.6-.6 1.2-.8 1.8s-.5 1.2-.7 1.8-.4 1.2-.6 1.7c-.1.6-.3 1.1-.5 1.7-.1.2-.2.5-.3.8-.4 1.1-.7 2.3-1 3.4-.9 3.5-1.6 7.1-2 10.8-.3 3-.5 6.1-.5 9.2v94.4c-.8-1.1-1.5-2.2-2.3-3.2-12.6-17.1-31.4-34.3-52.3-34.3-24 0-45.9 13.2-57.3 34.2h-.1C-15.9 273 17 329 65.3 327.8c37.4 0 68.2-55.5 68.2-65.3 0-3.6-4.2-13.5-11.5-24.5h131.6v-78.2h26.3v32.4h17.9v-32.4h28.7v19h17.9v-19h34v139H120v72.8c0 44.3 36 80.4 80.4 80.4h34.1v-78.8h163V452h34.1c44.3 0 80.4-36.1 80.4-80.4V140.3c0-3.1-.2-6.1-.2-9.2M38.2 231.6c13.6-11.6 33.1-15 47.2 0h.1c10.7 9.7 19.9 23.6 23.2 30.8-41.9 87.5-115.2 13-70.5-30.8" style="fill:#fd4b2d" /></svg></span>
+        <span class="hl-text"><span class="hl-name">Password</span><span class="hl-hint">Then a passkey, authenticator code or push.</span></span>
       </a>
-      <a class="hl-login-method hl-plex" href="__PLEX_URL__">
-        <span class="hl-login-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true" class="hl-provider-logo"><rect width="512" height="512" fill="#282a2d" rx="15%" /><path fill="#e5a00d" d="M256 70H148l108 186-108 186h108l108-186z" /></svg></span>
-        <span class="hl-login-copy"><span class="hl-login-name">Log in with Plex</span><span class="hl-login-detail">Continue with your Plex account</span></span>
-        <span class="hl-login-arrow" aria-hidden="true">&#8250;</span>
+      <a class="hl-method" href="__PLEX_URL__">
+        <span class="hl-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#282a2d" rx="15%" /><path fill="#e5a00d" d="M256 70H148l108 186-108 186h108l108-186z" /></svg></span>
+        <span class="hl-text"><span class="hl-name">Plex</span><span class="hl-hint">Continue with your Plex account.</span></span>
       </a>
-        <a class="hl-recovery" href="/if/flow/${authentik_flow.recovery.slug}/">Forgot your password?</a>
-      </details>
-      <span class="hl-login-security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Protected with two-factor authentication</span>
+      <p class="hl-foot"><a href="/if/flow/${authentik_flow.recovery.slug}/">Forgot your password?</a></p>
     </div>
   HTML
 }
