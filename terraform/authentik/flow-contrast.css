@@ -63,3 +63,44 @@ ak-stage-authenticator-validate.style-scope .authenticator-button {
   overflow-wrap: anywhere;
   white-space: normal;
 }
+
+/* Mobile and accessibility baseline for every flow page. */
+.pf-c-form-control,
+input,
+select,
+textarea {
+  /* 16px stops iOS Safari from zooming the page when a field is focused. */
+  font-size: 16px;
+  min-height: 44px;
+}
+
+.pf-c-button {
+  min-height: 44px;
+}
+
+:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 576px) {
+  .pf-c-login__main {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .pf-c-login__main-body {
+    padding-inline: max(16px, env(safe-area-inset-left));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
