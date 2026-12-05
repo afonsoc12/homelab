@@ -160,7 +160,8 @@ resource "authentik_provider_oauth2" "node_red" {
 
 resource "authentik_provider_proxy" "uptime_kuma" {
   access_token_validity         = "hours=24"
-  authentication_flow           = authentik_flow.login.uuid
+  authentication_flow           = authentik_flow.login_choice.uuid
+  depends_on                    = [authentik_flow_stage_binding.login_choice]
   authorization_flow            = authentik_flow.provider_consent.uuid
   basic_auth_enabled            = false
   basic_auth_password_attribute = ""

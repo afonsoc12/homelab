@@ -24,13 +24,14 @@ resource "authentik_stage_authenticator_totp" "mfa_totp_setup" {
 }
 
 resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
-  # Recovery codes can satisfy MFA, but must not be the only enrollment option.
+  # MFA is mandatory: users without a device must enroll a passkey, TOTP or Duo.
+  # Static recovery codes are accepted here but never offered for enrollment.
   configuration_stages = [
+    authentik_stage_authenticator_webauthn.mfa_webauthn_setup.id,
     authentik_stage_authenticator_totp.mfa_totp_setup.id,
     authentik_stage_authenticator_duo.mfa_duo_setup.id,
-    authentik_stage_authenticator_webauthn.mfa_webauthn_setup.id,
   ]
-  device_classes                = ["static", "totp", "webauthn", "duo"]
+  device_classes                = ["webauthn", "totp", "duo", "static"]
   email_otp_throttling_factor   = 1
   last_auth_threshold           = "seconds=0"
   name                          = "Homelab - Login MFA Validation"

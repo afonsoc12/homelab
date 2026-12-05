@@ -24,10 +24,10 @@ locals {
     #hl-login-options .hl-provider-logo { width: 29px; height: 29px; display: block; }
     #hl-login-options .hl-login-copy { display: grid; gap: 5px; }
     #hl-login-options .hl-login-name { color: #f5f7fa; font-size: 16px; line-height: 1.3; font-weight: 650; letter-spacing: -.015em; }
-    #hl-login-options .hl-login-detail { color: #8f9baa; font-size: 12px; line-height: 1.4; }
+    #hl-login-options .hl-login-detail { color: #a3aebd; font-size: 13px; line-height: 1.4; }
     #hl-login-options .hl-login-arrow { color: #6d788a; margin-left: auto; font-size: 23px; line-height: 1; font-weight: 300; }
     #hl-login-options .hl-login-method:hover .hl-login-arrow { color: var(--provider); }
-    #hl-login-options .hl-login-security { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 15px 0 0; color: #768293; font-size: 11px; }
+    #hl-login-options .hl-login-security { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 15px 0 0; color: #9aa6b6; font-size: 12px; }
     #hl-login-options .hl-login-security svg { width: 13px; height: 13px; }
     #hl-login-options .hl-more-options summary { cursor: pointer; padding: 13px 16px; border: 1px solid #30343e; border-radius: 10px; color: #c7d0dd; text-align: center; list-style: none; }
     #hl-login-options .hl-more-options summary::-webkit-details-marker { display: none; }
@@ -35,6 +35,12 @@ locals {
     #hl-login-options .hl-more-options summary:focus-visible { outline: 2px solid #64b5f6; outline-offset: 4px; }
     #hl-login-options .hl-more-options[open] .hl-login-method { margin-top: 14px; }
     #hl-login-options .hl-more-options .hl-recovery { display: inline-block; margin-top: 14px; }
+    #hl-login-options .hl-login-method, #hl-login-options .hl-more-options summary { min-height: 56px; }
+    @media (max-width: 480px) {
+      #hl-login-options { gap: 12px; }
+      #hl-login-options .hl-login-method { padding: 14px; gap: 12px; }
+      #hl-login-options .hl-login-mark { width: 40px; height: 40px; flex-basis: 40px; }
+    }
     @media (prefers-reduced-motion: reduce) { #hl-login-options .hl-login-method { transition: none; } }
     </style>
     <div id="hl-login-options">
