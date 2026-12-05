@@ -1,0 +1,98 @@
+# --------------------
+# Grafana MCP server (read-only), consumed by the MCP gateways
+#   - Repo:           https://github.com/grafana/mcp-grafana
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+nameOverride: ""
+fullnameOverride: ""
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+    type: Recreate
+image:
+    repository: docker.io/grafana/mcp-grafana
+    tag: 2.5.0
+    pullPolicy: IfNotPresent
+args:
+    - -t
+    - streamable-http
+    - -address
+    - 0.0.0.0:8000
+    - -allowed-hosts
+    - mcp-grafana.homelab.svc.cluster.local:8000,mcp-grafana.homelab.svc.cluster.local,mcp-grafana
+    - -disable-write
+ports:
+    - containerPort: 8000
+      name: http
+      protocol: TCP
+      service: true
+service:
+    enabled: true
+secret:
+    mountEnv: true
+    stringData:
+        GRAFANA_URL: ENC[AES256_GCM,data:fgCfL/MvRhKBYyMKsw35bc7l2pLosC6kccFzkZOt96GJto/QIuUxn+fg6w==,iv:y7+MBRRzBkeE3YJpAgN762+hjsNi9dqwbi7flTwTETE=,tag:zZSyf9RTNcJomyWRJDQEpA==,type:str]
+        GRAFANA_SERVICE_ACCOUNT_TOKEN: ENC[AES256_GCM,data:lzMcI2xYQKRqg0ZmftprUALoxrljQcgX6Cx/lyKB4H6jwC+UFNbHxWCpyizsPg==,iv:MlP3pfNx/UYh+Rap7ZO/OnAz3sam0F2rOu26Re7DhCM=,tag:9X3JKtpTlpheDISmZNkm2A==,type:str]
+podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    seccompProfile:
+        type: RuntimeDefault
+securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+        drop:
+            - ALL
+livenessProbe:
+    tcpSocket:
+        port: 8000
+    periodSeconds: 20
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    tcpSocket:
+        port: 8000
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+startupProbe:
+    tcpSocket:
+        port: 8000
+    periodSeconds: 5
+    failureThreshold: 30
+resources:
+    requests:
+        cpu: 25m
+        memory: 64Mi
+    limits:
+        cpu: 500m
+        memory: 256Mi
+sops:
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-05T14:19:29Z"
+    mac: ENC[AES256_GCM,data:1rXLxZsPbiHiilwkE4LNVOoC+tUUmzys6Fa6KsYJk47Eey9MZCO6C+qfTqBfp10IzPTJwQ9HhD6Lrf4JyRIHj5GvpOkvcIPaAg53Esa+axPKo/uwYqjjxA+1YgAJfBbHs2JC+Ww3NNCEiY19MG+bZCRX6GzVAz7yGEGUrB9zlUM=,iv:aOX2ajK2qBNWKdMnTYeLNgXugyrj8Y9h3w1FOP5btzU=,tag:XJT5kjxIjbU5x4dSY8N6TQ==,type:str]
+    mac_only_encrypted: true
+    pgp:
+        - created_at: "2026-12-05T14:19:29Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hQIMA5NT/LvuRqeGAQ/7B79h0X0srX1Dhf4gpmtKopz6aarQN7fAcSIVZE2HrKL8
+            XEBJ5dIGOqf+aqZ4r3BUGgcRJCFCMwruYb/KggvxcipGDULINYAEyGlTGIrmhx3Z
+            00V+wOuYmWA4mRCxfdBekXqSwh1ifC3NJRGELYT5arYXXVCo3aQtcvlYLPPMNXk7
+            AmJyVLkqUye95qFXPwNXIM1xLgNMv1YxH6qEr3ARYoUa7R0oX8p+LsyDrJpqe71u
+            umEADT1IzV/a8tR+y0K9Hr/O4yg+XjuXbTvO5wAJdN4QnFIDT9OUQYzU+jRkR6Zb
+            Rg4yruRnjuKzsO1xrBvn2mN0WQRebC4xSQV7Hutav2KQ1NBJvIIVMwTLCFTXsIM3
+            lvqJT4gVCL/iAfey76klJiL8Azu30wUB64lpiuMWJFHKk2KuUVqL9w05K8kW5046
+            cQswwAe+I3kzncNwy5xIu06tFx7SpWlpyuFVfX9CWdzz86HFi0RnbMXObwjEaa7B
+            GFOFwlQ0WtftriifNGYRMFj/k2yW3sdSOO5ZkU1ZHeH3lUgl9+QW5OszFTY/e2o1
+            ZuTZPOSEZr2/6kSAwcZ173NebVUo2VIxlKMJDxVAxoPVh1NbzJGgpeumNfAOGJ4r
+            piuLHjaG2UqTPbSL7VIE7P6gVWte9kDkQZFthrkJ2GuuAYWIsuSVfFm6PFyr44LU
+            aAEJAhC14ZXPudSXmPFmfgkMr2TT9sJppgQvZXjuGjx7U9AmKJLm7zjUYA+vyXpL
+            HCNalraNKqoHX7qEGOUXvmvivFLqBeh8C0aFUjKwVZNRBoVq34I6Pk60zm4v93P9
+            uWEuBpMmekA3
+            =k6mk
+            -----END PGP MESSAGE-----
+          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
+    version: 3.13.3

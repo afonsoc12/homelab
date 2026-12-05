@@ -20,7 +20,7 @@ issuers:
 secrets:
     - name: cloudflare-api
       stringData:
-        API_TOKEN: ENC[AES256_GCM,data:ekm3kTZpYZvTlX4tX62wqMzp5tnx3dwEKhIRmmG0HYBhbVL/Z1LZSA==,iv:JoNvHvWvVQogV3seMicISUCp3g0EdrAD9uqX8ebL3Yc=,tag:0IrTjvTraTegjW/BXtzlhg==,type:str]
+        API_TOKEN: ENC[AES256_GCM,data:tCQgN+QB/M2KaWRCwtg5IJNi+08iSUUWJejj5dRvtbVModGPBtR9Cw==,iv:jJQ6HutgrCsW1OOtxFGFllCRWc+t6vPQDjcxsr26RsY=,tag:q0mtTyJaK8GAcObf99jJ0Q==,type:str]
 certificates:
     - name: calibre
       dnsNames:
@@ -39,6 +39,12 @@ certificates:
         - home.{{ .Values.domain }}
       reflectNamespaces:
         - automation
+        - sandbox
+    - name: mcp
+      dnsNames:
+        - mcp.{{ .Values.domain }}
+      reflectNamespaces:
+        - homelab
         - sandbox
     - name: music-assistant-alexa-skill
       dnsNames:
@@ -122,30 +128,30 @@ certificates:
         - homelab
         - sandbox
 sops:
-    encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-10-20T20:58:02Z"
-    mac: ENC[AES256_GCM,data:zAripEUquRkJkV0XShH7QXY0s/kdDfiMQxgUziqEtT7vh2M4QbuzA2Xg4K7whIF6ncoWMgSHjEzR3ZSQn45fiIYCPJXsiZwtyqqZ5Bw+Wy+asIEpMIWHfGcvvQWsILcvWXfAD1wI0UHdPzhIIcIoAfaDI45BY2gfY6TSsBZuSUc=,iv:YF2GXSPW+GdL5A9+WP+bF6ReKpv9ieL5LoQDOjEtmVU=,tag:mclae2p28MimzfqNujy+hg==,type:str]
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-05T14:20:03Z"
+    mac: ENC[AES256_GCM,data:3Drx4HD9hxRzsdga/IKe3zqYzMymBv/r8+WxjtwfqJBpsUwrPAZS8UBbLWbPNdpFu3OHSX5+bGfRZJoh7tB7cbMEUxEWhqXnqHdcIyrt+d9zvixAHi2LsCKL5D9JPl7gVpksV69DD0W1n20Ghk2s0IDqZmDaJOFaSYyRyKpVCyc=,iv:BB2M6wjYGKCMkMWBvs6p606Nt6PHhblwOiK2b2vfu3E=,tag:g9swoNTcgylo6jjYTt/woQ==,type:str]
     mac_only_encrypted: true
     pgp:
-        - created_at: "2026-04-13T20:28:40Z"
+        - created_at: "2026-12-05T14:20:03Z"
           enc: |-
             -----BEGIN PGP MESSAGE-----
 
-            hQIMA5NT/LvuRqeGAQ//YASLkwGbsSVkyYojZSTGItTLoW21qtgxMljunNi7qCgS
-            Ow1oBDrcSqfGrAEd5U79Mqj5TiWlxAjnEx8UhYBczYbzHAPlEpK1px7sESpAvl+l
-            7ZGS3IuoYWcxPOQTQiQCVITUrMMggXNGCZ2N1oc3Gkd1/A7CyuAtq5yJuuIGNB6M
-            wNLDGP7yQDUGUKq91co2hbFv7Hmus1lBbt7xSqAfVeSADVrjpxdRZ1LsO2cmRw1K
-            sOrSzR1Ed/Z+AF88kEh6j4d0a6gCQcJajP652rHT8BBp0c/mwataIj86y64wP2sD
-            K51RxLTYeQKzfc+JkovOYWRb0wDqzLTP1J6LFeNtMF1yYZVv1KhW7RoEda+44Xl8
-            ZzLsQfWmBmw1oUduy2ogy0Q2WRlaLAaAhz/sty8Rb7wWJUJzLBWNHEzZldTtO1Pw
-            32/AtaaZMukvUvSoNshu94aUfHoFkWiU2aS5yv53jwsIPbwkbPJDCX/auIVJ1wRw
-            zHohws8FKvgRZ1hDp+Qw9RRAx+8b0EB9s9Z7rskXnDHSW4dmA/rYpmwOCnRbTdXP
-            6eDbk2aeo6zrSI7WOLsNmp+AEGTxdgdJzlRebd/j4Tx3k4FCdGDmJyUvGZdDYq9e
-            /PLbIChKLZrFMAXcqFTn17ToaR51WU1NxtDivxaDYhB+8R32cd12UcsRLLsPQAbU
-            aAEJAhC4jkjoBowfSk7eUVl66Lfay+qZnas5MxiDJI7OcHQh7VDjk+bf6W0SVnwA
-            YdGyQ6yY1r9CKnNuOKjbnlyJVMfEIe5RkMnH6ijM0YeSJjgVmFPZg+sn1kPldqWm
-            p2tajJGQVOtF
-            =NxlC
+            hQIMA5NT/LvuRqeGAQ//SCTJo+1XIBGU6CdodtVZApc0sqn8GyeK/5XHKzH7dyZ7
+            jO+hutSOLpRZSz+jJGthtaZpA+5xZz38yJsT1OETVkUzTfexdb799FgcPAj4bXrY
+            CwYZL3uEKyh73qjtF4wxtNKoxgJytcBCZ16rqT5JdrXlFdQLcvDORtmYYOB/PfA4
+            LkLfA0bewVXC2pn1LR8O/wrzwgIzkkYyMgLox9jgvxKWY2htlZp37q/CWYQ55rKU
+            113z2BsZSw8McKKY4jubhFCSB2TPzjMDwM9FWaVBj00eo09N4Nk/sWwBwFpKqIeU
+            hbtDn0NRaskZmjk33dO4jSumv1eTTkmhENnU7mM1+bG2Ow+V3zic7w7lqD4BWNhQ
+            fs8aCFCx0ysGNZ2GjjZwfUH6h39OOS1G/zbEYAuX8aPOPkSjTqwlyxSEEjouXTt8
+            bLKMW8nOqbtpp2l113LJ7gAhJvKap3wzM95VFpjiyIUh5rsuF3JT3LVqNxSjsIrt
+            raV5liGDihM2ksSsci6mct9FCXpQAchacaroPTuYFXYKVQfGMjxzaTvsoUBhWUDZ
+            MkzraE5o+kM5XZG4uhasJcyJssupoD57BNZ/sIrAQfLGo1IKvvwk9UA+ihxX5UgR
+            AHkM4ZqszzBeZOo2rByoDoVDWMH5sosTroGKX0Lu/bkM95DOQWLliUAnBwjNhUDU
+            aAEJAhD7MnXHlzCorl+Qmnq+EuKReELNjH4cojznvIHCf5LVDt9UZTwQ3ElHwFPY
+            VJbc907ZWPlV+rPTVlw6xb7XIrjR8B3eJ2qYdfG23cNxMDtUhyZOWbTjJe+XIYVf
+            HZA5F9Jp738c
+            =zC+M
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.12.2
+    version: 3.13.3

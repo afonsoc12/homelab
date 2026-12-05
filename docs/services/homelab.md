@@ -116,6 +116,16 @@ Vehicle tracking and maintenance management. Tracks fuel-ups, service history, a
 
 ---
 
+### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/model-context-protocol.png" class="svc-icon"> MCP Gateway
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
+
+Single endpoint that gives AI assistants access to Home Assistant and Grafana through the [Model Context Protocol](https://modelcontextprotocol.io/). Sign-in uses Authentik, with Cloudflare Access in front for remote clients. Grafana access is read-only.
+
+[:octicons-book-16: Documentation](https://agentgateway.dev/docs/standalone/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/mcp-gateway-lan/values.sops.yaml)
+
+---
+
 ## Finance
 
 ### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/firefly-iii.png" class="svc-icon"> Firefly III
