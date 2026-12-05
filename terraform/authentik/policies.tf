@@ -5,7 +5,7 @@ resource "authentik_policy_reputation" "login_reputation" {
   check_username    = false
   execution_logging = false
   name              = "Homelab - Login Reputation"
-  threshold         = -5
+  threshold         = -3
 }
 
 resource "authentik_policy_expression" "account_authorization" {

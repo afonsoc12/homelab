@@ -99,7 +99,7 @@ resource "cloudflare_ruleset" "oauth_rate_limit" {
     ratelimit = {
       characteristics     = ["cf.colo.id", "ip.src"]
       period              = 10
-      requests_per_period = 30
+      requests_per_period = 20
       mitigation_timeout  = 10
     }
   }]

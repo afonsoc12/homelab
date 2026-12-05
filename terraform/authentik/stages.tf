@@ -33,13 +33,13 @@ resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
     authentik_stage_authenticator_duo.mfa_duo_setup.id,
   ]
   device_classes                = ["webauthn", "totp", "duo"]
-  email_otp_throttling_factor   = 60
+  email_otp_throttling_factor   = 300
   last_auth_threshold           = "seconds=0"
   name                          = "Homelab - Login MFA Validation"
   not_configured_action         = "configure"
-  sms_otp_throttling_factor     = 60
-  static_otp_throttling_factor  = 60
-  totp_otp_throttling_factor    = 60
+  sms_otp_throttling_factor     = 300
+  static_otp_throttling_factor  = 3600
+  totp_otp_throttling_factor    = 300
   webauthn_allowed_device_types = []
   webauthn_hints                = []
   webauthn_user_verification    = "required"
@@ -134,7 +134,7 @@ resource "authentik_stage_password" "login_password" {
   allow_show_password           = false
   backends                      = ["authentik.core.auth.InbuiltBackend"]
   configure_flow                = authentik_flow.password_change.uuid
-  failed_attempts_before_cancel = 5
+  failed_attempts_before_cancel = 3
   name                          = "Homelab - Login Password"
 }
 
