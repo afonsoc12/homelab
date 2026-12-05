@@ -6,11 +6,13 @@
 # Failures come from Authentik's own login-failed events for the account:
 #   - 3 wrong passwords/codes within 15 minutes: wait 5 minutes after the last
 #   - 2 wrong recovery codes: wait 1 hour after the last
-#   - 5 failures in 24 hours: locked until they age out or an administrator resets
+#   - 5 failures in 24 hours: HARD lock. The account records homelab_locked_at
+#     and stays locked, however much time passes, until an administrator unlocks it.
 # A wrong code restarts the sign-in, so this check runs before every new try.
 #
 # Administrator unlock: set the user attribute homelab_lock_reset_at to the
-# current UTC time (ISO 8601). Only failures after that moment are counted.
+# current UTC time (ISO 8601) in the Authentik admin UI. Failures before that
+# moment no longer count and the hard lock is lifted.
 resource "authentik_stage_deny" "account_locked" {
   name         = "Homelab - Account Locked"
   deny_message = "Too many attempts. Try again later, or contact the administrator."
@@ -50,7 +52,14 @@ resource "authentik_policy_expression" "account_lockout" {
     is_recovery = Q(context__device_class="static") | Q(context__auth_method_args__device_class="static")
 
     # True runs the Deny stage: the account is locked or must wait.
+    # Hard lock: persists until an administrator resets it.
+    locked_at = parse_datetime(current.attributes.get("homelab_locked_at", "") or "")
+    reset_at = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
+    if locked_at and not (reset_at and reset_at > locked_at):
+        return True
     if failures.count() >= 5:
+        current.attributes["homelab_locked_at"] = current_time.isoformat()
+        current.save(update_fields=["attributes"])
         return True
     recovery = failures.filter(is_recovery).order_by("-created")
     if recovery.count() >= 2 and current_time - recovery.first().created < timedelta(hours=1):
