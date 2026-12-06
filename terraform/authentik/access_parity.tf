@@ -18,7 +18,8 @@ resource "authentik_policy_binding" "provider_flow_verified_email" {
 }
 
 resource "authentik_stage_deny" "admin_passkey_required" {
-  name = "Homelab - Administrators Must Use A Passkey"
+  name         = "Homelab - Administrators Must Use A Passkey"
+  deny_message = "This account must sign in with a passkey."
 }
 
 # Passes (so the Deny stage runs) only for administrators reaching this point in

@@ -49,7 +49,16 @@ resource "authentik_policy_expression" "account_lockout" {
     if current.email:
         who |= Q(context__username=current.email)
     failures = Event.objects.filter(who, action=EventAction.LOGIN_FAILED, created__gte=since)
-    is_recovery = Q(context__device_class="static") | Q(context__auth_method_args__device_class="static")
+    # Split in Python: excluding on JSON keys in SQL silently drops rows where the
+    # key is missing (NULL logic), which would make the wait rule never fire.
+    events = list(failures.order_by("-created").values("created", "context"))
+
+    def is_recovery(ctx):
+        ctx = ctx or {}
+        return ctx.get("device_class") == "static" or (ctx.get("auth_method_args") or {}).get("device_class") == "static"
+
+    recovery = [e for e in events if is_recovery(e["context"])]
+    others = [e for e in events if not is_recovery(e["context"])]
 
     # True runs the Deny stage: the account is locked or must wait.
     # Hard lock: persists until an administrator resets it.
@@ -57,15 +66,14 @@ resource "authentik_policy_expression" "account_lockout" {
     reset_at = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
     if locked_at and not (reset_at and reset_at > locked_at):
         return True
-    if failures.count() >= 5:
+    if len(events) >= 5:
         current.attributes["homelab_locked_at"] = current_time.isoformat()
         current.save(update_fields=["attributes"])
         return True
-    recovery = failures.filter(is_recovery).order_by("-created")
-    if recovery.count() >= 2 and current_time - recovery.first().created < timedelta(hours=1):
+    if len(recovery) >= 2 and current_time - recovery[0]["created"] < timedelta(hours=1):
         return True
-    recent = failures.exclude(is_recovery).filter(created__gte=current_time - timedelta(minutes=15)).order_by("-created")
-    if recent.count() >= 3 and current_time - recent.first().created < timedelta(minutes=5):
+    recent = [e for e in others if e["created"] >= current_time - timedelta(minutes=15)]
+    if len(recent) >= 3 and current_time - recent[0]["created"] < timedelta(minutes=5):
         return True
     return False
   PY

@@ -22,7 +22,8 @@ resource "authentik_provider_oauth2" "cloudflare_access" {
   property_mappings = [
     authentik_property_mapping_provider_scope.oidc_openid.id,
     authentik_property_mapping_provider_scope.oidc_email.id,
-    authentik_property_mapping_provider_scope.oidc_profile.id,
+    # Deliberately no profile mapping: it emits every group name, which would be
+    # merged into (and duplicate) the app-group claim and leak other group names.
     authentik_property_mapping_provider_scope.cloudflare_groups.id,
   ]
 }

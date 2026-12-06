@@ -349,14 +349,15 @@ resource "authentik_provider_proxy" "lan" {
 }
 
 resource "authentik_application" "lan" {
-  for_each           = local.lan_proxy_apps
-  name               = each.value.name
-  meta_icon          = try(each.value.icon, null)
-  meta_hide          = contains(local.dashboard_native_apps, each.key) || contains(["music-assistant-alexa-skill", "music-assistant-stream"], each.key)
-  slug               = "${each.key}-lan"
-  group              = each.value.namespace
-  protocol_provider  = authentik_provider_proxy.lan[each.key].id
-  policy_engine_mode = "all"
+  for_each          = local.lan_proxy_apps
+  name              = each.value.name
+  meta_icon         = try(each.value.icon, null)
+  meta_hide         = contains(local.dashboard_native_apps, each.key) || contains(["music-assistant-alexa-skill", "music-assistant-stream"], each.key)
+  slug              = "${each.key}-lan"
+  group             = each.value.namespace
+  protocol_provider = authentik_provider_proxy.lan[each.key].id
+  # Apps that are also public hostnames admit administrators OR their app group.
+  policy_engine_mode = contains(local.cloudflare_hosts, each.value.host) ? "any" : "all"
 }
 
 resource "authentik_policy_binding" "lan_admins" {
@@ -364,5 +365,15 @@ resource "authentik_policy_binding" "lan_admins" {
   target         = authentik_application.lan[each.key].uuid
   group          = authentik_group.access["g1"].id
   order          = 0
+  failure_result = false
+}
+
+# Granting access is done by adding a user to "app-<host>" in Authentik. For apps
+# behind this proxy that is enough: Cloudflare and Authentik both admit the group.
+resource "authentik_policy_binding" "lan_app_group" {
+  for_each       = { for k, v in local.lan_proxy_apps : k => v if contains(local.cloudflare_hosts, v.host) }
+  target         = authentik_application.lan[each.key].uuid
+  group          = authentik_group.cloudflare_app[each.value.host].id
+  order          = 1
   failure_result = false
 }
