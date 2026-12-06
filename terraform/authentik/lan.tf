@@ -357,7 +357,7 @@ resource "authentik_application" "lan" {
   group             = each.value.namespace
   protocol_provider = authentik_provider_proxy.lan[each.key].id
   # Apps that are also public hostnames admit administrators OR their app group.
-  policy_engine_mode = contains(local.cloudflare_hosts, each.value.host) ? "any" : "all"
+  policy_engine_mode = "any"
 }
 
 resource "authentik_policy_binding" "lan_admins" {

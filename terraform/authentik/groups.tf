@@ -4,7 +4,7 @@ resource "authentik_group" "access" {
   for_each     = toset(["g1", "g2", "g3"])
   name         = data.sops_file.secrets.data["group_${substr(each.key, 1, 1)}"]
   is_superuser = false
-  parents      = []
+  parents      = each.key == "g2" ? [for g in authentik_group.cloudflare_app : g.id] : []
   roles        = []
 
   lifecycle {
