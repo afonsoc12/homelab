@@ -17,24 +17,41 @@ locals {
       "oidc-node-red"  = authentik_application.node_red.uuid
       "oidc-paperless" = authentik_application.paperless_oidc.uuid
       "oidc-wireguard" = authentik_application.native_oidc["wireguard"].uuid
+      "oidc-forgejo"   = authentik_application.native_oidc["forgejo"].uuid
+      "oidc-airflow"   = authentik_application.airflow_oidc.uuid
       "uptime-kuma"    = authentik_application.uptime_kuma.uuid
       "firefly"        = authentik_application.firefly.uuid
+      "argo_cd"        = authentik_application.argo_cd.uuid
+      "grafana"        = authentik_application.grafana.uuid
+      "mealie"         = authentik_application.mealie.uuid
+      "home_assistant" = authentik_application.home_assistant.uuid
+      "unifi"          = authentik_application.unifi.uuid
+      # Special (see local.special_apps)
+      "cloudflare-access" = authentik_application.cloudflare_access.uuid
+      "oidc-bambuddy"     = authentik_application.bambuddy_oidc.uuid
+      "oidc-booklore"     = authentik_application.booklore_oidc.uuid
+      "oidc-freshrss"     = authentik_application.freshrss_oidc.uuid
     },
   )
 
   # Infrastructure the house group is NOT admitted to.
   admin_only_apps = toset([
-    "longhorn", "adguard", "airflow",
+    "longhorn", "adguard", "airflow", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
     "tdarr", "n8n", "node-red", "oidc-node-red", "hyperion", "krusader",
     "prometheus", "alertmanager", "esphome", "zigbee2mqtt",
   ])
 
-  # These already have their own house binding (kept as is).
-  house_already = toset(["grafana", "mealie", "home_assistant"])
+  # Applications with their own rule. They are still classified here so nothing is left out.
+  special_apps = {
+    "cloudflare-access" = "any enrolled person; per-app access is decided at Cloudflare by the app groups"
+    "oidc-bambuddy"     = "admin-or-house policy plus verified email"
+    "oidc-freshrss"     = "admin-or-house AND an existing FreshRSS account mapping"
+    "oidc-booklore"     = "admin-or-house AND an existing BookLore account mapping"
+  }
 
   house_apps = toset([
     for k in keys(local.access_apps) : k
-    if !contains(tolist(local.admin_only_apps), k) && !contains(tolist(local.house_already), k)
+    if !contains(tolist(local.admin_only_apps), k) && !contains(keys(local.special_apps), k)
   ])
 }
 
@@ -56,4 +73,25 @@ resource "authentik_group" "media" {
   lifecycle {
     ignore_changes = [users]
   }
+}
+
+# Administrators are admitted everywhere. Most apps already have an admin binding;
+# Home Assistant relied on admins also being in the house group, so make it explicit.
+resource "authentik_policy_binding" "admin_access" {
+  for_each       = toset(["home_assistant"])
+  target         = local.access_apps[each.key]
+  group          = authentik_group.access["g1"].id
+  order          = 0
+  failure_result = false
+}
+
+# FreshRSS and BookLore additionally require a hard-coded account mapping (an
+# existing app account per person). Give them the same admin-or-house audience
+# gate as Bambuddy so every application has a group-based audience.
+resource "authentik_policy_binding" "special_audience" {
+  for_each       = toset(["oidc-freshrss", "oidc-booklore"])
+  target         = local.access_apps[each.key]
+  policy         = authentik_policy_expression.group_access.id
+  order          = 2
+  failure_result = false
 }
