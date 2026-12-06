@@ -93,7 +93,7 @@ resource "authentik_application" "native_oidc" {
   slug               = each.key
   group              = local.native_oidc_apps[each.key].group
   protocol_provider  = authentik_provider_oauth2.native_oidc[each.key].id
-  policy_engine_mode = "all"
+  policy_engine_mode = "any"
 }
 
 resource "authentik_policy_binding" "native_oidc_admins" {
@@ -102,18 +102,6 @@ resource "authentik_policy_binding" "native_oidc_admins" {
   target         = authentik_application.native_oidc[each.key].uuid
   group          = authentik_group.access["g1"].id
   order          = 0
-  enabled        = true
-  failure_result = false
-}
-
-resource "authentik_policy_binding" "native_oidc_verified_email" {
-  # wg-easy may link accounts by email. Forgejo requires the existing local
-  # account's credentials instead, with registration disabled.
-  for_each = toset(["wireguard"])
-
-  target         = authentik_application.native_oidc[each.key].uuid
-  policy         = authentik_policy_expression.native_oidc_verified_email.id
-  order          = 1
   enabled        = true
   failure_result = false
 }

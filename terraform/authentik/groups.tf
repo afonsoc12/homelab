@@ -33,7 +33,7 @@ resource "authentik_policy_binding" "access_grafana" {
   failure_result = false
 }
 
-# New household access is a Viewer role in Grafana, separate from the admin group.
+# New house access is a Viewer role in Grafana, separate from the admin group.
 resource "authentik_policy_binding" "access_grafana_household" {
   target         = authentik_application.grafana.uuid
   group          = authentik_group.access["g2"].id
