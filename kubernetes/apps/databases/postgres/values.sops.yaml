@@ -103,10 +103,12 @@ backup:
         enabled: true
     successfulJobsHistoryLimit: 1
     failedJobsHistoryLimit: 1
-    # community edition: retention.within only supports minutes (129600m = 90d)
+    # Backup volume is sized independently of the data volume.
+    storage: 10Gi
+    # community edition: retention.within only supports minutes (86400m = 60d)
     configmap:
         data:
-            db-backup.yml: ENC[AES256_GCM,data:rP1fNhXKFpn/LFldpn1Mybl8Wdk4s4yTtEO8jAnNfo7SCrIwnllxJK+ECORyjAp8EJ0QOYYv6EytcF7JYe8M0If2cq6PDYBJpUferUvHwwSt1m/3KN6BnLanFoI4WD4AUY0/GbOj9JGh7kuKSZUHmqXE8Ua7KFHdqDHQATmugW3N44OWiGfsjUseCtMZuCO6PbvqwjnnaGOhqwQYKhaTgza0nKlLIYcDSXGHLIWGmntPZzQqTRqmzFKtWsvjWGERbQjUQ1GGP6hN77MuYSYOB1QRu7pSBjKmooI1vLCTEyR2xTHIRadu/QIB93fpAGz+/KOZqqE+NkL6rFd8eTcNC1kYnP01xXA7CmrczJQ5RkVFeUha2xl8mOVmR01BjLbdEGj2HO6Q2wa1904YBusEc/iToOgO/IEyaC0/4fMVajgPICbSomjrjNFLRmrvaS1S2oH7OPLu/Xj188fLgyM1GCymAEDt5rSo9elhC4OdwifQx0XoEsOwkiG2UpdmvoTKFOwus1EVPKGCWSL2bZBBCiHGb/wJyAg6Cuvg2qTzqGQ2ZgXsIFktOGNgrgZtUBUzsEIcZCV6+rDROpjk9VrkO2O1wu2BCkKr/vUe79FUXCZj6GeMpOdC3w89HtzWNRKnvDNQ4J9I5yLhW0H1R8tR/wLyVpfewrEysXAp5hScxbJYG1pFJ3oXnHpU9lCUBZ634VZVIMs5JhRU7pGHRX0jy1IAyIDlNw5e+lXvPF87n3nM4mgB3P9f9bQMBcCduqjmsGdRD4j7lydWOu2u7QT2YG5w0hS00GjBxC5jMd7/OU83fSjHIhl4cCwu,iv:800fvl8VZmGjKvrQKmpV0L/jZPMpvG/BPMrPgNVgopA=,tag:2Om1JGuYB2eAy6sZuQV21g==,type:str]
+            db-backup.yml: ENC[AES256_GCM,data:yok50Tgr1UzWwCtFGn81t1SAGJOVRXH+p1fDYmHf403/et/mvsgPv6QCq/7QHLuaMQ4KiwRtVtuyA/YpWLkqnaRakbpk/bx7zkO4DnnIfSN/jqBix1pv9qTKoWXRfYBttq+cjaR3TjgJPZeuWJDai25pYaWwOMexbvVv1gdBhbP5mvmguQcjHoUGDH7OeVu8gSy180P3X57fNmjmYHr0agG2DZakylIEGme4Yd2Lvk/y4mYep5cwaceP/izDQt+/8b2sY8oQ5vIJks3eIJWA94fyCZ7vfk8OuYWmnuf36cHWNFJSvHYpMubuBn2RqkH02e1P7b4gLICPfwc0dUp+dqGe6TuSE+K+nwlplbc4RjG/SEDiFfn0DtfsbAU3rqFweUNFUIlwLllxoDpH4YduCY2du9L+GQYZowzKpHhTpXWAfyGG/vuBLGrrg7riLtORPIsFjHb5sKyhE1hXGiXxHcBlhF4QkzhB6eJ2PYOR1l0lq32tjG/A9VuzNjEQgPG/dWHVeXI8TyfxC5+ND+W4pzAWQhZrK0pdpp2FgcCEKutteInG4AbYBxQCve8bDCmjANHUWDjmnL8cIHf6pM7DMZtlRSP986obE2sp7fe2ashSaEU7N2vlfnozrokps9kDWwy+0maJGrmuVcXy08WA2yhy6jGyL42tM0lH/xiBhAVY8GyWiHlTF0GqsTzivrOTk4usS4c0n5RDlGAXPyn1eWukh63hiP2R/uJxHzTRu2/bthQtERoZcUG4JButt08Oei60ymrtTw66pd5vqTvobxs8fgoLaaWFCqSYIMdUcEIm+bhfAQMt+YA=,iv:7eRWAi2g4oEQukvR7c6dlmQqWV/p5v7eDgcP1pO+Xzg=,tag:OdOOSJIO8cYhlEaaJuz0Sw==,type:str]
     resources:
         requests:
             cpu: 100m
@@ -116,8 +118,8 @@ backup:
             memory: 256Mi
 sops:
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-09-23T00:24:47Z"
-    mac: ENC[AES256_GCM,data:szbqI5cAdcgo7VP5jZ8Y/bLdXOMR5lFjKVucBwb5ARBs65uuS9dKXwr6RLwhNbhu+SaPYR972UxfdSC3PVfsckix/cbHOFQB7S+RQZuCMtQ44kILTfUA7qo4XyVluAyaNZ6uL3z/bwZdemLcJMgt/8ea39gCoFMVyY8Znq82a6M=,iv:sxgIevzjFLTPghZ0u2qxtLynfaBAHAZraMIatntHBHI=,tag:yc31XBEIya4Jc1hv7P+T3A==,type:str]
+    lastmodified: "2026-12-06T00:00:53Z"
+    mac: ENC[AES256_GCM,data:os97wDe4yNT+HNaiwV3BfDfdlD0harXd219OKFbblE2PMc58ZCRjyREkIvNad4NKJpiRbfLii9MhogEu5pCaEIF9bXUjK7gDeVoHWaKEJIo3wu7FB9JqaCas1JPEUy2V2r+SzdC4DjQoe8qa5EiibR9J8QRoXrzmasTDMwWPaso=,iv:1FiHnd+Aph7S3hhQy7O4sFsIqGY4pesYrQkuiA4eo3w=,tag:3pSie+BJSFgmRT8bfkKYsQ==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-09-23T00:24:47Z"
@@ -141,4 +143,4 @@ sops:
             =bjL8
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.13.2
+    version: 3.13.3
