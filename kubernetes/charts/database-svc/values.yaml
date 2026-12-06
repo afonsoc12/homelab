@@ -105,6 +105,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 backup:
+  # Size of the backup volume. Defaults to the first volumeClaimTemplates size.
+  # storage: 10Gi
   enabled: false
   image:
     repository: ghcr.io/nfrastack/db-backup

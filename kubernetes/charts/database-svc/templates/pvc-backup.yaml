@@ -10,6 +10,6 @@ spec:
   storageClassName: {{ .storageClass | nindent 4 }}
   resources:
     requests:
-      storage: {{ .storage }}
+      storage: {{ $.Values.backup.storage | default .storage }}
   {{- end }}
 {{- end -}}
