@@ -18,6 +18,10 @@ locals {
   ])
 }
 
+locals {
+  cloudflare_hosts = tolist(local.cloudflare_apps)
+}
+
 resource "authentik_group" "cloudflare_app" {
   for_each     = local.cloudflare_apps
   name         = "app-${each.key}"
@@ -55,4 +59,20 @@ resource "authentik_policy_expression" "enrolled_user" {
     user = request.user
     return bool(user and user.is_active and user.type == "internal")
   PY
+}
+
+# Uptime Kuma (public host "status") and Home Assistant (public host "home") have
+# their own Authentik applications; both already use "any" mode.
+resource "authentik_policy_binding" "status_app_group" {
+  target         = authentik_application.uptime_kuma.uuid
+  group          = authentik_group.cloudflare_app["status"].id
+  order          = 1
+  failure_result = false
+}
+
+resource "authentik_policy_binding" "home_app_group" {
+  target         = authentik_application.home_assistant.uuid
+  group          = authentik_group.cloudflare_app["home"].id
+  order          = 1
+  failure_result = false
 }
