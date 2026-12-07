@@ -39,13 +39,3 @@ resource "authentik_policy_expression" "group_access" {
   name       = data.sops_file.secrets.data["group_policy_name"]
   expression = data.sops_file.secrets.data["group_policy_expression"]
 }
-
-moved {
-  from = authentik_policy_binding.access_mealie["g2"]
-  to   = authentik_policy_binding.house_access["mealie"]
-}
-
-moved {
-  from = authentik_policy_binding.access_grafana_household
-  to   = authentik_policy_binding.house_access["grafana"]
-}

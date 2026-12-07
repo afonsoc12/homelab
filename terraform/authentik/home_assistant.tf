@@ -35,8 +35,3 @@ resource "authentik_application" "home_assistant" {
 }
 
 # Home Assistant access follows the home group, managed in the Authentik UI.
-
-moved {
-  from = authentik_policy_binding.home_assistant
-  to   = authentik_policy_binding.house_access["home_assistant"]
-}

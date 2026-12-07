@@ -36,9 +36,3 @@ resource "authentik_policy_binding" "firefly_admins" {
   order          = 0
   failure_result = false
 }
-
-# Restore the original binding address after retiring header-based login.
-moved {
-  from = authentik_policy_binding.firefly_owner
-  to   = authentik_policy_binding.firefly_admins
-}

@@ -57,10 +57,3 @@ resource "cloudflare_zero_trust_access_application" "interactive" {
     precedence = 1
   }]
 }
-
-# The former shared policy becomes the Home Assistant policy in place, so no
-# policy has to be deleted while applications still reference it.
-moved {
-  from = cloudflare_zero_trust_access_policy.interactive
-  to   = cloudflare_zero_trust_access_policy.interactive["home"]
-}

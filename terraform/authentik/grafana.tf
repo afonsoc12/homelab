@@ -7,16 +7,6 @@ locals {
   grafana_values = yamldecode(data.sops_file.grafana.raw)
 }
 
-import {
-  to = authentik_provider_oauth2.grafana
-  id = nonsensitive(data.sops_file.secrets.data["grafana_provider_id"])
-}
-
-import {
-  to = authentik_application.grafana
-  id = "grafana"
-}
-
 resource "authentik_provider_oauth2" "grafana" {
   name                       = "Grafana OIDC"
   authentication_flow        = authentik_flow.login_choice.uuid
