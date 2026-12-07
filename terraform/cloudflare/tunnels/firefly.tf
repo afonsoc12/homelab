@@ -8,7 +8,7 @@ resource "cloudflare_zero_trust_access_policy" "firefly" {
   name             = "Allow Firefly users"
   decision         = "allow"
   session_duration = "1h"
-  # Membership of the "app-firefly" group is managed in Authentik, not here.
+  # Membership of the Authentik groups is managed in Authentik, not here.
   include = local.group_includes["firefly"]
   require = [{
     login_method = { id = var.authentik_idp_id }

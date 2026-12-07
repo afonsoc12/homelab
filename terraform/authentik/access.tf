@@ -3,10 +3,8 @@
 # - Administrators are admitted everywhere by the existing admin bindings.
 # - "house" (the g2 group) is admitted to every application in
 #   local.access_apps except local.admin_only_apps.
-# - Internet-facing apps are also gated by their app-<host> group; the house
-#   group is a child of all of them, so house members inherit them.
-# - Bundles (e.g. media) are groups whose parents are app groups: a member of
-#   the bundle is a member of every parent.
+# - "media" is admitted to the media apps (Seerr); "external" gets Cloudflare
+#   login only. Anything else for an external person is a hand-made binding.
 # Terraform defines the groups; membership is managed by hand in the UI.
 locals {
   # Every application the table controls (key = short name, value = application id).
@@ -60,16 +58,24 @@ resource "authentik_policy_binding" "house_access" {
   failure_result = false
 }
 
-# Bundle: one membership grants every parent app group. Add parents as bundles grow.
+# Media bundle: admitted to the media apps below.
 resource "authentik_group" "media" {
   name         = "media"
   is_superuser = false
   roles        = []
-  parents      = [authentik_group.cloudflare_app["seerr"].id]
+  parents      = []
 
   lifecycle {
     ignore_changes = [users]
   }
+}
+
+resource "authentik_policy_binding" "media_access" {
+  for_each       = toset(["seerr"])
+  target         = local.access_apps[each.key]
+  group          = authentik_group.media.id
+  order          = 6
+  failure_result = false
 }
 
 # Administrators are admitted everywhere. Most apps already have an admin binding;

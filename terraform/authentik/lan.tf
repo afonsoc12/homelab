@@ -367,13 +367,3 @@ resource "authentik_policy_binding" "lan_admins" {
   order          = 0
   failure_result = false
 }
-
-# Granting access is done by adding a user to "app-<host>" in Authentik. For apps
-# behind this proxy that is enough: Cloudflare and Authentik both admit the group.
-resource "authentik_policy_binding" "lan_app_group" {
-  for_each       = { for k, v in local.lan_proxy_apps : k => v if contains(local.cloudflare_hosts, v.host) }
-  target         = authentik_application.lan[each.key].uuid
-  group          = authentik_group.cloudflare_app[each.value.host].id
-  order          = 1
-  failure_result = false
-}
