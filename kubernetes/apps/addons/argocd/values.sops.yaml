@@ -348,7 +348,7 @@ repoServer:
             - name: HELM_SECRETS_VERSION
               value: 4.7.11
             - name: HELM3_VERSION
-              value: 3.22.1
+              value: 3.22.2
             - name: KUBECTL_VERSION
               value: 1.37.3
             - name: VALS_VERSION
