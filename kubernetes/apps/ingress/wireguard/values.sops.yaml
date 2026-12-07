@@ -4,108 +4,114 @@
 #   - Docs:           https://github.com/wg-easy/wg-easy
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # --------------------
+---
 replicas: 1
 revisionHistoryLimit: 0
 strategy:
-    type: Recreate
+  type: Recreate
 image:
-    repository: ghcr.io/wg-easy/wg-easy
-    tag: 15.5.0
-    pullPolicy: Always
+  repository: ghcr.io/wg-easy/wg-easy
+  tag: 15.5.0
+  pullPolicy: Always
 #   restartPolicy:
 command: {}
 args: {}
 ports:
-    - containerPort: 51821
-      name: ui
-      protocol: TCP
-      service: true
-    - containerPort: 51820
-      name: vpn
-      protocol: UDP
-      service: true
+  - containerPort: 51821
+    name: ui
+    protocol: TCP
+    service: true
+  - containerPort: 51820
+    name: vpn
+    protocol: UDP
+    service: true
 # Uses ports from .ports section, if service is true
 service:
-    enabled: true
-    # Internal only: the web UI (51821) is reached through the Authentik proxy.
-    type: ClusterIP
+  enabled: true
+  # Internal only: the web UI (51821) is reached through the Authentik proxy.
+  type: ClusterIP
 # configmap:
 #     mountEnv: true
 #     data:
 volumeMounts:
-    - mountPath: /etc/wireguard
-      name: config
-    - mountPath: /lib/modules
-      name: lib
-      readOnly: true
+  - mountPath: /etc/wireguard
+    name: config
+  - mountPath: /lib/modules
+    name: lib
+    readOnly: true
 volumes:
-    - name: config
-      mountPvc: "yes"
-    - name: lib
-      hostPath:
-        path: /lib/modules
+  - name: config
+    mountPvc: "yes"
+  - name: lib
+    hostPath:
+      path: /lib/modules
 pvc:
-    storageClassName: longhorn-persistent
-    accessModes:
-        - ReadWriteOnce
-    resources:
-        requests:
-            storage: 10Mi
-ingress:
-    enabled: true
-    className: contour
-    annotations:
-        ingress.kubernetes.io/force-ssl-redirect: "true"
-        projectcontour.io/response-timeout: 60s
-        projectcontour.io/websocket-routes: /
-    tls:
-        - secretName: local-wildcard-cert
-    hosts:
-        - host: wg.local.{{ .Values.domain }}
-          paths:
-            - path: /
-              pathType: Prefix
-              service:
-                name: authentik-ingress-proxy
-                port: 9000
-livenessProbe:
-    tcpSocket:
-        port: 51821
-    periodSeconds: 10
-    failureThreshold: 3
-    timeoutSeconds: 5
-readinessProbe:
-    tcpSocket:
-        port: 51821
-    periodSeconds: 10
-    failureThreshold: 3
-    timeoutSeconds: 5
-startupProbe:
-    tcpSocket:
-        port: 51821
-    initialDelaySeconds: 10
-    periodSeconds: 10
-    failureThreshold: 18
-    timeoutSeconds: 5
-resources:
-    limits:
-        cpu: 50m
-        memory: 128Mi
+  storageClassName: longhorn-persistent
+  accessModes:
+    - ReadWriteOnce
+  resources:
     requests:
-        cpu: 25m
-        memory: 64Mi
+      storage: 10Mi
+ingress:
+  enabled: true
+  className: contour
+  annotations:
+    ingress.kubernetes.io/force-ssl-redirect: 'true'
+    projectcontour.io/response-timeout: 60s
+    projectcontour.io/websocket-routes: /
+  tls:
+    - secretName: local-wildcard-cert
+  hosts:
+    - host: wg.local.{{ .Values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: authentik-ingress-proxy
+            port: 9000
+
+livenessProbe:
+  tcpSocket:
+    port: 51821
+  periodSeconds: 10
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+readinessProbe:
+  tcpSocket:
+    port: 51821
+  periodSeconds: 10
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+startupProbe:
+  tcpSocket:
+    port: 51821
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 18
+  timeoutSeconds: 5
+
+resources:
+  limits:
+    cpu: 50m
+    memory: 128Mi
+  requests:
+    cpu: 25m
+    memory: 64Mi
 podSecurityContext: {}
 # fsGroup: 2000
 securityContext:
-    privileged: true
-    capabilities:
-        add:
-            - NET_ADMIN
-            - SYS_MODULE
+  privileged: true
+  capabilities:
+    add:
+      - NET_ADMIN
+      - SYS_MODULE
 nodeSelector:
-    kubernetes.io/hostname: k3s-m2
+  kubernetes.io/hostname: k3s-m2
 tolerations: []
 affinity: {}
+
 secret:
     mountEnv: true
     stringData:
@@ -116,25 +122,27 @@ secret:
         OAUTH_OIDC_CLIENT_ID: ENC[AES256_GCM,data:ytXRP6y1BMGX,iv:zhLmBvXTLjSrs2c/OOYyB+1QJVGcZiAbNIQ/r8yh3t0=,tag:d6dmhJuiAQvc2n/cCHD7Ow==,type:str]
         OAUTH_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:ou3/mXjR3OBywrSWIz1iusN2i+zOpMoChblXyU4GTNO7iseBTr41QFvN/UIsGKY+Fc8DSfv6FxkKLaFrZOh7iQ==,iv:l/GcMyifkfTOvIr2953gxHQqc9VICh6MimM56uXKkNw=,tag:nkZGxD3x+nw18iOKqRzAAw==,type:str]
         OAUTH_OIDC_SERVER: ENC[AES256_GCM,data:sPgdb3YFGrVRyscmyJ6uq+8JsmGh3k/1Z0nGYNTRWHj2nxeQGuyC/+jdALL2UeTpuQU=,iv:9/6RnFT50jNjwGreVBec6dzw2rKH5PRig9WFCdzhCoA=,tag:eGcfMkCXOzhS6/RieMXGIg==,type:str]
+
 # Only the VPN port is published on the LAN, on the same single-address pool.
 extraResources:
-    - apiVersion: v1
-      kind: Service
-      metadata:
-        name: wireguard-vpn
-        namespace: ingress
-        annotations:
-            metallb.io/address-pool: ip-pool-lan-pt
-      spec:
-        type: LoadBalancer
-        selector:
-            app.kubernetes.io/name: homelab-svc
-            app.kubernetes.io/instance: wireguard
-        ports:
-            - name: vpn
-              port: 51820
-              targetPort: 51820
-              protocol: UDP
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: wireguard-vpn
+      namespace: ingress
+      annotations:
+        metallb.io/address-pool: ip-pool-lan-pt
+    spec:
+      type: LoadBalancer
+      selector:
+        app.kubernetes.io/name: homelab-svc
+        app.kubernetes.io/instance: wireguard
+      ports:
+        - name: vpn
+          port: 51820
+          targetPort: 51820
+          protocol: UDP
+
 sops:
     encrypted_regex: ^(stringData)$
     lastmodified: "2026-12-07T00:34:49Z"
