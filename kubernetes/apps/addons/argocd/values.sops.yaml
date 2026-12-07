@@ -143,7 +143,7 @@ configs:
         # If false, it is expected the configmap will be created by something else.
         # Argo CD will not work if there is no configmap created with the name above.
         create: true
-        policy.csv: ENC[AES256_GCM,data:6iqTVNXTXD255j5wtM/ymFp35l0EkPvfn23tzaEctZyEQVGx/pJ5aqXisy48NGHPfdyNd2SZGCZrpdiltmF2AetwFQswwTkw5MWTuhNBxFI4QRpApu7HpSMRD0dlCNcjHRexswu/sy7e12zpVSXCdRWxCh8SurNJwoXc5Ka51PtN6Ed1T+StBtlL9ZA5rbhnlAc1EM8Wp8KkRlzGII0IksfzhZFu0tCDExE7T1Jwfl/yw6FUuVlHEJuwbK2ZLA+XuScJ,iv:DnQrFXPVJJwtM++zfTmrit5KFSVg6q/N6hHl/2/eD5Q=,tag:Nr1QFOLpPEdvKkYlguQYsw==,type:str]
+        policy.csv: ENC[AES256_GCM,data:sT+R7olCCrwmJhxLV/AglJKJPDI3dG/tx2WgOvnbC+2S/xFBguDQBbt+sE/JBL2MjnjvvnS5GJmTigShyb0HzXUNeBVbS3PTRfNG4hmXMZuVy612+JP7TUZPyh/sRkDfPFkC18YQ4fIhemPz0mWgSw==,iv:hbkQY6Xi7aPn3BKuO8kav3TVGGoYFnx97qreOketrHc=,tag:6kZFPxOK952jCI3eD4KHxQ==,type:str]
 # -- Array of extra K8s manifests to deploy
 ## Note: Supports use of custom Helm templates
 extraObjects: []
@@ -524,8 +524,8 @@ notifications:
         enabled: true
 sops:
     encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv)$
-    lastmodified: "2026-11-12T11:12:45Z"
-    mac: ENC[AES256_GCM,data:TgiFmucgaLj97gOFeQbVOpRi1Enb2iJEbJ/acjx266PnCjjWyyHZkCmeRutcWKGFWuzZ+RfvCVuAgU/vD5Q7cnX6BeZwBIaoHBSLH/30tcqAUujVktEGmofhho6hniViBO9bl8tgueaLuLKzcq9MgaeWo5YmK9A9Z2RrXOQ+ySk=,iv:77WwD1cG2/NBH1MQaMBHELOkI5CYXBL5f1eUa830+TE=,tag:+1mpDmKiAV++XR3dHZ/Uog==,type:str]
+    lastmodified: "2026-12-07T00:21:43Z"
+    mac: ENC[AES256_GCM,data:IQTr+Q55LG3KLyyOZ5nql42WGxiB3T0Q29pN3CFgf7H/OHl26otJf3Nix0t86nuqyaEovljP+QoNvUz1BgHdFo8Y1jDCft6o5pRTPbNs4rwVUH0sC1y23lQ3BG3NLahCyMYRByBpYak574J8eaPYeClkYO3EP+s61O6Ze/e3pKo=,iv:v6pOhJE1OS+D3aoM1d4rRQDQWivDK3cK4XyEiylH+Zk=,tag:dBSLjOjdLnCkJqdl/lHl/g==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-11-12T11:12:45Z"
@@ -549,4 +549,4 @@ sops:
             =eQyb
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.13.2
+    version: 3.13.3

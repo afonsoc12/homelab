@@ -36,22 +36,3 @@ resource "authentik_policy_binding" "firefly_admins" {
   order          = 0
   failure_result = false
 }
-
-# Restore the original binding address after retiring header-based login.
-moved {
-  from = authentik_policy_binding.firefly_owner
-  to   = authentik_policy_binding.firefly_admins
-}
-
-# Shared Firefly users are members of its app group (managed in the UI).
-resource "authentik_policy_binding" "firefly_guests" {
-  target         = authentik_application.firefly.uuid
-  group          = authentik_group.cloudflare_app["firefly"].id
-  order          = 1
-  failure_result = false
-}
-
-moved {
-  from = authentik_policy_binding.firefly_shared_user
-  to   = authentik_policy_binding.firefly_guests
-}

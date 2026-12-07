@@ -23,6 +23,9 @@ gitea:
         oauth2_client:
             ENABLE_AUTO_REGISTRATION: false
             ACCOUNT_LINKING: login
+        service:
+            # Authentik is the only way to sign in (admin account is linked).
+            ENABLE_PASSWORD_SIGNIN_FORM: false
     oauth:
         - name: authentik
           provider: openidConnect

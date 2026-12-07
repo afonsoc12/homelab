@@ -37,21 +37,5 @@ resource "authentik_application" "bambuddy_oidc" {
   slug               = "bambuddy"
   group              = "homelab"
   protocol_provider  = authentik_provider_oauth2.bambuddy_oidc.id
-  policy_engine_mode = "all"
-}
-
-resource "authentik_policy_binding" "bambuddy_oidc" {
-  target         = authentik_application.bambuddy_oidc.uuid
-  policy         = authentik_policy_expression.group_access.id
-  order          = 0
-  enabled        = true
-  failure_result = false
-}
-
-resource "authentik_policy_binding" "bambuddy_verified_email" {
-  target         = authentik_application.bambuddy_oidc.uuid
-  policy         = authentik_policy_expression.native_oidc_verified_email.id
-  order          = 1
-  enabled        = true
-  failure_result = false
+  policy_engine_mode = "any"
 }
