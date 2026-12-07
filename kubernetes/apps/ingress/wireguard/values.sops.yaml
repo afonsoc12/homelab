@@ -27,9 +27,8 @@ ports:
 # Uses ports from .ports section, if service is true
 service:
     enabled: true
-    type: LoadBalancer
-    annotations:
-        metallb.io/address-pool: ip-pool-lan-pt
+    # Internal only: the web UI (51821) is reached through the Authentik proxy.
+    type: ClusterIP
 # configmap:
 #     mountEnv: true
 #     data:
@@ -117,10 +116,29 @@ secret:
         OAUTH_OIDC_CLIENT_ID: ENC[AES256_GCM,data:ytXRP6y1BMGX,iv:zhLmBvXTLjSrs2c/OOYyB+1QJVGcZiAbNIQ/r8yh3t0=,tag:d6dmhJuiAQvc2n/cCHD7Ow==,type:str]
         OAUTH_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:ou3/mXjR3OBywrSWIz1iusN2i+zOpMoChblXyU4GTNO7iseBTr41QFvN/UIsGKY+Fc8DSfv6FxkKLaFrZOh7iQ==,iv:l/GcMyifkfTOvIr2953gxHQqc9VICh6MimM56uXKkNw=,tag:nkZGxD3x+nw18iOKqRzAAw==,type:str]
         OAUTH_OIDC_SERVER: ENC[AES256_GCM,data:sPgdb3YFGrVRyscmyJ6uq+8JsmGh3k/1Z0nGYNTRWHj2nxeQGuyC/+jdALL2UeTpuQU=,iv:9/6RnFT50jNjwGreVBec6dzw2rKH5PRig9WFCdzhCoA=,tag:eGcfMkCXOzhS6/RieMXGIg==,type:str]
+# Only the VPN port is published on the LAN, on the same single-address pool.
+extraResources:
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: wireguard-vpn
+        namespace: ingress
+        annotations:
+            metallb.io/address-pool: ip-pool-lan-pt
+      spec:
+        type: LoadBalancer
+        selector:
+            app.kubernetes.io/name: homelab-svc
+            app.kubernetes.io/instance: wireguard
+        ports:
+            - name: vpn
+              port: 51820
+              targetPort: 51820
+              protocol: UDP
 sops:
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-07T00:21:54Z"
-    mac: ENC[AES256_GCM,data:LKr5eJzS9jG2sHWNdkiTkYPsfoJq3WELCM6W0ZG1/Opdt82bdhsrD2/nhJl78pvl/GWY+08VuUfLX/Lnv6nEJUsnDyoOwmKBWrNBtVDUZnV8OkwxXlzZejlnWBSJENsIHfaPj8OBJgjl7hIwS02Wkim8nXignWE+qX5azrn3tzQ=,iv:mwzxeRYx92cvgOhhBa1sRbkYmcBsUhCPCg1hiFY/qZQ=,tag:dMqCOsIsU8kSW6pAoDhFTg==,type:str]
+    lastmodified: "2026-12-07T00:34:49Z"
+    mac: ENC[AES256_GCM,data:3jilkNLl8CHebkrXbVN80gTu0CZmF06DiytpRixiUMRGuiOBI4WQc9ELr54/VS3/Nm2+4qaMAyCYfN1xytOmOZ9VNj6OsW/2U4j4QT/7U7cuYuT+kR3mEG1StuFjYWR4Rd9TP6xnX+p5t3hsjGOvxk9eW8LnhVo0/eH+ugEXgWI=,iv:jfRUWhubC1+8UiUGHzy7b1/DqgZoKItucBnd+ZtOCNw=,tag:eJM5gTWfodC3woRztZ4W2Q==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-11-10T01:03:50Z"
