@@ -30,7 +30,6 @@ locals {
       "cloudflare-access" = authentik_application.cloudflare_access.uuid
       "oidc-bambuddy"     = authentik_application.bambuddy_oidc.uuid
       "oidc-booklore"     = authentik_application.booklore_oidc.uuid
-      "oidc-freshrss"     = authentik_application.freshrss_oidc.uuid
     },
   )
 
@@ -44,8 +43,6 @@ locals {
   # Applications with their own rule. They are still classified here so nothing is left out.
   special_apps = {
     "cloudflare-access" = "any enrolled person; per-app access is decided at Cloudflare by the app groups"
-    "oidc-bambuddy"     = "admin-or-house policy plus verified email"
-    "oidc-freshrss"     = "admin-or-house AND an existing FreshRSS account mapping"
     "oidc-booklore"     = "admin-or-house AND an existing BookLore account mapping"
   }
 
@@ -78,18 +75,18 @@ resource "authentik_group" "media" {
 # Administrators are admitted everywhere. Most apps already have an admin binding;
 # Home Assistant relied on admins also being in the house group, so make it explicit.
 resource "authentik_policy_binding" "admin_access" {
-  for_each       = toset(["home_assistant"])
+  for_each       = toset(["home_assistant", "oidc-bambuddy"])
   target         = local.access_apps[each.key]
   group          = authentik_group.access["g1"].id
   order          = 0
   failure_result = false
 }
 
-# FreshRSS and BookLore additionally require a hard-coded account mapping (an
-# existing app account per person). Give them the same admin-or-house audience
-# gate as Bambuddy so every application has a group-based audience.
+# BookLore additionally requires a hard-coded account mapping (an existing app
+# account per person); it is classified special until its app-side OIDC is
+# reworked. It gets the same admin-or-house audience gate as every other app.
 resource "authentik_policy_binding" "special_audience" {
-  for_each       = toset(["oidc-freshrss", "oidc-booklore"])
+  for_each       = toset(["oidc-booklore"])
   target         = local.access_apps[each.key]
   policy         = authentik_policy_expression.group_access.id
   order          = 2
