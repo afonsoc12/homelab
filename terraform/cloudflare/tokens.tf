@@ -11,8 +11,9 @@ locals {
     for g in data.cloudflare_account_api_token_permission_groups_list.all.result : g.name => g.id
     if contains(g.scopes, "com.cloudflare.api.account.zone")
   }
-  perm_dns_write = local.perm_ids["DNS Write"]
-  perm_zone_read = local.perm_ids["Zone Read"]
+  # Dashboard equivalents (Create Token > Custom token > Permissions):
+  perm_dns_write = local.perm_ids["DNS Write"] # Zone / DNS / Edit
+  perm_zone_read = local.perm_ids["Zone Read"] # Zone / Zone / Read
 
   token_zone = "com.cloudflare.api.account.zone.${data.sops_file.secrets.data["zones.0.zone_id"]}"
 }
@@ -28,6 +29,7 @@ resource "cloudflare_account_token" "cert_manager" {
       { id = local.perm_dns_write },
       { id = local.perm_zone_read },
     ]
+    # Dashboard: Zone Resources > Include > Specific zone > <the .top zone>
     resources = jsonencode({ (local.token_zone) = "*" })
   }]
 }
@@ -43,6 +45,7 @@ resource "cloudflare_account_token" "ddns" {
       { id = local.perm_dns_write },
       { id = local.perm_zone_read },
     ]
+    # Dashboard: Zone Resources > Include > Specific zone > <the .top zone>
     resources = jsonencode({ (local.token_zone) = "*" })
   }]
 }
