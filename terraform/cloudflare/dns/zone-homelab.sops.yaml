@@ -21,20 +21,24 @@ records:
       proxied: false
     - name: ENC[AES256_GCM,data:QNpKr9otfSQg+tS8rOSxcqVz,iv:yQwTRi7VyNU7iHO0LWE16Hg1s9kyH0cNCxH0mDPdP+Y=,tag:YMsD7sVH8cYx0Im8WV+mtg==,type:str]
       type: TXT
-      content: ENC[AES256_GCM,data:XiwZ6Tbz43mMQhMTwaFubQeyOk87pSCiVaA3Iv2zdgLPW6iwUPbTGl3mL79y221Su1qZ0zYmNG9V1SGpZJiOzExOwvQ+XsKFzPkT6c/61BpkG3Ta3AXpF7dN5fu9wBG45hCP7U89AOMEx1N2A4x7Kc5xrBzMQcW/IkJlmNsGcfZmTaTExtKyDPMVZV92H42LQdSktAcUVwpZ0d8Huvypnh3Fko2xmjHarhzrFeItaPwhoTf8Rw5XhXj0FC03Nl7ibTKlcoK0NGbUWY/qq0yXBEbJAkcM22+9PYrY8bTgobSmFMkppOQP91B3aHKzbFOKuYbMg6PTavlDMiWjnZ+sDUSwTkMySTgo/Nep+ozsFiZF7XnudIrxcMhGI9n1uk2Kj/7au7KnyVPUPo1m+PJ31Z5y+Va72A8ToJdhaHCt2NUTrmHpr6ARwDW1T8fkZDhfz/+xFfjtjPcPeeybYdi3Sz/srD3isoBwIe/J8/qJ93PAk/0Mb+d7HUV7jgBGBZzr4/tCMzzJoO/+YXd0tFXGAF0=,iv:Pjub0roi12SpceTP8r4c8oTloB/+n4NbG27WAl4759E=,tag:zF93nmKSIJxvsRnhmzrJdQ==,type:str]
+      content: ENC[AES256_GCM,data:1DQQbb7+rfu1gBQTUkj0aVGw+lx1f8pPdSF3f4+NJ05V+LWGM/Bl9r2RdkFYux9yvZaxatjnUynOIR/HYfgLuA87afjL9Ix/FY2KGBe1QqMwB/+uMEt+BX+MGnETHwQvL3x05wq/G48aq+SrcaONS8T93wzZdrJwcmZ/PYne3FwUJVNGOkeAUcfjOd2DyCqJyLyJep/c8iJSBYoTjwHilKKhJdfY14gPO7jrbR7QysJedNYBy8SlN8PvLpMNWvrjYCl1rleXocSPKIjs7mlSWW+8uHS1G/1yXBLHHq8yspyqRBRXoVvtBtJiCjKId83WdtYFPJJ8p3Eg3MZwpcVmkeGXS2PfX2ip41PGObgM0FOdx2ze3fmUDMhBsPemls7pempA5dogX5hOIBFI2PptPFD4ATGQ1f/h2I8fmjk76LilF3c9IkYElGXca7NbKYQNOYdhMduncHbBml3BMlYh3IOQuWnbh7xb8Yx03JhNlP4EzDa8ztkg8TO4lJieDjovz98EQ7eLQxTLoR8SuAyiCewdI/NYDw==,iv:QFgTool7JS2Ci5PcN148Mjq8GQ1vgrwlwUX9sQQn1VI=,tag:P6kx06xuIwNeI9OR2kGq4Q==,type:str]
       proxied: false
     - name: ENC[AES256_GCM,data:SF0kR0sUPCvK3FdGtmnQKaY=,iv:/CcBLaKZosEm0KfmYOobXK3Sj1+FbREQ0h/KzPYELIk=,tag:bFEdPD6KXtVDNrPlmTjAOA==,type:str]
       type: TXT
-      content: ENC[AES256_GCM,data:ymm1lWFLap8SVbsto53DZg23e0Axxn/U0fIbWs08ojc=,iv:j8Zf5SW2wNrE0rWbJFc63tAfhP30ZxWCO1vriInozlo=,tag:r+izvmvPZYR2GcSDZ2VgfA==,type:str]
+      content: ENC[AES256_GCM,data:KBfDioZHEhDX0HUrOvHeMQ15NrnIb/RttLQQDexQ4NTftA==,iv:HLUbUZ/n9DZa9dvbCpHN9u3fInoJ0+mgBQMU+wEh3/s=,tag:iBE71FA3wH4k2Lqqo+Dy9w==,type:str]
       proxied: false
     - name: ENC[AES256_GCM,data:0628v+CF3xgTukONCQ==,iv:mGYF7p5N7IP2DuALiUTk1163bocTyYMIH221eI7Slr8=,tag:/uRJmXfVE+mWc2exz0/OVg==,type:str]
       type: TXT
-      content: ENC[AES256_GCM,data:6Mf1WiuSPBvABBpwAR+ct92L0u8S01aSba/N7gqrse1NXRo=,iv:Tiuc6YHgjQtKjRg9Xa1sLaE7BL9pVraWRavyp/PiX/E=,tag:8bSGm84QI5OuxdE6mYFtug==,type:str]
+      content: ENC[AES256_GCM,data:5QYz/JM7DLRZYHXBVcOc0g/ekdE7DuKRQuQ6w30Urqdn4oqv3g==,iv:hvnnLWy6uFv+sq5IcyuJN6BcqoBwSYoqV5vd6PFFU5A=,tag:QijG2YFUaqD1LzmCDxQGQg==,type:str]
+      proxied: false
+    - name: ENC[AES256_GCM,data:zd5uOsIj,iv:vPZMjw388/yYa1HPBezfKSe51joGxpotctYTQme5yPU=,tag:3kdUt1IpzRXZtBPSDTVsuQ==,type:str]
+      type: TXT
+      content: ENC[AES256_GCM,data:2b5Rrmd3fntmXZgZqyZtrWynJIdq28TposAea17YFfUNo9w=,iv:E+W8AiuDuL50HQ3VGIn6K3W6OOyZQKcbIyXH0xbO6ig=,tag:ihEitisoxUi4NkCwM/BmaQ==,type:str]
       proxied: false
 sops:
     encrypted_regex: ^(name|content)$
-    lastmodified: "2026-12-08T23:18:01Z"
-    mac: ENC[AES256_GCM,data:Plxro60jC+9Iay8dJA8tq2bg6V8j/aiJz9Siz5vMrLTcdOXAdRDoPTcKu0tsUD+t6RF6AjoJuAkILX1Qs/f2TtYx1PTbBBqaz4pQKI66QL/hVgcluRVl5vtGY5T4FjiyU6DALHkGvgnqqZGbENXqyAdkB6WPaIkNhYcIWnK15xA=,iv:V+ZLgrD2PA1bHwAdIb2NqEEXSFpoOS2AWae7alGpPPs=,tag:pUn68NBJf9WRTifRgiCGyQ==,type:str]
+    lastmodified: "2026-12-09T12:58:39Z"
+    mac: ENC[AES256_GCM,data:u6uqsM2wK9wVt6Q2x03RFUJ7j96iL+FFgHuNGn5mxvnFYixYjc3u/B8Bqv8yU+cF5OxdtObV4LFxky6uQ5AXcUgideI98NYJBj+DYkCkhJ1yxf7IgxOVYfKg+OtxTDp7hXBTf4TePXJsjADY/qRxuqFpODiOMFaKtTxVqeMGNCg=,iv:jB+OVsZenm/k38DyqovGDAtYXmekfAm/WGJWHA29rPk=,tag:/9K8hWN5v+k68vXDf+koYQ==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-04-17T21:04:14Z"
