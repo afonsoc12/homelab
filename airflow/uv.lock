@@ -89,6 +89,18 @@ wheels = [
 ]
 
 [[package]]
+name = "aiohttp-retry"
+version = "2.9.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/61/ebda4d8e3d8cfa1fd3db0fb428db2dd7461d5742cea35178277ad180b033/aiohttp_retry-2.9.1.tar.gz", hash = "sha256:8eb75e904ed4ee5c2ec242fefe85bf04240f685391c4879d8f541d6028ff01f1", size = 13608, upload-time = "2024-11-06T10:44:54.574Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/99/84ba7273339d0f3dfa57901b846489d2e5c2cd731470167757f1935fffbd/aiohttp_retry-2.9.1-py3-none-any.whl", hash = "sha256:66d2759d1921838256a05a3f80ad7e724936f083e35be5abb5e16eed6be6dc54", size = 9981, upload-time = "2024-11-06T10:44:52.917Z" },
+]
+
+[[package]]
 name = "aiosignal"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -254,7 +266,7 @@ wheels = [
 
 [[package]]
 name = "apache-airflow-providers-cncf-kubernetes"
-version = "11.1.0"
+version = "12.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofiles" },
@@ -266,9 +278,9 @@ dependencies = [
     { name = "kubernetes-asyncio" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5f/18/ffb065dda682dca36ff8a2775826f229664347a9ca8e1924aac95de3e130/apache_airflow_providers_cncf_kubernetes-11.1.0.tar.gz", hash = "sha256:104e7074d801f5e94984c2a54be167541148088a19543ca6d15504439d9b70e2", size = 570452, upload-time = "2026-11-23T19:16:44.511Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/36/2e0e1894ac3ca6387d15367527fcbdd04af8356419b169a9ee28f1031ffb/apache_airflow_providers_cncf_kubernetes-12.0.0.tar.gz", hash = "sha256:a62dd2b1ed1878fdff2277060f08c68015ea9a46cd5519975cc7eee0cd019b42", size = 577785, upload-time = "2026-12-08T20:00:26.215Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dc/b1/c1e5ce0a5c148eb0340420a9eaac1a0f3d5308a85398195bff4ba1a8418e/apache_airflow_providers_cncf_kubernetes-11.1.0-py3-none-any.whl", hash = "sha256:80eb65a5717e4f5c1257dbf09205b0f95ea3e5eed09dee37fb9c253a2a293e65", size = 210003, upload-time = "2026-11-23T19:16:16.564Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/9f/1ef0e82924d6eefa454fe8d10436db754fff0544704077748c601863b020/apache_airflow_providers_cncf_kubernetes-12.0.0-py3-none-any.whl", hash = "sha256:afd7cfdb50b8f57af7e67a250b0af1c45be7331dd1f065ead47160e6793bd92d", size = 212257, upload-time = "2026-12-08T19:59:45.089Z" },
 ]
 
 [[package]]
@@ -1206,7 +1218,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "apache-airflow", specifier = "==3.4.0" },
-    { name = "apache-airflow-providers-cncf-kubernetes", specifier = "==11.1.0" },
+    { name = "apache-airflow-providers-cncf-kubernetes", specifier = "==12.0.0" },
     { name = "apache-airflow-providers-fab", extras = ["oauth"], specifier = "==3.11.1" },
     { name = "apache-airflow-providers-postgres", specifier = "==7.1.2" },
     { name = "authlib", specifier = "==1.9.11" },
@@ -1432,23 +1444,26 @@ wheels = [
 
 [[package]]
 name = "kubernetes"
-version = "36.0.3"
+version = "37.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
+    { name = "aiohttp-retry" },
     { name = "certifi" },
     { name = "durationpy" },
+    { name = "oauthlib" },
+    { name = "pydantic" },
     { name = "python-dateutil" },
     { name = "pyyaml" },
     { name = "requests" },
     { name = "requests-oauthlib" },
-    { name = "six" },
+    { name = "typing-extensions" },
     { name = "urllib3" },
     { name = "websocket-client" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ca/57/b07b96353f902aa1bdbe00e878e3a12a137977d03a962479785576aa8ec9/kubernetes-36.0.3.tar.gz", hash = "sha256:36993ed25ce59b789c9341473a228fcf268504a2fec7c2b2b1531d73072e5ce7", size = 2337528, upload-time = "2026-07-13T20:38:12.128Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/d2/2f0bd547590150f192a35c2145de97e290b03234c66cd2b55a7a55bf41ba/kubernetes-37.0.3.tar.gz", hash = "sha256:862069ade8490916018a0a4e303050700f96f887edb5ec25db325a5212cb3923", size = 3358005, upload-time = "2026-11-18T16:17:23.942Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/30/a96d47df739689ac0001ade0afefc16e3b477fc2fb426b568515fdc8afce/kubernetes-36.0.3-py2.py3-none-any.whl", hash = "sha256:8fde9241c4b298e6374a069dcf728359b4e72c2fb29489a975ba4e1c047cf10f", size = 4618066, upload-time = "2026-07-13T20:38:10.172Z" },
+    { url = "https://files.pythonhosted.org/packages/98/dc/3437018bd8ff7b64cbf17ca58f5fed7c1a5514e53ad728eb3888b34e9938/kubernetes-37.0.3-py2.py3-none-any.whl", hash = "sha256:99a4d2154a884793e308e994a8808a64e548a17f2f525d52919eed1d9c2c58fe", size = 7511682, upload-time = "2026-11-18T16:17:21.76Z" },
 ]
 
 [[package]]
