@@ -327,7 +327,7 @@ wheels = [
 
 [[package]]
 name = "apache-airflow-providers-fab"
-version = "3.11.1"
+version = "3.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apache-airflow" },
@@ -342,15 +342,16 @@ dependencies = [
     { name = "flask-sqlalchemy" },
     { name = "flask-wtf" },
     { name = "jmespath" },
+    { name = "limits" },
     { name = "marshmallow" },
     { name = "msgpack" },
     { name = "pyjwt" },
     { name = "werkzeug" },
     { name = "wtforms" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/65/56/e0d25eb1c4e4c01542219af58e3e03e067a4f9d07d1251d7425f9691b7e2/apache_airflow_providers_fab-3.11.1.tar.gz", hash = "sha256:23889338bb3eba4e0fbed504bcd9c6e2227650e433d1dea68f02fb45638c161d", size = 873552, upload-time = "2026-11-23T19:16:52.232Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d8/0d/fcf81a98779217282a6519e8ff64ea8f76f983ef71709cba21d7288b7623/apache_airflow_providers_fab-3.12.0.tar.gz", hash = "sha256:1d8cad4152646cc6d7f612781405755aafa32f09f974978f80af5b6df656a567", size = 893418, upload-time = "2026-12-08T20:00:34.843Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bc/65/1baf5e27b689cb5cb13abb5603c45a51d5b1229f2b5a66b8784d9422e98e/apache_airflow_providers_fab-3.11.1-py3-none-any.whl", hash = "sha256:c892612dde88bc473d2af943a5d809b9b1afb5045a73493cdedfbc90b120635d", size = 617158, upload-time = "2026-11-23T19:16:24.562Z" },
+    { url = "https://files.pythonhosted.org/packages/25/b0/230ae223a583f027c00e6d2e66735b16743e095210c08df98f9a643c2691/apache_airflow_providers_fab-3.12.0-py3-none-any.whl", hash = "sha256:63ad637f9f57750b11d0fcf888c98c796c033e1b4a4c57100d8fe3eecebfdec3", size = 623380, upload-time = "2026-12-08T19:59:54.817Z" },
 ]
 
 [package.optional-dependencies]
@@ -1219,7 +1220,7 @@ dev = [
 requires-dist = [
     { name = "apache-airflow", specifier = "==3.4.0" },
     { name = "apache-airflow-providers-cncf-kubernetes", specifier = "==12.0.0" },
-    { name = "apache-airflow-providers-fab", extras = ["oauth"], specifier = "==3.11.1" },
+    { name = "apache-airflow-providers-fab", extras = ["oauth"], specifier = "==3.12.0" },
     { name = "apache-airflow-providers-postgres", specifier = "==7.1.2" },
     { name = "authlib", specifier = "==1.9.11" },
 ]
