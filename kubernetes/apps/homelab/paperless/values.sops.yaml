@@ -19,7 +19,7 @@ ports:
       service: true
 additionalContainers:
     - name: gotenberg
-      image: docker.io/gotenberg/gotenberg:9.12.0
+      image: docker.io/gotenberg/gotenberg:9.13.0
       command:
         - gotenberg
         - --chromium-disable-javascript=true
