@@ -1,19 +1,19 @@
-# OAuth client for the LAN-only MCP gateway. Admins only (see access.tf). MCP
+# OAuth client for the LAN-only agentgateway. Admins only (see access.tf). MCP
 # clients are public PKCE clients that redirect to a random loopback port, so
 # redirect URIs are matched by regex. Open-source Authentik has no dynamic client
 # registration; the gateway advertises this pre-registered client instead.
 
 locals {
-  mcp_gateway_client_id = "mcp-gateway"
+  agentgateway_client_id = "agentgateway"
 }
 
-resource "authentik_provider_oauth2" "mcp_gateway" {
-  name                       = "MCP Gateway OIDC"
+resource "authentik_provider_oauth2" "agentgateway" {
+  name                       = "Agentgateway OIDC"
   authentication_flow        = authentik_flow.login_choice.uuid
   depends_on                 = [authentik_flow_stage_binding.login_choice]
   authorization_flow         = authentik_flow.provider_authorization.uuid
   invalidation_flow          = authentik_flow.provider_logout.uuid
-  client_id                  = local.mcp_gateway_client_id
+  client_id                  = local.agentgateway_client_id
   client_type                = "public"
   grant_types                = ["authorization_code", "refresh_token"]
   access_code_validity       = "minutes=1"
@@ -38,11 +38,11 @@ resource "authentik_provider_oauth2" "mcp_gateway" {
   ]
 }
 
-resource "authentik_application" "mcp_gateway" {
-  name               = "MCP Gateway"
-  slug               = "mcp-gateway"
+resource "authentik_application" "agentgateway" {
+  name               = "Agentgateway"
+  slug               = "agentgateway"
   group              = "ingress"
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/model-context-protocol.png"
-  protocol_provider  = authentik_provider_oauth2.mcp_gateway.id
+  protocol_provider  = authentik_provider_oauth2.agentgateway.id
   policy_engine_mode = "any"
 }

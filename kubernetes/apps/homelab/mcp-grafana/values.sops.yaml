@@ -1,5 +1,5 @@
 # --------------------
-# Grafana MCP server (read-only), consumed by the MCP gateways
+# Grafana MCP server (read-only), consumed by the agentgateways
 #   - Repo:           https://github.com/grafana/mcp-grafana
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # --------------------

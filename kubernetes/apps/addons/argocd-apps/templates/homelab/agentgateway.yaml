@@ -1,12 +1,12 @@
 # --------------------
-# MCP Gateway (LAN)
+# Agentgateway
 #   - Chart: homelab-svc
 # --------------------
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: mcp-gateway-lan
+  name: agentgateway
   namespace: {{ .Release.Namespace }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -19,7 +19,7 @@ spec:
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - secrets://../../apps/homelab/mcp-gateway-lan/values.sops.yaml
+        - secrets://../../apps/homelab/agentgateway/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
     namespace: homelab

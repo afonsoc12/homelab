@@ -1,5 +1,5 @@
 # --------------------
-# MCP Gateway (LAN)
+# Agentgateway
 #   - Repo:           https://github.com/agentgateway/agentgateway
 #   - Docs:           https://agentgateway.dev/docs/standalone/latest/
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
@@ -26,9 +26,9 @@ ports:
 service:
     enabled: true
 extraSecrets:
-    - name: mcp-gateway-lan-config
+    - name: agentgateway-config
       stringData:
-        config.yaml: ENC[AES256_GCM,data:5KAKB2VCxL+m/r0OpsNySJ7spTgoY2M1DpB7tfjz8pP+yynycZ//BM/RjtsePYaj4CVCvvdbJw29LsVB92tHw8Wobk48EwYObnTj5fubfmI7nkAJCWbmJUuw8UExafm7IAJYBqf88yMTqODUswBdQBGrvamDg6eRVk2zjTlAD/cOPsgKmIgaAftypFfpHmBGZpm0gxApI1q36kRE2ifNAxtD0B74UE950GJXALiRWGZ+C9+FLWz07eV5H6kcHxYw9C2E1LANVd2wSG2rR8C9okHKPlQvFoWzMaiP+YWrpqop9lMfvvYlbGBiQCX+czIkLrUMPJGvuqsxhFGgfIZakT7zJkeQQiXZVJnPEj7dwTVoiTX4VKHtGh1JIDRZmOWJfohk9R+09qLSfohQVI9hEw3h+sTQ+d1ZSwCgHzpIlxnzNg5Mjwy2bz3lWVkUI6P6Wx5a5//P2UxBssEArLQk87V9OJtM6zG/mCSw0TFsB8nQyKb+Ef/Ur7NJ+qkwijL3iHX1S8FLGLhlR9E0R7ow4qF4EPfhQMZeO5POgfZ4rl1QtAmtXs70hZwrA+9HvAC+kjVULbt6cv7MFFy6vmyo3mECvjwarRwUuIqdatAxTimnaKFPL9TDNpn5KC9Hw0PwMw+ahuEtEa7VTx/RYaXeMomdAYYwIWuxXMJfaeePPGRTPlVoR/Yxv3pt79qs2PPWwRTdlG+2WoQVeU9e3wFuVKuwKzAgvG7pYi34YyE1K+mrxyiP33/6btdYBL46pz3Lj4mSeBZCogMGHOzE9XT2tdP/m62I2cUVsiq/Z4LnLcvHoE2KBsXzLlrq6AL8V0W/fBk8JOtB9bJJynkUFqECnQIUN/aaVedHgbMqp0unhdcnh3GknSjoS6vTC8vyprRlzueOPOX3biEhVA0SQ4seDFnmk4W11CeRwYkrnVc4V9vTMWMdjAbQL0VzbKIShXt/Ac3BCz9xigoMR4KJxDTdmERTxHbWodbRjtw3nrtUEPqpYbHGpDNdhp5TKEmmfJqOHMvDhT3zCFubmzMVTeD7WNj6rBv3T1Tpywu9xyPsvWudocg9HxTVxW5Fy0QQFLcijVj8rXUQo3jpYt21Y1rTPgEGYPODsCZH1FbRwn7P1U+RTnZRrBsP01taA+GmRAqNJU4e/zjDMVanAV+cbfIq5QiN0TeRY6iZMi6CcCG7Og==,iv:D+jNIieAWKqolArm3XUqA0JWc6EqIZphEsY9j412aug=,tag:kC+tDfXRHgi4XOA4fsgG2A==,type:str]
+        config.yaml: ENC[AES256_GCM,data:mfJ5kGrHe7quU7axJFHjEg1mmPs7ksqLxIrYpghwWivdDXR25vl68ltFzZu+9/7LPSCus/maScGvgqlYJ+79JwfFigg40fFM6rodrfkjrK/Ufs1HERX6lvA9rc0FepIzTfQRkaPcSzcRF9WhxfmCoell4W4qS4CWp8O/+R+u6U07AbFuxZ9Jigiab0+sSSboug9NSBoZBmEgIdcxeJ2giZNqo2oukZQ6PRgK3igM9novi2FpqtRIqscYywFBSSbKLYFwBmZmcDQBPnnaI7DMCoGwhR1WnDfWOmDZgwEWbWQSu8XeeX8I9rDLN5yV/FozueaOz/1GIoOGdZjayjTcduw16I4S7VurCC//HuSfs4ELCWq2tJdKs9o6lwnqBBs2WQPnTMOkx4FDiQJLbqNPz2BsRpfLP5lwSveGE2M7Wa2MNxdIkzLjEx362P+xGYivIKBcA5/S0Zd8UNHjXHQQ+mRIk4DUenuZdHjQtGOjaMdaWYQsUJgZmtXcmG62KDwvl8qguBexDts616Dt7StUZVJhhR5Ektutg4zoqhd/iG8RjH1Gciu9CasYnUndKw1sUW9q9H4Kh9a005YKwnKhcoW1Nvp+GmyW2naMvZsole2PLsM1BJ2AH3/Rwbsv/E4fQ5ooP/o7ZAbrvCAYFvIgjmC2Q3DcyIOhDyBcJWSRLuTV8pf+wtK5FAAeMcj3u+YINxfXtk2CA8hpF0c4wn3EqeASizrWY60Blf9EdumJlwwxZHVdjmo/h/9nHT4ttBrBNluWZx5OPJbmFS8q7/uJ6GLwXAOpyP185wiO+n0v67PELhFv3rsXLzladYWPPkIunln+HsmJqZWNPiKGrf7h0yMvcR/4I2ORSnRtsBcHQbGKCzs7N1qOeh//FFlqhM/9PpV1G0xc9lLvkCHRkPzjl8Dfy69gHSWkPlOir7ZeId3X6Gel6/5B1nOwmLtemR82DEkSXOxHsZ7SLbM4cicQo4CaRAKR1kCKKiGW7T4IYgHs33mFSnfN96rBoNf/DburR94jYwDZ3/FcjeuDBi+XXdc8b3RcmfbGARY0du302J7qMHzmduEfsa9kpDU4C1Dp8hOB12GsV3JXKuK7KfLyNB4G7/x895kc7cGmx+1BNeymzz7+1nHSVJwCckcHHlenRdSukqHB+dT+radDzO7mwWuFS5L5bsu6uA5fXMbdNgeC5AVxKDwxxbd5Bg==,iv:Y8N4VY7VJP4yWdaJ5/Yink8ED9IB8GNd5KoSRfd1cJ0=,tag:k1eKbllFRmePOzqheTfsQw==,type:str]
 volumeMounts:
     - name: config
       mountPath: /etc/agentgateway
@@ -36,7 +36,7 @@ volumeMounts:
 volumes:
     - name: config
       secret:
-        secretName: mcp-gateway-lan-config
+        secretName: agentgateway-config
 podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65532
@@ -58,7 +58,7 @@ ingress:
     tls:
         - secretName: local-wildcard-cert
     hosts:
-        - host: mcp.local.{{ .Values.domain }}
+        - host: agentgateway.local.{{ .Values.domain }}
           paths:
             - path: /
               pathType: Prefix
@@ -88,8 +88,8 @@ resources:
         memory: 128Mi
 sops:
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-05T14:41:34Z"
-    mac: ENC[AES256_GCM,data:r2iLg2SvuPxHw6BmWN/yPc4jfZXkYZJEDhmh95edl/8S8/AAKYX9gSA6qbksqu8JlXAEl85SNJMiZ2ZvpnIXeMOhsfFMu0wnhFeqDHcC5LDWuF3ulWyIGtbQ1aU6UIUSP4kgvqMviM68enN+AEL20tEW830DWHpqU/JYxQw1qDM=,iv:0hzOu+nFA+nkdsqwd8vNOp0gaAHU95ZIKnE2fJ6pYpI=,tag:tkJ3+WAz39GYM1eSJHmBOg==,type:str]
+    lastmodified: "2026-12-10T23:11:51Z"
+    mac: ENC[AES256_GCM,data:j1uXZNm3LVRVw4xWjg4F/p/HwydthEXtARLx0YonDvlBYRN5kPjF1j8YYZMBfGs1PWXBnkKlh7z7eSixzSH7xsNu0qSwFklbHdfq5KnPJxEIMTsDbTb7E8WlpkE9xoySil/8Sk3ynBV9ADeA5BC/CXBYhLNqw7zNhAZaTP4aJuY=,iv:6zMKCMx/wKCRo57iwrd5q3VcOKYzSB/IPT2NCaCkbq0=,tag:Zuv/u9PBXWa0DhKkX3ObIg==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-12-05T14:41:34Z"

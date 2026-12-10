@@ -24,7 +24,7 @@ locals {
       "mealie"         = authentik_application.mealie.uuid
       "home_assistant" = authentik_application.home_assistant.uuid
       "unifi"          = authentik_application.unifi.uuid
-      "mcp_gateway"    = authentik_application.mcp_gateway.uuid
+      "agentgateway"   = authentik_application.agentgateway.uuid
       # Special (see local.special_apps)
       "cloudflare-access" = authentik_application.cloudflare_access.uuid
       "oidc-bambuddy"     = authentik_application.bambuddy_oidc.uuid
@@ -36,7 +36,7 @@ locals {
   admin_only_apps = toset([
     "longhorn", "adguard", "airflow", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
     "tdarr", "n8n", "node-red", "oidc-node-red", "hyperion", "krusader",
-    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "mcp_gateway",
+    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway",
   ])
 
   # Applications with their own rule. They are still classified here so nothing is left out.
@@ -82,7 +82,7 @@ resource "authentik_policy_binding" "media_access" {
 # Administrators are admitted everywhere. Most apps already have an admin binding;
 # Home Assistant relied on admins also being in the house group, so make it explicit.
 resource "authentik_policy_binding" "admin_access" {
-  for_each       = toset(["home_assistant", "oidc-bambuddy", "mcp_gateway"])
+  for_each       = toset(["home_assistant", "oidc-bambuddy", "agentgateway"])
   target         = local.access_apps[each.key]
   group          = authentik_group.access["g1"].id
   order          = 0

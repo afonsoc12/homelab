@@ -73,8 +73,8 @@ grafana.ini:
     auth.jwt:
         enabled: true
         header_name: Authorization
-        jwk_set_url: https://sso.{{ .Values.domain }}/application/o/mcp-gateway/jwks/
-        expected_claims: '{"iss": "https://sso.{{ .Values.domain }}/application/o/mcp-gateway/", "aud": "mcp-gateway"}'
+        jwk_set_url: https://sso.{{ .Values.domain }}/application/o/agentgateway/jwks/
+        expected_claims: '{"iss": "https://sso.{{ .Values.domain }}/application/o/agentgateway/", "aud": "agentgateway"}'
         username_claim: preferred_username
         email_claim: email
         auto_sign_up: true
