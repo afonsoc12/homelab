@@ -6,7 +6,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: mcp-grafana
+  name: grafana-mcp
   namespace: {{ .Release.Namespace }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -19,10 +19,10 @@ spec:
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - secrets://../../apps/homelab/mcp-grafana/values.sops.yaml
+        - secrets://../../apps/monitoring/grafana-mcp/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: homelab
+    namespace: monitoring
 
   syncPolicy:
     automated:
