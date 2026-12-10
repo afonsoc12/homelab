@@ -19,7 +19,7 @@ args:
     - -address
     - 0.0.0.0:8000
     - -allowed-hosts
-    - mcp-grafana.homelab.svc.cluster.local:8000,mcp-grafana.homelab.svc.cluster.local,mcp-grafana
+    - grafana-mcp.monitoring.svc.cluster.local:8000,grafana-mcp.monitoring.svc.cluster.local,grafana-mcp
     - -disable-write
     - -require-user-credentials
     - -log-tool-calls
