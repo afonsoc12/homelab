@@ -78,14 +78,14 @@ Probes hosts over TCP. `hoarder` is powered on demand, so `PrometheusTargetMissi
 
 ## Prometheus storage
 
-Prometheus uses the `longhorn-persistent-no-snapshot` storage class: its data churns constantly, so recurring snapshots grow far beyond the volume size.
+Prometheus data churns constantly, so recurring snapshots grow far beyond the volume size. Its PVC is labelled as the Longhorn recurring job source with a group that no job belongs to, which overrides the jobs set by the `longhorn-persistent` StorageClass.
 
-The storage class only applies to new volumes. For an existing volume, remove the job labels and delete its snapshots:
+The operator does not relabel a PVC that already exists. Label it once by hand:
 
 ```bash
-kubectl -n longhorn-system label volumes.longhorn.io <volume> \
-  recurring-job.longhorn.io/bidaily-snapshot- recurring-job.longhorn.io/weekly-backup-
-kubectl -n longhorn-system delete snapshots.longhorn.io -l longhornvolume=<volume>
+kubectl -n monitoring label pvc <prometheus-pvc> \
+  recurring-job.longhorn.io/source=enabled \
+  recurring-job-group.longhorn.io/no-snapshot=enabled
 ```
 
 ---

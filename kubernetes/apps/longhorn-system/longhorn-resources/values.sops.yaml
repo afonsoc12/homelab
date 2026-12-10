@@ -26,20 +26,6 @@ resources:
         numberOfReplicas: "1"
         # staleReplicaTimeout: "30"
         recurringJobSelector: '[ { "name":"bidaily-snapshot", "isGroup":false }, { "name":"weekly-backup", "isGroup":false } ]'
-    # For data that churns and can be lost (metrics): no recurring snapshots or backups
-    - apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: longhorn-persistent-no-snapshot
-      allowVolumeExpansion: true
-      provisioner: driver.longhorn.io
-      reclaimPolicy: Retain
-      volumeBindingMode: Immediate
-      parameters:
-        dataLocality: disabled
-        fromBackup: ""
-        fsType: ext4
-        numberOfReplicas: "1"
     - apiVersion: longhorn.io/v1beta2
       kind: RecurringJob
       metadata:

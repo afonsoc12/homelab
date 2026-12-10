@@ -550,8 +550,14 @@ prometheus:
                 memory: 2560Mi
         storageSpec:
             volumeClaimTemplate:
+                metadata:
+                    # The PVC labels override the StorageClass recurring jobs. No job
+                    # belongs to the no-snapshot group, so this volume gets none.
+                    labels:
+                        recurring-job.longhorn.io/source: enabled
+                        recurring-job-group.longhorn.io/no-snapshot: enabled
                 spec:
-                    storageClassName: longhorn-persistent-no-snapshot
+                    storageClassName: longhorn-persistent
                     accessModes:
                         - ReadWriteOnce
                     resources:
