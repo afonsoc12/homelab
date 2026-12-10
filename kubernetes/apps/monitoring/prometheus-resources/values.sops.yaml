@@ -20,9 +20,39 @@ scrapeConfigs:
           replacement: hoarder
         - action: labeldrop
           regex: cluster
+    - name: blackbox-hoarder
+      namespace: monitoring
+      metricsPath: /probe
+      params:
+        module:
+            - tcp_connect
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:8z6GtFnb7y8ql7Oo4LfYIA5v,iv:tRx3BAF+SK9Whf3CFO0nqf9gUJwR7/rZvXEsKAAfF2s=,tag:B1mJ5+KNNlGowJf+b0sXrQ==,type:str]
+      relabelings:
+        - action: replace
+          sourceLabels:
+            - __address__
+          targetLabel: __param_target
+        - action: replace
+          targetLabel: __address__
+          replacement: blackbox-exporter.monitoring.svc:9115
+        - action: replace
+          targetLabel: instance
+          replacement: hoarder
+        - action: replace
+          targetLabel: job
+          replacement: blackbox-tcp
+        - action: replace
+          targetLabel: hostname
+          replacement: hoarder
+        - action: labeldrop
+          regex: cluster
 sops:
-    lastmodified: "2026-04-13T20:28:45Z"
-    mac: ENC[AES256_GCM,data:SgOMLFNJz16dAsHNxCZUypuNAlZ405AhRJZIgb2kyYDCN21unRUpBbcpuRb/1CDSIxJpQcKBQwV07tF7x1WxKTPeXw0/ZHXJB6jxib0S4v9TyOicquKt2boc9BrxPFek0cITyEXWDI6bPyfjn0hg7A2zC2wTDO6bGoAtr5OyCMw=,iv:NGODAIfNwLiwGhVWd6ar50hy9x/yJvNKjLPjx4pEEKU=,tag:08vKG+2TAixcvZfnZxDqmg==,type:str]
+    encrypted_regex: ^(targets)$
+    lastmodified: "2026-12-10T19:27:33Z"
+    mac: ENC[AES256_GCM,data:wA6zjpCXFO1pEzZ8qiU3xKjZXQ+GeHrv+km+p1uUCO9alU+QbjV8BK5eI/jOvKPn+/FTW7yaDHEzhVJ2+pnV3MMxmMK8Llb2rgPQk6W+vvyOxRfvO+gVqQErU1ujjSVlUq9GTGszHkq/Sp40CnFVznuVqXuDq0bQHA162/HsD3k=,iv:r1FOYRDfQJ3q/1Z570aazAZ/KWaGFgG3uQBUlL7OhdE=,tag:iDsMjMH0VBryJHdup/Jtjw==,type:str]
+    mac_only_encrypted: true
     pgp:
         - created_at: "2026-04-13T20:28:45Z"
           enc: |-
@@ -45,6 +75,4 @@ sops:
             =k2sd
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(targets)$
-    mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3

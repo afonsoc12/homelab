@@ -66,6 +66,30 @@ Self-hosted push notification server. Receives alerts from Prometheus Alertmanag
 
 ---
 
+## Blackbox Exporter
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
+
+Probes hosts over TCP. `hoarder` is powered on demand, so `PrometheusTargetMissing` only fires for it while the probe succeeds.
+
+[:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/blackbox-exporter/values.yaml)
+
+---
+
+## Prometheus storage
+
+Prometheus uses the `longhorn-persistent-no-snapshot` storage class: its data churns constantly, so recurring snapshots grow far beyond the volume size.
+
+The storage class only applies to new volumes. For an existing volume, remove the job labels and delete its snapshots:
+
+```bash
+kubectl -n longhorn-system label volumes.longhorn.io <volume> \
+  recurring-job.longhorn.io/bidaily-snapshot- recurring-job.longhorn.io/weekly-backup-
+kubectl -n longhorn-system delete snapshots.longhorn.io -l longhornvolume=<volume>
+```
+
+---
+
 ## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/telegraf.png" class="svc-icon"> Speedtest Exporter
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>

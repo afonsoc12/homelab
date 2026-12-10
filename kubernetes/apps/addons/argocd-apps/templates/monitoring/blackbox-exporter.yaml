@@ -1,0 +1,34 @@
+# --------------------
+# Blackbox Exporter
+#   - Docs: https://github.com/prometheus/blackbox_exporter
+#   - Chart: https://prometheus-community.github.io/helm-charts (prometheus-blackbox-exporter)
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: blackbox-exporter
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      targetRevision: 12.1.1
+      chart: prometheus-blackbox-exporter
+      helm:
+        valueFiles:
+          - $values/kubernetes/apps/monitoring/blackbox-exporter/values.yaml
+    - repoURL: git@github.com:afonsoc12/homelab.git
+      targetRevision: HEAD
+      ref: values
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
