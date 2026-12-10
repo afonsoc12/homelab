@@ -1,6 +1,6 @@
-# OAuth client for the LAN MCP gateway. MCP clients (Claude Code, desktop apps)
-# are public PKCE clients that redirect to a random loopback port, so redirect
-# URIs are matched by regex. Open-source Authentik has no dynamic client
+# OAuth client for the LAN-only MCP gateway. Admins only (see access.tf). MCP
+# clients are public PKCE clients that redirect to a random loopback port, so
+# redirect URIs are matched by regex. Open-source Authentik has no dynamic client
 # registration; the gateway advertises this pre-registered client instead.
 
 locals {
@@ -24,12 +24,7 @@ resource "authentik_provider_oauth2" "mcp_gateway" {
     {
       matching_mode     = "regex"
       redirect_uri_type = "authorization"
-      url               = "^http://(localhost|127\\.0\\.0\\.1):[0-9]+/(callback|oauth/callback)$"
-    },
-    {
-      matching_mode     = "strict"
-      redirect_uri_type = "authorization"
-      url               = "https://claude.ai/api/mcp/auth_callback"
+      url               = "^http://(localhost|127\\.0\\.0\\.1):[0-9]+/(callback(/[A-Za-z0-9_-]+)?|oauth/callback)$"
     },
   ]
   signing_key = authentik_certificate_key_pair.signing.id
@@ -50,12 +45,4 @@ resource "authentik_application" "mcp_gateway" {
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/model-context-protocol.png"
   protocol_provider  = authentik_provider_oauth2.mcp_gateway.id
   policy_engine_mode = "any"
-}
-
-# MCP tools can change the house and the dashboards, so admins only.
-resource "authentik_policy_binding" "mcp_gateway_admins" {
-  target         = authentik_application.mcp_gateway.uuid
-  group          = authentik_group.access["g1"].id
-  order          = 0
-  failure_result = false
 }
