@@ -28,7 +28,7 @@ service:
 extraSecrets:
     - name: agentgateway-config
       stringData:
-        config.yaml: ENC[AES256_GCM,data:mfJ5kGrHe7quU7axJFHjEg1mmPs7ksqLxIrYpghwWivdDXR25vl68ltFzZu+9/7LPSCus/maScGvgqlYJ+79JwfFigg40fFM6rodrfkjrK/Ufs1HERX6lvA9rc0FepIzTfQRkaPcSzcRF9WhxfmCoell4W4qS4CWp8O/+R+u6U07AbFuxZ9Jigiab0+sSSboug9NSBoZBmEgIdcxeJ2giZNqo2oukZQ6PRgK3igM9novi2FpqtRIqscYywFBSSbKLYFwBmZmcDQBPnnaI7DMCoGwhR1WnDfWOmDZgwEWbWQSu8XeeX8I9rDLN5yV/FozueaOz/1GIoOGdZjayjTcduw16I4S7VurCC//HuSfs4ELCWq2tJdKs9o6lwnqBBs2WQPnTMOkx4FDiQJLbqNPz2BsRpfLP5lwSveGE2M7Wa2MNxdIkzLjEx362P+xGYivIKBcA5/S0Zd8UNHjXHQQ+mRIk4DUenuZdHjQtGOjaMdaWYQsUJgZmtXcmG62KDwvl8qguBexDts616Dt7StUZVJhhR5Ektutg4zoqhd/iG8RjH1Gciu9CasYnUndKw1sUW9q9H4Kh9a005YKwnKhcoW1Nvp+GmyW2naMvZsole2PLsM1BJ2AH3/Rwbsv/E4fQ5ooP/o7ZAbrvCAYFvIgjmC2Q3DcyIOhDyBcJWSRLuTV8pf+wtK5FAAeMcj3u+YINxfXtk2CA8hpF0c4wn3EqeASizrWY60Blf9EdumJlwwxZHVdjmo/h/9nHT4ttBrBNluWZx5OPJbmFS8q7/uJ6GLwXAOpyP185wiO+n0v67PELhFv3rsXLzladYWPPkIunln+HsmJqZWNPiKGrf7h0yMvcR/4I2ORSnRtsBcHQbGKCzs7N1qOeh//FFlqhM/9PpV1G0xc9lLvkCHRkPzjl8Dfy69gHSWkPlOir7ZeId3X6Gel6/5B1nOwmLtemR82DEkSXOxHsZ7SLbM4cicQo4CaRAKR1kCKKiGW7T4IYgHs33mFSnfN96rBoNf/DburR94jYwDZ3/FcjeuDBi+XXdc8b3RcmfbGARY0du302J7qMHzmduEfsa9kpDU4C1Dp8hOB12GsV3JXKuK7KfLyNB4G7/x895kc7cGmx+1BNeymzz7+1nHSVJwCckcHHlenRdSukqHB+dT+radDzO7mwWuFS5L5bsu6uA5fXMbdNgeC5AVxKDwxxbd5Bg==,iv:Y8N4VY7VJP4yWdaJ5/Yink8ED9IB8GNd5KoSRfd1cJ0=,tag:k1eKbllFRmePOzqheTfsQw==,type:str]
+        config.yaml: ENC[AES256_GCM,data:8IO7BpJ6YuOR9Laf1PGc4laIuIDt3cn6gx5+BqnDb1pgrcc3xcrsMjIHLaDaUaFmGIJVoOq5Pd2LMnbXc4IgQDVLr7zKBhynJG8QV/NTx2nTjq3ZX4N/T8TkPBYYwZkUOcoFQztxHD7e8qKXnTzDtbGGlg8FkguQYggF4XDq11x9oemAnj+qLoV/1s+bUKBlhBf4zfhHXTcSkmTpzOIdye3WSP9rN/CTJhEQyEBv+ymAisS8pTDEQtYinhWBhSqXdv4W/qOeCZRTAyky7+jZlqdnlGU5wEcEVYfVc/Md8H6lnBQAgoSEipBbflXRSt3FzGMyv6X5DYuocJKm8bdRXvHhQJwZzsdIp/YJ58xTfwXIgbmfEMv30AyVpvWjQ7rO66UF0A4uWTD583wLQvwxV9meFewB/1S2jYgDiONZDnHZ7vWxh91gEGvrkwyuUq473rJtuPXKBpdikXCo4WNxaDb+lR7SQl9QDax/9Q02Tn9t1yvH/yrPhUyKq5tt/eQa8d3NvoxQbe/2k0M47GJEyYzgPuYXdpR2siRlY8rI+pAMb2cE5Rk2SMxgmrgpEvdA8E+9o2HgnFy40kk1Ik1sDCIArJU4ijGDSvOxm7yzBA70t6yXFq08rgfGJDeUn7JNaaV0h6+LdBPlu8zX0VDLJbZrdhn5iId2JckhmroSR7DTbdxNY81TVn9aZuDI/j5sTMRkz7FbsDCts+sR1/R3hh+QRz5F+aZbTd84yFf1A+WTHQL3qYO76b+6fxJc9vtI4YIyFYHF/Z4Ld08h2T2uImzpJ23ZFFVWLFMIrx9uVxwLC0CUfiOC+M108YPTlqi0INbH3g4hoKS3jBAVyjJdW+ghGCnkhLTpL3Z9lkPBtscMNht9ejZrIbYHQLkhkcx9mzvM+bK7E6pAmQAam9VJSS/q/FvrAhPLHMN9fWtH4I40+ng/fJr8ug8EJK4cmNpAIYBnPiSjItWD05DUiuzmEBl6WsRNzZ2RVfjXivTYubnj9vEcFqJtiqYGOFVZvVt8uWIXMkVl/UAqhohmwBkQrY2U2S37vUkAQJ11Sve2a5EaNJFbM+5e8v0Wl3/YYVwslgA7l/gqEeCfuufzxEZTonM6KCFYmD0iDb6ZErqKZ/mH5BXBxFtCpErVfjy0YfvBSFPxp68zXcM/gaD4wuwgRCefX/XRnD/tuhvX7RNWxBbNCA==,iv:6L2HbPbJAu+NhX/9/4iAxTgm6moYOYuSO1yh190Uw5Y=,tag:BlLix+3EYbdLhdS/Axs2rQ==,type:str]
 volumeMounts:
     - name: config
       mountPath: /etc/agentgateway
@@ -58,7 +58,7 @@ ingress:
     tls:
         - secretName: local-wildcard-cert
     hosts:
-        - host: agentgateway.local.{{ .Values.domain }}
+        - host: mcp.local.{{ .Values.domain }}
           paths:
             - path: /
               pathType: Prefix
@@ -88,8 +88,8 @@ resources:
         memory: 128Mi
 sops:
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-10T23:11:51Z"
-    mac: ENC[AES256_GCM,data:j1uXZNm3LVRVw4xWjg4F/p/HwydthEXtARLx0YonDvlBYRN5kPjF1j8YYZMBfGs1PWXBnkKlh7z7eSixzSH7xsNu0qSwFklbHdfq5KnPJxEIMTsDbTb7E8WlpkE9xoySil/8Sk3ynBV9ADeA5BC/CXBYhLNqw7zNhAZaTP4aJuY=,iv:6zMKCMx/wKCRo57iwrd5q3VcOKYzSB/IPT2NCaCkbq0=,tag:Zuv/u9PBXWa0DhKkX3ObIg==,type:str]
+    lastmodified: "2026-12-10T23:33:53Z"
+    mac: ENC[AES256_GCM,data:uGzQFGPSGb0Jadzgucvwe+ebmC8fZf+j6KfFI6uybgz/qA9yi0D7A1H96NtURnfvW/3ayWqpeOaw3fYKynhLNa6kb+3TTMNNDk1HT75tqbkeqCcZzbWkHQbllvtV4DjFTjwsOgraxWT6QJxWL96G6WqKAhXQEB68Zftoht13GK0=,iv:y4UuLWAIsI6jHzGdiqV1l4TMuCJBvwwcCbXSEwV7+CY=,tag:NNRttC/FBHWQDj+IgWwaOw==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-12-05T14:41:34Z"
