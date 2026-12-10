@@ -573,6 +573,8 @@ prometheus:
                 - action: replace
                   sourceLabels:
                     - __meta_kubernetes_pod_node_name
+                  # without this, targets with no pod lose a hostname set in staticConfigs
+                  regex: (.+)
                   targetLabel: hostname
                 - action: replace
                   sourceLabels:
