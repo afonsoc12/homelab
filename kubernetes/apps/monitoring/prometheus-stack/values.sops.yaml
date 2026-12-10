@@ -20,8 +20,13 @@ additionalPrometheusRulesMap:
                     summary: Prometheus job is missing
                     description: A Prometheus job on endpoint {{ $labels.endpoint }} has disappeared
                 - alert: PrometheusTargetMissing
-                  expr: up == 0
-                  for: 0m
+                  # on_demand hosts are often powered off: only alert while the probe says they are up
+                  expr: |
+                    up{on_demand!="true"} == 0
+                    or up{job="blackbox-tcp"} == 0
+                    or (up{job="node-exporter", on_demand="true"} == 0
+                        and on (hostname) probe_success{job="blackbox-tcp"} == 1)
+                  for: 10m
                   labels:
                     severity: critical
                   annotations:
@@ -45,7 +50,7 @@ additionalPrometheusRulesMap:
                     description: Prometheus has restarted {{ $value }} times (>2) in the last 10 minutes. It might be crashlooping.
                 - alert: PrometheusAlertmanagerJobMissing
                   expr: absent(up{job="promstack-alertmanager"})
-                  for: 0m
+                  for: 10m
                   labels:
                     severity: warning
                   annotations:
@@ -72,7 +77,7 @@ additionalPrometheusRulesMap:
                           LABELS = {{ $labels }}
                 - alert: PrometheusNotConnectedToAlertmanager
                   expr: prometheus_notifications_alertmanagers_discovered < 1
-                  for: 0m
+                  for: 10m
                   labels:
                     severity: critical
                   annotations:
@@ -212,7 +217,7 @@ additionalPrometheusRulesMap:
                     dashboard: ENC[AES256_GCM,data:1jFFZycS9Yp7yaWA+VC8I74d788PuK7/6JIMWLPTgDeAMx4fm9xLel4jJVDRF+zjs0rThLBi+hC4bWcQ+OvR2Il0PL7GyrouPqf8eCB5A97Cy5XlEAA63QJ9mGvGE0w18A==,iv:VUhKTfNbQOkfJyYZemDtqFvokLfY6ROFz2WmJ6yCY28=,tag:xQ3XfMiTK+2Zvb65wYoeig==,type:str]
                 - alert: HostUnusualDiskReadRate
                   expr: sum by (hostname, device) (rate(node_disk_io_time_seconds_total[5m])) > .80
-                  for: 0m
+                  for: 15m
                   labels:
                     severity: warning
                   annotations:
@@ -257,7 +262,7 @@ additionalPrometheusRulesMap:
                     dashboard: ENC[AES256_GCM,data:QHyRsIHZSJH6JU2a13dn9HMSM5//YVF5SNsCPKbNxh7qz8XRkxCRubL1Bsbe7h8BhGKLCCNPUodf3fqmOgIy2W9WETawzeIIXbXm1kVS6IT5Rt/SE4/w25qRrLOwsCOhqQ==,iv:TPsW+xZ0s6kFT4J6dqX/5ps70NC9N4w58jC0L1Yy9hc=,tag:bFwI9w1HU6ptEhW8JLsynA==,type:str]
                 - alert: HostCpuHighIowait
                   expr: avg by (hostname) (rate(node_cpu_seconds_total{mode="iowait"}[5m])) > .10
-                  for: 0m
+                  for: 15m
                   labels:
                     severity: warning
                   annotations:
@@ -373,9 +378,8 @@ alertmanager:
                   group_wait: 0s
                   repeat_interval: 24h
                 - matchers:
-                    - alertname = "PrometheusTargetMissing"
-                    - hostname = "hoarder"
-                  repeat_interval: 48h
+                    - alertname = "HostOutOfDiskSpace"
+                  repeat_interval: 24h
         inhibit_rules:
             - source_matchers:
                 - severity = critical
@@ -443,9 +447,22 @@ kubeApiServer:
             - action: drop
               sourceLabels:
                 - __name__
-              regex: (apiserver_request_body_size_bytes_bucket|apiserver_request_duration_seconds_bucket|apiserver_request_sli_duration_seconds_bucket|apiserver_response_sizes_bucket|etcd_request_duration_seconds_bucket)
+              regex: (apiserver_request_body_size_bytes_bucket|apiserver_request_duration_seconds_bucket|apiserver_request_sli_duration_seconds_bucket|apiserver_response_sizes_bucket|etcd_request_duration_seconds_bucket|apiserver_watch_events_dispatch_duration_seconds_bucket|apiserver_watch_events_sizes_bucket|apiserver_watch_list_duration_seconds_bucket|apiserver_storage_list_duration_seconds_bucket|apiserver_watch_cache_read_wait_seconds_bucket|apiserver_watch_cache_initialization_duration_seconds_bucket)
 kubelet:
     enabled: true
+    serviceMonitor:
+        # Lists replace the chart defaults, so the first rule repeats the upstream one
+        metricRelabelings:
+            - action: drop
+              sourceLabels:
+                - __name__
+                - le
+              regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
+            # k3s runs one process, so the kubelet endpoint repeats the apiserver metrics
+            - action: drop
+              sourceLabels:
+                - __name__
+              regex: (apiserver_request_body_size_bytes_bucket|apiserver_request_duration_seconds_bucket|apiserver_request_sli_duration_seconds_bucket|apiserver_response_sizes_bucket|etcd_request_duration_seconds_bucket|apiserver_watch_events_dispatch_duration_seconds_bucket|apiserver_watch_events_sizes_bucket|apiserver_watch_list_duration_seconds_bucket|apiserver_storage_list_duration_seconds_bucket|apiserver_watch_cache_read_wait_seconds_bucket|apiserver_watch_cache_initialization_duration_seconds_bucket)
 kubeControllerManager:
     enabled: false
 coreDns:
@@ -533,6 +550,12 @@ prometheus:
                 memory: 2560Mi
         storageSpec:
             volumeClaimTemplate:
+                metadata:
+                    # The PVC labels override the StorageClass recurring jobs. No job
+                    # belongs to the no-snapshot group, so this volume gets none.
+                    labels:
+                        recurring-job.longhorn.io/source: enabled
+                        recurring-job-group.longhorn.io/no-snapshot: enabled
                 spec:
                     storageClassName: longhorn-persistent
                     accessModes:
@@ -550,6 +573,8 @@ prometheus:
                 - action: replace
                   sourceLabels:
                     - __meta_kubernetes_pod_node_name
+                  # without this, targets with no pod lose a hostname set in staticConfigs
+                  regex: (.+)
                   targetLabel: hostname
                 - action: replace
                   sourceLabels:
