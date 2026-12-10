@@ -120,7 +120,7 @@ Vehicle tracking and maintenance management. Tracks fuel-ups, service history, a
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
 
-Single endpoint that gives AI assistants access to Home Assistant and Grafana through the [Model Context Protocol](https://modelcontextprotocol.io/). Admins only. Sign-in uses Authentik. Reachable on the LAN only. Grafana access is read-only.
+Single endpoint that gives AI assistants access to Home Assistant and Grafana through the [Model Context Protocol](https://modelcontextprotocol.io/). Admins only. Sign-in uses Authentik. Reachable on the LAN only. `/mcp` is the MCP endpoint; the rest of the host is the agentgateway portal, behind its own admin-only Authentik login. Grafana access is read-only.
 
 [:octicons-book-16: Documentation](https://agentgateway.dev/docs/standalone/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/agentgateway/values.sops.yaml)
 
