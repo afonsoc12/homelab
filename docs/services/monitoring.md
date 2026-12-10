@@ -66,6 +66,30 @@ Self-hosted push notification server. Receives alerts from Prometheus Alertmanag
 
 ---
 
+## Blackbox Exporter
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
+
+Probes hosts over TCP. Scrape targets labelled `on_demand: "true"` are often powered off, so `PrometheusTargetMissing` only fires for them while the probe succeeds.
+
+[:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/blackbox-exporter/values.yaml)
+
+---
+
+## Prometheus storage
+
+Prometheus data churns constantly, so recurring snapshots grow far beyond the volume size. Its PVC is labelled as the Longhorn recurring job source with a group that no job belongs to, which overrides the jobs set by the `longhorn-persistent` StorageClass.
+
+The operator does not relabel a PVC that already exists. Label it once by hand:
+
+```bash
+kubectl -n monitoring label pvc <prometheus-pvc> \
+  recurring-job.longhorn.io/source=enabled \
+  recurring-job-group.longhorn.io/no-snapshot=enabled
+```
+
+---
+
 ## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/telegraf.png" class="svc-icon"> Speedtest Exporter
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>

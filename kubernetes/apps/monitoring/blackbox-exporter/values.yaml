@@ -1,0 +1,22 @@
+# --------------------
+# Blackbox Exporter
+#   - Repo:           https://github.com/prometheus/blackbox_exporter
+#   - Chart Defaults: https://github.com/prometheus-community/helm-charts/blob/main/charts/prometheus-blackbox-exporter/values.yaml
+# --------------------
+fullnameOverride: blackbox-exporter
+
+config:
+  modules:
+    tcp_connect:
+      prober: tcp
+      timeout: 5s
+      tcp:
+        preferred_ip_protocol: ip4
+
+resources:
+  requests:
+    cpu: 5m
+    memory: 24Mi
+  limits:
+    cpu: 50m
+    memory: 64Mi
