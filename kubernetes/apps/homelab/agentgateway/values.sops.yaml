@@ -1,0 +1,115 @@
+# --------------------
+# Agentgateway
+#   - Repo:           https://github.com/agentgateway/agentgateway
+#   - Docs:           https://agentgateway.dev/docs/standalone/latest/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# Authenticates MCP clients with Authentik OAuth. Reachable on the LAN only.
+# --------------------
+nameOverride: ""
+fullnameOverride: ""
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+    type: Recreate
+image:
+    repository: cr.agentgateway.dev/agentgateway
+    tag: v1.8.1
+    pullPolicy: IfNotPresent
+args:
+    - -f
+    - /etc/agentgateway/config.yaml
+ports:
+    - containerPort: 3000
+      name: http
+      protocol: TCP
+      service: true
+service:
+    enabled: true
+extraSecrets:
+    - name: agentgateway-config
+      stringData:
+        config.yaml: ENC[AES256_GCM,data:8IO7BpJ6YuOR9Laf1PGc4laIuIDt3cn6gx5+BqnDb1pgrcc3xcrsMjIHLaDaUaFmGIJVoOq5Pd2LMnbXc4IgQDVLr7zKBhynJG8QV/NTx2nTjq3ZX4N/T8TkPBYYwZkUOcoFQztxHD7e8qKXnTzDtbGGlg8FkguQYggF4XDq11x9oemAnj+qLoV/1s+bUKBlhBf4zfhHXTcSkmTpzOIdye3WSP9rN/CTJhEQyEBv+ymAisS8pTDEQtYinhWBhSqXdv4W/qOeCZRTAyky7+jZlqdnlGU5wEcEVYfVc/Md8H6lnBQAgoSEipBbflXRSt3FzGMyv6X5DYuocJKm8bdRXvHhQJwZzsdIp/YJ58xTfwXIgbmfEMv30AyVpvWjQ7rO66UF0A4uWTD583wLQvwxV9meFewB/1S2jYgDiONZDnHZ7vWxh91gEGvrkwyuUq473rJtuPXKBpdikXCo4WNxaDb+lR7SQl9QDax/9Q02Tn9t1yvH/yrPhUyKq5tt/eQa8d3NvoxQbe/2k0M47GJEyYzgPuYXdpR2siRlY8rI+pAMb2cE5Rk2SMxgmrgpEvdA8E+9o2HgnFy40kk1Ik1sDCIArJU4ijGDSvOxm7yzBA70t6yXFq08rgfGJDeUn7JNaaV0h6+LdBPlu8zX0VDLJbZrdhn5iId2JckhmroSR7DTbdxNY81TVn9aZuDI/j5sTMRkz7FbsDCts+sR1/R3hh+QRz5F+aZbTd84yFf1A+WTHQL3qYO76b+6fxJc9vtI4YIyFYHF/Z4Ld08h2T2uImzpJ23ZFFVWLFMIrx9uVxwLC0CUfiOC+M108YPTlqi0INbH3g4hoKS3jBAVyjJdW+ghGCnkhLTpL3Z9lkPBtscMNht9ejZrIbYHQLkhkcx9mzvM+bK7E6pAmQAam9VJSS/q/FvrAhPLHMN9fWtH4I40+ng/fJr8ug8EJK4cmNpAIYBnPiSjItWD05DUiuzmEBl6WsRNzZ2RVfjXivTYubnj9vEcFqJtiqYGOFVZvVt8uWIXMkVl/UAqhohmwBkQrY2U2S37vUkAQJ11Sve2a5EaNJFbM+5e8v0Wl3/YYVwslgA7l/gqEeCfuufzxEZTonM6KCFYmD0iDb6ZErqKZ/mH5BXBxFtCpErVfjy0YfvBSFPxp68zXcM/gaD4wuwgRCefX/XRnD/tuhvX7RNWxBbNCA==,iv:6L2HbPbJAu+NhX/9/4iAxTgm6moYOYuSO1yh190Uw5Y=,tag:BlLix+3EYbdLhdS/Axs2rQ==,type:str]
+volumeMounts:
+    - name: config
+      mountPath: /etc/agentgateway
+      readOnly: true
+volumes:
+    - name: config
+      secret:
+        secretName: agentgateway-config
+podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    seccompProfile:
+        type: RuntimeDefault
+securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+        drop:
+            - ALL
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        # MCP uses long-lived streamable HTTP responses.
+        projectcontour.io/response-timeout: 300s
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: mcp.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+livenessProbe:
+    tcpSocket:
+        port: 3000
+    periodSeconds: 20
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    tcpSocket:
+        port: 3000
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+startupProbe:
+    tcpSocket:
+        port: 3000
+    periodSeconds: 5
+    failureThreshold: 30
+resources:
+    requests:
+        cpu: 25m
+        memory: 32Mi
+    limits:
+        cpu: 500m
+        memory: 128Mi
+sops:
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-10T23:33:53Z"
+    mac: ENC[AES256_GCM,data:uGzQFGPSGb0Jadzgucvwe+ebmC8fZf+j6KfFI6uybgz/qA9yi0D7A1H96NtURnfvW/3ayWqpeOaw3fYKynhLNa6kb+3TTMNNDk1HT75tqbkeqCcZzbWkHQbllvtV4DjFTjwsOgraxWT6QJxWL96G6WqKAhXQEB68Zftoht13GK0=,iv:y4UuLWAIsI6jHzGdiqV1l4TMuCJBvwwcCbXSEwV7+CY=,tag:NNRttC/FBHWQDj+IgWwaOw==,type:str]
+    mac_only_encrypted: true
+    pgp:
+        - created_at: "2026-12-05T14:41:34Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hQIMA5NT/LvuRqeGAQ//UQ+vl4RzyFbaWqD9p/0zCKIV0qcj8tIDBSVXQJmSV4Kp
+            Q5nrs98W6625n6P2MkDZqJZAnp3sZywBHXG+6z4YHPpZbIuZLq3wxbEmzcwmvCrD
+            Pne42mtwOf/97tcdAc8L/SXN3U7hkyphwoDPtKGVPpOW8JFRjokmEiBYVTNbIYoe
+            xv2rkIGogR+8HyDN6Ao5pE9v7BunuLcd+/ngVJRUgUc4czK45LWYqC3Kugm8tZ/J
+            HxZ0+rUw775XYSQasC9DP8ovov1z1YPghNF5vIvIi9WXP4sMh16WylvW/9Fy/5vo
+            5znAi83U8kgQS3uKWudZ+6REtAjYv5LBxF1qms8GPTg++njUSbWEcAjd4YUlP+dM
+            pEuYCbeWLNqtu6CZYvREKE2uIsDB5vXGTohdDto/+GKr839B6WK/LhsrGZi5T3Hm
+            dcLGmUjw76WremGI4dbAi+GfoZ31naqglDzbpoHOUltHl+FJU9XZMwf1D7vxcgTE
+            wgVeMYYP8R4bhV5cNBZRUv8hwtEwuFXnHQTeW0qWgYpkoEKho3RXGNlM8Bs4U0ZD
+            6C6SBHsUHxvDcoigv52qZt2kSX5SeU2KiYgJqnbOyynsJSZlR6IgDdtA2jeHJToj
+            7feByGYwceVaIqG4Wwdqk5VJNRionxOt2u+fQgF5E4Z6Ajnar0dhJe72KroKkMzU
+            WwEJAhBj6RkrcdnppdBxPHmf/h4UWO6lV/AVNMDzVc1fCugjOrcIHNZWGfgppT0z
+            mGxKYysh49TmlqN3IKpZZklzL6zCo8JneOT/y1AQ0Nk6y5rmH/bFTr0NkFk=
+            =FJkW
+            -----END PGP MESSAGE-----
+          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
+    version: 3.13.3
