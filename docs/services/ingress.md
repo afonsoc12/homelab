@@ -10,11 +10,13 @@ Traffic routing, VPN, DNS filtering, identity, and authentication.
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>ingress</code></em>
 
-Identity provider for single sign-on and multi-factor authentication, with [Plex social login](https://docs.goauthentik.io/users-sources/sources/social-logins/plex/) and administrator-issued [invitations](https://docs.goauthentik.io/users-sources/user/invitations/). Supports native application integrations and [proxy protection](https://docs.goauthentik.io/add-secure-apps/providers/proxy/) for applications without built-in login. Supports [machine-to-machine authentication](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/machine_to_machine/) for automation. Provides an [application dashboard](https://docs.goauthentik.io/add-secure-apps/applications/manage_apps/) with visual categories and separate user/group access bindings.
+Identity provider for single sign-on and multi-factor authentication, with administrator-issued [invitations](https://docs.goauthentik.io/users-sources/user/invitations/). Supports native application integrations and [proxy protection](https://docs.goauthentik.io/add-secure-apps/providers/proxy/) for applications without built-in login. Supports [machine-to-machine authentication](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/machine_to_machine/) for automation. Provides an [application dashboard](https://docs.goauthentik.io/add-secure-apps/applications/manage_apps/) with visual categories and separate user/group access bindings.
 
 Security reference: [Authentik hardening](https://docs.goauthentik.io/security/security-hardening/) and [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html).
 
-Invitation enrollment asks invitees to enter their own full name during sign-up. Sign-in screens provide accessible dark styling and guidance for email confirmation and authenticator setup.
+Invitation enrollment asks invitees to enter their own full name during sign-up.
+
+Sign-in follows a defence-in-depth approach: multi-factor authentication is required, privileged accounts use phishing-resistant credentials, access is granted through group membership rather than to individual users, and sessions are short-lived and re-verified regularly. Authentik sits in front of web services wherever practical; the few services that cannot are protected by their own authentication and network restrictions. Perimeter controls at the edge add further layers. Specific settings live in the Terraform code and are intentionally not described here.
 
 [:octicons-book-16: Documentation](https://docs.goauthentik.io/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/authentik/values.sops.yaml)
 

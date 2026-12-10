@@ -6,7 +6,7 @@
 # --------------------
 secret:
     stringData:
-        CF_APITOKEN: ENC[AES256_GCM,data:oVj0guGHaXTgfa14EUE0+lAHfZ39hzjRNn/bF7uPgzUsZUCkm6JTnw==,iv:bQ40SaW01aaHBOH1DUcLBhWHOdOIq6a4J1fEQgCspqw=,tag:POirW9wKpfpc68rBk4/Nhg==,type:str]
+        CF_APITOKEN: ENC[AES256_GCM,data:yRn+J5vj58jkJ4HlX2R7YzIHwZI69m/8Q0hxNP7TF1xHGkQoJSws1uaXF0j+Rf89SDLmqNQ=,iv:g7JgGPjK+HL9GsMpXTu+XU5lpjdprL9j2Ay/t+RWaSA=,tag:n/3rL6VbF7HYAyARkWU4uQ==,type:str]
         CF_ZONES: ENC[AES256_GCM,data:fYb03hAozfbnzIMU9MLGZEXfOYjVwjIm7Z9Wmgd4b54=,iv:UaZJ0lEXaaDhm4AHrEVVJ4/zb2MLXiXJyVNl1HvqpgE=,tag:n6n49n0ZyCRJ0Pd/97E5CQ==,type:str]
 configmap:
     data:
@@ -26,7 +26,7 @@ cronjobs:
       restartPolicy: Never
       image:
         repository: ghcr.io/hotio/cloudflareddns
-        digest: sha256:8bf340d011197346897caee95152ee649686f9abbf95c5c0b0f6873b8819c8ba
+        digest: sha256:9bd3e3a995f71cc59fe509f88478f731858b77445da1d1a2f2f98c3b3eb50d7f
       nodeSelector:
         kubernetes.io/hostname: k3s-m1
       resources:
@@ -38,8 +38,8 @@ cronjobs:
             memory: 64Mi
 sops:
     encrypted_regex: ^(data|stringData|secret|loadBalancerIP)$
-    lastmodified: "2026-08-17T23:00:03Z"
-    mac: ENC[AES256_GCM,data:+JfsOLUpEM+xTWZTHez1y22sZs7kVfVBLYAUCnpIjFr4icEDVacrUAd4/a5W2pmWjtsawEdhBmUY8pycFxCb7IkLC4pMvwYajVRCj8NOnmEk79Pj7XRws0K8rUX4Xmd26Hx/CpGJSLPXFc+Gbo5R/NuNaBLh/2Vhr4HcIJrFTU0=,iv:uEhbegyjf8vVZ9exH9bkw0OQmcNhguIJPwzhpmjyrWk=,tag:0f/XIn01r7MQJ1Krq9myEw==,type:str]
+    lastmodified: "2026-12-07T15:46:36Z"
+    mac: ENC[AES256_GCM,data:I5QPKA6yLSXsJSbm1bH9bsBoaB8YYDgUyAQrGGH7mru/0FaCN8juanRrcyyRQaG+HCKOgjdWY81+4WcpERrYh/te0FAKKwdfcM1sjOTYqIEJLJOMnGY2IU4IYeDZrvaHsmBgxKXsiD2Z1XZSx4CA0My0qjs3AAm7uo9d16eKyCc=,iv:5tTmnTJoxmvX6hKw5pYGSoBFWd8SmbSDLvBUXoSL7g4=,tag:yF6VtUoRRzb5DxZUrpvtsA==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-05-09T18:49:37Z"
@@ -63,4 +63,4 @@ sops:
             =jPxv
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.12.2
+    version: 3.13.3

@@ -14,7 +14,7 @@ resource "authentik_group" "access" {
 
 # Preserve the existing Mealie audience while closing unrestricted SSO access.
 resource "authentik_policy_binding" "access_mealie" {
-  for_each = toset(["g1", "g2"])
+  for_each = toset(["g1"])
   target   = authentik_application.mealie.uuid
   group = {
     g1 = authentik_group.access["g1"].id
@@ -33,15 +33,7 @@ resource "authentik_policy_binding" "access_grafana" {
   failure_result = false
 }
 
-# New household access is a Viewer role in Grafana, separate from the admin group.
-resource "authentik_policy_binding" "access_grafana_household" {
-  target         = authentik_application.grafana.uuid
-  group          = authentik_group.access["g2"].id
-  order          = 1
-  enabled        = true
-  failure_result = false
-}
-
+# New house access is a Viewer role in Grafana, separate from the admin group.
 # One membership check allows either cohort alongside mandatory app policies.
 resource "authentik_policy_expression" "group_access" {
   name       = data.sops_file.secrets.data["group_policy_name"]

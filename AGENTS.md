@@ -11,6 +11,7 @@ Read the following additional rules when working on matching paths:
 |-------|-------|
 | `ansible/**` | `.agents/rules/ansible.md` |
 | `kubernetes/**` | `.agents/rules/argocd-apps.md` |
+| `terraform/authentik/**`, `terraform/cloudflare/**` | `.agents/rules/authentik-access.md` |
 | `docs/**` | `.agents/rules/docs.md` |
 | `**/*.yaml`, `**/*.yml` | `.agents/rules/yaml-extension.md` |
 

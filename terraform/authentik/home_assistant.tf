@@ -1,6 +1,7 @@
 resource "authentik_provider_oauth2" "home_assistant" {
   name                       = "Home Assistant OIDC"
-  authentication_flow        = authentik_flow.login.uuid
+  authentication_flow        = authentik_flow.login_choice.uuid
+  depends_on                 = [authentik_flow_stage_binding.login_choice]
   authorization_flow         = authentik_flow.provider_authorization.uuid
   invalidation_flow          = authentik_flow.provider_logout.uuid
   client_id                  = "home-assistant"
@@ -33,13 +34,4 @@ resource "authentik_application" "home_assistant" {
   policy_engine_mode = "any"
 }
 
-# These are the existing Authentik accounts matched to the two remotely enabled
-# Home Assistant users. New users require a separate access grant.
-resource "authentik_policy_binding" "home_assistant" {
-  for_each       = toset(["owner", "household"])
-  target         = authentik_application.home_assistant.uuid
-  user           = tonumber(data.sops_file.secrets.data["home_assistant.oidc_${each.key}_user_id"])
-  order          = index(["owner", "household"], each.key)
-  enabled        = true
-  failure_result = false
-}
+# Home Assistant access follows the home group, managed in the Authentik UI.

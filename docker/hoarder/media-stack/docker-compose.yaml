@@ -102,7 +102,7 @@ services:
         condition: service_healthy
 
   prowlarr:
-    image: ghcr.io/linuxserver/prowlarr:3.0.2
+    image: ghcr.io/linuxserver/prowlarr:3.1.0
     container_name: prowlarr
     restart: unless-stopped
     network_mode: "service:privoxyvpn"
@@ -119,7 +119,7 @@ services:
       - "/mnt/user/appdata/prowlarr:/config"
 
   qbittorrent:
-    image: ghcr.io/linuxserver/qbittorrent:5.3.0
+    image: ghcr.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent
     restart: unless-stopped
     network_mode: "service:privoxyvpn"
@@ -200,7 +200,7 @@ services:
       - "/mnt/user/appdata/seerr:/app/config"
 
   plex:
-    image: ghcr.io/linuxserver/plex:1.43.5@sha256:9a1325bf0b34a50993a04be0bdcc7fab841d2a78161bd11b4db4ff8478a7ac2a
+    image: ghcr.io/linuxserver/plex:1.43.6@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
     container_name: plex
     restart: unless-stopped
     network_mode: host
@@ -271,7 +271,7 @@ services:
       - "/mnt/user/appdata/kometa:/config"
 
   tautulli:
-    image: ghcr.io/linuxserver/tautulli:2.19.1
+    image: ghcr.io/linuxserver/tautulli:2.19.2
     container_name: tautulli
     restart: unless-stopped
     ports:
@@ -285,7 +285,7 @@ services:
       - "/mnt/user/appdata/tautulli:/config"
 
   tdarr:
-    image: ghcr.io/haveagitgat/tdarr:3.08.00
+    image: ghcr.io/haveagitgat/tdarr:3.11.00
     container_name: tdarr
     restart: unless-stopped
     ports:

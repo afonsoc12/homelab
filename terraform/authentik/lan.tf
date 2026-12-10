@@ -349,14 +349,15 @@ resource "authentik_provider_proxy" "lan" {
 }
 
 resource "authentik_application" "lan" {
-  for_each           = local.lan_proxy_apps
-  name               = each.value.name
-  meta_icon          = try(each.value.icon, null)
-  meta_hide          = contains(local.dashboard_native_apps, each.key) || contains(["music-assistant-alexa-skill", "music-assistant-stream"], each.key)
-  slug               = "${each.key}-lan"
-  group              = each.value.namespace
-  protocol_provider  = authentik_provider_proxy.lan[each.key].id
-  policy_engine_mode = "all"
+  for_each          = local.lan_proxy_apps
+  name              = each.value.name
+  meta_icon         = try(each.value.icon, null)
+  meta_hide         = contains(local.dashboard_native_apps, each.key) || contains(["music-assistant-alexa-skill", "music-assistant-stream"], each.key)
+  slug              = "${each.key}-lan"
+  group             = each.value.namespace
+  protocol_provider = authentik_provider_proxy.lan[each.key].id
+  # Apps that are also public hostnames admit administrators OR their app group.
+  policy_engine_mode = "any"
 }
 
 resource "authentik_policy_binding" "lan_admins" {

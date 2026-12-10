@@ -1,5 +1,4 @@
-# An optional, discoverable passkey path. The existing password and Plex
-# choices stay available while users enroll and test independent credentials.
+# A discoverable passkey path. The password choice stays available while users enroll and test independent credentials.
 resource "authentik_flow" "passkey_login" {
   name               = "Homelab - Passkey Sign In"
   slug               = "homelab-passkey-sign-in"
@@ -256,65 +255,6 @@ resource "authentik_flow_stage_binding" "local_password_proof_incomplete" {
 resource "authentik_policy_binding" "local_password_proof_incomplete" {
   for_each       = authentik_flow_stage_binding.local_password_proof_incomplete
   target         = each.value.id
-  policy         = authentik_policy_expression.local_password_proof_due.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
-# The existing Plex path receives the same monthly check in a later rollout
-# stage, after the optional passkey path has been exercised.
-resource "authentik_flow_stage_binding" "plex_local_password_proof" {
-  target                  = authentik_flow.plex_auth.uuid
-  stage                   = authentik_stage_password.login_password.id
-  order                   = 60
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "plex_local_password_proof_due" {
-  target         = authentik_flow_stage_binding.plex_local_password_proof.id
-  policy         = authentik_policy_expression.local_password_proof_due.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
-resource "authentik_flow_stage_binding" "plex_record_local_password_proof" {
-  target                  = authentik_flow.plex_auth.uuid
-  stage                   = authentik_stage_deny.local_password_proof_incomplete.id
-  order                   = 70
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "plex_record_local_password_proof" {
-  target         = authentik_flow_stage_binding.plex_record_local_password_proof.id
-  policy         = authentik_policy_expression.record_local_password_proof.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
-resource "authentik_flow_stage_binding" "plex_local_password_proof_incomplete" {
-  target                  = authentik_flow.plex_auth.uuid
-  stage                   = authentik_stage_deny.local_password_proof_incomplete.id
-  order                   = 97
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "plex_local_password_proof_incomplete" {
-  target         = authentik_flow_stage_binding.plex_local_password_proof_incomplete.id
   policy         = authentik_policy_expression.local_password_proof_due.id
   order          = 0
   enabled        = true

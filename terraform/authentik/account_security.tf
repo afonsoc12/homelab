@@ -16,11 +16,9 @@ resource "authentik_stage_email" "signin_verification" {
 # password alone cannot register an authenticator before inbox control is proved.
 resource "authentik_flow_stage_binding" "signin_email" {
   for_each = {
-    login        = { flow = authentik_flow.login.uuid, order = 20 }
-    passkey      = { flow = authentik_flow.passkey_login.uuid, order = 15 }
-    invitation   = { flow = authentik_flow.invitation_enrollment.uuid, order = 32 }
-    plex_primary = { flow = authentik_flow.plex_auth.uuid, order = 15 }
-    plex_join    = { flow = authentik_flow.plex["enrollment"].uuid, order = 15 }
+    login      = { flow = authentik_flow.login.uuid, order = 20 }
+    passkey    = { flow = authentik_flow.passkey_login.uuid, order = 15 }
+    invitation = { flow = authentik_flow.invitation_enrollment.uuid, order = 32 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_email.signin_verification.id
@@ -47,15 +45,14 @@ resource "authentik_policy_expression" "signin_email_required" {
 
 resource "authentik_policy_binding" "signin_email_required" {
   for_each = {
-    login        = authentik_flow_stage_binding.signin_email["login"].id
-    passkey      = authentik_flow_stage_binding.signin_email["passkey"].id
-    plex_primary = authentik_flow_stage_binding.signin_email["plex_primary"].id
+    login   = authentik_flow_stage_binding.signin_email["login"].id
+    passkey = authentik_flow_stage_binding.signin_email["passkey"].id
   }
   target         = each.value
   policy         = authentik_policy_expression.signin_email_required.id
   order          = 0
   enabled        = true
-  timeout        = contains(["passkey", "plex_primary"], each.key) ? 0 : 30
+  timeout        = each.key == "passkey" ? 0 : 30
   failure_result = true # Evaluation errors require email verification.
 }
 
@@ -78,11 +75,9 @@ resource "authentik_policy_expression" "signin_email_destination_invalid" {
 
 resource "authentik_flow_stage_binding" "signin_email_destination" {
   for_each = {
-    login        = { flow = authentik_flow.login.uuid, order = 19 }
-    passkey      = { flow = authentik_flow.passkey_login.uuid, order = 14 }
-    invitation   = { flow = authentik_flow.invitation_enrollment.uuid, order = 31 }
-    plex_primary = { flow = authentik_flow.plex_auth.uuid, order = 14 }
-    plex_join    = { flow = authentik_flow.plex["enrollment"].uuid, order = 14 }
+    login      = { flow = authentik_flow.login.uuid, order = 19 }
+    passkey    = { flow = authentik_flow.passkey_login.uuid, order = 14 }
+    invitation = { flow = authentik_flow.invitation_enrollment.uuid, order = 31 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_deny.signin_email_incomplete.id
@@ -99,7 +94,7 @@ resource "authentik_policy_binding" "signin_email_destination" {
   policy         = authentik_policy_expression.signin_email_destination_invalid.id
   order          = 0
   enabled        = true
-  timeout        = contains(["passkey", "plex_primary"], each.key) ? 0 : 30
+  timeout        = each.key == "passkey" ? 0 : 30
   failure_result = true
 }
 
@@ -109,8 +104,8 @@ resource "authentik_stage_authenticator_validate" "existing_mfa" {
   configuration_stages         = []
   not_configured_action        = "deny"
   last_auth_threshold          = "seconds=0"
-  static_otp_throttling_factor = 1
-  totp_otp_throttling_factor   = 1
+  static_otp_throttling_factor = 0
+  totp_otp_throttling_factor   = 0
   webauthn_user_verification   = "required"
 }
 
@@ -133,14 +128,13 @@ resource "authentik_flow_stage_binding" "sensitive_action_mfa" {
   evaluate_on_plan        = false
   re_evaluate_policies    = true
   policy_engine_mode      = "all"
-  invalid_response_action = "retry"
+  invalid_response_action = "restart"
 }
 
 # Present single-use recovery codes after primary MFA enrollment, before login.
 resource "authentik_flow_stage_binding" "enrollment_recovery_codes" {
   for_each = {
     invitation = { flow = authentik_flow.invitation_enrollment.uuid, order = 38 }
-    plex       = { flow = authentik_flow.plex["enrollment"].uuid, order = 25 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_authenticator_static.mfa_static_setup.id
@@ -379,11 +373,9 @@ resource "authentik_stage_deny" "signin_email_incomplete" {
 
 resource "authentik_flow_stage_binding" "signin_email_complete" {
   for_each = {
-    login        = { flow = authentik_flow.login.uuid, order = 95 }
-    passkey      = { flow = authentik_flow.passkey_login.uuid, order = 50 }
-    invitation   = { flow = authentik_flow.invitation_enrollment.uuid, order = 39 }
-    plex_primary = { flow = authentik_flow.plex_auth.uuid, order = 95 }
-    plex_join    = { flow = authentik_flow.plex["enrollment"].uuid, order = 95 }
+    login      = { flow = authentik_flow.login.uuid, order = 95 }
+    passkey    = { flow = authentik_flow.passkey_login.uuid, order = 50 }
+    invitation = { flow = authentik_flow.invitation_enrollment.uuid, order = 39 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_deny.signin_email_incomplete.id
@@ -400,6 +392,6 @@ resource "authentik_policy_binding" "signin_email_complete" {
   policy         = authentik_policy_expression.signin_email_incomplete.id
   order          = 0
   enabled        = true
-  timeout        = contains(["passkey", "plex_primary"], each.key) ? 0 : 30
+  timeout        = each.key == "passkey" ? 0 : 30
   failure_result = true
 }

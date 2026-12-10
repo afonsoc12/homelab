@@ -43,7 +43,7 @@ resource "authentik_application" "paperless_oidc" {
   slug               = "paperless"
   group              = "homelab"
   protocol_provider  = authentik_provider_oauth2.paperless_oidc.id
-  policy_engine_mode = "all"
+  policy_engine_mode = "any"
 }
 
 resource "authentik_policy_binding" "paperless_oidc" {

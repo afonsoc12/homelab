@@ -15,7 +15,7 @@ resource "authentik_policy_binding" "access_uptime_kuma" {
   order          = 0
   target         = authentik_application.uptime_kuma.uuid
   timeout        = 30
-  user           = tonumber(data.sops_file.secrets.data["value_078"])
+  group          = authentik_group.access["g1"].id
 }
 
 resource "authentik_policy_binding" "access_node_red" {

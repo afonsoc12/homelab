@@ -5,7 +5,8 @@ resource "authentik_provider_proxy" "unifi" {
   internal_host                = "https://${data.sops_file.kubernetes.data["upstream_tls.unifi.server_name"]}"
   internal_host_ssl_validation = true
   intercept_header_auth        = false
-  authentication_flow          = authentik_flow.login.uuid
+  authentication_flow          = authentik_flow.login_choice.uuid
+  depends_on                   = [authentik_flow_stage_binding.login_choice]
   authorization_flow           = authentik_flow.provider_consent.uuid
   invalidation_flow            = authentik_flow.provider_logout.uuid
   access_token_validity        = "hours=1"

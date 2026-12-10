@@ -88,3 +88,28 @@ run "reject_missing_domain" {
   }
   expect_failures = [var.aws_callback_endpoints]
 }
+
+run "admin_paths_blocked_at_the_edge" {
+  command = plan
+
+  variables {
+    blocked_paths = {
+      sso = ["/if/admin"]
+    }
+  }
+
+  assert {
+    condition     = length(cloudflare_ruleset.waf[0].rules) == 3
+    error_message = "The blocked admin path rule should be added to the bot and country rules."
+  }
+
+  assert {
+    condition     = local.waf_rules[0].expression == "(http.host eq \"sso.example.invalid\" and (starts_with(http.request.uri.path, \"/if/admin\")))"
+    error_message = "Only the exact host and path prefix may be blocked."
+  }
+
+  assert {
+    condition     = local.waf_rules[0].action == "block"
+    error_message = "Admin paths must be blocked, never skipped."
+  }
+}

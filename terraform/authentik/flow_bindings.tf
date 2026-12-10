@@ -30,7 +30,7 @@ resource "authentik_flow_stage_binding" "login_login" {
 
 resource "authentik_flow_stage_binding" "login_mfa_validation" {
   evaluate_on_plan        = false
-  invalid_response_action = "retry"
+  invalid_response_action = "restart"
   order                   = 30
   policy_engine_mode      = "any"
   re_evaluate_policies    = true

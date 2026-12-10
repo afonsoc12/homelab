@@ -123,13 +123,3 @@ resource "authentik_outpost" "lan" {
     }
   }, each.value.config))
 }
-
-moved {
-  from = authentik_outpost.homelab
-  to   = authentik_outpost.lan["homelab"]
-}
-
-moved {
-  from = authentik_outpost.automation
-  to   = authentik_outpost.lan["automation"]
-}

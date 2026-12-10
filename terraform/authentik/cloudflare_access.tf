@@ -22,7 +22,9 @@ resource "authentik_provider_oauth2" "cloudflare_access" {
   property_mappings = [
     authentik_property_mapping_provider_scope.oidc_openid.id,
     authentik_property_mapping_provider_scope.oidc_email.id,
-    authentik_property_mapping_provider_scope.oidc_profile.id,
+    # Deliberately no profile mapping: it emits every group name, which would be
+    # merged into (and duplicate) the app-group claim and leak other group names.
+    authentik_property_mapping_provider_scope.cloudflare_groups.id,
   ]
 }
 
@@ -32,26 +34,12 @@ resource "authentik_application" "cloudflare_access" {
   name               = "Cloudflare Access"
   slug               = "cloudflare-access"
   protocol_provider  = authentik_provider_oauth2.cloudflare_access.id
-  policy_engine_mode = "any"
+  policy_engine_mode = "all"
 }
 
-resource "authentik_policy_binding" "cloudflare_access_admins" {
+resource "authentik_policy_binding" "cloudflare_access_enrolled" {
   target         = authentik_application.cloudflare_access.uuid
-  group          = authentik_group.access["g1"].id
+  policy         = authentik_policy_expression.enrolled_user.id
   order          = 0
-  failure_result = false
-}
-
-resource "authentik_policy_binding" "cloudflare_access_firefly_user" {
-  target         = authentik_application.cloudflare_access.uuid
-  user           = tonumber(data.sops_file.secrets.data["firefly.additional_user_id"])
-  order          = 1
-  failure_result = false
-}
-
-resource "authentik_policy_binding" "cloudflare_access_firefly_user_2" {
-  target         = authentik_application.cloudflare_access.uuid
-  user           = tonumber(data.sops_file.secrets.data["firefly.extra_user_id"])
-  order          = 2
   failure_result = false
 }
