@@ -20,11 +20,11 @@ additionalPrometheusRulesMap:
                     summary: Prometheus job is missing
                     description: A Prometheus job on endpoint {{ $labels.endpoint }} has disappeared
                 - alert: PrometheusTargetMissing
-                  # hoarder is powered on demand: only alert on it while the probe says it is up
+                  # on_demand hosts are often powered off: only alert while the probe says they are up
                   expr: |
-                    up{hostname!="hoarder"} == 0
+                    up{on_demand!="true"} == 0
                     or up{job="blackbox-tcp"} == 0
-                    or (up{job="node-exporter", hostname="hoarder"} == 0
+                    or (up{job="node-exporter", on_demand="true"} == 0
                         and on (hostname) probe_success{job="blackbox-tcp"} == 1)
                   for: 10m
                   labels:

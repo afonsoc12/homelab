@@ -70,7 +70,7 @@ Self-hosted push notification server. Receives alerts from Prometheus Alertmanag
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
 
-Probes hosts over TCP. `hoarder` is powered on demand, so `PrometheusTargetMissing` only fires for it while the probe succeeds.
+Probes hosts over TCP. Scrape targets labelled `on_demand: "true"` are often powered off, so `PrometheusTargetMissing` only fires for them while the probe succeeds.
 
 [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/blackbox-exporter/values.yaml)
 
