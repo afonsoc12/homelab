@@ -34,16 +34,17 @@ service:
 secret:
     mountEnv: true
     stringData:
-        APP_KEY: ENC[AES256_GCM,data:/siqaJ9AsM4I3LnhZ9YIg7C2gMFx1yA9mjrKAtbKMNA=,iv:5WxfSdiIhx+TgrB/sqvUlk9ul2UciyePMXoen9trv5E=,tag:TpYD4XTqs1OAASJl3YGiHQ==,type:str]
-        CRON_TOKEN: ENC[AES256_GCM,data:bVqSayd/RGCmQaYWytCK+SOZ4yeN74HpywjYGI1Jx5Y=,iv:FGgITEeqrAvvoUBs970adcLLFXsLhSiYSbWA1++XOxY=,tag:fTg3G7DVMnaFPjLGPG9cRA==,type:str]
-        DB_DATABASE: ENC[AES256_GCM,data:2MkPUFNtCg==,iv:Mw41/bs82Xjr+sXy2okDZv4nspbBHdTQjGjYOSklyr8=,tag:W6MLAi/LXF9RSEYCi5Oqxg==,type:str]
-        DB_USERNAME: ENC[AES256_GCM,data:cx70NobRFA==,iv:seCTdMxR2jNWq0veELieM30GJd+BbH4sIwHE39+1iIE=,tag:u3Jd7RWGHirZ2g1JGsLcpw==,type:str]
-        DB_PASSWORD: ENC[AES256_GCM,data:wBLVsXVC5Iny998/5oYJK7EEsws=,iv:uXhmrI3LO5yBnmyBJfsaWx/ASWSya/N6xmotGpKpEGQ=,tag:YshxkudJhLhAMrDlomx01A==,type:str]
-        MAIL_FROM: ENC[AES256_GCM,data:iHe0F2u5ict/3GItWIIyuCoqSewd,iv:A+kxzsgIGkTtYn5YUP8T8eYtOTtK0/e767a7OA6sgB4=,tag:DHjR20Z/DS/ml8xdLYv7Vw==,type:str]
-        MAIL_HOST: ENC[AES256_GCM,data:x9rDFLtAH12hF55/ksnodug=,iv:VyTqml9iKHrHKCaBiWX264ao7pEhe71tqa3MLw3aEhU=,tag:x/w3M0toLcm9Sh9Ok6IwWA==,type:str]
-        MAIL_PORT: ENC[AES256_GCM,data:OTT/,iv:LDqf5VJtgwRD9MX/muEyDozfCVUUcTy7W4KP++1mV/A=,tag:3lN6/ijf/fDIsJ7YQ0KGaQ==,type:str]
-        MAIL_USERNAME: ENC[AES256_GCM,data:dapXoy5mMNhqNV5RbUL9VEJWMY/DF3gTFeu7f8HdPtE=,iv:ry51ta63Fy9a1LBHY4bd36ihZP5iQdIbXVgRbomLPDE=,tag:i5sK711I+IGlEMq99jYw4Q==,type:str]
-        MAIL_PASSWORD: ENC[AES256_GCM,data:EbamEsHx+vpcmq3+KjbD9GMQUZL4yfqjIxihpp1U6B8=,iv:wnZ+zZBA5q+VYkS1lGoyCWi54sISMkfWaq2i+9ZjUpY=,tag:jQIhy9dUv0rLrQTtVBOL7Q==,type:str]
+        SITE_OWNER: ENC[AES256_GCM,data:90f9jA8Ub6Zx3T3D8dpttlJpy22c10/6EyKsxQ==,iv:x+IdwC1WIKGlSMCkx0vBvL1kfM42AhZJPBIospR6FN0=,tag:iGyXzi0iH0gotgAG/kRqoQ==,type:str]
+        APP_KEY: ENC[AES256_GCM,data:MV7abKhffmi34J9XzI4evAPlj21+2as4Zy5yyPqVaT8=,iv:Dq6kXkTLzTtuwW+wqxnb5SUbInudz5yp2hkHYr/pCSc=,tag:o/P5IN3+nN5ta6as1EOLWw==,type:str]
+        CRON_TOKEN: ENC[AES256_GCM,data:tKHPv+N99ARlvVMuGpl8K8esKoEVaYT/CteuZ7V2TU4=,iv:l+Q8F+zpFerONJbFp2NOFJs2QKW4j2cC8MpVu39PL7I=,tag:C3cSBnxpEXYv3QzltjyXrA==,type:str]
+        DB_DATABASE: ENC[AES256_GCM,data:1c20xPADXQ==,iv:t4BvswGQm+6APhv1KoimFbgKFRjeOdVIADnpOg4wkYQ=,tag:dC1gVE74fjFt1JqsMoT0og==,type:str]
+        DB_USERNAME: ENC[AES256_GCM,data:QaCu2Ojftg==,iv:/ZbbAje4pD6bIiT7bXVxhZOzzCSmdex0V8j1DEMCPaA=,tag:NTeevOnx53iXhqizwjEeAg==,type:str]
+        DB_PASSWORD: ENC[AES256_GCM,data:9CkaOcrLaKSezP9r6YjYb4rnFjk=,iv:HSqy246jukXgY53HXLoIim94SP/k2TeiTwOfFZe+byU=,tag:P+3MFPrB+pI8n9Tn3+pzzg==,type:str]
+        MAIL_FROM: ENC[AES256_GCM,data:srNK7MgfA+R2libapLDzb8pmGPyT,iv:CV1FlY4ZaXi9FeuGXUBBBT2UbzIcBO8UvDYquJ2omHY=,tag:v0kYH/og2zZR4MXoO40VEA==,type:str]
+        MAIL_HOST: ENC[AES256_GCM,data:EkQvvhoT/zs2p3g9DX0CRO8=,iv:HA6jlUhBW1vLFXRG+i/t1asoL/MsQ5zAP0qCjIa0WWk=,tag:su/T3Cs/wCf4jtGb+/6otA==,type:str]
+        MAIL_PORT: ENC[AES256_GCM,data:y9MZ,iv:WhE9ii/ixZtFpTA3+zyyRiJFGGJxgGXDyhLJfHblrT8=,tag:C3dANyjG0qDajJsvC395IQ==,type:str]
+        MAIL_USERNAME: ENC[AES256_GCM,data:VFnRfbq4lp8xWNfGw+ImKElfZkRwqfLKLS2E5IYrZbI=,iv:RsGtXKALEabWiEbEdqVBimCOrLZyoSb6jAzcS/XIa8g=,tag:tVN4HmTh8fl2tG1xmA1MeQ==,type:str]
+        MAIL_PASSWORD: ENC[AES256_GCM,data:mi/NpW6aETP41a34gnjlWdDsWZ07dgNNoseIGlJ7Lw4=,iv:xssDgpwwf5sj82pIV5rlCGlipl8tC8lhqspeNS2KPgY=,tag:NM4urfOC2vWQrmWwSNbWRA==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -193,29 +194,29 @@ startupProbe:
     timeoutSeconds: 5
 sops:
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-11T21:29:08Z"
-    mac: ENC[AES256_GCM,data:bRdDmdoQ8CKv7WyvuPB8yWUwfhCVpfD2dRF+toL/u8JYEetoOEvutYUwh0shUqoBPIh+M/xW5/oIZa0k5NtXGkpLc8nwYpdnmBfs7Lz1JOzuPl/h1hyaLkBJbtiuX3U9sMZet8yy7djRN7aeB26+I1xXKtbHMP888spedqH0c1M=,iv:JFON1mEZObKpD8upvmGL7DLIBjJITFzMHn46l8FQGnw=,tag:mTA3G93T+xK2Dt0n9YTfYw==,type:str]
+    lastmodified: "2026-12-11T22:27:00Z"
+    mac: ENC[AES256_GCM,data:0NRPdCMdV1fxKQiIAzngztGcUlcErURGCEt4OKhRigGpXqBOiLr1+88nPhdFCX19RcUU3sIGLBRHjvVUFrTFI/KsEztWU+ot1t8Oj7kwgp1lS2fIS5mBORakskaRX/Gshug29Dyzn/eEJnS8tfSFhDNp8HMchgK7+vvde+rOnX4=,iv:AVOobaD6qNT/upISb7rPkQIcEWzc71GTpJaC+9z19Ds=,tag:LosOtOFa+mYbfbJ34rOPMA==,type:str]
     mac_only_encrypted: true
     pgp:
-        - created_at: "2026-12-11T21:29:08Z"
+        - created_at: "2026-12-11T22:27:00Z"
           enc: |-
             -----BEGIN PGP MESSAGE-----
 
-            hQIMA5NT/LvuRqeGAQ//UC32aAllCcsMw8hsLLAaF7oaN+Gch9hfQaAVJaVPkHWN
-            cxGU+vDGUAV1Ypz/speP1pg0x6n2W1oxp+9HIfi8UkphIKqWrKNiiigVvupf0uYm
-            pRsrfX/SdPbINgS5I20Gnh3wR+OFXMm7FGPpuTr/7BoX2CeM7QQDo9ibMQpDKYJe
-            2gnQ4/f6eOOjfZ+aflbUAsyoAP5IfUaOnrxS3AQbOrHEGLvql5EXnZzfyeXnQ81M
-            ts5O0yPrg9ML84KkhreUp3S4tAm7SjX1MjlekDJTNgX62EDdsZqxeRnRibkIPzDJ
-            KKRO7gebNpg5iuqM6t+ZDepm/2pf+ZXm8saxV2ByzMhoUQPlUQxwWT9A4DXBmd8y
-            HcH+P+MKHaf4i5d99+btgxJzHpwie9eh/NgkqD+vvoCWPWisKNTQ2STR2HUFlztv
-            KkyyXllohU5cyY17KWkXz1atKLkE44WpMv/A/OdfPVzMvEhd44yYquWbj8nEoQDp
-            43SZ5x/8MG8TMZdVkKfnsaJDrAg7zgNsbeSh9gDZc76QYkd4IxK4mCLtvq6UgmlK
-            jbD7aIRvdzbmoMDrWqv4RQmGhyXKqmoNiTZsVfJFutQEyyW3t+IE2YcgOIQi0b3r
-            zoOO5Q6ynDqQRQ5Zr/xaYDI8I53le7m4H7LMUZi3qh9VgmjJkRD8MSgAwReRTsHU
-            aAEJAhA+5pkCOJL0TfjENg5pF0Oyt1wUECUEGju+KvZduRVUTKXiVCuDZEc7wLdc
-            1XKs5f+Kb0MI22SELqNaxJy6MptCSlKwftAXVyyKkiwUf1DbbBlHYGibXHkNjaX2
-            c5jz7DX3SAUb
-            =zmAS
+            hQIMA5NT/LvuRqeGAQ/+N/3/8U8pFsiwFBjiutFrXIZwH60x+7R/FF9l5U7CNQr3
+            I2YWtCiOUnqi0hHp+QTPTLZ1Bx9Z4r6S4m0WYg+igcYR3LnaG5H2g0Y3W8UIgg0r
+            VsISVkQdGblO7NiWJgWtAfQsM+Y88s7QgWc99XCh+t0hkNwobi5s7AOF9Suo2LzS
+            Bt6gizDqarEplT1GxgU5ZE2jpNIXcliW7Z54L9Yz4yZP9TEuIDX2fh4rNjY0fM89
+            KHOSAZW4qt8MjYyev89pyHnDz4aNVhVNIV8+Shtmb1xYTbZ6NPASlUkI/98guKSQ
+            9PGG0i0tfKc+ZlCZA3vO1Z6TGokGow6Uk8yCdnZYj4pBkAbcjmy2D62/WaUg4fGR
+            qyStEIUBKAa/4zI4YVT3vmkfXiytZ9C02a98x2QaULtaiGR/gDEaMBFXDCNEOOYG
+            pZmxfFnBgmU9d3Ve6/aGJlEy4Hg1pLl6RoFPnEDFCIQdljLlFsTC7xGBPvYlg0QK
+            QcgldhETA8ceIVYOchg4YIT08hhHhoZlR9ngCIDDtIP91adgBC66XPqUwWeuL1zx
+            pR9QY4l/dwzgPrAYRSOmQYOKOgqiqKKd1sAARkZEQ4woxhwMNLHFZCrtyuanKE2d
+            VYR9mS2LvpJN+qmX0GMInCgsDWg4TWTK2ZJcGwOGpsa+9/jSU6zmvuQjSONIIsLU
+            aAEJAhDGLhd+dDrAr9/x5KZNw794Oy1A0ibKm7DGy77P4bXXvkyaA2e8KapPmpaJ
+            2fT46bTmy75Z/YsnAC+4O7AA1j8vbpYFAILo45GhFu/luQ/I/mYy3UMkJzrWqOs5
+            v2oRBDtgim3j
+            =zOL7
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3
