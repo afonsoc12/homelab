@@ -1,6 +1,6 @@
 # Terraform Overview
 
-Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, and PagerDuty and Healthchecks.io alerting.
+Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, PagerDuty and Healthchecks.io alerting, and the Mailjet email account.
 
 ## Modules
 
@@ -11,6 +11,7 @@ terraform/
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
 ├── healthchecks/  # Healthchecks.io checks
+├── mailjet/       # Mailjet senders, the sending key and the DNS values it expects
 ├── mariadb/       # MariaDB databases, users, and grants
 ├── oci/           # Oracle Cloud instance (k3s-oci-m3) and networking
 ├── pagerduty/     # PagerDuty service, escalation policy and integration
@@ -135,6 +136,20 @@ channels.
 The mobile app registers the push contact method. Terraform ignores changes to
 its device token, so after reinstalling the app or changing phone, remove the old
 entry from state, import the new one and update the token in SOPS.
+
+### `mailjet`
+
+Mailjet is the one place that sends the homelab's email. The module is Mailjet only: it manages the domain's senders and
+publishes what other parts need as outputs. It creates no DNS records, and no app reads its state directly.
+
+| Output | Used for |
+|--------|----------|
+| `smtp_user`, `smtp_password` | The sending key. Copy into SOPS for each app that sends mail (`terraform output -raw smtp_user`). |
+| `dns` | The records Mailjet expects for the domain. The `cloudflare` module reads it and creates them. |
+
+The account allows two API keys. The primary one is for Terraform only (`secrets.sops.yaml`) and never goes into an app.
+The other, `emails`, is what every app sends with. Keys are created in Mailjet, not by Terraform, because no maintained
+provider can manage them. When a key or a DNS value changes, apply `mailjet` first, then `cloudflare`.
 
 ## Backend
 
