@@ -32,7 +32,7 @@ resource "pagerduty_service" "k3s_cluster" {
 }
 
 # Receives the Healthchecks.io notifications
-resource "pagerduty_service_integration" "healthchecksio" {
+resource "pagerduty_service_integration" "healthchecks" {
   name    = "k3s-cluster - Healthchecks.io"
   service = pagerduty_service.k3s_cluster.id
   vendor  = "PAW96FC"

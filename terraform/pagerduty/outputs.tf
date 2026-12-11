@@ -1,5 +1,5 @@
-output "healthchecksio_integration_key" {
+output "healthchecks_integration_key" {
   description = "Key for the PagerDuty integration in Healthchecks.io"
-  value       = pagerduty_service_integration.healthchecksio.integration_key
+  value       = pagerduty_service_integration.healthchecks.integration_key
   sensitive   = true
 }

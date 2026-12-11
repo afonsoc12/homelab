@@ -3,7 +3,7 @@ terraform {
 
   backend "s3" {
     # Remaining conf stored in backend.sops.tfbackend
-    key                         = "homelab/healthchecksio"
+    key                         = "homelab/healthchecks"
     encrypt                     = true
     skip_credentials_validation = true
     skip_region_validation      = true

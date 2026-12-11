@@ -35,26 +35,17 @@ resource "pagerduty_user_contact_method" "sms" {
   address      = data.sops_file.secrets.data["contact.sms"]
 }
 
-locals {
-  push_devices = {
-    iphone   = "iPhone"
-    iphone_2 = "iPhone 2"
-  }
-}
-
-# The PagerDuty mobile app registers these; Terraform only tracks them
+# The PagerDuty mobile app registers this and owns its device token
 resource "pagerduty_user_contact_method" "push" {
-  for_each = local.push_devices
-
   user_id     = pagerduty_user.owner.id
   type        = "push_notification_contact_method"
   device_type = "ios"
-  label       = each.value
-  address     = data.sops_file.secrets.data["contact.push_${each.key}"]
+  label       = "iPhone"
+  address     = data.sops_file.secrets.data["contact.push_iphone"]
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = all
+    ignore_changes  = [address]
   }
 }
 
@@ -70,15 +61,13 @@ resource "pagerduty_user_notification_rule" "email_low" {
 }
 
 resource "pagerduty_user_notification_rule" "push_high" {
-  for_each = local.push_devices
-
   user_id                = pagerduty_user.owner.id
   start_delay_in_minutes = 0
   urgency                = "high"
 
   contact_method {
     type = "push_notification_contact_method"
-    id   = pagerduty_user_contact_method.push[each.key].id
+    id   = pagerduty_user_contact_method.push.id
   }
 }
 

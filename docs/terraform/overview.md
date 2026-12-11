@@ -10,7 +10,7 @@ terraform/
 ├── adguard/       # AdGuard Home DNS rewrites, filters, and config
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
-├── healthchecksio/ # Healthchecks.io checks
+├── healthchecks/  # Healthchecks.io checks
 ├── mariadb/       # MariaDB databases, users, and grants
 ├── oci/           # Oracle Cloud instance (k3s-oci-m3) and networking
 ├── pagerduty/     # PagerDuty service, escalation policy and integration
@@ -110,7 +110,7 @@ Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](
 
 Add a new service database by appending its name to `local.service_databases` in `service_databases.tf`. Read-only accounts go in `read_only_users.tf`.
 
-### `pagerduty` and `healthchecksio`
+### `pagerduty` and `healthchecks`
 
 The cluster heartbeat pings a Healthchecks.io check, which notifies Discord,
 email and PagerDuty when the pings stop. Each side is its own module.
@@ -118,20 +118,23 @@ email and PagerDuty when the pings stop. Each side is its own module.
 | Module | Manages | `secrets.sops.yaml` |
 |--------|---------|---------------------|
 | `pagerduty` | Owner user, contact methods, notification rules, escalation policy, service, Healthchecks.io integration | `token` (REST API key with write access), `service_region`, `user.*`, `contact.*` |
-| `healthchecksio` | The check, using [`kristofferahl/healthchecksio`](https://registry.terraform.io/providers/kristofferahl/healthchecksio/latest/docs) | `api_key` (read-write key of the `Homelab` project, from its Settings, API Access) |
+| `healthchecks` | The check, using [`kristofferahl/healthchecksio`](https://registry.terraform.io/providers/kristofferahl/healthchecksio/latest/docs) | `api_key` (read-write key of the `Homelab` project, from its Settings, API Access) |
 
 Notification channels are added in the Healthchecks.io UI, because its API cannot
 create them. The PagerDuty channel takes the key from
-`terraform output -raw healthchecksio_integration_key` in `pagerduty`.
+`terraform output -raw healthchecks_integration_key` in `pagerduty`.
 
 Every object was imported into remote state, so the modules contain no import
-blocks. Not managed, because the providers have no resource for them: PagerDuty
+blocks. A Healthchecks.io API key belongs to one project, and the API has no project
+endpoints, so projects and their keys are managed in the UI.
+
+Not managed, because the providers have no resource for them: PagerDuty
 status update notification rules and priorities, and the Healthchecks.io
 channels.
 
-The mobile app registers the push contact methods. Terraform ignores changes to
-them, so after reinstalling the app or changing phone, remove the old entry from
-state and import the new one.
+The mobile app registers the push contact method. Terraform ignores changes to
+its device token, so after reinstalling the app or changing phone, remove the old
+entry from state, import the new one and update the token in SOPS.
 
 ## Backend
 
