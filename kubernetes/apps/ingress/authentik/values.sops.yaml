@@ -9,30 +9,30 @@ authentik:
         disable_embedded_outpost: true
     log_level: info
     # don't change this after the first install
-    secret_key: ENC[AES256_GCM,data:KjWWke9vfYI/R/F/LjasovH95StVWD7cvfE8B0nGpssyoSofSmttOzGl5XglfFkaPa/LQqMEdKuHAPgv+KB+nogjNGZohhxsRlkYCNck+PY=,iv:oHNYEFI5/wieWFqwp/wi4mnIxN+nMZpufoHvR3cxyXc=,tag:C/tQsCNccorc9VmHgueTew==,type:str]
+    secret_key: ENC[AES256_GCM,data:LZijl4TGx2Yo6gEzFOhfv4e8XSfSq4ucgLiu4nqGNSPj38MB61g9I/KThEgWIk2t+tuJS7jXibxCbIylA6jRVdHs6vXAenMf9e80Ex3JQFc=,iv:z/G831yXtmtLTvWChTFB6nw3Zxr3tmVE8iZFmbQKxnk=,tag:/Mj7eP1CLVBA4KcihqW/fA==,type:str]
     email:
         # -- SMTP Server emails are sent from, fully optional
-        host: ENC[AES256_GCM,data:dW5EVLBRahZV0VKjh/oDDXM=,iv:MN1Jh5MjiBwbLK94ej/hM6Fi7dcVLAdajb1JT3eIoh4=,tag:V0k1KWUTNCc4IgK8j+c7WQ==,type:str]
+        host: ENC[AES256_GCM,data:BgrQ8+isHkoZ+xpaFmH9sT0=,iv:mQQJgDGUyEAdfDoMJwfF3KmrxzVAHjiVsWJp2Y158HA=,tag:JVTk3az38ith41BAoIl17g==,type:str]
         # -- SMTP server port
         port: 587
         # -- SMTP credentials, when left empty, no authentication will be done
-        username: ENC[AES256_GCM,data:z7DldBc9u9lh9OrrVAOtjzZ40XC7Ze0zP7w0a6P5quA=,iv:CCP4udw4iqDuG/yCyCxNn0FmjpcDfP0IPmqHhf5mRZg=,tag:ddVIBEwH2Ydp9moC9rng1w==,type:str]
+        username: ENC[AES256_GCM,data:HQZ5FYKIoPDT7CxfJ522M8Zy0ZR5lekOy7FtODl/GzQ=,iv:037qf8EmcgcH7xAwB2m7aW9OQOuuhrCpQp6QFWUjREo=,tag:oD6RgVMmmn0nBE+j6RHAXg==,type:str]
         # -- SMTP credentials, when left empty, no authentication will be done
-        password: ENC[AES256_GCM,data:32C2N74YNxFOn9d3I3cp7qw66SPdAiE0H3ORoJZ7G9s=,iv:vmVzCnRagQ2UUo9SBVSVnryBY4pSTbTtpzsOgy0GcCk=,tag:DWyw4WthWSQPo9rTNkK0QA==,type:str]
+        password: ENC[AES256_GCM,data:b7wpZecHtnc/sJ5yLhdEEF5QztBzk0aqHEfyZntY5GE=,iv:vnz/beysJ/DWL6jKZ7AgpV9aZUJ2iaR3iJivffc169g=,tag:I9DBTF7H8NueTFGSlQga3Q==,type:str]
         use_tls: true
         timeout: 10
-        from: ENC[AES256_GCM,data:tapDXCywJ9a85PBjoP01RfqUAypgGJKibTlPcxZEvgUx,iv:t78sWraX3ggJ+UJMzdwDY7mIbOuCOPESSIUIAG3P8AQ=,tag:cP4zkmitjPDt0JQmYIoGmQ==,type:str]
+        from: ENC[AES256_GCM,data:0051uqELo3IpVSs5NO9m8Qw=,iv:ufmdw3t5rf97C8czppj+RmhcOaaAbNBTLLXh8kA5qgg=,tag:Bui4MyDjSbejyWFlSXPpYA==,type:str]
     error_reporting:
         enabled: false
         send_pii: false
     postgresql:
-        host: ENC[AES256_GCM,data:8sgdJfKMIU5kj8x84/i834Kj,iv:hvTfVZV2OGe7+7pL3IICyJTMj/VT0DvoKFhYvgVkK0c=,tag:TS06sLSkNA1z+N9zJtz1Mg==,type:str]
+        host: ENC[AES256_GCM,data:nKQVQ8fDV2trhHihEMVEuPq1,iv:sRyn028fr0dpIghWbgWKPahU8h4L3uDdlAwH+0kmCUQ=,tag:5Fumae0JPg6Ts9axkCCkng==,type:str]
         name: authentik
-        user: ENC[AES256_GCM,data:WQpBbMK46vLh,iv:JDqRoNp/4VKI+kT2U8QnhTR92f4Rf4PztHlN2pF/nsw=,tag:e70Z1NLOiIgT15hJchhuJA==,type:str]
-        password: ENC[AES256_GCM,data:W/WChtUPQVOQZmk9wjfGwtyWZLY=,iv:uVoMugUz8QkqtIBOCHm+p9d8WMRsRlK7HAYPqRM2IW4=,tag:FsEQPI7atRFQK3UDfaPj9Q==,type:str]
+        user: ENC[AES256_GCM,data:UtuSbQj5PXs9,iv:SguaQSeMSAO5+QoUHDu/Si12l1q7mXFzaa9I7MkszuM=,tag:YtluQRaGhPyuKFO21tzScg==,type:str]
+        password: ENC[AES256_GCM,data:Us7DHsY79WTiaPUx74hADwrlQrQ=,iv:1SIgJFuxlDheTFSGGpUSyAC8vug6CRw0//1J6Cn6tEc=,tag:xdxYKpvcZKDXqP0b9wKLYg==,type:str]
         port: 5432
     redis:
-        host: ENC[AES256_GCM,data:ci+Fg6H2BYMMv/1gcKwz,iv:W407M6FOLW9YJ504vtj3dWvJ7ZZw3S87V/xchRo09ZM=,tag:Y+oY56Xd7fpWZQKkt0xFkw==,type:str]
+        host: ENC[AES256_GCM,data:UjbWca/AXMxjNTwKyAkr,iv:6X4geV8U5qz9gG+UQpwkBEWV/PKAkDKyfiV8YEgD1yc=,tag:TTNppwUyGPP5kdH/my5JVg==,type:str]
 ## authentik server
 server:
     name: server
@@ -116,14 +116,14 @@ server:
             projectcontour.io/response-timeout: 60s
         ingressClassName: contour
         hosts:
-            - ENC[AES256_GCM,data:NOV3tBbHTqtQLPr6SkBJHDk=,iv:4bta+neIDLLIlAUJ1ymfVxCeB62womBaWGpH8wn0fv8=,tag:ziFUp1DFo0A9ff4Cu4uyVg==,type:str]
+            - ENC[AES256_GCM,data:as6cTI/QNa8ROaWskR4qdX8=,iv:Z3pmu5cR1PwgbFwMI3Iw2449SMEgSagmPdoVAnzK9Yo=,tag:/bhiMfJGssECAwdtNpK3aQ==,type:str]
         paths:
             - /
         pathType: Prefix
         tls:
             - secretName: sso-cert
               hosts:
-                - ENC[AES256_GCM,data:jyQzNqXNNhtBcd/75lpulik=,iv:cxGNJ5ULZAC3HBbEIYHYUWjPrryiHTNC366CO5lDXDc=,tag:Xk0Qf+XjKeL5/iIl+CpEyw==,type:str]
+                - ENC[AES256_GCM,data:RCVxsENE90TkxnW4XIj5Z7c=,iv:hkQ2gLKSQ5Q7tXNUiDpdRtYmwdmNeLLqFMZvKkpvxXY=,tag:jJSvw3UWESTWh8rL5cF5Kw==,type:str]
     resources:
         requests:
             cpu: 500m
@@ -522,29 +522,29 @@ additionalObjects:
             ZXN1bHQpCg==
 sops:
     encrypted_regex: ^(data|stringData|password|secret_key|username|host|hosts|user|from)$
-    lastmodified: "2026-12-11T21:29:08Z"
-    mac: ENC[AES256_GCM,data:us9QhxbyArgYSPEWCAbUVGBaN2T5GGKmmk5yUNQP4nx3YdQIzKAumIfqfHP7oO9MZeaAes2HYxV/XPk5D7JQ3Gdh5Zoq7Y5/vLxTV1j67P5RFgaGKXX8NAH9YX22SWAtK0hg0WIOJIBEI95w9KcFrn8p8Tyfuxl5ghgE8ylL7BU=,iv:E22iVqijk3CM6r8hy6vY9tUwrRXWNfanueP+4qsYcOA=,tag:MvW2DYCsz49TKvX5JrtJvw==,type:str]
+    lastmodified: "2026-12-11T22:22:16Z"
+    mac: ENC[AES256_GCM,data:WyXGFtTyj1NY68SjVdPhCDhU28Afy4KIMSa3xHCOSd6gyEcQbX4kfVdHoh9LA4aSWU8XdR+IdiY8ApGxxISy+WVbL0x39oxLSvokFgsiRG7r4gA+Hem31a7xDgYIHDP026lvd6zFI7A94nZE2+kwPw1hWV7pK4PR1FNThVoCQVI=,iv:hmsRoRZdncT2FQ6h2wtH0bMAFEkUpxe1RiKGEzGfY7E=,tag:SEoxa7Sac/vnqxKJ0D2hQg==,type:str]
     mac_only_encrypted: true
     pgp:
-        - created_at: "2026-12-11T21:29:08Z"
+        - created_at: "2026-12-11T22:22:16Z"
           enc: |-
             -----BEGIN PGP MESSAGE-----
 
-            hQIMA5NT/LvuRqeGARAAmVZbfqf9lKsSq91YpeDc78VnvVsa7wcziLimrmebAwjm
-            CboyJe8amF50enNyB+vicHn70wdD+qJSy6mZ37OMn0dBobO22nR9u0yH0mEVM9PX
-            rhbrroVtyLDwQvFgQKj1ET1y2+hU8pOpoLvaapfL30xjBuSBYG714mdyM0UKBYcI
-            kskUv8FvoD8leF8a8t4PL3NoJ7OJyHxvL/+8wJMXfPRHnKtPMsKBlCRR5oRnwEch
-            /CloyDtwLzKoSIrm3YESofZSGi5VkcN3Yuj2skx3avHNdrFBney6eCO09y4sUSOB
-            timvGGB4WpqNSiheyO/Iz1FDfg1MP0nTu1j6JYPSM7XhTGAPaJr23I1g3XuaNkMb
-            3BHG+1Q+WGxXrapv/SWc0U3g5u5wpxUKDIyUGdTD/f1wiXFF3FpoWQHL56/ywhLb
-            8uQxagwOwXYQTBt56Ci3RjFFA+mWzhyOSB4XMU14sImdkDcEwnA/5PbwwB0084Cb
-            uhsBb7Z+96EMWUKzMbkCout96qO56AUe3cQZJDoOQMJ57uBf++HpdrztQU1wRL47
-            xJHcsuf8aoIqqCcbHSZDFgsWCuQpqo/8YeL+GrHcyKk2BpNOoRbbgkWKzVCXYZt0
-            MevBTZuSA795Ix54CjEjMyNJ3PAFDV4PfjejdIwNVGYHHgrg0DpwmR05BtliYNPU
-            ZgEJAhDo0v1Ym3nSbGdEDE4jj5RFluDthWdQSPcmxiOGbDrr1V+iXdFqgAnijOds
-            U4RRdE1yQ0GdQUzjwWhfVgzFBhXkFjNXWt0M29mE+g/XU6c1ph2DVVQyMifKxRuI
-            iMVKTZCgLQ==
-            =/FLt
+            hQIMA5NT/LvuRqeGAQ/8CfvPKEBDSyQbyT/JMcj5iTu2ZEnOCB6FIiOoUXuY763b
+            RcuOipo1S+VV7dGnbGCPlx5RYgDaWQV2MjB1nux7Bq+hkIDxj8w70us3T72KJEbx
+            PXOeKj+ux924AHbZ8aHaXFRstT8neI2Bsbq4r0RAItj3JbMkyYLv+JDHK5YifUis
+            LxbYvQnVcL42NHu9AVQCxUgvBKqI/JdaMkc7ZEnrh4RV+hteQvraFMUMMIUZcqFW
+            X1d7DjtXs7Jo94kmV0JDpUFJqR3Vaky5wPcJ08oIeTEV+ds5gfiFRfWpijc/FMN5
+            kyNerljzYw6GDBMKvBugf/NRcYuQORhtDdgKyLZpM+V433WWC1i5flem7H7aIS+T
+            AJEj93OHAgt3jPGUG1uXbmSY6YJoVXtkKtYWdnCCTDdMSAgjWYKwVWN9xeSULvQM
+            /G6w/ho970wfCYdDjz1mzfnqvXQ+8TEwv8v98TEQpyimWYGJopA4gOVvAiDVEHyQ
+            YsyBqUTNzg1N/Vuux93DnOaVHHNf7geDKYkR0B/qfY6tv8/MGFHyEeDjUD/zrHno
+            evSuRt60RdG1QOdxuXGfLNZpeKL6iqcowI9m6G2tbh3oDFkNnZ6jIw1vQM4bTdQg
+            GOL8tJXTNtnzhPybPIaRv1VsfX2/tSmv+ZS93V4YEucgxJGOGwSpv7Wci2FAYhnU
+            aAEJAhDA/a7TyKSqoKQX6K/QIh3Z6lqojDGpGGT8sSwZAB/5sl7rVx6pafasZ9yr
+            N07Sorj7kNGjYnFdL3NaHEeZWalxF396U91DmeejL4VLcbR6T5/HlYc0sJUbXl6J
+            b1aBPq+HLp9t
+            =nwPJ
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3
