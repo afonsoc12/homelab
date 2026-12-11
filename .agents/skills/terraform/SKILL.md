@@ -1,11 +1,11 @@
 ---
 name: terraform
-description: Plan or apply changes in this repo's terraform/ modules (adguard, backblaze, cloudflare, mariadb, oci, postgres). Trigger when the user wants to add a service database/user, change DNS/tunnels, provision cloud resources, or otherwise run terraform init/plan/apply in this homelab repo.
+description: Plan or apply changes in this repo's terraform/ modules (adguard, backblaze, cloudflare, healthchecksio, mariadb, oci, pagerduty, postgres). Trigger when the user wants to add a service database/user, change DNS/tunnels, provision cloud resources, or otherwise run terraform init/plan/apply in this homelab repo.
 ---
 
 # Working with Terraform Modules
 
-Modules live under `terraform/<module>/` (`adguard`, `backblaze`, `cloudflare`, `mariadb`, `oci`, `postgres`). Full overview: `@docs/terraform/overview.md`.
+Modules live under `terraform/<module>/` (`adguard`, `backblaze`, `cloudflare`, `healthchecksio`, `mariadb`, `oci`, `pagerduty`, `postgres`). Full overview: `@docs/terraform/overview.md`.
 
 ## Backend init (required once per working copy/worktree)
 

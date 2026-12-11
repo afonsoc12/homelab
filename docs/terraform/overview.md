@@ -1,6 +1,6 @@
 # Terraform Overview
 
-Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, and database user/grant management.
+Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, and PagerDuty and Healthchecks.io alerting.
 
 ## Modules
 
@@ -10,8 +10,10 @@ terraform/
 ├── adguard/       # AdGuard Home DNS rewrites, filters, and config
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
+├── healthchecksio/ # Healthchecks.io checks
 ├── mariadb/       # MariaDB databases, users, and grants
 ├── oci/           # Oracle Cloud instance (k3s-oci-m3) and networking
+├── pagerduty/     # PagerDuty service, escalation policy and integration
 ├── postgres/      # PostgreSQL databases, users, and grants
 └── backblaze/     # B2 buckets and scoped application keys
 ```
@@ -108,6 +110,29 @@ Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](
 
 Add a new service database by appending its name to `local.service_databases` in `service_databases.tf`. Read-only accounts go in `read_only_users.tf`.
 
+### `pagerduty` and `healthchecksio`
+
+The cluster heartbeat pings a Healthchecks.io check, which notifies Discord,
+email and PagerDuty when the pings stop. Each side is its own module.
+
+| Module | Manages | `secrets.sops.yaml` |
+|--------|---------|---------------------|
+| `pagerduty` | Owner user, contact methods, notification rules, escalation policy, service, Healthchecks.io integration | `token` (REST API key with write access), `service_region`, `user.*`, `contact.*` |
+| `healthchecksio` | The check, using [`kristofferahl/healthchecksio`](https://registry.terraform.io/providers/kristofferahl/healthchecksio/latest/docs) | `api_key` (read-write key of the `Homelab` project, from its Settings, API Access) |
+
+Notification channels are added in the Healthchecks.io UI, because its API cannot
+create them. The PagerDuty channel takes the key from
+`terraform output -raw healthchecksio_integration_key` in `pagerduty`.
+
+Every object was imported into remote state, so the modules contain no import
+blocks. Not managed, because the providers have no resource for them: PagerDuty
+status update notification rules and priorities, and the Healthchecks.io
+channels.
+
+The mobile app registers the push contact methods. Terraform ignores changes to
+them, so after reinstalling the app or changing phone, remove the old entry from
+state and import the new one.
+
 ## Backend
 
 State is stored in an S3-compatible backend (Backblaze B2, `terraform` bucket). The backend config is SOPS-encrypted:
@@ -133,6 +158,8 @@ terraform init -backend-config=../.decrypted~backend.sops.tfbackend
 | `Backblaze/b2` | `~> 0.14.0` | Backblaze B2 buckets and application keys |
 | `petoju/mysql` | `~> 3.0` | MariaDB databases, users, and grants |
 | `cyrilgdn/postgresql` | `~> 1.25` | PostgreSQL databases, roles, and grants |
+| `PagerDuty/pagerduty` | `~> 3.37` | PagerDuty user, service and escalation policy |
+| `kristofferahl/healthchecksio` | `~> 2.3` | Healthchecks.io checks |
 | `hashicorp/random` | `~> 3.0` | Random password generation |
 
 ## Running Terraform
