@@ -4,7 +4,7 @@ data "sops_file" "records" {
 }
 
 locals {
-  all_records = yamldecode(data.sops_file.records.raw).records
+  all_records = concat(yamldecode(data.sops_file.records.raw).records, var.extra_records)
   static      = [for r in local.all_records : r if !try(r.dynamic, false)]
   dynamic     = [for r in local.all_records : r if try(r.dynamic, false)]
 }
