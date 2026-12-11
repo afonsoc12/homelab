@@ -1,6 +1,7 @@
 locals {
   # Add names here — a role and database with the same name is created automatically
   service_databases = toset([
+    "agentgateway",
     "airflow",
     "airflow_data",
     "authentik",
@@ -13,6 +14,18 @@ locals {
     "paperless",
     "spliit",
   ])
+
+  # Services whose password is already in their own encrypted values file
+  fixed_passwords = {
+    agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(
+      yamldecode(data.sops_file.agentgateway.raw).extraSecrets[0].stringData["config.yaml"]
+    ).config.database.url)[0]
+  }
+}
+
+data "sops_file" "agentgateway" {
+  source_file = "../../kubernetes/apps/homelab/agentgateway/values.sops.yaml"
+  input_type  = "yaml"
 }
 
 # ----- Passwords -----
@@ -33,7 +46,7 @@ resource "postgresql_role" "this" {
   for_each = local.service_databases
   name     = each.key
   login    = true
-  password = random_password.this[each.key].result
+  password = lookup(local.fixed_passwords, each.key, random_password.this[each.key].result)
   # Match PostgreSQL's canonical timestamp so refresh does not plan the same update.
   valid_until = "9999-12-31 00:00:00+00"
 }

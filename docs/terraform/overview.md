@@ -8,6 +8,7 @@ Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Orac
 terraform/
 ├── authentik/     # Identity configuration, flows, providers, policies, and branding
 ├── adguard/       # AdGuard Home DNS rewrites, filters, and config
+├── agentgateway/  # MCP servers behind agentgateway
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
 ├── mariadb/       # MariaDB databases, users, and grants
@@ -65,6 +66,13 @@ ArgoCD, Mealie, Node-RED, and Uptime Kuma integrations remain. Node-RED uses its
 existing OpenID strategy in persistent settings; its consumer configuration still
 needs reconciliation with Git. Grafana has no configured OAuth consumer, so its
 unused Authentik application/provider are removed.
+
+### `agentgateway`
+
+Manages the MCP servers behind agentgateway through its admin API with the
+[REST provider](https://registry.terraform.io/providers/magodo/restful/latest/docs). They are stored in the
+gateway's Postgres database. The admin API only listens on the pod's localhost, so run
+`kubectl -n homelab port-forward deploy/agentgateway 15000:15000` before planning or applying.
 
 ### `adguard`
 
