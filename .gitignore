@@ -28,3 +28,7 @@ airflow/local-secrets
 airflow/data
 .ruff_cache/
 .planning/
+
+# age private keys never belong in the repo
+*.age.key
+keys.txt

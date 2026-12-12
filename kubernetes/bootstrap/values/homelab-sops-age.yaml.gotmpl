@@ -1,0 +1,7 @@
+---
+secrets:
+  - name: homelab-sops-age
+    data:
+    stringData:
+      homelab.key: |
+        {{ requiredEnv "SOPS_AGE_KEY" | nindent 8 }}

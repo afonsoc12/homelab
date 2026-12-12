@@ -147,30 +147,18 @@ prometheusRule:
                 description: No new speedtest download result has been recorded in the last 30 minutes.
                 dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzOU1ockZKVi9jZEVOcmNW
+            STI0TVNEUDcyL2Z5NEFLUEVodHNQY1RCTm1BCjNJZVlwc3lGUFdRR1BPWHNiZzZW
+            N3FMUTVobXVxY082MTMxV1M4VEFDOUEKLS0tIHVBWVNtL3ZsZFpLNUFieElpTVpv
+            ek9IeXlQc00yNGhrd01VV25PUjNOZjQKIUQFo3fbml/36+pYHUn1Thvb92DgDoXA
+            g0v/tkwLTIo1b6uJAZLMihiM+fYZoTxxvci+oHj5H0JOA79CCs6alQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(dashboard)$
     lastmodified: "2026-08-21T23:50:57Z"
     mac: ENC[AES256_GCM,data:WcSc/4cCMfl8GkYrJKEeEmSOHObfJTbOYmMXSLKWshYX4I0GWq4sXdQS3MOfj3DHldFbad927WWW3biGPtVTbssyUrtc4w6XBKqhkDGmqbhedNUG8Xc6ND9TE6P0F3lkahn1I0gogacf4umPMfM+pn56EjccDhWBR3BJt5bcuAI=,iv:0mWxODeqJ5bt0KTszoVqaxi5DojQiL5FDuSoujkBZmE=,tag:ZXZupvgWH0OwPawEoH6tsg==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:45Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+Lf7dC99mY+wgq5NoXi2fMM54khsbXmJpHnAA3INHAqI8
-            zRW+q4aQk9YNokMmyIbQFXbfCnOIZ1LFxUaljWNu/KEYTbPkMQZNw7ippZifCq/O
-            c0Phau2Ry2/050ZQKyqLne4gnox5bWcCEXWVBraXLmzwP50cb/FqnLQMdOYlL+Lg
-            ZW350OHw/hpsDtSirhCKmS5/aY+TLAnmbVXduajjTpnNRrxfIKvj3WodR0vBpBEv
-            9LAqjxa0CeMjO0xWzL+sldqT8q3j17Abf81a6FQfaSSHNd91cFKX7s2r6Nu26Gru
-            FL/Yb0bS/sLKSs73NvV32Nkb7HJQ2HueLftPpiSdcSVywog0du4hJocb+ob5F+tf
-            D9bgtQWsn6tC6D/KBL36bujidKLnCViOpe9eRtVOHmRT8W4Ih+tGnGAfcFUWQZ6s
-            aeJ5w5m5L5h6hVaLFSdI4P9rclmQQe0DE39i/Jgu9uuQvlG/Xlp+2bspdtfAnFYP
-            wtnqmdGIYTr4JeGAcgJJ878+Q0IfU1rOZJCIM9dIlm79Ae53m+EasM90NWAtNjH2
-            URRl90KTvo90aQabsypa37ZNvhnZrCj1Sl0Win1BKVmYJeoRRbOZQFCYqGrlgDru
-            DsgUQxPRvkrtF2duMHgRJuReBahNX15MILFVskq7/ZDTdcZpIh49aA6MsCtoB/nU
-            aAEJAhC3cKiOon0acbmGCndSDecRYzXbvhELhnsFXAGzfj4Nf0ARxz/vqwDn2Rh+
-            C55tWK2XT5rtc8HmfI7PPbrlUc1vkE6/v1F7OWSGGmcu+DMUBHpl6IEMc3z3rI6I
-            tM+5Rl0plG43
-            =GvhM
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2
