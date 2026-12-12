@@ -9,10 +9,62 @@ provider "cloudflare" {
   api_token = data.sops_file.secrets.data["api_token"]
 }
 
+# The Mailjet module outputs what Mailjet expects in the domain's DNS; the records are created here. Same bucket and
+# credentials as this module's own state, read from the encrypted backend file. Apply `mailjet` first when they change.
+data "sops_file" "backend" {
+  source_file = "${path.module}/../backend.sops.tfbackend"
+  input_type  = "raw"
+}
+
+locals {
+  # The backend file is `key = "value"` lines.
+  backend = {
+    for line in split("\n", data.sops_file.backend.raw) :
+    regex("^\\s*(\\w+)", line)[0] => regex("=\\s*\"(.*)\"", line)[0]
+    if can(regex("^\\s*\\w+\\s*=\\s*\".*\"", line))
+  }
+}
+
+data "terraform_remote_state" "mailjet" {
+  backend = "s3"
+  config = {
+    bucket                      = local.backend.bucket
+    key                         = "homelab/mailjet"
+    region                      = local.backend.region
+    endpoints                   = { s3 = local.backend.endpoint }
+    access_key                  = local.backend.access_key
+    secret_key                  = local.backend.secret_key
+    encrypt                     = true
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    skip_metadata_api_check     = true
+    use_path_style              = true
+  }
+}
+
+locals {
+  mailjet = nonsensitive(data.terraform_remote_state.mailjet.outputs.dns)
+
+  # As Cloudflare returns TXT content: quoted, in pieces of at most 255 characters.
+  mailjet_records = [for record in [
+    { name = local.mailjet.ownership_name, value = local.mailjet.ownership_value },
+    { name = local.mailjet.dkim_name, value = local.mailjet.dkim_value },
+    { name = data.sops_file.secrets.data["zones.0.domain"], value = local.mailjet.spf_value },
+    ] : {
+    name    = record.name
+    type    = "TXT"
+    proxied = false
+    content = join(" ", [for piece in regexall(".{1,255}", record.value) : "\"${piece}\""])
+  }]
+}
+
 module "dns_zone_homelab" {
-  source       = "./dns"
-  zone_id      = data.sops_file.secrets.data["zones.0.zone_id"]
-  records_file = "${path.module}/dns/zone-homelab.sops.yaml"
+  source        = "./dns"
+  zone_id       = data.sops_file.secrets.data["zones.0.zone_id"]
+  records_file  = "${path.module}/dns/zone-homelab.sops.yaml"
+  extra_records = local.mailjet_records
 }
 
 module "dns_zone_personal" {

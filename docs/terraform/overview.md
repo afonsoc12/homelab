@@ -1,6 +1,6 @@
 # Terraform Overview
 
-Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, and database user/grant management.
+Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, PagerDuty and Healthchecks.io alerting, and the Mailjet email account.
 
 ## Modules
 
@@ -11,8 +11,11 @@ terraform/
 ├── agentgateway/  # MCP servers behind agentgateway
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
+├── healthchecks/  # Healthchecks.io checks
+├── mailjet/       # Mailjet senders, the sending key and the DNS values it expects
 ├── mariadb/       # MariaDB databases, users, and grants
 ├── oci/           # Oracle Cloud instance (k3s-oci-m3) and networking
+├── pagerduty/     # PagerDuty service, escalation policy and integration
 ├── postgres/      # PostgreSQL databases, users, and grants
 └── backblaze/     # B2 buckets and scoped application keys
 ```
@@ -116,6 +119,46 @@ Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](
 
 Add a new service database by appending its name to `local.service_databases` in `service_databases.tf`. Read-only accounts go in `read_only_users.tf`.
 
+### `pagerduty` and `healthchecks`
+
+The cluster heartbeat pings a Healthchecks.io check, which notifies Discord,
+email and PagerDuty when the pings stop. Each side is its own module.
+
+| Module | Manages | `secrets.sops.yaml` |
+|--------|---------|---------------------|
+| `pagerduty` | Owner user, contact methods, notification rules, escalation policy, service, Healthchecks.io integration | `token` (REST API key with write access), `service_region`, `user.*`, `contact.*` |
+| `healthchecks` | The check, using [`kristofferahl/healthchecksio`](https://registry.terraform.io/providers/kristofferahl/healthchecksio/latest/docs) | `api_key` (read-write key of the `Homelab` project, from its Settings, API Access) |
+
+Notification channels are added in the Healthchecks.io UI, because its API cannot
+create them. The PagerDuty channel takes the key from
+`terraform output -raw healthchecks_integration_key` in `pagerduty`.
+
+Every object was imported into remote state, so the modules contain no import
+blocks. A Healthchecks.io API key belongs to one project, and the API has no project
+endpoints, so projects and their keys are managed in the UI.
+
+Not managed, because the providers have no resource for them: PagerDuty
+status update notification rules and priorities, and the Healthchecks.io
+channels.
+
+The mobile app registers the push contact method. Terraform ignores changes to
+its device token, so after reinstalling the app or changing phone, remove the old
+entry from state, import the new one and update the token in SOPS.
+
+### `mailjet`
+
+Mailjet is the one place that sends the homelab's email. The module is Mailjet only: it manages the domain's senders and
+publishes what other parts need as outputs. It creates no DNS records, and no app reads its state directly.
+
+| Output | Used for |
+|--------|----------|
+| `smtp_user`, `smtp_password` | The sending key. Copy into SOPS for each app that sends mail (`terraform output -raw smtp_user`). |
+| `dns` | The records Mailjet expects for the domain. The `cloudflare` module reads it and creates them. |
+
+The account allows two API keys. The primary one is for Terraform only (`secrets.sops.yaml`) and never goes into an app.
+The other, `emails`, is what every app sends with. Keys are created in Mailjet, not by Terraform, because no maintained
+provider can manage them. When a key or a DNS value changes, apply `mailjet` first, then `cloudflare`.
+
 ## Backend
 
 State is stored in an S3-compatible backend (Backblaze B2, `terraform` bucket). The backend config is SOPS-encrypted:
@@ -141,6 +184,8 @@ terraform init -backend-config=../.decrypted~backend.sops.tfbackend
 | `Backblaze/b2` | `~> 0.14.0` | Backblaze B2 buckets and application keys |
 | `petoju/mysql` | `~> 3.0` | MariaDB databases, users, and grants |
 | `cyrilgdn/postgresql` | `~> 1.25` | PostgreSQL databases, roles, and grants |
+| `PagerDuty/pagerduty` | `~> 3.37` | PagerDuty user, service and escalation policy |
+| `kristofferahl/healthchecksio` | `~> 2.3` | Healthchecks.io checks |
 | `hashicorp/random` | `~> 3.0` | Random password generation |
 
 ## Running Terraform
