@@ -31,5 +31,4 @@ airflow/data
 
 # age private keys never belong in the repo
 *.age.key
-homelab.key
 keys.txt

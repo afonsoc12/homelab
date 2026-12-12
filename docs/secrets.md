@@ -10,7 +10,7 @@ The PGP private key must be available in your local keyring to encrypt/decrypt. 
 
 !!! info "Migrating from PGP to age (in progress)"
     Every rule in `.sops.yaml` now lists the age recipient next to the PGP one. The age private key lives only on the operator machine
-    (`~/.auth/age/homelab.key`, point `SOPS_AGE_KEY_FILE` at it) and is never committed. On macOS sops does not look in `~/.config`, so always set `SOPS_AGE_KEY_FILE`.
+    (point `SOPS_AGE_KEY_FILE` at it) and is never committed. On macOS sops does not look in `~/.config`, so always set `SOPS_AGE_KEY_FILE`.
 
     - Bootstrap (Ansible + Helmfile) creates the `homelab-sops-age` secret from that file, next to the existing `homelab-sops-gpg` one. The ArgoCD repo server mounts it and sets `SOPS_AGE_KEY_FILE`.
     - **Canary:** `kubernetes/apps/monitoring/speedtest-exporter/values.sops.yaml` is encrypted for age only (temporary rule at the top of `.sops.yaml`); the global `kubernetes/apps/values.sops.yaml` has both recipients. `uptime-kuma` covers the encrypted-global + plain per-app values pattern.
