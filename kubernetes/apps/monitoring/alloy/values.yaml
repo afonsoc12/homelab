@@ -102,7 +102,10 @@ alloy:
 
       loki.source.file "pod_logs" {
         targets    = local.file_match.pod_logs.targets
-        forward_to = [loki.process.pod_logs.receiver]
+        // A file Alloy has not seen before is read from its end, so a fresh start does not replay
+        // old rotated lines (Loki rejects them as out of order).
+        tail_from_end = true
+        forward_to    = [loki.process.pod_logs.receiver]
       }
 
       loki.process "pod_logs" {
