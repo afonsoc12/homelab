@@ -11,7 +11,7 @@ strategy:
     type: Recreate
 image:
     repository: docker.io/grafana/mcp-grafana
-    tag: 2.5.0
+    tag: 2.8.0
     pullPolicy: IfNotPresent
 args:
     - -t
