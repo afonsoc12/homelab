@@ -21,8 +21,8 @@ locals {
 }
 
 # The portal API accepts a bearer token from the portal's Authentik client. The
-# service account agentgateway-terraform (made by hand in Authentik, admin access
-# only) trades its app password for one with the client credentials grant.
+# service account agentgateway-terraform (managed in terraform/authentik, access to the
+# portal app only) trades its app password for one with the client credentials grant.
 provider "restful" {
   base_url = coalesce(var.admin_url, "https://mcp.local.${local.domain}")
 
