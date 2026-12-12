@@ -27,7 +27,7 @@ configInline:
         applyToIngress: true
         request-headers:
             set:
-                        X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
+                X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
                 X-Forwarded-For: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
             remove:
                 - CF-Connecting-IP
