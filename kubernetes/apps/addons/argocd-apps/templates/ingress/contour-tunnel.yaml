@@ -1,0 +1,39 @@
+# --------------------
+# Contour (Cloudflare tunnel)
+#   - Docs: https://projectcontour.io/docs/
+#   - Chart: https://projectcontour.github.io/helm-charts/ (contour)
+#   - Second instance for traffic from cloudflared only. It takes the client address
+#     from CF-Connecting-IP; the LAN-facing instance (contour) takes it from the TCP peer.
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: contour-tunnel
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://projectcontour.github.io/helm-charts/
+      chart: contour
+      targetRevision: 0.9.0
+      helm:
+        valueFiles:
+          - $values/kubernetes/apps/ingress/contour-tunnel/values.yaml
+    - repoURL: git@github.com:afonsoc12/homelab.git
+      targetRevision: HEAD
+      ref: values
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: ingress
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,81 @@
+# Second Contour for the Cloudflare tunnel only (cloudflared reaches it over the cluster network).
+# The LAN-facing Contour (../contour) takes the client address from the TCP peer. Traffic from
+# Cloudflare arrives from a cloudflared pod, so this one takes it from CF-Connecting-IP, which
+# Cloudflare always overwrites. Both rewrite X-Forwarded-For completely, so a client-supplied
+# value never reaches an application, from the LAN, the tunnel or a direct connection.
+fullnameOverride: contour-tunnel
+configInline:
+  disablePermitInsecure: false
+  tls:
+    fallback-certificate: {}
+  accesslog-format: json
+  json-fields:
+    - "@timestamp"
+    - authority
+    - method
+    - path
+    - response_code
+    - response_flags
+    - duration
+    - user_agent
+    - x_forwarded_for
+    - request_id
+    - "direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
+    - "downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+    - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
+    - "cf_ray=%REQ(CF-RAY)%"
+    - "upstream_host=%UPSTREAM_HOST%"
+  policy:
+    applyToIngress: true
+    request-headers:
+      set:
+        X-Forwarded-For: "%REQ(CF-CONNECTING-IP)%"
+      remove:
+        - Forwarded
+        - X-Real-IP
+        - True-Client-IP
+        - X-Client-IP
+contour:
+  replicaCount: 1
+  # The CRDs and the IngressClass belong to the LAN-facing Contour.
+  manageCRDs: false
+  ingressClass:
+    name: contour
+    create: false
+    default: false
+  # Write the same Ingress status address as the LAN-facing Contour, so they do not alternate.
+  envoyServiceName: contour-envoy
+  envoyServiceNamespace: ingress
+  leaderElectionResourceName: contour-tunnel
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+envoy:
+  kind: deployment
+  replicaCount: 2
+  podAntiAffinityPreset: soft
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  shutdownManager:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+  # Reachable only from inside the cluster (cloudflared). No LoadBalancer, no node port.
+  service:
+    type: ClusterIP
+    externalTrafficPolicy: ""
+gatewayAPI:
+  manageCRDs: false

@@ -48,31 +48,40 @@ All K3s servers are enrolled in the Tailscale network. The `artis3n.tailscale` A
 
 ## Client Addresses and Audit
 
-Every request enters through one Envoy (Contour), either from Cloudflare (via `cloudflared`) or
-directly from a LAN VLAN, the guest VLAN or the Wireguard pod. Envoy keeps the real client address
-(`externalTrafficPolicy: Local`) and appends the connecting peer to `X-Forwarded-For`.
+Two Contour instances serve the same Ingress objects. Each rewrites `X-Forwarded-For` completely, so a
+client-supplied value never reaches an application, whatever path the request took.
 
-| Path | Peer Envoy sees | `X-Forwarded-For` at the app | Real client |
-|------|-----------------|------------------------------|-------------|
-| LAN VLANs (all four) | the client | `client` | the client |
-| Public via Cloudflare | `cloudflared` pod | `[visitor-supplied,] client, cloudflared pod` | `cf_connecting_ip`, or the right-most address that is not a pod |
-| Wireguard | Wireguard pod (masquerade) | `wireguard pod` | not visible; VPN clients appear as a pod |
+| Instance | Reached by | Client address comes from | `X-Forwarded-For` at the app |
+|----------|-----------|---------------------------|------------------------------|
+| `contour` (load balancer) | LAN VLANs, guest VLAN, VPN, or anything that connects to the load balancer directly | the TCP peer | the peer (one address) |
+| `contour-tunnel` (ClusterIP only) | `cloudflared` | `CF-Connecting-IP`, which Cloudflare always overwrites | the visitor (one address) |
 
-Rules for apps that trust proxy headers:
-
-- Trust only the pod network, never `**` or all of `10.0.0.0/8`. LAN clients must not be trusted proxies.
-- Prefer apps that take the right-most untrusted address (Home Assistant, Firefly with a CIDR list).
-  Authentik takes the left-most, so Cloudflare rejects a visitor-supplied `X-Forwarded-For` on its host
-  (`forwarding_header_block_hosts`). LAN clients can still forge it there; the Envoy log is the record.
+- Wireguard clients are masqueraded by the Wireguard pod, so they appear as that pod.
+- Forwarding headers other than `X-Forwarded-For` (`Forwarded`, `X-Real-IP`, `True-Client-IP`, `X-Client-IP`)
+  are removed on both instances. The load balancer instance also removes `CF-Connecting-IP`.
+- Cloudflare blocks visitor-supplied `X-Forwarded-For`, `X-Real-IP` and `Forwarded` on the SSO host as well.
+- Apps that trust proxy headers trust only the pod network (`10.42.0.0/16`), never `**` or `10.0.0.0/8`.
+- `contour-tunnel` has no external address. Do not add one: it trusts `CF-Connecting-IP` from any caller.
 
 ### Audit trail
 
-Envoy writes a JSON access log (collected by Alloy into Loki) with these fields: `direct_remote_address`
-(the connecting peer), `downstream_remote_address`, `x_forwarded_for`, `cf_connecting_ip` (set by Cloudflare,
-cannot be forged by a visitor), `cf_ray`, `authority`, `path`, `response_code` and `request_id`.
-To find who used a host and from where, query Loki for the Envoy container and group by `authority` and
-`cf_connecting_ip` (public) or `direct_remote_address` (LAN). A LAN client has no `cf_connecting_ip`.
-The `request_id` matches application and Authentik logs for the same request.
+Both instances write a JSON access log (collected by Alloy into Loki): `direct_remote_address` (the connecting
+peer), `downstream_remote_address`, `x_forwarded_for` (after rewriting), `cf_connecting_ip` (tunnel instance
+only), `cf_ray`, `authority`, `path`, `response_code`, `request_id`. Query Loki for the Envoy containers of
+`contour` and `contour-tunnel`; group by `authority` and `x_forwarded_for` to see who used a host and from where.
+A request on the tunnel instance whose `direct_remote_address` is not a cloudflared pod did not come through the tunnel.
+
+### Apps without Authentik in front
+
+Everything is behind an Authentik proxy outpost or uses Authentik OIDC, except the following, which keep their own login:
+
+| App | Why |
+|-----|-----|
+| Plex | Plex accounts; public by design |
+| Kopia | TLS passthrough to its own server and password |
+| FreshRSS `/api/greader.php`, Firefly `/api/v1` and `/oauth/token` | Bearer-token APIs for clients that cannot do an interactive login (Firefly is also behind Cloudflare Access) |
+| Authentik itself | the identity provider |
+| ESPHome, Music Assistant, Bambuddy, Home Assistant | `hostNetwork`: reachable on the node address, bypassing the outposts. Home Assistant uses OIDC; see the table of open items in the PR |
 
 ## Wireguard
 

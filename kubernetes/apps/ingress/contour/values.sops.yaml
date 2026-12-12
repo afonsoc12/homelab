@@ -1,8 +1,10 @@
 fullnameOverride: contour
-# Structured access log: the audit trail for who reached what, from where.
-# downstream_remote_address is the address Envoy derived; direct_remote_address is the
-# connecting peer (cloudflared pod for public traffic, the real client on LAN);
-# cf_connecting_ip is set by Cloudflare itself and cannot be forged by a visitor.
+# This Contour serves the LAN and anything that connects to the load balancer directly.
+# The client address is the TCP peer, and X-Forwarded-For is replaced with it, so a
+# client-supplied value never reaches an application. Headers that carry a client address
+# on other paths are removed. The Cloudflare tunnel uses ../contour-tunnel instead.
+# Access log: direct_remote_address is the connecting peer; on the tunnel Contour
+# cf_connecting_ip is the visitor (Cloudflare overwrites it).
 configInline:
     disablePermitInsecure: false
     tls:
@@ -24,6 +26,18 @@ configInline:
         - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
         - "cf_ray=%REQ(CF-RAY)%"
         - "upstream_host=%UPSTREAM_HOST%"
+    policy:
+        applyToIngress: true
+        request-headers:
+            set:
+                X-Forwarded-For: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            remove:
+                - CF-Connecting-IP
+                - CF-Connecting-IPv6
+                - Forwarded
+                - X-Real-IP
+                - True-Client-IP
+                - X-Client-IP
 contour:
     replicaCount: 1
     ingressClass:
