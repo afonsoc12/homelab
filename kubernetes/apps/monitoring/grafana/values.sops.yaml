@@ -73,8 +73,8 @@ grafana.ini:
     auth.jwt:
         enabled: true
         header_name: Authorization
-        jwk_set_url: https://sso.{{ .Values.domain }}/application/o/agentgateway/jwks/
-        expected_claims: '{"iss": "https://sso.{{ .Values.domain }}/application/o/agentgateway/", "aud": "agentgateway"}'
+        jwk_set_url: https://sso.{{ .Values.domain }}/application/o/agentgateway-mcp/jwks/
+        expected_claims: '{"iss": "https://sso.{{ .Values.domain }}/application/o/agentgateway-mcp/", "aud": "agentgateway-mcp"}'
         username_claim: preferred_username
         email_claim: email
         auto_sign_up: true
@@ -123,8 +123,8 @@ envRenderSecret:
     GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ENC[AES256_GCM,data:fuoYc4BIoC2KnpKinOsnCPvlxfXWbC3E8/eexe9atNnuC5d3cUh/oF5j2ImoYdStyhWxBCzg/HiRaBPuT/d0Rg==,iv:oER13EnkZEBBgTwzAz0DgOq3fpTxo1CxnyOjzS4H0mI=,tag:LmIqwrWkAT+rCc73m95HAw==,type:str]
 sops:
     encrypted_regex: ^(hosts|hostnames|envRenderSecret|role_attribute_path)$
-    lastmodified: "2026-12-05T14:41:41Z"
-    mac: ENC[AES256_GCM,data:tteDwKlGO3EIzDJPsY0eZOLICziQ73n0vcyRqylTVC6mYPnhKUw2zTsPqtO2CPPi7ITofQjzMmFnM8FcfeUjTYsWiVk7pMjbr2QAB9kxjMo1AxO7USdi/ed+/NsRRgPcqcKx1ygNFmooI3CbnmhPUbK40hePnBaNYcRpjn01xlw=,iv:4R+sHPlQA87eXujZUoY/hTy8avTHcKtbEP61CXUxIro=,tag:HPLFJpS+jaxi1OAAdLeTOA==,type:str]
+    lastmodified: "2026-12-12T01:16:53Z"
+    mac: ENC[AES256_GCM,data:blkqBdsumDHboCXq5e/gJtIpxd6Up8byNbMx1VOg93QAUwK2QEtduvn1cd2yTm9Ora3+8ASOEO7xxZc1QmtMUY3Qj+Z8Sm4CWhcreDdlzfOFFsAoYm9eqTBPcFAmpXcQgaHEvEDVXarWD0mE8EVRgBpMb2PjSbCzNkYVaDkWJAc=,iv:HAYSLIXxwW6joRa1DKh9OXUlimtzUj+ItNl5Mgu8gl8=,tag:sNVQd7wSLcVF2353BFgB0w==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-11-12T11:03:53Z"
@@ -148,4 +148,4 @@ sops:
             =5cJ3
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.13.2
+    version: 3.13.3

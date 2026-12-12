@@ -8,6 +8,7 @@ Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Orac
 terraform/
 ├── authentik/     # Identity configuration, flows, providers, policies, and branding
 ├── adguard/       # AdGuard Home DNS rewrites, filters, and config
+├── agentgateway/  # MCP servers behind agentgateway
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
 ├── healthchecks/  # Healthchecks.io checks
@@ -68,6 +69,15 @@ ArgoCD, Mealie, Node-RED, and Uptime Kuma integrations remain. Node-RED uses its
 existing OpenID strategy in persistent settings; its consumer configuration still
 needs reconciliation with Git. Grafana has no configured OAuth consumer, so its
 unused Authentik application/provider are removed.
+
+### `agentgateway`
+
+Manages the MCP servers behind agentgateway through the portal's API with the
+[REST provider](https://registry.terraform.io/providers/magodo/restful/latest/docs). They are stored in the
+gateway's Postgres database. No tunnel is needed: Terraform signs in to the portal's Authentik client with the
+client credentials grant, using the `agentgateway-terraform` service account. The `authentik` module owns that
+account, its app password and its access to the portal app only; the password is copied from its output into
+this module's `secrets.sops.yaml`. Apply `authentik` first.
 
 ### `adguard`
 
