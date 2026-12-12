@@ -10,7 +10,7 @@ strategy:
     type: Recreate
 image:
     repository: docker.io/homeassistant/home-assistant
-    tag: 2026.12.1
+    tag: 2026.12.2
     pullPolicy: Always
 hostNetwork: true
 ports:
@@ -133,8 +133,8 @@ prometheusRule:
                 description: '{{ $labels.friendly_name }} has not reported a battery reading in over 48 hours — device may be offline or dead.'
 sops:
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-11-12T00:50:50Z"
-    mac: ENC[AES256_GCM,data:t23NV4izKljcUMYZG+r1MojxES4W3dawR+svxhn3suR1Q2mxy2x77/o/oKTBqkie1q8pocNq0yei4UIZdKXsEJmddChNBysf2bfbSh75KUUvE93R9nt6eo1Gn4R+e1D7d1bDBGx3tXyQ3x1dmesk3fCOU0qLme9PyF+MHwkgCGc=,iv:B0La9m6nD/QUxVGFl9kyOPvH6hkso/k6rZH+VfSEupY=,tag:cVBR9ODOpHU28rgcjM1vuA==,type:str]
+    lastmodified: "2026-12-12T13:24:33Z"
+    mac: ENC[AES256_GCM,data:QRDLSi2ILYoD9WORZ77JqidyfLUahaeBGsjvpdJHPTQ3gNPZrksLBKuUEYKMzm9TRS6maizmetgp29tqh0XuIJIKsTiYCqK7VUmaI5Bv5QonUjulUqG4wJzr0i48xW00n1xG2iGFHvZGTJRYTkOGopJxJI8nwv+/oImarblZE6I=,iv:FIh/PBHS/WPw6pAJUIyeWZ+AalEO6zB7zyN4t1/qSOg=,tag:GM+806Ngb00kNzEmXsIckg==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-08-23T17:13:43Z"
@@ -158,4 +158,4 @@ sops:
             =Jtdz
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.13.2
+    version: 3.13.3
