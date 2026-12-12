@@ -16,7 +16,9 @@ Who may use which app is split between Terraform and the owner. Do not blur the 
 - **Group membership** (who is in admin, house, external or media).
 - **Per-user app bindings** (one person granted one app directly, without a group).
 
-Never put users or memberships in Terraform. Never assign a user to a group or bind a user
+Never put people or their memberships in Terraform. The one user it manages is the machine account
+`agentgateway-terraform` (`terraform/authentik/agentgateway.tf`): no group, a single binding to the
+portal app. Never assign a user to a group or bind a user
 to an app on your own initiative. Only do it when the owner explicitly tells you to, and then
 do it directly in Authentik (`kubectl -n ingress exec -i deploy/authentik-server -- ak shell`
 or the API), not through Terraform. Say what you changed.

@@ -92,3 +92,39 @@ resource "authentik_application" "agentgateway_ui" {
   protocol_provider  = authentik_provider_oauth2.agentgateway_ui.id
   policy_engine_mode = "any"
 }
+
+# Machine identity for terraform/agentgateway. It signs in to the portal client with the
+# client credentials grant and may open only the portal application (no group, so it gets
+# nothing else). The app password is read from the outputs and stored in that module's SOPS file.
+resource "authentik_user" "agentgateway_terraform" {
+  username  = "agentgateway-terraform"
+  name      = "agentgateway - terraform"
+  type      = "service_account"
+  path      = "goauthentik.io/service-accounts"
+  is_active = true
+
+  lifecycle {
+    ignore_changes = [groups, attributes, password]
+  }
+}
+
+resource "authentik_token" "agentgateway_terraform" {
+  identifier   = "service-account-agentgateway-terraform-password"
+  user         = authentik_user.agentgateway_terraform.id
+  intent       = "app_password"
+  expiring     = false
+  retrieve_key = true
+}
+
+resource "authentik_policy_binding" "agentgateway_terraform" {
+  target         = authentik_application.agentgateway_ui.uuid
+  user           = authentik_user.agentgateway_terraform.id
+  order          = 0
+  failure_result = false
+}
+
+output "agentgateway_terraform_token" {
+  description = "App password of the agentgateway-terraform service account (copy into terraform/agentgateway/secrets.sops.yaml)"
+  value       = authentik_token.agentgateway_terraform.key
+  sensitive   = true
+}
