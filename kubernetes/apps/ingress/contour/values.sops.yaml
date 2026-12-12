@@ -1,4 +1,41 @@
 fullnameOverride: contour
+# Structured access log, collected in Loki.
+configInline:
+    disablePermitInsecure: false
+    tls:
+        fallback-certificate: {}
+    accesslog-format: json
+    json-fields:
+        - "@timestamp"
+        - authority
+        - method
+        - path
+        - response_code
+        - response_flags
+        - duration
+        - user_agent
+        - x_forwarded_for
+        - request_id
+        - "direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
+        - "downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+        - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
+        - "cf_ray=%REQ(CF-RAY)%"
+        - "upstream_host=%UPSTREAM_HOST%"
+        - "peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%"
+        - "original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%"
+    policy:
+        applyToIngress: true
+        request-headers:
+            set:
+                X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
+                X-Forwarded-For: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            remove:
+                - CF-Connecting-IP
+                - CF-Connecting-IPv6
+                - Forwarded
+                - X-Real-IP
+                - True-Client-IP
+                - X-Client-IP
 contour:
     replicaCount: 1
     ingressClass:

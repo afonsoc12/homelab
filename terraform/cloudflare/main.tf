@@ -93,8 +93,9 @@ module "zone_homelab" {
   blocked_paths = {
     sso = ["/if/admin"]
   }
-  geo_block_enabled = true
-  geo_allowlist     = ["PT", "GB"]
+  forwarding_header_block_hosts = ["sso"]
+  geo_block_enabled             = true
+  geo_allowlist                 = ["PT", "GB"]
 
   domain = data.sops_file.secrets.data["zones.0.domain"]
 }

@@ -1,0 +1,155 @@
+# Contour for Cloudflare tunnel traffic. Its xDS certificates come from cert-manager under their own
+# names, because the chart's generated ones (contourcert, envoycert) are shared by name in a namespace.
+fullnameOverride: contour-cloudflare
+configInline:
+  disablePermitInsecure: false
+  tls:
+    fallback-certificate: {}
+  accesslog-format: json
+  json-fields:
+    - "@timestamp"
+    - authority
+    - method
+    - path
+    - response_code
+    - response_flags
+    - duration
+    - user_agent
+    - x_forwarded_for
+    - request_id
+    - "direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
+    - "downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+    - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
+    - "cf_ray=%REQ(CF-RAY)%"
+    - "upstream_host=%UPSTREAM_HOST%"
+    - "peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%"
+    - "original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%"
+  policy:
+    applyToIngress: true
+    request-headers:
+      set:
+        X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
+        X-Forwarded-For: "%REQ(CF-CONNECTING-IP)%"
+      remove:
+        - Forwarded
+        - X-Real-IP
+        - True-Client-IP
+        - X-Client-IP
+contour:
+  replicaCount: 1
+  tlsExistingSecret: contour-cloudflare-contourcert
+  # The CRDs and the IngressClass belong to the LAN-facing Contour.
+  manageCRDs: false
+  ingressClass:
+    name: contour
+    create: false
+    default: false
+  # Same Ingress status address as the main Contour.
+  envoyServiceName: contour-envoy
+  envoyServiceNamespace: ingress
+  leaderElectionResourceName: contour-cloudflare
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+envoy:
+  kind: deployment
+  tlsExistingSecret: contour-cloudflare-envoycert
+  replicaCount: 2
+  podAntiAffinityPreset: soft
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  shutdownManager:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+  # Cluster-internal only.
+  service:
+    type: ClusterIP
+    externalTrafficPolicy: ""
+gatewayAPI:
+  manageCRDs: false
+extraDeploy:
+  - apiVersion: cert-manager.io/v1
+    kind: Issuer
+    metadata:
+      name: contour-cloudflare-selfsigned
+      namespace: ingress
+    spec:
+      selfSigned: {}
+  - apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: contour-cloudflare-ca
+      namespace: ingress
+    spec:
+      isCA: true
+      commonName: contour-cloudflare-ca
+      secretName: contour-cloudflare-ca
+      duration: 87600h
+      privateKey:
+        algorithm: ECDSA
+        size: 256
+      issuerRef:
+        name: contour-cloudflare-selfsigned
+        kind: Issuer
+  - apiVersion: cert-manager.io/v1
+    kind: Issuer
+    metadata:
+      name: contour-cloudflare-ca
+      namespace: ingress
+    spec:
+      ca:
+        secretName: contour-cloudflare-ca
+  - apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: contour-cloudflare-contourcert
+      namespace: ingress
+    spec:
+      commonName: contour
+      secretName: contour-cloudflare-contourcert
+      duration: 8760h
+      renewBefore: 720h
+      dnsNames:
+        - contour
+        - contour-cloudflare
+        - contour-cloudflare.ingress
+        - contour-cloudflare.ingress.svc
+        - contour-cloudflare.ingress.svc.cluster.local
+      usages: [digital signature, key encipherment, server auth, client auth]
+      issuerRef:
+        name: contour-cloudflare-ca
+        kind: Issuer
+  - apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: contour-cloudflare-envoycert
+      namespace: ingress
+    spec:
+      commonName: envoy
+      secretName: contour-cloudflare-envoycert
+      duration: 8760h
+      renewBefore: 720h
+      dnsNames:
+        - envoy
+        - contour-cloudflare-envoy
+        - contour-cloudflare-envoy.ingress
+        - contour-cloudflare-envoy.ingress.svc
+        - contour-cloudflare-envoy.ingress.svc.cluster.local
+      usages: [digital signature, key encipherment, server auth, client auth]
+      issuerRef:
+        name: contour-cloudflare-ca
+        kind: Issuer

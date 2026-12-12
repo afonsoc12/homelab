@@ -91,3 +91,9 @@ variable "machine_endpoints" {
   type        = map(set(string))
   default     = {}
 }
+
+variable "forwarding_header_block_hosts" {
+  description = "Hostname labels whose requests are blocked when the visitor sends X-Forwarded-For, X-Real-IP or Forwarded"
+  type        = set(string)
+  default     = []
+}

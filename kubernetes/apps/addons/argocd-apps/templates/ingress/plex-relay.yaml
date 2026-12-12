@@ -1,7 +1,7 @@
 # --------------------
 # Plex Relay
 #   - Nginx reverse proxy on k3s-oci-m3 relaying Plex traffic via Tailscale
-#   - Preserves real client IPs via X-Forwarded-For for Tautulli
+#   - Passes the client address to Tautulli
 #   - Chart: homelab-svc
 # --------------------
 ---

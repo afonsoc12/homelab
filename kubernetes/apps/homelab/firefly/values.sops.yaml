@@ -56,7 +56,7 @@ configmap:
         SESSION_DRIVER: redis
         REDIS_HOST: redis.databases
         REDIS_PORT: "6379"
-        TRUSTED_PROXIES: '**'
+        TRUSTED_PROXIES: 10.42.0.0/16
         MAIL_MAILER: smtp
         MAIL_ENCRYPTION: tls
 volumeMounts:
