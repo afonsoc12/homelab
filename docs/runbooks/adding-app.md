@@ -87,7 +87,7 @@ spec:
 
 ## Sign-in: OIDC only
 
-If the app supports OIDC or OAuth, configure it in the same change, switch off its local sign-in and its default admin, and point the ingress straight at the app (no proxy in front). If it has no OIDC support, put it behind the Authentik proxy instead. Who may use the app is set by the group bindings in `terraform/authentik/access.tf`.
+Apps sign in through the identity provider: use OIDC or OAuth where the app supports it, with local sign-in and default admin accounts switched off. Apps without OIDC support go behind the identity provider's proxy instead.
 
 ## Step 3 — Add a Glance Bookmark
 
