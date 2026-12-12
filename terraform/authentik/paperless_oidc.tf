@@ -38,8 +38,8 @@ resource "authentik_provider_oauth2" "paperless_oidc" {
 
 resource "authentik_application" "paperless_oidc" {
   name               = local.dashboard_service_names.paperless
-  meta_icon          = local.lan_proxy_apps.paperless.icon
-  meta_launch_url    = "https://${local.lan_proxy_apps.paperless.host}.${local.apps_domain}"
+  meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png"
+  meta_launch_url    = "https://paperless.local.${local.apps_domain}"
   slug               = "paperless"
   group              = "homelab"
   protocol_provider  = authentik_provider_oauth2.paperless_oidc.id

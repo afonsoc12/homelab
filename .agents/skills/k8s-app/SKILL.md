@@ -51,3 +51,7 @@ Logging: the app must write its logs to stdout/stderr only, never to files. Allo
 ## Runbook
 
 Full details: `@docs/runbooks/adding-app.md`
+
+## Sign-in
+
+Follow `.agents/rules/oidc-only.md`: apps with OIDC use it directly (no proxy in front) with local sign-in disabled and no default admin; apps without OIDC go behind the Authentik proxy.
