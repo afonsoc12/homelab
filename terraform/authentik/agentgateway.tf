@@ -54,11 +54,6 @@ data "sops_file" "agentgateway" {
   input_type  = "yaml"
 }
 
-locals {
-  agentgateway_ui_oidc = yamldecode(
-    yamldecode(data.sops_file.agentgateway.raw).extraSecrets[0].stringData["config.yaml"]
-  ).ui.policies.oidc
-}
 
 resource "authentik_provider_oauth2" "agentgateway_ui" {
   name                       = "Agentgateway UI OIDC"
@@ -67,7 +62,7 @@ resource "authentik_provider_oauth2" "agentgateway_ui" {
   authorization_flow         = authentik_flow.provider_authorization.uuid
   invalidation_flow          = authentik_flow.provider_logout.uuid
   client_id                  = "agentgateway-ui"
-  client_secret              = local.agentgateway_ui_oidc.clientSecret
+  client_secret              = yamldecode(data.sops_file.agentgateway.raw).secret.stringData["UI_CLIENT_SECRET"]
   client_type                = "confidential"
   grant_types                = ["authorization_code"]
   access_code_validity       = "minutes=1"

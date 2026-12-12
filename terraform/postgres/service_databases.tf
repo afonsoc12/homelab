@@ -17,9 +17,7 @@ locals {
 
   # Services whose password is already in their own encrypted values file
   fixed_passwords = {
-    agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(
-      yamldecode(data.sops_file.agentgateway.raw).extraSecrets[0].stringData["config.yaml"]
-    ).config.database.url)[0]
+    agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(data.sops_file.agentgateway.raw).secret.stringData["DATABASE_URL"])[0]
   }
 }
 
