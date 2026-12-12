@@ -92,13 +92,15 @@ startupProbe:
   failureThreshold: 18
   timeoutSeconds: 5
 
+# The web UI makes dozens of requests per page; a 50m limit throttled it until
+# page chunks timed out.
 resources:
   limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
     cpu: 50m
     memory: 128Mi
-  requests:
-    cpu: 25m
-    memory: 64Mi
 podSecurityContext: {}
 # fsGroup: 2000
 securityContext:
