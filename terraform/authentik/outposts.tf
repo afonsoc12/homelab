@@ -11,12 +11,6 @@ locals {
   }
 
   namespace_outposts = {
-    addons = {
-      providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "addons"]
-      config = merge(local.outpost_ingress_config, {
-        kubernetes_disabled_components = concat(local.outpost_disabled_components, ["ingress"])
-      })
-    }
     automation = {
       providers = concat([for provider in authentik_provider_proxy.automation : provider.id], [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "automation"])
       config = {
@@ -66,12 +60,6 @@ locals {
         path  = "/spec/template/spec/containers/0/env/-"
         value = { name = "SSL_CERT_DIR", value = "/etc/unifi-tls" }
       }]
-    }
-    ingress = {
-      providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "ingress"]
-      config = merge(local.outpost_ingress_config, {
-        kubernetes_disabled_components = concat(local.outpost_disabled_components, ["ingress"])
-      })
     }
     longhorn-system = {
       providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "longhorn-system"]
