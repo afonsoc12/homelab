@@ -1,4 +1,29 @@
 fullnameOverride: contour
+# Structured access log: the audit trail for who reached what, from where.
+# downstream_remote_address is the address Envoy derived; direct_remote_address is the
+# connecting peer (cloudflared pod for public traffic, the real client on LAN);
+# cf_connecting_ip is set by Cloudflare itself and cannot be forged by a visitor.
+configInline:
+    disablePermitInsecure: false
+    tls:
+        fallback-certificate: {}
+    accesslog-format: json
+    json-fields:
+        - "@timestamp"
+        - authority
+        - method
+        - path
+        - response_code
+        - response_flags
+        - duration
+        - user_agent
+        - x_forwarded_for
+        - request_id
+        - "direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
+        - "downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+        - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
+        - "cf_ray=%REQ(CF-RAY)%"
+        - "upstream_host=%UPSTREAM_HOST%"
 contour:
     replicaCount: 1
     ingressClass:

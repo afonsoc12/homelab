@@ -113,3 +113,26 @@ run "admin_paths_blocked_at_the_edge" {
     error_message = "Admin paths must be blocked, never skipped."
   }
 }
+
+run "visitor_forwarding_headers_blocked" {
+  command = plan
+
+  variables {
+    forwarding_header_block_hosts = ["sso"]
+  }
+
+  assert {
+    condition     = local.waf_rules[0].expression == "(http.host eq \"sso.example.invalid\" and any(http.request.headers.names[*] in {\"x-forwarded-for\" \"x-real-ip\" \"forwarded\"}))"
+    error_message = "Only the named host may be matched, on the forwarding header names."
+  }
+
+  assert {
+    condition     = local.waf_rules[0].action == "block"
+    error_message = "Forged forwarding headers must be blocked, never skipped."
+  }
+
+  assert {
+    condition     = length(cloudflare_ruleset.waf[0].rules) == 3
+    error_message = "The forwarding header rule should be added to the bot and country rules."
+  }
+}

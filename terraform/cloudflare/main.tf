@@ -93,8 +93,11 @@ module "zone_homelab" {
   blocked_paths = {
     sso = ["/if/admin"]
   }
-  geo_block_enabled = true
-  geo_allowlist     = ["PT", "GB"]
+  # Authentik reads the client address from the left of X-Forwarded-For, so a visitor could
+  # otherwise write any address into its events and the login reputation policy.
+  forwarding_header_block_hosts = ["sso"]
+  geo_block_enabled             = true
+  geo_allowlist                 = ["PT", "GB"]
 
   domain = data.sops_file.secrets.data["zones.0.domain"]
 }

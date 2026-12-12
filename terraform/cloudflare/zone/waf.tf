@@ -11,6 +11,15 @@ locals {
   aws_callback_expr = length(var.aws_callback_endpoints) > 0 ? "(ip.src.asnum eq 16509 and ssl and http.request.method eq \"POST\" and (${local.aws_callback_paths_expr}))" : "false"
 
   waf_rules = concat(
+    # Browsers never send forwarding headers. Some applications read the client address from
+    # the left of X-Forwarded-For, so a visitor-supplied one lets anyone write any address into
+    # their audit trail. Cloudflare cannot rewrite the header, so refuse requests that carry it.
+    [for host in sort(tolist(var.forwarding_header_block_hosts)) : {
+      action      = "block"
+      description = "Block visitor-supplied forwarding headers on ${host}"
+      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and any(http.request.headers.names[*] in {\"x-forwarded-for\" \"x-real-ip\" \"forwarded\"}))"
+      enabled     = true
+    }],
     [for host, paths in var.blocked_paths : {
       action      = "block"
       description = "Block ${host} admin paths from the internet"
