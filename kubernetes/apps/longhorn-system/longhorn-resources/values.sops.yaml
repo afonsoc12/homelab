@@ -57,30 +57,18 @@ resources:
         retain: 4
         concurrency: 4
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB0VmlGcG10UE9reWo1UFZu
+            U0NqNkk4Yi9qRG9iVFhOandwWHZTSFpoZWs0CmNxU0hHTUdVRko3NHB2VXVHSnJh
+            ZkJtRmQ2b0grS0ZxOENvZ0Q5c0svZGsKLS0tIE1xT0JuY1U2UEpXMGF3ejQ4cy9i
+            d3BuZ3NpYi9ZRDQvTE51RmVVb0ZyNlUKZWRwQGKDgHbQnGqfuI3/J1tBViWeZ6Rr
+            y52K0GNCtPbdS0zj1S4nK0MTPY48H4kP58MLByKDUWmmOBNjltxOpg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(data|stringData|loadBalancerIP)$
     lastmodified: "2026-04-20T20:06:54Z"
     mac: ENC[AES256_GCM,data:ovRiyYs5BSRg9kduoT6TCUcYZODFYKBojXE3ONjpj6Pu+Q5B6daQDp6UnfvD/RWldiXzuxQzcywu4/Em46LM109h7chYXwVIcPzOomEbx3K+GcECF3/k/cn9itc9NasxkbDYBlS52g/cFkkIylgFeZjclbNtaU463aFzyxyhto4=,iv:K3SwGx8swFGiGAzysdrFJ/FZ3fmYXZfqHytQTM1dYJg=,tag:3F6VkYH48Bnb50ip4h2m+w==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:44Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//UovQGlYWG5LqKM1SsOoaCBrJv3HYGnK7JXImWvufZMEf
-            LFFpESFGIbZ9DBApoUZ+eUocxR3ZMiQOOH0v3ckhsmgnOhqUXxi+V/eun0kELvv7
-            z2q2+EILM+tT3xP+AHEirD/ToYKvkH6Mp3beYduK+cQ1ey0T/gvl6KhfumLaB3IX
-            lvWyqsNFOgpxtv15aznbwNNamZVvC0GnpZJalMTWtj0Tt5+dnKZ4sCxmlglSdb9F
-            hTitgr5VQomF0uh/l/0a4nRgxB0iXsIzkrAGisglPmpKneg0vBKwHpH4icBRAvKD
-            fR5ey/SG4faiTWriCU1ddYXLWvmWbDhOY48AYa5CYqjf9d71tITTHBdREPVSarat
-            95d8yi2RwD/ixVmHtKS1qhMXkDUDiMJqyRDwU2IDrhL/SAY3Ziv8nPMoKlbXx94m
-            doSvFxLo1fSo495iTQKqZE2SqXmIOmEZ9DY0dl2DaAyWFYY8Hah4wx4hSTAeWRQ5
-            LA89XZsn4ct9LNRJ6J+fVNIQSlSeevbVqqrIo8ehR3FbmPpUHPcbIO80lF7m02ew
-            FMaZGBom8gGeFCOuhYwdxi4lpf3W3oidQfbQlZLVNOOm1VZgK92cbKPu/B+FJZws
-            2avM2YLDPKUWITCgyApdST/0PvBUompcw5tREdQ030S74KMp7ri5VcAoF8boFknU
-            aAEJAhCvJpWlJmxVoNZl91h6G9S46WqKC0khQ+8uUdr2TFq2Wvy7oH+bRcFdn0D4
-            neVESYJq2m6M+CGCEKEFt39yn3y3HEKqvx5d9kZxNo0tZ3hzoWpcKAOb/UWGQra4
-            74o8ojtfxE12
-            =4BMz
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(data|stringData|loadBalancerIP)$
     mac_only_encrypted: true
     version: 3.12.2

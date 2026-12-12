@@ -156,30 +156,18 @@ backup:
             cpu: 100m
             memory: 256Mi
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1dm04V1BtSi9QUWJjREFW
+            K2t2MHc1cUFuM0NoZU8zaytoeDVoUUVCSURzCmZWMUhrUlQ3dHljdFd6ZFJmaEdl
+            eUNhMjZyV2tyNEUrT2lrMnNnRUIxZncKLS0tIHVlNGpQYlU0dTB0QmpvZ2daRXRi
+            eFE0WUVpOTRKb0VQV2xnNTNtdTREMDgKVvnhvseMg5hMRYWGUSiJZGWFkb8/kOJv
+            zyUI0VW6JY4Fh4+5EIw7Bt2RM4Kg6Y3vkfC7JQK4Jo3NtgDAYmyNtg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
     lastmodified: "2026-09-23T00:26:45Z"
     mac: ENC[AES256_GCM,data:SBGrsg6y/8NOaMZcUVfiLbNsIW2RdrFCc6FhOeaBCi0RSd3ArNeD0TS/Ql4j8iX8oSQSVOtQaqV2g5iosjYoqq9f/dJW+PQ9brPwkz77RqdUkXPV+AuBqPeZUMfwWSoxkxqwd9uE9zjYgiIHJ0RVS4o5ExNCk4rsiNVzFGFJi9M=,iv:1eUb2zn4c5TrUOcgV0ys2ZXa5DSfCSsaddSWlJZk2EQ=,tag:KhJUHoRZGnCLMoscU8X8CQ==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-09-23T00:26:45Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//dwE0MgkITEyNZaLr2KkoshfOsqhSdKJrvJwAdJ1TGcBi
-            s4/FK2JVh7k+Z37qso5JeHeTDNKUYM6I0G4THYg9TR2GxCp0xbh1L2Qq/b0gul/a
-            7sRqPF0mh2twwJUEN9tMOYaHmnnsP+16QdiStB/zfjdxUyBFNWXFt4jGKit3Y8YR
-            0zVoTP617U/CgAzPmiKerazLJ1pOXs1D8Ih0VX0Ms9DxsL3SspK6YFfFebEPJ4CR
-            AF+tihqGZsTNxV1k3zunERhVO1NfMv4605l6zBXsGvTAEvh+jsbiJJT9wLOyT0o4
-            GJXRv3fXlzvM01zgXwTPhD+OjFiOH4x2s9eAF9hIhRGaAmZX4mkgUywfToqO5dCn
-            etX2bOaNT+IS82DnAxU8XspveEMNo4BXU2ns1Ss1qg/MalYpCtACP8JWU59po3E0
-            +BAkbr8z5sNFGncj3cRqhXN6u6D9ArKw7X7GcEDVubjkoa/7En6RP+e4QaSiZTK+
-            0zHb+9nmfD11ClqX01WXkL0Mm+JfIgJp5gMpN/mmvvFfq0jwQClPR6pYRIJP6q2p
-            YqNhRnzcIcZQWdtTMthbxTkksM/PVlxuBVXrwZL4GCHQ4+lbOOP/igT+Cam0kYe5
-            6MiHl/8Ev6ohEBlehZnznce37IblJX3jPATiz0Esz+R5m14JEMljy9hxfZyS7TDU
-            aAEJAhAt4qPocT3Xfw/s0Lz3SxZllbqh/EQ1g0AyIhmZLty+x8W3X21FxFj3KWah
-            3ZfMT5Wp41oPLdQig858DoePuTpUL73HN50nsQJ4mxhWt39kAl2MDFt8Q/jBam+A
-            QSQqXcnPtacS
-            =uNLE
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

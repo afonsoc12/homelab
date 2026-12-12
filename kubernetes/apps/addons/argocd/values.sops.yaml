@@ -333,12 +333,9 @@ repoServer:
         # initContainer, instead of the image's embedded Helm v4 binary.
         - name: HELM_SECRETS_HELM_PATH
           value: /gitops-tools/helm3
-        # age key for SOPS (GPG -> age migration; the GPG key above stays until the cutover).
+        # age key for SOPS, mounted from the homelab-sops-age secret.
         - name: SOPS_AGE_KEY_FILE
           value: /var/run/secrets/homelab-sops-age/homelab.key
-        - name: HELM_SECRETS_LOAD_GPG_KEYS
-          # Multiple keys can be separated by space
-          value: /homelab-sops-gpg/sops.asc
     # -- Init containers to add to the repo server pods
     initContainers:
         - name: download-tools
@@ -387,9 +384,6 @@ repoServer:
         - mountPath: /usr/local/sbin/helm
           subPath: helm
           name: gitops-tools
-        - mountPath: /homelab-sops-gpg/
-          name: homelab-sops-gpg
-          readOnly: true
         - mountPath: /var/run/secrets/homelab-sops-age/
           name: homelab-sops-age
           readOnly: true
@@ -397,9 +391,6 @@ repoServer:
     volumes:
         - name: gitops-tools
           emptyDir: {}
-        - name: homelab-sops-gpg
-          secret:
-            secretName: ENC[AES256_GCM,data:Dp+YOKfaudsXqySBOHb4GQ==,iv:wC9fMMhW6SVPSaKFXf5Ocv6Yt/CiGwuEQT/jAdlwMPw=,tag:NnnVOlVLh56Aq12ySgwwhQ==,type:str]
         - name: homelab-sops-age
           secret:
             secretName: ENC[AES256_GCM,data:cA45GRPLvpRHFIFC4Uha4g==,iv:eYE+n9c2yJw3ieKG1pBK710TGx8WdFWfS4sURdu0Nzs=,tag:1ZDNuwPgLqsGaEpPNX9uRQ==,type:str]
@@ -489,30 +480,18 @@ notifications:
     startupProbe:
         enabled: true
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPd25tM0RFVjR2bW9CRkd4
+            VnVyYnloRVIwamtnWEFhdWhQc2t6aTlVeTFJCnQyTWk3SmNIeDRXWjRJeG82aFJD
+            QzN5WksyYWtLaUJMb3FBclRoNERpb00KLS0tIEJ1VTJiaVl2YWtENERlRzE3ZHJ6
+            cjQvcS9yblRsNksrSEFsMmMydFVjZlUK1m3Pxa+7LFjZqyPpLiEUkrKRxQgoel02
+            kTNjiwHbQGw4uaYJUObA5JQlFCZwKoUkhLIlNsMN9RngCucVj5J+yw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv)$
-    lastmodified: "2026-12-12T21:04:48Z"
-    mac: ENC[AES256_GCM,data:LvwAGbQeWpPz67SYC+i7K6EOtJ+KJiO6MvQBD52/JY8Cy4Bu99orVdCU7I7ApwpHvfRAj9aViyJ0SnBfX1kildIuzHlBxLFJvVsxGs7xp8+2/+mEFKCwJ2Q5/PsRKKsq3Giw0kufXDqTHPCrosrTpW6j/obtg2tE3qJDKelSaMs=,iv:kKEMKWVnCsYEefHdQrI/+/5tgdbD66Y5soYqI4URfPM=,tag:XORu0rf6oYb9IVq6/Whutw==,type:str]
+    lastmodified: "2026-12-12T22:34:12Z"
+    mac: ENC[AES256_GCM,data:Z9qRsRRAY4pSPHCTbbQrBGnoPPlog6Zw3/hTNRxX6xmXlEslnmcZtP55kXHKsRIA+jWWf57z+Qx7sqknFkF0YB1TqXEvE9UhMAEWSlHcKOi7Aa2STlBs2KO1iQihbOWoivH2x+x40vwoIhqtBsT7mOZ6iNg0A8vTnPDrFj5l4fM=,iv:scamFN7fzX2y33AU8imiwhY2HSuJuW2GtIuxM1Cuy2c=,tag:jAYI2C4IAuYt/HQKZJBDPg==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-11-12T11:12:45Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//WaNarzOvzI6ODiznWSEgPjlnfjikhsSUr+VBIW39G2Ob
-            z6Xwmltt22H/ATBQa1CFwBaHR9AJ2R+2cGpJ+/exPaQDG3xstxMN9VVyO4Jx34up
-            HZQb6sra/I15UmPTynZb+l3d3jm3ZXP3CXcq5kzCfV3fwCg+x3lEnVEU6ozVuJyb
-            mqV/TceZDNY0clS4t8AjFuVZIvL29dPDfGg3V+LEQjueNb57x9w9QxTi/wzXmDxN
-            zCM9zeSWn6AJLWYZuWWhA9LCS86So7OnBPnspB6U8e+Hgi6DeoyeQilmEj++5csQ
-            +2Ri2D9QB8Z+hhmKARAtEbptINESBsLzA1lphRomgYkiqbruDLfl66BMcAvfp+DZ
-            MQiGo1FmBk0Pj6gqm8nfhKvRmlUeHG5+xvlBneQzBG/q7w3E/+BvPJCvDv05WoE+
-            gYgg3X+zJWZ4k1HpdRMacEg1ZhvBdx8KjpWoNojrKe2EUwNaATGSTIn1Oq6Fb+iB
-            N514idCPTd3Ldb20CAY730cl1sttY0tKBafGEfl2WLWOWkR2zc2/LFwJMR9zDwD7
-            K7ehqnEIoLTB+lY02yq5YvYuMYy8vjnVyXnNz9NONxix0DPeYX8k7o0qiQkZ3qKe
-            OXZ2etwAoUpCwPBPkLA/NLoo2UVRX6lRXnSmpdb3m4l8h+POziDR55Uhpdoe1rLU
-            aAEJAhCYH7hY9sUSZyzTHG8SFXT9LyjupFqJZoHPVOIWFUycKLFmgHzSvLABd7WY
-            Xyi44CM1U8fcA2keuySl35tatknMxEwRWQA2BHv5HEj93FGLJkVpHo9kjXrQ1V9M
-            OVGmEnIqPfGP
-            =eQyb
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3

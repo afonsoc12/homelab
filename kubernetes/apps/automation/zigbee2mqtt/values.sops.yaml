@@ -57,7 +57,6 @@ ingress:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 60s
         projectcontour.io/websocket-routes: /
-
     enabled: true
     className: contour
     tls:
@@ -120,30 +119,18 @@ startupProbe:
     failureThreshold: 18
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAyOTB3OFlMQzBXVWltQ0RC
+            VFFVYUh6cnNQcituWWg5Y29rbS93VlpxNDI0CjNBRkc3KzVVT0NKZVBxUWQxMG9x
+            eE1lTlAxUEpJU1RNNVNvbHR6Y2dFekEKLS0tIHFpaTRkeUFSd1poU0xKOCtXMUxq
+            RzhLRjk5eTR2QVI5RzkwNWw3VXY0RzgKdNBTDq7AQ/HR/cdu3PO5MlW2eGWE0hOC
+            4lP/OOOUcsfkOdZ5MNyzKFvwKHj0vaby3SL36aiaVokeG8zMG2rz+A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
     lastmodified: "2026-08-17T23:18:51Z"
     mac: ENC[AES256_GCM,data:uJ1CEZAVOGg0Y348lhDDsFT7iKgt7mujQsIA8F/uaZNbx54oVqiafOoXDi8eL/uF84o4jur6n03FpaxQbBP88t8op+MiHRwdEI7ECzisoE5vyGzG7R5jXJbpYW9LA8XYrc+27jX+lxvUx1hT88vstZojwhZ3p+hgJHA4LbH3bcA=,iv:63HxIlaMm/MurV+TIbBQ5t0R9NZvE1d9Rv31+G3tpHw=,tag:4tQ+wckXIKLvO7tHlKvWAw==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:41Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//cZCnPA1W3CfczwW9SZCRIrh/B8Y/KfR+3H3lE4MZ1lsT
-            IPbhhtnHdsX5YAh+DPSZoMtXEhkXv1Q7NhJoIw61w+hTUQ3+S2sdy1kvyKVHmglP
-            2RqoMMB+bXXB3+7TJjN2PcsLjoeRi5xi8tEiGQeCRCVZerGljNghOocKI+gPdL2/
-            LON91uNK1z2wq/IxPstnC0D5vaQQxEw5o6p5IW1/yrf6D007lWqwrss0rWMjqToW
-            Ml18ZGcxHfXjqXfWaxSIE2I9alriQcXtq570Y3yrsAxBxk3qQ16Of7c2sAklGcXB
-            xHQQ01AA5elfPDxtQ6T0eJbboKggxRHGRJuygaliRnP3w+zPWV9a5puntrCpuWz6
-            TFSlZBe2u6swy2MLq8ZneuMv1awG3QinVXvCA/lHeOJ8h30C2HRx0VMeJ/C/IKPA
-            CZsbTR/vGIkdYcPoSyhFidwuAkN4gb4mVMCqaHGE1Kqv3qmf7Lyp8ecj3BdXWYNj
-            XYNXaTgLIBHYy39WKH6mMsAU2Q2wOxNYlS6AnetM3w7gKVymN7iulNAfWx316Mbi
-            RDOKDfw2mzOy8+USSvtQ6XLVMfgfjAw+JnRmPQquwWItWJ5TuXgc6LtTtum43rip
-            vq3tEKLkYy5SJQBcStwvdPVM7AKrZgilWFL4wSnvl18uyxwSRGCUw6IX3Y/idVfU
-            ZgEJAhAfz3t47J6EAzVGODWeWn9kM8HIpHbDhebDFLBZr1ax3tWixISAJp54gnQV
-            tgcb+tHwTGG/cPCZsmJLYfOhxZCDhl6xUoQL7fSORBInUG27r46N65hokEDWMyuF
-            7IXkTqpHDw==
-            =Am9u
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.12.2

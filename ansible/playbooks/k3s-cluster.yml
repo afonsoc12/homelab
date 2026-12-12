@@ -200,17 +200,10 @@
   gather_facts: false
   tags: [bootstrap]
   vars:
-    gpg_fingerprint: "47E4999BED565F9874AA0E7C05DA03D000FC10D1"
     # Private age key stays on the operator machine, never in the repo.
     sops_age_key_file: "{{ lookup('ansible.builtin.env', 'SOPS_AGE_KEY_FILE', default=undef()) }}"
     helmfile_path: "{{ playbook_dir }}/../../kubernetes/bootstrap/helmfile.yaml"
   tasks:
-    - name: Export GPG private key
-      ansible.builtin.command: gpg --export-secret-keys --armor "{{ gpg_fingerprint }}"
-      register: gpg_key
-      changed_when: false
-      no_log: true
-
     - name: Read age private key
       ansible.builtin.slurp:
         src: "{{ sops_age_key_file }}"
@@ -220,7 +213,6 @@
     - name: Run helmfile apply
       ansible.builtin.command: helmfile apply -f "{{ helmfile_path }}" --interactive=false
       environment:
-        SOPS_GPG_KEY: "{{ gpg_key.stdout }}"
         SOPS_AGE_KEY: "{{ age_key.content | b64decode }}"
       register: helmfile_result
       changed_when: "'UPDATED RELEASES' in helmfile_result.stderr"

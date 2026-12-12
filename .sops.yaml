@@ -1,41 +1,29 @@
 ---
 creation_rules:
-  # CANARY (temporary): age-ONLY, so a successful ArgoCD render proves the age key.
-  # Remove this rule when the migration finishes.
-  - path_regex: "kubernetes/apps/monitoring/speedtest-exporter/values\\.sops\\.yaml"
-    encrypted_regex: ^(dashboard)$
-    mac_only_encrypted: true
-    age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-
   # Kubernetes
   - path_regex: "kubernetes/.*.y?ml"
     encrypted_regex: ^(stringData|loadBalancerIP)$
     mac_only_encrypted: true
-    pgp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
 
   # Ansible - group/host var secrets
   - path_regex: "ansible/inventory/(group|host)_vars/.*\\.sops\\.ya?ml"
     encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
     mac_only_encrypted: true
-    pgp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
 
   # Cloudflare DNS records (one file per zone)
   - path_regex: "terraform/cloudflare/dns/.*\\.sops\\.yaml"
     encrypted_regex: ^(name|content)$
     mac_only_encrypted: true
-    pgp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
 
   # Backblaze secrets — bucket names and credentials encrypted, config flags plaintext
   - path_regex: "terraform/backblaze/secrets\\.sops\\.yaml"
     encrypted_regex: ^(application_key_id|application_key|name)$
     mac_only_encrypted: true
-    pgp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
 
   # Fallback for everything else (terraform, etc.)
   - mac_only_encrypted: true
-    pgp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg

@@ -101,30 +101,18 @@ affinity:
                             - mariadb
                 topologyKey: kubernetes.io/hostname
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBDZDA5SzNKOTQ3R1RBOEI3
+            RnBKVEJObndISFM0a1ZlQXVOc05xWHpMbFFNCk1Gb2ZzWXRUZFRlbG1xQ1FsWHZk
+            S3lkL2lUV0NZL1p1cHRtSHQxSllyNzQKLS0tIGN6d2VLYTJEV2ZNRC9EMTJsYit0
+            OU16bDRVK2JOc1dIang2Z1dWejBTQW8Kf+qC8m0/pswNDy0yy4mOsWbM3XlV0N/E
+            6G3lFVke6SChKnHAvF4wscRAbgyFc9B0RAhrWlXWUcApBInNUnMooQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(data|stringData|loadBalancerIP)$
     lastmodified: "2026-04-13T20:28:41Z"
     mac: ENC[AES256_GCM,data:Kh+zO3YdTlnJVObROwTqoTIDF22Bbu7n8iwO1MkopyAyzF1iYiGlJ5tHilqdpaQ0x8nAXxYTV8B/uj6PhbDIwJsK3zMX3Iri2fDtDImjF5RvuG2Y6JmhOEzDZw3TulqX+Kp9eraNjOmNdje73O6LzJYb0GELC1xchxGb1iHUhTI=,iv:BxsJythBut+FbbIuWTCZLYgu0LJPcMQp4qvNTQVoASQ=,tag:0aUgq2HKi8kSxc0M6d4iuQ==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:41Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//fQrMeo7lOXznjwgbOrhdi9dvjNjCJzQ8bDlL99SeQ2KM
-            ePSUtOjAyUppZ+3OHKMb3pZCHnTPAcGx/c1DfaczHyS0qMMMbIIUGD303QPpwbF1
-            Oj2WVbTD/HA5w9Ur4ls5Hr0arTLxenwd7IVNj4lpd6AQO77CrQN5sI3PH/VXOTsf
-            d40CLJMJvNqKWK0kbjmBGCUohjU/lgyUgsDv02M5is0bE+1k7Qv/uHtxMwLgNMDv
-            GmhY1D39h1aF2UOQRCkhKtHUVBNubx1nv6OGErRX2+r3QJVzVWt1rZInSGrG7N2f
-            tIjmkMwm4V05WvyuIqogg0D8e3yDB5Go3NqozRZvTDosXUD7609P0VM4TB93WpTq
-            nkVov4TuPThjc2QNsm4HXoiZQsEYRbQdjTyKjZWSPe1ACVGQTFd7yLHXcAMEd1Oa
-            8BP9ZjGsexb6owQwlLxohNTRPEeZwgrjQJU77LYeB2yZ8SWkfj15dhkdbIc9sad7
-            jnqpacBczHRDF3pDXqVCZnFES6a6uWP4ytoPtaVwU0yg0y8HdYM0MH3TIJRboVQE
-            lUEO9cZOh4/vZIod0gEaPo/4Fx/Bvnt64VwbOOvjth5nXzN5oeIkZJ2stiA1f+ch
-            fB5d+oAlWpjyvknNP6AcTUChWnIWk63h53WdP0Ozi9xBj+ieQulfjdISe3ujz1zU
-            ZgEJAhDaBXzOGXbZGzfo7JgVHzyFB7OGsQhiaRHLnJ5IzoFlDxPZexPGOXgc0Ezj
-            r3riOlU8AsXnViE/uTSc8qMtwG5UgL0Egen+gcTY800WHbYiQIrBQQX8MHR/AIr3
-            s5utHzQmqA==
-            =3AdY
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(data|stringData|loadBalancerIP)$
     mac_only_encrypted: true
     version: 3.12.2

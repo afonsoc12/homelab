@@ -54,55 +54,40 @@ serviceMonitor:
         - port: metrics
           interval: 30s
 livenessProbe:
-  httpGet:
-    path: /metrics
-    port: 9130
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /metrics
+        port: 9130
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 readinessProbe:
-  httpGet:
-    path: /metrics
-    port: 9130
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /metrics
+        port: 9130
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 startupProbe:
-  httpGet:
-    path: /metrics
-    port: 9130
-  initialDelaySeconds: 10
-  periodSeconds: 10
-  failureThreshold: 18
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /metrics
+        port: 9130
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 18
+    timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZa0gxZlhsQUJDQzZ2eHg2
+            eHV1TTk3T1kzN09ubnFYT3J3YmgwbEVJZGlZClY2K09jSjBzcyt0YmJ4UFVCTXhw
+            T0NKS1prZ0RTNWwyNHB3V1lSb0psNnMKLS0tIGkrRzRlR2YrU1Z1bFVCL295dFNC
+            aXFNVVZNS2dSWXJIWkJOVTlzMyt2YTAKGaJjefV6i3a740kZyM5XO+XgQQ+jbDhG
+            WJb6wSni/iEqDCzHNGwLFUwJMHuiU2Qq3hZgClii98KyjNk5pnx35w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData)$
     lastmodified: "2026-04-13T20:28:46Z"
     mac: ENC[AES256_GCM,data:PXyYCve6A4A7xQh82fsbc6ACu/D41nN5vQsH8U5aav1el6Vdum+MFRdAOp2VxIDELxiXYnpE4yoU8nwXVqGLL2ON9k64C3xrUHkDbbI9fGLXyMQ+OLGWpfNhaJPIiUATXZuNmH6nhDJsm/aMhQBdRQGNfxIO6iVUJrFG3HONX8g=,iv:Y56oiiV32749kyjh555akfrKkcBkF6cUmS5lTZ8ochg=,tag:UbC8FSa6rx6QM9dhqirZ8w==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:46Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+LZGbEqcZRM1Dbiaw1jKUpiEx+TDnmPI4ekbJ/UwgPoyt
-            CQHVFtv3lUIs0BROXu7wIwTBZNdO6a2dFI91LpvESHddto2mhN9MnWvjJT0Nsc0S
-            6zXom+j2BlYQklHRUsNBcUhVolL3vG2PB2CfzKtn1o8wLfQQyqf52SVyKZjJjvvr
-            FLYpoCKZ9nidv1oNLC7IWxNQ6IWOyGW7H7SZrQydy+kZ4TfACxm2pvnjFQEGP+hv
-            TR2fClYOnrl/ECOjucE3VVzlKI+T1vwgW5YOz2+dq2rRM+N8NP5F2nyZWWa7CRhy
-            MY4J/rgpivkZoGgcHnyPia1ppAV+5XDWJmFD/068N7a55tvFRo+bi6GI6fhg1/n0
-            /xsK8DH23llNwIYdUGXG88lWoaLtFpqsaI785uj0TSBVFS3U1/NRwH2H46vgF5gJ
-            VYLdVFMfORxtdOeTnwyesBcvVkqIfU+FvjIwLL7F3E1LVSRf1S++K5Jn4zYkcvKG
-            +g5GjNMN605BGlaYTKU0Jd4orRwdw1Xti3FsZHnvPXuggwK9iubnHZ/9o+AKKmuz
-            qj4faG8NC0zpW7BMuLtSqGGakjcaf+0jZ1cF+daS7x4AUr67FuZ1LOZlzEmcoP1/
-            ByjnlnaIbmM4Selq7ZA7ZDs8nAxFishq+p8aXXp7Vzaut/U0Jiba2IB7o5byDZvU
-            aAEJAhBMFinDiYrhMGE7cjvfQdsRtAJq1TMVNIavn/B/zyRgdgMZr1RPfybf/18x
-            +ughyrH6Chx3J9VTilLZ3G1y6sbng/ZBYYWew9OHN3e6NF2mW+kD/BQoucw9VvyI
-            8tIzcESKwfrD
-            =K06D
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(stringData)$
     mac_only_encrypted: true
     version: 3.12.2

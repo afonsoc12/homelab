@@ -14,7 +14,7 @@ strategy:
     type: Recreate
 image:
     repository: ghcr.io/spliit-app/spliit
-    tag: "1.30.0"
+    tag: 1.30.0
     pullPolicy: Always
 command: {}
 args: {}
@@ -50,8 +50,8 @@ ingress:
             - path: /
               pathType: ImplementationSpecific
               service:
-                  name: authentik-homelab-proxy
-                  port: 9000
+                name: authentik-homelab-proxy
+                port: 9000
 podSecurityContext: {}
 securityContext: {}
 nodeSelector: {}
@@ -99,30 +99,18 @@ startupProbe:
     failureThreshold: 30
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnWU04WS9FQ3R2RkRQWFdw
+            RzFJNXdQOExZWlBkSUpwMG51cENNY0t5Ym1NCmRUVTB4eWpLUjVrK2xpQkxDOFdi
+            cGtUM2RmRkVVQVFhSm9yRXVDMklMMDAKLS0tIDNVV1BQQ0NkNUpnV3E0SmRZeWV5
+            NXg4MDEybjRQdG1iSDg3NlNWOGhDUGMK+kN4gH9zk/OAunQywu3VB23yaZPqpCTM
+            e0PbQth4FRTAQ437/e0GnNTZi9S/b1k5wKmx+EvHR+OV0YJ+dQUSxQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
     lastmodified: "2026-08-29T20:48:40Z"
     mac: ENC[AES256_GCM,data:4lS722tfuo9GhYvjh7urqRsQazYvrPguCzQnejjYoObersmnqtuMhCwpnqsPTl2sENIK507GEu6BRNJZ92RGx515Zx9x9BBIL9bVkQqtwqcZJuV3uDs0qtxjmDI3EzqqSuctheddgd1PsCKwZ+qpsMUPAit+VXhc5TJoq5EUuXg=,iv:syfmElIRfitLS6s82R8AjEruc/ZB7ezIcX/p4c5MaHs=,tag:D8IE+ymYv5bqDAaD2D10Fw==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-08-29T20:48:30Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/8CtFBm0GHRu1/S0btZIi0lf8HFwWl/HigP3Lj2kkR9n5R
-            YzCyTAZbwWtF/x6SzlDGTIoHtk/WtNSa+pAGrcKSSz+3GsOHoaVrb51qy2Akqy/O
-            P93gU/JJ9vDRZJkviHXpzuAG97HhmsICPyL/HoC8TOWOj5fIhAluwOC3dPRlsGH4
-            K/2G1SCh0cQWMU0Za/suEx5D5nHc/3dUpStNLhemd1lZJgrFNpqjtjdj8bmG8MOH
-            UlpJzOkLDQwO70crlOUj9101J8dQBjqE26k+Gp8Ku4jT043D9Ys/qydOma4N51iU
-            jDrg6OrylyX96zicsx55cvRRoXKIQZBK10VAnKPXlafULU7o1EcxdPOvgS9hdowg
-            kJSJkJP/H6FERqMiA1Gl3f+U1u4II9WkIe4j54ZTiG9GP0QJ1eK4Lr0YffDsXLIV
-            XYeaieh020dG97FvFtlUSEb8Si3qUXPKLRyyvFtepQRRIOlKR7deV28URlyPNPvv
-            sgQ2sw+NX24x0Od+Qfpxv4abslWl5m4Is4uTveQIrJVsBfwkraGG7xwCA/oKerfg
-            accn9ELBeuWwn4eHRollNe2z76tE2DdgIWNL30bqxE6lgMKuWHxp5mJ/u2NArdyA
-            szN/iTwoqbnhAu9uAqfw6CnKbDyltKZf943VmJKwgdYhFon+jASuT/XOisvo/b7U
-            aAEJAhCoOp+eXcWaEOIo0ccTK1nNbnqrNQQrx3ZFCU67LXmA82pCsV7Hj8ngpwuo
-            Q8P0MWlhq9rGCTaXVwUl2KAVw37lY20SzBu8+OT1QRnNQgbAn4waktd4V/b0cza6
-            TFis2khG7N4i
-            =mwsV
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

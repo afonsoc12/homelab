@@ -19,7 +19,7 @@ The primary playbook for managing the k3s-cluster. Runs in plays:
 | K3s prerequisites | `k3s_cluster` | *(always)* | System prereqs: inotify, multipath, sysctl |
 | Configure multipath | `k3s_cluster` | *(always)* | Longhorn multipath blacklist in `/etc/multipath.conf` |
 | Setup K3s nodes | `nodes` | *(always)* | Install K3s agent on worker nodes |
-| Bootstrap ArgoCD | `localhost` | `bootstrap` | Runs Helmfile — installs GPG secret, repo key, ArgoCD, root app |
+| Bootstrap ArgoCD | `localhost` | `bootstrap` | Runs Helmfile — installs age secret, repo key, ArgoCD, root app |
 | Reset cluster | `k3s_cluster` | `reset` | Full uninstall of K3s (destructive — never tagged) |
 | Prune unused container images | `k3s_cluster` | `prune` | `k3s crictl rmi --prune -all` — reclaim node disk space |
 | Reboot masters | `masters` | `reboot` | Rolling reboot of masters (serial: 1) |

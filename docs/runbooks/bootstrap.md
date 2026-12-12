@@ -4,7 +4,7 @@ Full procedure for bootstrapping a fresh cluster from scratch.
 
 ## Prerequisites
 
-- PGP key `47E4999BED565F9874AA0E7C05DA03D000FC10D1` in local GPG keyring
+- age private key file on this machine, with `SOPS_AGE_KEY_FILE` pointing at it
 - `kubectl` configured against the target cluster
 - `helmfile` installed
 - `helm-secrets` plugin installed (`helm plugin install https://github.com/jkroepke/helm-secrets`)
@@ -31,7 +31,7 @@ uv run ansible-playbook ansible/playbooks/k3s-cluster.yml --skip-tags bootstrap
 
 ### 2 — Bootstrap ArgoCD (Ansible + Helmfile)
 
-Runs `kubernetes/bootstrap/helmfile.yaml` via Ansible — exports the GPG key from the local keyring and passes it to Helmfile:
+Runs `kubernetes/bootstrap/helmfile.yaml` via Ansible — reads the age private key from `SOPS_AGE_KEY_FILE` and passes it to Helmfile:
 
 ```bash
 uv run ansible-playbook ansible/playbooks/k3s-cluster.yml --tags bootstrap
@@ -41,7 +41,7 @@ Helmfile applies releases in dependency order:
 
 | Release | What |
 |---------|------|
-| `homelab-sops-gpg` | GPG private key secret — ArgoCD uses this to decrypt SOPS values at sync time |
+| `homelab-sops-age` | age private key secret — ArgoCD uses this to decrypt SOPS values at sync time |
 | `homelab-repo` | SSH deploy key — ArgoCD uses this to pull from GitHub (SOPS-encrypted) |
 | `argocd` | ArgoCD itself via the [argo-cd Helm chart](https://argoproj.github.io/argo-helm) |
 | `argocd-apps` | Root ArgoCD Application — triggers the [App of Apps pattern](https://argo-cd.readthedocs.io/en/latest/operator-manual/cluster-bootstrapping/#app-of-apps-pattern-alternative) |
@@ -51,12 +51,12 @@ Once `argocd-apps` is applied, ArgoCD syncs all remaining apps from `master` aut
 #### Helmfile internals
 
 - `secrets:` key — uses `helm-secrets` to decrypt SOPS-encrypted values files before passing to Helm
-- `values:` with `.gotmpl` suffix — processed as Go templates by Helmfile (used for `homelab-sops-gpg` to inject `SOPS_GPG_KEY` env var)
+- `values:` with `.gotmpl` suffix — processed as Go templates by Helmfile (used for `homelab-sops-age` to inject the `SOPS_AGE_KEY` env var)
 - `helmfile diff` shows what would change without applying
 
 ```bash
 # Preview changes without applying
-SOPS_GPG_KEY=$(gpg --export-secret-keys --armor 47E4999BED565F9874AA0E7C05DA03D000FC10D1) \
+SOPS_AGE_KEY="$(cat "$SOPS_AGE_KEY_FILE")" \
   helmfile diff -f kubernetes/bootstrap/helmfile.yaml
 ```
 

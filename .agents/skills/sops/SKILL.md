@@ -36,7 +36,7 @@ almost nothing of what actually needs it. `--filename-override` does NOT fix
 this — it only helps when the real path *does* match a root rule.
 
 The failure mode is silent and dangerous: sops produces a file with a
-perfectly valid envelope (real MAC, real PGP block), `sops -d` decrypts it
+perfectly valid envelope (real MAC, real recipient block), `sops -d` decrypts it
 without complaint, and the fields that were supposed to be encrypted are just
 sitting in **plaintext**. This has caused a real credential leak — always
 follow the steps below.
@@ -59,7 +59,7 @@ DEC=<path>/.decrypted~<file>.sops.yaml
 sops -d "$F" > "$DEC"
 # make changes to $DEC
 sops --encrypt --encrypted-regex '<the regex captured above>' \
-     --pgp 47E4999BED565F9874AA0E7C05DA03D000FC10D1 --mac-only-encrypted "$DEC" > "$F"
+     --age "$(grep -o 'age1[0-9a-z]*' .sops.yaml | head -1)" --mac-only-encrypted "$DEC" > "$F"
 rm "$DEC"
 ```
 

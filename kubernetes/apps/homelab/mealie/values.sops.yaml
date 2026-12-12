@@ -134,30 +134,18 @@ startupProbe:
     failureThreshold: 30
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA0d2dRVGZ1enRQVnp2SHpj
+            Z2QrUlMzNTMrNTZ0d1NrcENOM2MyMmxxNXhBCm5TT1dtbVYvemxzY0Y1bGJvdTNm
+            L1dINFZJOCt1SXJ5bTJKYjIrdTd1N2cKLS0tIHJnRWJGWkFEOGZBOWYzU0hpeVNL
+            NFVKakpaNy92UmE3cHJHeHlvU1NPdE0KpISZP2SkKx2LQfTFw+nXIrvPWgXyYKFF
+            Ve3MqXYFm2crPYEo1nXRX1Yf0VoHhM0AfNxVJkXlp476PumtHH53NA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
     lastmodified: "2026-11-18T14:16:31Z"
     mac: ENC[AES256_GCM,data:aVxB7IqaeXULf7akH8fj8bCzwMOswwk0HolQgjD1oC5qSVifH/I1okadEi7adTtAI+e76+W/2wV9v3ad9ZFK20gFx4jnMqglgxZL0z9dykQnIkxbb4vd4jBjbqJZFPPAEjqBO7U0Xo4nPJhpzdm17IiSRLT51nGpjLzYqinfTVs=,iv:0bqvVuubTZWxhlGgO7sEGlVVaXqZTtnLWLs2bSoS24s=,tag:HpVj8mRXSm0Huue+n/r51A==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:42Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGARAAjLBcXBPLM/SFlm+N0Jea9h9quQRov4kPbxuM0uwwpwOO
-            aBJoLsZCSkQWrjiuiLpoZs6fbkgzD8OiIAuzUGYQxyaFlnTZFZBzmAWl0LMveoeA
-            JVJJVu5Tr0x1fVn66gWRcymzZ4Jsz4hpuKOMUUmJRxmE52lRfKFjM0/GnjW9f0FO
-            6O9JZnCMlCqxGHUJyTtq8UCEfNwSICTEfOnfrm3pjc5wmK/LFQ4wRzqCXStAo5La
-            /4d+Gmc44KCCPRqFu7e2Vo3bp+nXYhjmhtrbyULk+JsIgY5ZBGx0hqNSr04FUm6e
-            g3KObm2BCEGRjy4X1AMUWboC5fNEDGequxPCMhaqAHlCZ/Odfc19mbpzkdCrPLJB
-            wokcI1MFhY8FEJdmE8YLiu2f07Qn+ZQmWC5TIRoEuiaY5krH6qzNvxaeJ5vfCjko
-            4UKZdtcn/7cto8p7fiTYSeUNzFn7YIuHn9iM/r7GFAZnX5ymCt1orGbum0BdRGIb
-            iJjUCaue180ypAvLNqu4bmUL1Mrf0XRsQJCz1bMGI7xGDdZ2menMGFm53uSpDL0/
-            sThzekIjoabIS7OF6s1uWRvJXsFVtZ4a9Vh8bbUDUvwq0mT0kS/LOPYVgDBtMc3U
-            B5QZlOCPL8RjW81qMiRkCpzV0W/G0STFoQnepjWwHT8r5kz6dmTkJC5YX3uUR2fU
-            aAEJAhBeUpxdU895KDTLsYRXTTaF26Pqo+m615xrGDnAEggGgwTj3xnLchQQd1Kq
-            nxHfQV98edtMetK4Qejg/2k94BJli2ccWnpzQx+FtM/XR9GdNxIaxjuHRvA0Q69J
-            dUZ0IDMoBazS
-            =y/n/
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.12.2

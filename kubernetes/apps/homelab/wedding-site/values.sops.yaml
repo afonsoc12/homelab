@@ -47,22 +47,21 @@ pvc:
         requests:
             storage: 20Gi
 ingress:
-  enabled: true
-  className: contour
-  annotations:
-    ingress.kubernetes.io/force-ssl-redirect: 'true'
-    projectcontour.io/response-timeout: 60s
-  tls:
-    - secretName: local-wildcard-cert
-  hosts:
-    - host: mariana-afonso.local.{{ .Values.domain }}
-      paths:
-        - path: /
-          pathType: Prefix
-          service:
-            name: authentik-homelab-proxy
-            port: 9000
-
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: mariana-afonso.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: authentik-homelab-proxy
+                port: 9000
 affinity:
     podAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
@@ -77,60 +76,44 @@ affinity:
                             - mariadb
                 topologyKey: kubernetes.io/hostname
 resources:
-  limits:
-    cpu: 500m
-    memory: 256Mi
-  requests:
-    cpu: 100m
-    memory: 128Mi
-
+    limits:
+        cpu: 500m
+        memory: 256Mi
+    requests:
+        cpu: 100m
+        memory: 128Mi
 livenessProbe:
-  tcpSocket:
-    port: 80
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 readinessProbe:
-  tcpSocket:
-    port: 80
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 startupProbe:
-  tcpSocket:
-    port: 80
-  initialDelaySeconds: 10
-  periodSeconds: 10
-  failureThreshold: 18
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 18
+    timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpaVJ5V0hXamV6bkRERk5D
+            UjV0MjBoZ2tSZ1BIUVk2MUtUdXltTGdCTlVFCkdMbUhEbWV3cnozTTJCbmdLZlJI
+            bTF6dHNMWmNkRkZXK3Rlb1hwSThoWmsKLS0tIDBOelMrS2wzQ3RaVDQvL1hSRHN1
+            MHhRajZUQzQ1K0FnREJ4TERwNU9uZkUKkMcA+LEcVyyQyiHKrpdawASBMCDQlljC
+            MJr0UQKi+YhjJUib7gPRgODuK0As4A88TZZW1VbKrcQg6Npwdl91Qg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData)$
     lastmodified: "2026-04-29T00:26:36Z"
     mac: ENC[AES256_GCM,data:TYz1j3bLLmZSjXAat+8rFWapT+0wywpxVtkYZikV4GHVxVWcO/c0Oln/3AS33OKrasY5M4n/2Zz3Uf5Ov62FfFpAb0UEBg9U9K+lHer8/JoFG6Qhs0pgh6LbtRBLN7iGHiE2PbHnlna/tJtfEdv0BIQ6dw9vnGtKNFa4lxRXe14=,iv:fnHRKFWdbtrqe3s1JCZ5f4uk9456idOGvxBW7oByVFs=,tag:ZY6hQqjSq3tK4yJeiwf0pw==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:43Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/9GTtjSYd9O755VT6Haa/YXPcepnpUGJGosI0kfRmu6bHX
-            EYIJpR+WWqDDoytx/LIr55H7iylV6RtdsgmpVcaNLsdhXt6IPko2qpXeTsPf6fwj
-            bhcg2JhOklqwy6evL4/J4kKGOO38kIl0JDAPH8O6xvhC+wfa3daZ+vvutGCQybbG
-            1WG8+RVufR9xrmKkYKbpSw8PSUcITxM6OmVbNwHAJCnwI1Bga3JU5uJFLH6X6CbU
-            TiLA2GxjcLFhOt1qcUuQdtocJAqnzlPLPx+I4tQrybkT4t7Po54BpTfasVEOijc0
-            yM3oqfyx4ZT2Rb+anylXQD3dTODC3/bowGmJUKSZZSOYPFoUNlY1P6UDdnC1Xk7A
-            qv84sE98oBuq6OFbVVXPGsghsuW2d67WB87ravKzZ7qusx+LYcQ9BAlqtEfrIUa8
-            3CLFoirzqu4I44whC98Oqp/j6rMKcAtb/3ppVkpbpiJ/n5N2hlXJUCj8bR5irC/D
-            zQ44VN0lzJDGBtMG1HWtx5wNyUrmDU7Nqjb4oIC03LywcwMSDIva1RSdeZb2auTH
-            g6Fwb91lGbPxIxav7NvyzDQt2nmbZY2tTfxPhO0vXDrTyKJmhV7Zcy4nJIUzxWKu
-            8DYn73+JVm6cOXjlowFKoj4aReeAAKlxQPyAdUNkzfxonEv/UuVkni6XuvpKbyjU
-            aAEJAhBmNXfn8/CLeeAXzAE79FVfOmWKzhXh9ICrWP5dMCWQT44AlXAuqK6K+qfl
-            U4Mb0b3UsMWivIN6Q57ZbPU/+/A68ZNdpHG27r06EQ2vz6e2ZIhsGPbYO2UBmIF3
-            p4ATNviWjlwq
-            =S6DS
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(stringData)$
     mac_only_encrypted: true
     version: 3.12.2

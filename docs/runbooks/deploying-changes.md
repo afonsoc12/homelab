@@ -59,7 +59,7 @@ uv run ansible-playbook playbooks/hyperion.yml
 
 ## Bootstrap (Helmfile)
 
-One-time setup on a fresh cluster. Installs the SOPS GPG secret, repo key, ArgoCD, and root app:
+One-time setup on a fresh cluster. Installs the SOPS age secret, repo key, ArgoCD, and root app:
 
 ```bash
 uv run ansible-playbook playbooks/k3s-cluster.yml --tags bootstrap
