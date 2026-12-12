@@ -31,6 +31,35 @@ ports: []
 #    service: true
 
 additionalContainers: []
+
+# Last resort for apps that can only log to files (prefer stdout/stderr: see the app runbook).
+# A tiny sidecar tails the listed files and prints them to its own stdout, so pod logs are
+# collected like any other. It mounts the app's volumeMounts read-only at the same paths, so
+# the files must live on a volume. If the app writes inside the container filesystem, mount an
+# emptyDir over its log directory in `volumes`/`volumeMounts`.
+# `files` takes exact paths or globs (e.g. /data/log/*/log.log). Files that appear later are
+# picked up within `scanInterval` seconds and read from their first line; files present at
+# start are read from their end. Rotation is followed. Paths must not contain spaces.
+# No probes on purpose: the container only needs to be running, and a readiness probe would
+# make the whole pod unready if the sidecar had a problem.
+logSidecar:
+  enabled: false
+  files: []
+  # - /app/logs/app.log
+  # - /app/data/log/*/log.log
+  scanInterval: 10
+  image:
+    repository: docker.io/library/busybox
+    tag: "1.37.0"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 5m
+      memory: 4Mi
+    limits:
+      cpu: 50m
+      memory: 32Mi
+
 # Uses ports from .ports section, if service is true
 service:
   enabled: false

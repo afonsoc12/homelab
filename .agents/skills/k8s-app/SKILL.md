@@ -9,6 +9,8 @@ description: Add a new application or service to the homelab cluster. Trigger wh
 
 Every app values file must configure: `livenessProbe`/`readinessProbe`/`startupProbe`, and `resources.limits`/`resources.requests` (cpu + memory). If a PVC is needed, size it to the app's actual data footprint (e.g. 50Mi for a SQLite DB + light uploads) — don't default to large sizes; Longhorn volumes can be grown later if needed.
 
+Logging: the app must write its logs to stdout/stderr only, never to files. Alloy collects pod logs into Loki (7-day retention) and only sees what a container prints. If the image logs to a file by default, turn that off with its setting or env var, or point the file at `/dev/stdout`. Check `kubectl logs` shows the app's output before pushing. Last resort only, when an app can log nowhere but a file: enable the chart's `logSidecar` (`logSidecar.enabled: true`, `logSidecar.files: [<path or glob>]`); the files must be on a mounted volume (use an `emptyDir` over its log directory if needed).
+
 1. Create exactly one values file — never both:
    ```
    kubernetes/apps/<namespace>/<app>/values.yaml       # no secrets needed
