@@ -32,11 +32,6 @@ ports: []
 
 additionalContainers: []
 
-# Plain (non-secret) environment variables, as a list of name/value pairs. Secrets go in `secret`.
-extraEnv: []
-# - name: LOG_LEVEL
-#   value: info
-
 # Last resort for apps that can only log to files (prefer stdout/stderr: see the app runbook).
 # A tiny sidecar tails the listed files and prints them to its own stdout, so pod logs are
 # collected like any other. It mounts the app's volumeMounts read-only at the same paths, so

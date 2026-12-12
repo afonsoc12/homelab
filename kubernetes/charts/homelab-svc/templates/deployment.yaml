@@ -61,9 +61,6 @@ spec:
           env:
           - name: TZ
             value: {{ $.Values.tz }}
-          {{- with .Values.extraEnv }}
-          {{- toYaml . | nindent 10 }}
-          {{- end }}
           envFrom:
           {{- if .Values.configmap.mountEnv }}
           - configMapRef:
