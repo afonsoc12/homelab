@@ -8,7 +8,6 @@ locals {
     "bambuddy",
     "cookistash",
     "forgejo",
-    "ghostfolio",
     "mealie",
     "octo_track",
     "paperless",
