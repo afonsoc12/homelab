@@ -21,6 +21,16 @@ releases:
     values:
       - values/homelab-sops-gpg.yaml.gotmpl
 
+  # age key for SOPS. Added alongside the GPG release during the GPG -> age migration;
+  # delete homelab-sops-gpg (release + secret) by hand once age is proven.
+  - name: homelab-sops-age
+    namespace: addons
+    chart: ../charts/adhoc-resources
+    needs:
+      - homelab-sops-gpg
+    values:
+      - values/homelab-sops-age.yaml.gotmpl
+
   - name: homelab-repo
     namespace: addons
     chart: ../charts/adhoc-resources
