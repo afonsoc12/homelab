@@ -85,6 +85,10 @@ spec:
     namespace: homelab
 ```
 
+## Sign-in: OIDC only
+
+If the app supports OIDC or OAuth, configure it in the same change, switch off its local sign-in and its default admin, and point the ingress straight at the app (no proxy in front). If it has no OIDC support, put it behind the Authentik proxy instead. Who may use the app is set by the group bindings in `terraform/authentik/access.tf`.
+
 ## Step 3 — Add a Glance Bookmark
 
 Add a link to the dashboard in `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"`), under the relevant bookmarks group on the Homelab page:
