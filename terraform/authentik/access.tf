@@ -12,20 +12,20 @@ locals {
     { for k, v in authentik_application.lan : k => v.uuid },
     { for k, v in authentik_application.automation : k => v.uuid },
     {
-      "oidc-node-red"   = authentik_application.node_red.uuid
-      "oidc-paperless"  = authentik_application.paperless_oidc.uuid
-      "oidc-wireguard"  = authentik_application.native_oidc["wireguard"].uuid
-      "oidc-forgejo"    = authentik_application.native_oidc["forgejo"].uuid
-      "oidc-airflow"    = authentik_application.airflow_oidc.uuid
-      "uptime-kuma"     = authentik_application.uptime_kuma.uuid
-      "firefly"         = authentik_application.firefly.uuid
-      "argo_cd"         = authentik_application.argo_cd.uuid
-      "grafana"         = authentik_application.grafana.uuid
-      "mealie"          = authentik_application.mealie.uuid
-      "home_assistant"  = authentik_application.home_assistant.uuid
-      "unifi"           = authentik_application.unifi.uuid
-      "agentgateway"    = authentik_application.agentgateway.uuid
-      "agentgateway_ui" = authentik_application.agentgateway_ui.uuid
+      "oidc-node-red"    = authentik_application.node_red.uuid
+      "oidc-paperless"   = authentik_application.paperless_oidc.uuid
+      "oidc-wireguard"   = authentik_application.native_oidc["wireguard"].uuid
+      "oidc-forgejo"     = authentik_application.native_oidc["forgejo"].uuid
+      "oidc-airflow"     = authentik_application.airflow_oidc.uuid
+      "uptime-kuma"      = authentik_application.uptime_kuma.uuid
+      "firefly"          = authentik_application.firefly.uuid
+      "argo_cd"          = authentik_application.argo_cd.uuid
+      "grafana"          = authentik_application.grafana.uuid
+      "mealie"           = authentik_application.mealie.uuid
+      "home_assistant"   = authentik_application.home_assistant.uuid
+      "unifi"            = authentik_application.unifi.uuid
+      "agentgateway_mcp" = authentik_application.agentgateway_mcp.uuid
+      "agentgateway"     = authentik_application.agentgateway.uuid
       # Special (see local.special_apps)
       "cloudflare-access" = authentik_application.cloudflare_access.uuid
       "oidc-bambuddy"     = authentik_application.bambuddy_oidc.uuid
@@ -37,7 +37,7 @@ locals {
   admin_only_apps = toset([
     "longhorn", "adguard", "airflow", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
     "tdarr", "n8n", "node-red", "oidc-node-red", "hyperion", "krusader",
-    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway", "agentgateway_ui",
+    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_mcp", "agentgateway",
   ])
 
   # Applications with their own rule. They are still classified here so nothing is left out.
@@ -83,7 +83,7 @@ resource "authentik_policy_binding" "media_access" {
 # Administrators are admitted everywhere. Most apps already have an admin binding;
 # Home Assistant relied on admins also being in the house group, so make it explicit.
 resource "authentik_policy_binding" "admin_access" {
-  for_each       = toset(["home_assistant", "oidc-bambuddy", "agentgateway", "agentgateway_ui"])
+  for_each       = toset(["home_assistant", "oidc-bambuddy", "agentgateway_mcp", "agentgateway"])
   target         = local.access_apps[each.key]
   group          = authentik_group.access["g1"].id
   order          = 0

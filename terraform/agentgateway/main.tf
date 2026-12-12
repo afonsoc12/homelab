@@ -29,7 +29,7 @@ provider "restful" {
   security = {
     oauth2 = {
       client_credentials = {
-        client_id     = "agentgateway-ui"
+        client_id     = "agentgateway"
         client_secret = yamldecode(data.sops_file.gateway.raw).secret.stringData["UI_CLIENT_SECRET"]
         token_url     = "https://${local.authentik}/application/o/token/"
         endpoint_params = {
