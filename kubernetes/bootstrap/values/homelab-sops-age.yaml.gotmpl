@@ -3,5 +3,5 @@ secrets:
   - name: homelab-sops-age
     data:
     stringData:
-      keys.txt: |
+      homelab.key: |
         {{ requiredEnv "SOPS_AGE_KEY" | nindent 8 }}

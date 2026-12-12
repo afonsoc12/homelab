@@ -335,7 +335,7 @@ repoServer:
           value: /gitops-tools/helm3
         # age key for SOPS (GPG -> age migration; the GPG key above stays until the cutover).
         - name: SOPS_AGE_KEY_FILE
-          value: /homelab-sops-age/keys.txt
+          value: /homelab-sops-age/homelab.key
         - name: HELM_SECRETS_LOAD_GPG_KEYS
           # Multiple keys can be separated by space
           value: /homelab-sops-gpg/sops.asc

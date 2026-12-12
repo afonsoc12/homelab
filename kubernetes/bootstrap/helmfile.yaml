@@ -26,8 +26,6 @@ releases:
   - name: homelab-sops-age
     namespace: addons
     chart: ../charts/adhoc-resources
-    needs:
-      - homelab-sops-gpg
     values:
       - values/homelab-sops-age.yaml.gotmpl
 
