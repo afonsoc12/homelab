@@ -2,7 +2,7 @@ fullnameOverride: contour
 # This Contour serves the LAN and anything that connects to the load balancer directly.
 # The client address is the TCP peer, and X-Forwarded-For is replaced with it, so a
 # client-supplied value never reaches an application. Headers that carry a client address
-# on other paths are removed. The Cloudflare tunnel uses ../contour-tunnel instead.
+# on other paths are removed. The Cloudflare tunnel uses ../contour-cloudflare instead.
 # Access log: direct_remote_address is the connecting peer; on the tunnel Contour
 # cf_connecting_ip is the visitor (Cloudflare overwrites it).
 configInline:
@@ -26,10 +26,14 @@ configInline:
         - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
         - "cf_ray=%REQ(CF-RAY)%"
         - "upstream_host=%UPSTREAM_HOST%"
+        - "peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%"
+        - "original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%"
     policy:
         applyToIngress: true
         request-headers:
             set:
+                # Sorts before X-Forwarded-For, so it keeps what the client sent for the audit log.
+                X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
                 X-Forwarded-For: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
             remove:
                 - CF-Connecting-IP

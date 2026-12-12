@@ -1,9 +1,10 @@
 # Second Contour for the Cloudflare tunnel only (cloudflared reaches it over the cluster network).
+# Runs in its own namespace (ingress-cloudflare): the chart's certificate secrets have fixed names.
 # The LAN-facing Contour (../contour) takes the client address from the TCP peer. Traffic from
 # Cloudflare arrives from a cloudflared pod, so this one takes it from CF-Connecting-IP, which
 # Cloudflare always overwrites. Both rewrite X-Forwarded-For completely, so a client-supplied
 # value never reaches an application, from the LAN, the tunnel or a direct connection.
-fullnameOverride: contour-tunnel
+fullnameOverride: contour-cloudflare
 configInline:
   disablePermitInsecure: false
   tls:
@@ -25,10 +26,14 @@ configInline:
     - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
     - "cf_ray=%REQ(CF-RAY)%"
     - "upstream_host=%UPSTREAM_HOST%"
+    - "peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%"
+    - "original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%"
   policy:
     applyToIngress: true
     request-headers:
       set:
+        # Sorts before X-Forwarded-For, so it keeps what the client sent for the audit log.
+        X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
         X-Forwarded-For: "%REQ(CF-CONNECTING-IP)%"
       remove:
         - Forwarded
@@ -46,7 +51,7 @@ contour:
   # Write the same Ingress status address as the LAN-facing Contour, so they do not alternate.
   envoyServiceName: contour-envoy
   envoyServiceNamespace: ingress
-  leaderElectionResourceName: contour-tunnel
+  leaderElectionResourceName: contour-cloudflare
   resources:
     requests:
       cpu: 50m
