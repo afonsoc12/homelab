@@ -70,6 +70,9 @@ configmap:
         PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
         PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
         PAPERLESS_SOCIAL_AUTO_SIGNUP: "false"
+        # Sign in only through Authentik: no password form, straight to single sign-on.
+        PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
+        PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
         PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS: "false"
 volumeMounts:
     - mountPath: /usr/src/paperless/data
@@ -105,8 +108,8 @@ ingress:
             - path: /
               pathType: Prefix
               service:
-                name: authentik-homelab-proxy
-                port: 9000
+                name: paperless
+                port: 8000
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 60s

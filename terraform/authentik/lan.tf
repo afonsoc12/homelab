@@ -187,13 +187,6 @@ locals {
       host      = "electricity.local"
       upstream  = "http://octo-track.monitoring.svc.cluster.local:8501"
     }
-    "paperless" = {
-      name      = "paperless"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png"
-      namespace = "homelab"
-      host      = "paperless.local"
-      upstream  = "http://paperless.homelab.svc.cluster.local:8000"
-    }
     "prometheus" = {
       name      = "prometheus"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png"
