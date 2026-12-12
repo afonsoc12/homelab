@@ -66,8 +66,8 @@ ingress:
             - path: /
               pathType: Prefix
               service:
-                name: authentik-ingress-proxy
-                port: 9000
+                name: wireguard
+                port: 51821
 livenessProbe:
     tcpSocket:
         port: 51821
@@ -141,11 +141,11 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnQ3EzbzI5VktuK015ZGZR
-            cnA3aXJpcFpXdTdzOUxpci9kTUxCN0pUK21VCkRZWTZ5cVp4L055YUtEZ2gvM1Uy
-            N3ptbk1mOVlBd2xWNEd0ZUV1djRZVmsKLS0tIGI4R2JPdVJIelROejFoN2xGT21L
-            RG41OU1zaCtBT1JFVFdjSDJsYk1mTWsKgsZOwZOimkdE2NFfZHrSJLYCegTwECDx
-            gnwBvX99EqwxHfOyFkZow6XkNJWKLdOLlbCEj3Z+Md1FecfCJ6YxKw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5NDljb1ZTdVcza1JJU1lM
+            bWY3S1FnU0hoRXFxK3JwZFArS25TUVR1bGlnCjRJTkFXWjdiWVJwYkRxWnpSTXcy
+            eFhkOTIrVTh4VkE1TCtUbWRtVlp6UXMKLS0tIDlDclEyTm43NmZyRk53N3ZvMXZu
+            b2U2aytIbjBIbWJLeTcyQTUwa08yV2sKPsapI/8WoAJj9UHD0/32ubCn6xZlaCNi
+            4CVV9XnVAiwVqCB/F+OAOKAcHVi88WxBGorXWZJfVmchpIrpl16F/g==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$

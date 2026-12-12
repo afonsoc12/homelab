@@ -71,6 +71,9 @@ extraSecrets:
 configmap:
     mountEnv: true
     data:
+        # Tasks call the execution API on the pod itself, not through the public
+        # hostname (DNS fails there, and sign-in would intercept the calls).
+        AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://localhost:8080/execution/
         AIRFLOW__CORE__EXECUTOR: LocalExecutor
         AIRFLOW__CORE__PARALLELISM: "8"
         AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "8"
@@ -112,8 +115,8 @@ ingress:
             - path: /
               pathType: Prefix
               service:
-                name: authentik-addons-proxy
-                port: 9000
+                name: airflow
+                port: 8080
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 60s
@@ -166,11 +169,11 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5azR5ZzRWR2pGV1VtNEpK
-            S29uL3ZxT1pWck54WlA3MUx1NTB2KzhBWVJnCldxNTFFR2FsKzhtZnZPTmZCUHRQ
-            WTdKbzJmV1hDaURnQlNvS2JMNHhkejAKLS0tIDhKN2NXVWVkWk43OU1EZ2Y5bzZT
-            WDkvenprcGpudEhhbUF0YmpERjdINlkK7Tgyz2JgHkHFkDnGHn3GBuG9auVrkuvv
-            ozdS0CF5IHTYW+NXvPLqRulYSoRpbkGpA55wufPF42kHdW5BCg04ng==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6eW9LSWhkWnJYQ2VUTnFl
+            L3h2dklMWVIvbEtsS3Vnby9kazRPOGxVSHpzCmpMbWFtZU5LRERBTUUxR2Zub2RS
+            L3RCa2kxdjVqaHVXazNMdHJTS0F0K1kKLS0tIDAzekhpTTNkVUZLZjIwYWFDbHpI
+            cUsvV3djMXFwL2hFTUp4S3RaWHFpUDgKX4CXqEMxFTdfOQ0qAQwXh1QyMJJNOign
+            9jAV5sVaKQNNKSxySlTw9DAAB0jEts4wkxrJIzm+LSYRc0dDlV4x/w==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$

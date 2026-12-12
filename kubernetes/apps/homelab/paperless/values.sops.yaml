@@ -70,6 +70,9 @@ configmap:
         PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
         PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
         PAPERLESS_SOCIAL_AUTO_SIGNUP: "false"
+        # Sign in only through Authentik: no password form, straight to single sign-on.
+        PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
+        PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
         PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS: "false"
 volumeMounts:
     - mountPath: /usr/src/paperless/data
@@ -105,8 +108,8 @@ ingress:
             - path: /
               pathType: Prefix
               service:
-                name: authentik-homelab-proxy
-                port: 9000
+                name: paperless
+                port: 8000
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 60s
@@ -153,11 +156,11 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmbHd6TjNKNDhYTU9NS1lp
-            WFpidnlkemk0WUdYa1J5SXpoRWhXeVlyZkM0CktPM3o5dUJqWmlnTjFEQWVjQjRI
-            SmI1eGoyb2d5RDNPdWlXT29QeGlNOFUKLS0tIHU5aFBidkNOZXVOZUhjNHBHaHFM
-            VXNvWGJLY05PY0VTamtTZ3gwWWZIOW8KQcDquPqpwdaJrkZBl9q7+l+i5+FGTtf9
-            hI6ezhpfw3ksjJK+dQpsAP0eapM/pWBQIdccxrVF39ZnXqRaKU6AJQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBwVjRNRzZ3Sm04ZEd2RzFP
+            bGtJS1AwZEpSaVU0eHhzaFpielo0WkFnS2s4CnlPUUhVaVVJci8xZWQyYjhpT29h
+            KzBob05Vd3Noakx3MkV0dHZkdzRHWWcKLS0tIGV1b0hDQzh3TzF0NDd6cExsN0k1
+            YTBLWHNZTUtsTkhJTjFtUVA0SGl2Mk0KBYGnm7jCDQQzfuKMMHCVgSuluSPdlCHj
+            SiEqxuJ2JfiIWGn535ld0guZ0QWE+FvlYgIP1RWVF+2CikPxwVpNjg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$

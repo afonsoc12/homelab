@@ -85,6 +85,10 @@ spec:
     namespace: homelab
 ```
 
+## Sign-in: OIDC only
+
+If the app supports OIDC or OAuth, configure it in the same change, switch off its local sign-in and its default admin, and point the ingress straight at the app (no proxy in front). If it has no OIDC support, put it behind the Authentik proxy instead. Who may use the app is set by the group bindings in `terraform/authentik/access.tf`.
+
 ## Step 3 — Add a Glance Bookmark
 
 Add a link to the dashboard in `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"`), under the relevant bookmarks group on the Homelab page:
@@ -121,6 +125,9 @@ argocd app sync myapp          # then sync the new app
 
 !!! tip "Chart version pinning"
   Pin `targetRevision` to an exact chart version (for example `1.2.3`). Renovate will open PRs with explicit version bumps, keeping upgrades reviewable and reproducible.
+
+!!! info "Log to stdout"
+    Apps must write logs to stdout/stderr, not to files. Pod logs are collected into Loki from the container output only. If an image logs to a file by default, disable that in its settings. Only when that is impossible, set `logSidecar.enabled: true` and list the file paths or globs in `logSidecar.files`; a small sidecar then prints them to stdout.
 
 !!! warning "No `latest` tags"
     Always pin image tags. Using `latest` makes deployments non-reproducible and breaks GitOps rollback.

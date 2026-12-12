@@ -89,7 +89,7 @@ resource "authentik_application" "native_oidc" {
 
   name               = local.native_oidc_apps[each.key].name
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/${each.key}.png"
-  meta_launch_url    = each.key == "forgejo" ? local.forgejo_oidc_values.gitea.config.server.ROOT_URL : "https://${local.lan_proxy_apps[each.key].host}.${local.apps_domain}"
+  meta_launch_url    = each.key == "forgejo" ? local.forgejo_oidc_values.gitea.config.server.ROOT_URL : "https://wg.local.${local.apps_domain}"
   slug               = each.key
   group              = local.native_oidc_apps[each.key].group
   protocol_provider  = authentik_provider_oauth2.native_oidc[each.key].id

@@ -23,13 +23,6 @@ locals {
       host      = "adguard.local"
       upstream  = "http://adguard-external-external-svc.homelab.svc.cluster.local:80"
     }
-    "airflow" = {
-      name      = "airflow"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/apache-airflow.png"
-      namespace = "addons"
-      host      = "airflow.local"
-      upstream  = "http://airflow.addons.svc.cluster.local:8080"
-    }
     "alertmanager" = {
       name      = "alertmanager"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alertmanager.png"
@@ -194,13 +187,6 @@ locals {
       host      = "electricity.local"
       upstream  = "http://octo-track.monitoring.svc.cluster.local:8501"
     }
-    "paperless" = {
-      name      = "paperless"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png"
-      namespace = "homelab"
-      host      = "paperless.local"
-      upstream  = "http://paperless.homelab.svc.cluster.local:8000"
-    }
     "prometheus" = {
       name      = "prometheus"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png"
@@ -292,13 +278,6 @@ locals {
       namespace = "homelab"
       host      = "mariana-afonso.local"
       upstream  = "http://wedding-site.homelab.svc.cluster.local:80"
-    }
-    "wireguard" = {
-      name      = "wireguard"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/wireguard.png"
-      namespace = "ingress"
-      host      = "wg.local"
-      upstream  = "http://wireguard.ingress.svc.cluster.local:51821"
     }
     "wled-kitchen" = {
       name      = "wled-kitchen"

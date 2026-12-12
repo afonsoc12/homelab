@@ -28,7 +28,10 @@ secret:
     mountEnv: true
     stringData:
         DATABASE_URL: ENC[AES256_GCM,data:uDKMKEX+8Nnxd31nsYcAJsHlKGLtjJ1XXgEJVMYQk8NNpiwP/qIhijB2nFdGlxo05uMVefkhdVVIVUXSjb0BOg1LHKDuubEcq5mR4e3XdxWjKNRJA2qMwyBREg==,iv:ScYc5vXzCwj9hRy4pPULN/RwEnL1IXPUzIHXpSAnKUM=,tag:KhPSNxYeWKbMSuOZ4wNpiQ==,type:str]
-configmap: {}
+configmap:
+    mountEnv: true
+    data:
+        LOG_TO_FILE: "false"
 volumeMounts:
     - mountPath: /app/data
       subPath: data
@@ -102,11 +105,11 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBkMW1XYTVhVjUyQkhQdmRn
-            ejc3cHk1QnJtKzhVNU5rNFNPaGM5Qmd5dFVzCmRTMmxKaE9rcEZodXJnVlZyY1RH
-            aHpMaTdDYzRoOVhQV3RETEdGclJsZHcKLS0tIDFzQ000WDhtckdYanFjNU11c2pT
-            Z0dmVVowYUlxTDBFeEJpWWRCaHlDMlUKS5cV2MR+UUoVeaHuxt2F0wucAMHOywMV
-            nIlbG3KyVC+eQZ8m/AI1a6fpQk5rQo9XPRwdCCLyehMzKq6zRx5IYg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnWU1jN2dxWjMycjBQMFh0
+            eXBUT3NkeGlRY01JKy82RVlDTGFpeUI0em5FClJvQjRpYUw5WXFsbDRCSFRTUmVw
+            eEhyOU9lUmIvMDlXeHZjL2ZxU2pWcG8KLS0tIEhLak9haVVGSUFINVprUENLb0N1
+            RG0rWklGZHRoQy9FQWZKazFUY29xMTAK+FRCYd1WtfcrXGwqNOiDUgmV7AbwEORo
+            lbSRVXgH6s1LZ6Fc6CPmEnZNeUY2n/8ojj+atcbyXMrjEKCMgZXfJA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
