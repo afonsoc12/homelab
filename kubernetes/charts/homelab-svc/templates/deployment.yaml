@@ -93,6 +93,33 @@ spec:
         {{- range .Values.additionalContainers }}
         - {{ tpl (toYaml . | trim | nindent 10) $ }}
         {{- end }}
+        {{- if and .Values.logSidecar.enabled .Values.logSidecar.files }}
+        - name: logs
+          image: "{{ .Values.logSidecar.image.repository }}:{{ .Values.logSidecar.image.tag }}"
+          command:
+            - sh
+            - -c
+            - 'for f in "$@"; do tail -q -n 0 -F "$f" & done; wait'
+            - logs
+            {{- range .Values.logSidecar.files }}
+            - {{ . | quote }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+            {{- range . }}
+            - {{ toYaml (merge (dict "readOnly" true) .) | nindent 14 | trim }}
+            {{- end }}
+          {{- end }}
+          {{- with .Values.logSidecar.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        {{- end }}
       {{- if .Values.volumes }}
       volumes:
       {{- range .Values.volumes }}
