@@ -30,13 +30,6 @@ locals {
       host      = "alertmanager.local"
       upstream  = "http://promstack-alertmanager.monitoring.svc.cluster.local:9093"
     }
-    "bambuddy" = {
-      name      = "bambuddy"
-      icon      = "https://cdn.jsdelivr.net/gh/selfhst/icons/png/bambuddy.png"
-      namespace = "homelab"
-      host      = "bambu.local"
-      upstream  = "http://bambuddy.homelab.svc.cluster.local:8000"
-    }
     "bazarr" = {
       name      = "bazarr"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/bazarr.png"
@@ -164,13 +157,6 @@ locals {
       namespace = "homelab"
       host      = "navidrome.local"
       upstream  = "http://navidrome-external-external-svc.homelab.svc.cluster.local:4533"
-    }
-    "node-red" = {
-      name      = "node-red"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/node-red.png"
-      namespace = "automation"
-      host      = "node-red.local"
-      upstream  = "http://node-red.automation.svc.cluster.local:1880"
     }
     "ntfy" = {
       name      = "ntfy"

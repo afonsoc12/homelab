@@ -27,11 +27,22 @@ service:
 secret:
     mountEnv: true
     stringData:
+        BAMBUDDY_OIDC_NAME: ENC[AES256_GCM,data:bnhan0tPsKVg,iv:qvYEY9OGYiBPH92sWKiWl3oeHPPOeJMKMRYkCncaf8I=,tag:d2kHhUvduAPSyM94djN0Rg==,type:str]
+        BAMBUDDY_OIDC_ISSUER_URL: ENC[AES256_GCM,data:SPKEzuwpqu2v5pGHlwkbJGz4IgFuELL7r0M8KeTMgjYVLeh0Dpv7/WubU8H+2OaBpg==,iv:h/v9YldrHyK21++WSCyfOFDeS301Bi8l026Nw3GWrys=,tag:pQpqgisNThEYBbK9wdgfhQ==,type:str]
+        BAMBUDDY_OIDC_CLIENT_ID: ENC[AES256_GCM,data:XwVM05gTnUg=,iv:I8eQ3tTtHRPr0OokVPn/pySoMkm+38S29W6KnBQGjn8=,tag:RN57kYwh4fJ5ECC9FB03Mw==,type:str]
+        BAMBUDDY_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:HVV4Qc5xMBbVyIVBDik8eHNHRjNTwkTOdDttwCRjTT5qIQA0ElbTU9Yd8WcRRvCg8CyLLS+Vi1MO2aX4EbOwJA==,iv:BQypro5I2tmFvbU/w1goStTZh97b2mUu5+7bLn8fZbU=,tag:ZElvClSoVTLRig1GXsQjHQ==,type:str]
         DATABASE_URL: ENC[AES256_GCM,data:uDKMKEX+8Nnxd31nsYcAJsHlKGLtjJ1XXgEJVMYQk8NNpiwP/qIhijB2nFdGlxo05uMVefkhdVVIVUXSjb0BOg1LHKDuubEcq5mR4e3XdxWjKNRJA2qMwyBREg==,iv:ScYc5vXzCwj9hRy4pPULN/RwEnL1IXPUzIHXpSAnKUM=,tag:KhPSNxYeWKbMSuOZ4wNpiQ==,type:str]
 configmap:
     mountEnv: true
     data:
         LOG_TO_FILE: "false"
+        # Sign in only through Authentik. Existing accounts are linked by verified email;
+        # nobody is created automatically and the login page goes straight to Authentik.
+        BAMBUDDY_OIDC_ENABLED: "true"
+        BAMBUDDY_OIDC_AUTO_CREATE_USERS: "false"
+        BAMBUDDY_OIDC_AUTO_LINK_EXISTING: "true"
+        BAMBUDDY_OIDC_REQUIRE_EMAIL_VERIFIED: "true"
+        BAMBUDDY_OIDC_AUTOLOGIN: "true"
 volumeMounts:
     - mountPath: /app/data
       subPath: data
@@ -60,8 +71,8 @@ ingress:
             - path: /
               pathType: Prefix
               service:
-                name: authentik-homelab-proxy
-                port: 9000
+                name: bambuddy
+                port: 8000
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 300s
@@ -113,7 +124,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-08-17T23:38:02Z"
-    mac: ENC[AES256_GCM,data:O9do4xq0OAHUShuQ7OgLpqQ3NbKAZnWcqWP5hiFla35Mg7HKvRDOVuCt8CQ9zoJYIUNqX1JN/1396BUBv2HcurA3HOSiHHlGLmmApjvY3Q52tl951P3nZOrzL1pTNabILtWGlZo38cGHZEJLXb6D1A8CQQnDDZWSucgcquWK07w=,iv:wQkWMlJqa5KQaiImtH8AwGT7JcQqdaSRMqof+rb1zsA=,tag:zPop18uB5qANL7eCWDDBVA==,type:str]
+    lastmodified: "2026-12-12T23:11:52Z"
+    mac: ENC[AES256_GCM,data:JuyGJT1zklewiXkdwdcthF0EwF5X2UGv/XMyOuHYEsicW+AjobAGA/YwU9JOWAU8EPjmOB+Dja/YNsD/t8uvNyfPmK6b33wKKoeEYJl+KmDCedL1Jj0WYGySo8VksA+YjTMPdNL856Vah+M8AKpc5bqU7WNV1VJSm//qZ0PxJw0=,iv:2u2CzBiqLBZU6NE2i399mnpyYucJwuZQGm9s3wIGNns=,tag:xNni2PZozq+oviD5H4C0hg==,type:str]
     mac_only_encrypted: true
-    version: 3.13.2
+    version: 3.13.3
