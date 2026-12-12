@@ -47,7 +47,7 @@ resource "authentik_application" "agentgateway_mcp" {
   policy_engine_mode = "any"
 }
 
-# Admin portal login (client `agentgateway`). A separate confidential client from the MCP one: the
+# Admin portal login (client `agentgateway-ui`). A separate confidential client from the MCP one: the
 # portal API accepts bearer tokens for its own client id, so MCP tokens must never carry it.
 # Browser login for the agentgateway admin portal. The client secret lives in
 # the gateway's own values file so both sides read the same value.
@@ -57,14 +57,13 @@ data "sops_file" "agentgateway" {
 }
 
 
-resource "authentik_provider_oauth2" "agentgateway" {
-  name                = "Agentgateway OIDC"
-  authentication_flow = authentik_flow.login_choice.uuid
-  # After the MCP client: the two swapped names must not clash while renaming
-  depends_on                 = [authentik_flow_stage_binding.login_choice, authentik_provider_oauth2.agentgateway_mcp]
+resource "authentik_provider_oauth2" "agentgateway_ui" {
+  name                       = "Agentgateway UI OIDC"
+  authentication_flow        = authentik_flow.login_choice.uuid
+  depends_on                 = [authentik_flow_stage_binding.login_choice]
   authorization_flow         = authentik_flow.provider_authorization.uuid
   invalidation_flow          = authentik_flow.provider_logout.uuid
-  client_id                  = "agentgateway"
+  client_id                  = "agentgateway-ui"
   client_secret              = yamldecode(data.sops_file.agentgateway.raw).secret.stringData["UI_CLIENT_SECRET"]
   client_type                = "confidential"
   grant_types                = ["authorization_code", "client_credentials"]
@@ -86,14 +85,13 @@ resource "authentik_provider_oauth2" "agentgateway" {
   ]
 }
 
-resource "authentik_application" "agentgateway" {
+resource "authentik_application" "agentgateway_ui" {
   name               = "Agentgateway"
-  slug               = "agentgateway"
+  slug               = "agentgateway-ui"
   group              = "ingress"
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/model-context-protocol.png"
   meta_launch_url    = "https://mcp.local.${local.apps_domain}/ui/"
-  protocol_provider  = authentik_provider_oauth2.agentgateway.id
-  depends_on         = [authentik_application.agentgateway_mcp]
+  protocol_provider  = authentik_provider_oauth2.agentgateway_ui.id
   policy_engine_mode = "any"
 }
 
@@ -121,7 +119,7 @@ resource "authentik_token" "agentgateway_terraform" {
 }
 
 resource "authentik_policy_binding" "agentgateway_terraform" {
-  target         = authentik_application.agentgateway.uuid
+  target         = authentik_application.agentgateway_ui.uuid
   user           = authentik_user.agentgateway_terraform.id
   order          = 0
   failure_result = false
