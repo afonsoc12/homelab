@@ -2,10 +2,6 @@
 # Contour (Cloudflare tunnel)
 #   - Docs: https://projectcontour.io/docs/
 #   - Chart: https://projectcontour.github.io/helm-charts/ (contour)
-#   - Second instance for traffic from cloudflared only. It takes the client address
-#     from CF-Connecting-IP; the LAN-facing instance (contour) takes it from the TCP peer.
-#   - Own namespace: Contour's generated xDS certificates have fixed secret names, so two
-#     instances in one namespace would overwrite each other's.
 # --------------------
 ---
 apiVersion: argoproj.io/v1alpha1
@@ -31,7 +27,7 @@ spec:
       ref: values
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: ingress-cloudflare
+    namespace: ingress
   syncPolicy:
     automated:
       prune: true

@@ -27,7 +27,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       {
         hostname = "home.${var.domain}"
         path     = "^/auth/token$"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           origin_server_name = "home.${var.domain}"
           no_tls_verify      = false
@@ -40,7 +40,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       {
         hostname = "home.${var.domain}"
         path     = "^/api/alexa/smart_home$"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -56,7 +56,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
 
       {
         hostname = "firefly.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -77,7 +77,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "home.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -98,7 +98,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "seerr.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -119,7 +119,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "calibre.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -140,7 +140,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "rss.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -161,7 +161,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "status.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -182,7 +182,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "wallabag.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -203,7 +203,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "sso.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           no_tls_verify      = false
           origin_server_name = "sso.${var.domain}"
@@ -211,7 +211,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "split.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -232,7 +232,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "music-assistant-stream.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
@@ -253,7 +253,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
       },
       {
         hostname = "music-assistant-alexa-skill.${var.domain}"
-        service  = "https://contour-cloudflare-envoy.ingress-cloudflare.svc"
+        service  = "https://contour-cloudflare-envoy"
         origin_request = {
           access = {
             required  = true
