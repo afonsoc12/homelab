@@ -14,7 +14,12 @@ Every app that has a user interface signs people in through Authentik, and nothi
   password so only OIDC works. Map existing users to Authentik accounts by email or username
   instead of creating new ones.
 - Turn off self-registration. Access is decided by the Authentik group bindings (see
-  `authentik-access.md`), not inside the app.
+  `authentik-access.md`), not inside the app: only members of the bound groups can sign in, with no
+  per-user exceptions unless the owner asks.
+- **Order matters:** first link the owner's existing app account to their Authentik identity and
+  confirm the Authentik sign-in works, then switch local sign-in off and remove the password.
+  Many apps only link accounts they created through OIDC, so removing the password first can lock
+  the owner out.
 
 ## When an app has no OIDC support
 
