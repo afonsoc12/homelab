@@ -96,10 +96,27 @@ spec:
         {{- if and .Values.logSidecar.enabled .Values.logSidecar.files }}
         - name: logs
           image: "{{ .Values.logSidecar.image.repository }}:{{ .Values.logSidecar.image.tag }}"
+          imagePullPolicy: {{ .Values.logSidecar.image.pullPolicy }}
           command:
             - sh
             - -c
-            - 'for f in "$@"; do tail -q -n 0 -F "$f" & done; wait'
+            - |
+              trap 'kill 0; exit 0' TERM INT
+              seen=""
+              from=0
+              while true; do
+                for pattern in "$@"; do
+                  for f in $pattern; do
+                    [ -f "$f" ] || continue
+                    case "$seen" in *"|$f|"*) continue ;; esac
+                    seen="$seen|$f|"
+                    tail -q -n "$from" -F "$f" &
+                  done
+                done
+                from=+1
+                sleep {{ .Values.logSidecar.scanInterval }} &
+                wait $!
+              done
             - logs
             {{- range .Values.logSidecar.files }}
             - {{ . | quote }}
@@ -109,6 +126,8 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+              # read files owned by other users; the mounts are read-only so nothing can be written
+              add: ["DAC_READ_SEARCH"]
           {{- with .Values.volumeMounts }}
           volumeMounts:
             {{- range . }}

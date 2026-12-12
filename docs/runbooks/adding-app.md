@@ -123,7 +123,7 @@ argocd app sync myapp          # then sync the new app
   Pin `targetRevision` to an exact chart version (for example `1.2.3`). Renovate will open PRs with explicit version bumps, keeping upgrades reviewable and reproducible.
 
 !!! info "Log to stdout"
-    Apps must write logs to stdout/stderr, not to files. Pod logs are collected into Loki from the container output only. If an image logs to a file by default, disable that in its settings. Only when that is impossible, set `logSidecar.enabled: true` and list the exact file paths in `logSidecar.files`; a small sidecar then prints them to stdout.
+    Apps must write logs to stdout/stderr, not to files. Pod logs are collected into Loki from the container output only. If an image logs to a file by default, disable that in its settings. Only when that is impossible, set `logSidecar.enabled: true` and list the file paths or globs in `logSidecar.files`; a small sidecar then prints them to stdout.
 
 !!! warning "No `latest` tags"
     Always pin image tags. Using `latest` makes deployments non-reproducible and breaks GitOps rollback.
