@@ -28,6 +28,11 @@ ports:
 # Uses ports from .ports section, if service is true
 service:
     enabled: true
+extraEnv:
+    - name: ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_LEVEL
+      value: info
+    - name: ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT
+      value: '["console"]'
 volumeMounts:
     - name: data
       mountPath: /app/data
@@ -118,15 +123,10 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 18
     timeoutSeconds: 5
-secret:
-    mountEnv: true
-    stringData:
-        ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT: ENC[AES256_GCM,data:B0MBzbCfKU19Jrw=,iv:QVdvcmrI2AihhDPrtIP95tJtT+nXzbrHnh5Q3z/oKeo=,tag:d+wIvWaOABBr0YF2WaPesg==,type:str]
-        ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_LEVEL: ENC[AES256_GCM,data:TLDiKQ==,iv:g79hc/Z9ixuCqmXVOwNMoyWjpcEoKw4N0WvzPFYu5OY=,tag:z+b9ffmUsmZSvIYZCJXRAg==,type:str]
 sops:
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-12-12T22:11:17Z"
-    mac: ENC[AES256_GCM,data:Uu6XWzQAz402is7QExgrC8P04NKp0DVfberStyj7VyFgjn1woLUXJp8F+4PnmX8FHaSy5LLjlneGdMlvz7ZVqFL28jkGTCHORZUeFiGAq44m2H8TF0Aa/iMvcaGT2pllfJE1NPONwfOVUoWXDYM1WzOvcvBI9NA+mSp5xxbLjUQ=,iv:EglMw/DLTcr1F2dcMhys0A68U//lgA55ObcyTN0Fx2w=,tag:aAxFeaHwwm2s+Hqy0K1+2A==,type:str]
+    lastmodified: "2026-12-12T22:27:04Z"
+    mac: ENC[AES256_GCM,data:mXVbff181oQFP8FnMMEKWVuw+37cL5d71g+9T+ywj+6BHAxxLmlUGX4HA4rtmYxNTztbdMMapXZiiF9quqqGhqoLb+UDcpFuP5z+2pvATJLgBNtVT1VHAzrI1o8BcSE/7NBsGoKvaOj3+Ef+MLXHVv+cB2nx5+49ANWPjHvXg3k=,iv:txyspdwd5/HJWTMxGydASIRyhERaQhub6SDGRAo/S0w=,tag:4xUDk6hG5Uvcn8omjfQTTw==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-04-13T20:28:41Z"
@@ -150,4 +150,4 @@ sops:
             =Am9u
             -----END PGP MESSAGE-----
           fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    version: 3.12.2
+    version: 3.13.3
