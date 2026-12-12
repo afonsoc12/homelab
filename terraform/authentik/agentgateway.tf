@@ -64,7 +64,7 @@ resource "authentik_provider_oauth2" "agentgateway_ui" {
   client_id                  = "agentgateway-ui"
   client_secret              = yamldecode(data.sops_file.agentgateway.raw).secret.stringData["UI_CLIENT_SECRET"]
   client_type                = "confidential"
-  grant_types                = ["authorization_code"]
+  grant_types                = ["authorization_code", "client_credentials"]
   access_code_validity       = "minutes=1"
   access_token_validity      = "minutes=5"
   include_claims_in_id_token = true

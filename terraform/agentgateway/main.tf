@@ -3,14 +3,46 @@ data "sops_file" "secrets" {
   input_type  = "yaml"
 }
 
-# The gateway's admin API has no login and only listens on the pod's localhost.
-# Open a tunnel before running Terraform (see README.md).
+# Shared values: the domain and the Authentik host
+data "sops_file" "platform" {
+  source_file = "../../kubernetes/apps/values.sops.yaml"
+  input_type  = "yaml"
+}
+
+# The gateway's own values hold the portal's Authentik client secret
+data "sops_file" "gateway" {
+  source_file = "../../kubernetes/apps/homelab/agentgateway/values.sops.yaml"
+  input_type  = "yaml"
+}
+
+locals {
+  domain    = yamldecode(data.sops_file.platform.raw).domain
+  authentik = yamldecode(data.sops_file.platform.raw).authentik.url
+}
+
+# The portal API accepts a bearer token from the portal's Authentik client. The
+# service account agentgateway-terraform (made by hand in Authentik, admin access
+# only) trades its app password for one with the client credentials grant.
 provider "restful" {
-  base_url = var.admin_url
+  base_url = coalesce(var.admin_url, "https://mcp.local.${local.domain}")
+
+  security = {
+    oauth2 = {
+      client_credentials = {
+        client_id     = "agentgateway-ui"
+        client_secret = yamldecode(data.sops_file.gateway.raw).secret.stringData["UI_CLIENT_SECRET"]
+        token_url     = "https://${local.authentik}/application/o/token/"
+        endpoint_params = {
+          username = [data.sops_file.secrets.data["authentik_service_user"]]
+          password = [data.sops_file.secrets.data["authentik_service_token"]]
+        }
+      }
+    }
+  }
 }
 
 variable "admin_url" {
-  description = "agentgateway admin API, reached through a port-forward"
+  description = "Override the gateway URL (debugging only)"
   type        = string
-  default     = "http://localhost:15000"
+  default     = null
 }

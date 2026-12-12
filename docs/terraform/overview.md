@@ -72,10 +72,11 @@ unused Authentik application/provider are removed.
 
 ### `agentgateway`
 
-Manages the MCP servers behind agentgateway through its admin API with the
+Manages the MCP servers behind agentgateway through the portal's API with the
 [REST provider](https://registry.terraform.io/providers/magodo/restful/latest/docs). They are stored in the
-gateway's Postgres database. The admin API only listens on the pod's localhost, so run
-`kubectl -n homelab port-forward deploy/agentgateway 15000:15000` before planning or applying.
+gateway's Postgres database. No tunnel is needed: Terraform signs in to the portal's Authentik client with the
+client credentials grant, using the `agentgateway-terraform` service account (created by hand in Authentik,
+admin access only; its app password is in `secrets.sops.yaml`). Apply `authentik` first, which allows that grant.
 
 ### `adguard`
 
