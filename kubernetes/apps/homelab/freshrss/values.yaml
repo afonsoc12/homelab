@@ -22,14 +22,29 @@ ports:
 service:
   enabled: true
 
+configmap:
+  data:
+    10-logs-to-stdout: |
+      #!/usr/bin/with-contenv bash
+      # nginx opens its logs as root, so they can point at the container's stdout.
+      mkdir -p /config/log/nginx
+      ln -sf /dev/stdout /config/log/nginx/access.log
+      ln -sf /dev/stderr /config/log/nginx/error.log
+
 volumeMounts:
   - name: config
     mountPath: /config
     # readOnly: true
+  - name: logs-to-stdout
+    mountPath: /custom-cont-init.d
 
 volumes:
   - name: config
     mountPvc: true
+  - name: logs-to-stdout
+    configMap:
+      name: freshrss
+      defaultMode: 493 # 0755
 
 pvc:
   accessModes:

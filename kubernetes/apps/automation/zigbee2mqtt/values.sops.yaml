@@ -57,7 +57,6 @@ ingress:
         ingress.kubernetes.io/force-ssl-redirect: "true"
         projectcontour.io/response-timeout: 60s
         projectcontour.io/websocket-routes: /
-
     enabled: true
     className: contour
     tls:
@@ -119,10 +118,14 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 18
     timeoutSeconds: 5
+secret:
+    mountEnv: true
+    stringData:
+        ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT: ENC[AES256_GCM,data:B0MBzbCfKU19Jrw=,iv:QVdvcmrI2AihhDPrtIP95tJtT+nXzbrHnh5Q3z/oKeo=,tag:d+wIvWaOABBr0YF2WaPesg==,type:str]
 sops:
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-08-17T23:18:51Z"
-    mac: ENC[AES256_GCM,data:uJ1CEZAVOGg0Y348lhDDsFT7iKgt7mujQsIA8F/uaZNbx54oVqiafOoXDi8eL/uF84o4jur6n03FpaxQbBP88t8op+MiHRwdEI7ECzisoE5vyGzG7R5jXJbpYW9LA8XYrc+27jX+lxvUx1hT88vstZojwhZ3p+hgJHA4LbH3bcA=,iv:63HxIlaMm/MurV+TIbBQ5t0R9NZvE1d9Rv31+G3tpHw=,tag:4tQ+wckXIKLvO7tHlKvWAw==,type:str]
+    lastmodified: "2026-12-12T22:07:33Z"
+    mac: ENC[AES256_GCM,data:w1XgZ/xuJLoAC7o+pbjDh5Bb9n6txmHLzGlqLScCkm+18f2mapPu6fECSAli5EC/1XMGo0/pH/rz006JBVmgDtsOYbzdggAnytSt2dRj4sp/fntgRshUkeBpF635QQic8dLOXKFs4Ou3wcBXYXt+eB0AwlnOnh4v/zFf+0mLYo0=,iv:fJ12eBMA9zFnDmzzXq2AzBT4tLVXiWfOa+7Q9ugXUiY=,tag:faCBBy8O6RAj1F092kOnZg==,type:str]
     mac_only_encrypted: true
     pgp:
         - created_at: "2026-04-13T20:28:41Z"

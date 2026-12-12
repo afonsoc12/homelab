@@ -28,7 +28,10 @@ secret:
     mountEnv: true
     stringData:
         DATABASE_URL: ENC[AES256_GCM,data:uDKMKEX+8Nnxd31nsYcAJsHlKGLtjJ1XXgEJVMYQk8NNpiwP/qIhijB2nFdGlxo05uMVefkhdVVIVUXSjb0BOg1LHKDuubEcq5mR4e3XdxWjKNRJA2qMwyBREg==,iv:ScYc5vXzCwj9hRy4pPULN/RwEnL1IXPUzIHXpSAnKUM=,tag:KhPSNxYeWKbMSuOZ4wNpiQ==,type:str]
-configmap: {}
+configmap:
+    mountEnv: true
+    data:
+        LOG_TO_FILE: "false"
 volumeMounts:
     - mountPath: /app/data
       subPath: data
