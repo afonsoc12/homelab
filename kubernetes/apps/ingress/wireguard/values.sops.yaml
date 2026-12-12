@@ -67,8 +67,8 @@ ingress:
         - path: /
           pathType: Prefix
           service:
-            name: authentik-ingress-proxy
-            port: 9000
+            name: wireguard
+            port: 51821
 
 livenessProbe:
   tcpSocket:
