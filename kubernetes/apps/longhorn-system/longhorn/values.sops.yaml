@@ -23,30 +23,18 @@ ingress:
     path: /
     annotations: {}
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2aEorL1lPNld0U1JlMlZr
+            cnJrZmhPV1hvRDZBVFJlVzdGWWJqbjFQQkFFCjZCc1JnK0s4RXNUdmM2OTVvY0Rz
+            TGVCVGJDUGVRdW4yNG0wQ1oyczNXbzQKLS0tIDB5YzVyd1FyRUJFcXFjeUx2NmtS
+            ZHhPdUZDN3dWZDFTclJWRjRoV1FRcXcKsiR/uMq0v3mzaJFiD9Y61sHgOHHH7Pi6
+            0tI6Gc5m30CX4hbzEjrFk8x7UDBsi2ZGSK5QeLNeGkaoA129l9SlOg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(host)$
     lastmodified: "2026-11-05T21:52:41Z"
     mac: ENC[AES256_GCM,data:8dT0NFfdOJm+yjw79xQM3s9Ia9aCxhAqk+KD8tec+z8WQKUUnz1CthFuLLpJUgzts+smL8iHJZhl7LIjWUQ9UimG7j8jr0wIEuF+l77xg/39NDkySivnebGHBXjcQI2nRlJlo9dEtsxyh4fxlPvvLU+GfUtbWHkJD1PN8mKBrkc=,iv:4514piQXJMPpGQSc8lVSVrbvskT/B7nT/STuuAWZRMQ=,tag:R5FaEq7yeZlaukqHooQlug==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-11-05T21:52:41Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+NrYrjoTP4boyUrbSLlnjlrkUJET4ctbO7fhvEPtNNzId
-            Ab1hw3x3Yd6YWUQyYEqAZ+WrZ15Xq7ZhsVhht5I/0HtNJxYAVPlJsaxw0QbIFUF5
-            JiwGEp1FHPYqNbbBF7enDpjhn+lH8aCdpZBMSc/rrVnXqThCM1EivPmZRx9J9aSu
-            ICiB05J63rgyeSlqKKZV6Bo3IcbKahQhbx+x+gRtpjajbFBAHjJxJE2Ykx4wBCIZ
-            u7gRSbjiNw9oySILZVYHwKygfb1VwDNB6/lnJu89VzxoJ/3EpIuvZk862n3lZOI+
-            n37lcrDRqoPdtnwUZ79gVnjYdtBnX5QlfqTVzk+FNvcCEroG9/X46yvMDombsg1O
-            OUCGO6AXnf027wlB4F+9sRh/LEdhs1HGrl/DM7hFrFVIayfpeuznq8sgwNOXstdD
-            YN4BTxV0Z5+1ZvhotG0XDx5H4Ooa9QiAhUT2boRnBt1imLdZE8VAx+HQQ9mKq3Tj
-            Tx9u2MHdxfIg9gzlAn1eIONVcVd+saq8MlguXUc7UnZwB5nGlinfoZOTzrUW+R4V
-            kt4yabXjxPWK4nobC2PotZAmTEwEr79FDTDuXe4pEJcjdP2OhCKk5m+KuPEfiJK4
-            6tP2Lwg8vLZJbeI+RGuVSw/rRplqi/Fxp/D90oPlR4aO5aVpjspU01WSQdDpblbU
-            aAEJAhDB3ndwtHYpLIgg6GPGDygDWEmAxSS6oQ9zDpUFRqOnZH379WR/IiToBRGy
-            0Hi/ah2fexTrzleQkjYPSkhn6VOBnaPzDOawWkJdvoCekP0J7qX8l8rn+BIs4rP/
-            KlxXqDzGkeKU
-            =Lato
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

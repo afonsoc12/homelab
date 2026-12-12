@@ -122,30 +122,18 @@ certificates:
         - homelab
         - sandbox
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBvZjBCUnUxM3Rkb2t3YXFy
+            MGFxaGEvcGpaaU9wdmhxRW5ZelYwYXRWcXo4ClhKdTQyOFNkZ0FudlZZOTRuVGtS
+            Vkx3MDhpQ0Y2MGdvZjZ2K3VCNHkwR2sKLS0tIGtmUkFsdlhoUjgxTjhmU2VLNnc1
+            S243SG1GZVhLWXFQNmpZTUlyZnVtSkkKnyn6nEP/0rT26FUXGobVbF6+IRDXZFa1
+            I62LM3ERNNdwo5lBRoLQ3+AJrN2Ifj6sd+ARv7rEaYFogKYOA4JFuQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData)$
     lastmodified: "2026-12-07T15:46:35Z"
     mac: ENC[AES256_GCM,data:Fn3EDzlkPAQUMVmFZGt/AJp8jVuHOfZ6WzPbYe8hI6xBWJUyqoSSfYOZv3CmBVCoia04n7fTaWUcJG5O6+O/yZDtoC9q/n3Q+TuUFIVcFbRddVQHC+4Oyk8IDRCNekZv+t9kYF0OuM4ix0yjT/5gKOShSIFPYoakHEyRPByhmA0=,iv:EB1nBhjj4q3dgnJFz7PafL/42v16VZ0XmtA0FNqCFyo=,tag:l+nXO6QgtjcwGD06hCJeTg==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:40Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//YASLkwGbsSVkyYojZSTGItTLoW21qtgxMljunNi7qCgS
-            Ow1oBDrcSqfGrAEd5U79Mqj5TiWlxAjnEx8UhYBczYbzHAPlEpK1px7sESpAvl+l
-            7ZGS3IuoYWcxPOQTQiQCVITUrMMggXNGCZ2N1oc3Gkd1/A7CyuAtq5yJuuIGNB6M
-            wNLDGP7yQDUGUKq91co2hbFv7Hmus1lBbt7xSqAfVeSADVrjpxdRZ1LsO2cmRw1K
-            sOrSzR1Ed/Z+AF88kEh6j4d0a6gCQcJajP652rHT8BBp0c/mwataIj86y64wP2sD
-            K51RxLTYeQKzfc+JkovOYWRb0wDqzLTP1J6LFeNtMF1yYZVv1KhW7RoEda+44Xl8
-            ZzLsQfWmBmw1oUduy2ogy0Q2WRlaLAaAhz/sty8Rb7wWJUJzLBWNHEzZldTtO1Pw
-            32/AtaaZMukvUvSoNshu94aUfHoFkWiU2aS5yv53jwsIPbwkbPJDCX/auIVJ1wRw
-            zHohws8FKvgRZ1hDp+Qw9RRAx+8b0EB9s9Z7rskXnDHSW4dmA/rYpmwOCnRbTdXP
-            6eDbk2aeo6zrSI7WOLsNmp+AEGTxdgdJzlRebd/j4Tx3k4FCdGDmJyUvGZdDYq9e
-            /PLbIChKLZrFMAXcqFTn17ToaR51WU1NxtDivxaDYhB+8R32cd12UcsRLLsPQAbU
-            aAEJAhC4jkjoBowfSk7eUVl66Lfay+qZnas5MxiDJI7OcHQh7VDjk+bf6W0SVnwA
-            YdGyQ6yY1r9CKnNuOKjbnlyJVMfEIe5RkMnH6ijM0YeSJjgVmFPZg+sn1kPldqWm
-            p2tajJGQVOtF
-            =NxlC
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3

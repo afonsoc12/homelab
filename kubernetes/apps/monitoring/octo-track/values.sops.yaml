@@ -37,62 +37,47 @@ volumes:
       emptyDir:
         sizeLimit: 1Gi
 ingress:
-  # The shared Authentik outpost owns the standard Ingress.
-  enabled: false
-  className: contour
-  tls:
-    - secretName: local-wildcard-cert
-  hosts:
-    - host: electricity.local.{{ .Values.domain }}
-      paths:
-        - path: /
-          pathType: Prefix
-          service:
-            name: authentik-monitoring-proxy
-            port: 9000
-  annotations:
-    ingress.kubernetes.io/force-ssl-redirect: 'true'
-    projectcontour.io/response-timeout: 60s
-    projectcontour.io/websocket-routes: /
-
+    # The shared Authentik outpost owns the standard Ingress.
+    enabled: false
+    className: contour
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: electricity.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: authentik-monitoring-proxy
+                port: 9000
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+        projectcontour.io/websocket-routes: /
 resources:
-  limits:
-    cpu: 25m
-    memory: 128Mi
-  requests:
-    cpu: 10m
-    memory: 64Mi
-
+    limits:
+        cpu: 25m
+        memory: 128Mi
+    requests:
+        cpu: 10m
+        memory: 64Mi
 # Probes disabled: app silently crashes on startup (0.0.1 bug), port never opens
 livenessProbe: {}
 readinessProbe: {}
 startupProbe: {}
-
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6bjQ2RFVFSTNKMzhwNnFx
+            cENUcm9ORi93MEJmM3hiS1Y5SzNKNVY3K25FCjR5eklpbDBidzlIUHAwMGM3OTE0
+            RmdnbXl1Q0R6QStJakZsLzBHV1RjVmMKLS0tIHB0MmFDbWVMeTNwK3BxQ3d2UHhl
+            TE40ZXUvQnVqRy85UDd5MDlncmxoRzQKvU3GpSI2SxlDokaMKU0zi6OK+FJR8k1w
+            6ZWVrDHSfb6dPN0ucm/DexvA/8gkUk87jA6I+E24tiiuM7A/hMEjkA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(data|stringData|secret|loadBalancerIP)$
     lastmodified: "2026-04-29T19:50:48Z"
     mac: ENC[AES256_GCM,data:f7c70EJwxzdSKvf4DiLpCTP4KPT6Ws2i920ehJuBL54fBARGNTUK1X/8KLV7GXKvNWR64QQyeBxrAUa9/u+Cx3qWJTSpi6+/BxloaEXivlBICV/rW/xFLGI0SihaTfGy/yJsR/lSxpbRw7A1zLXXIweqxFT8JEOUVmpQmhVqx1o=,iv:T6IX/T1DVvlfD0zNYJb7ELggQAUUK/QU2P6iMB7TVkk=,tag:ORsctUAA49HFNkS5tY/EAA==,type:str]
-    pgp:
-        - created_at: "2026-04-26T22:50:12Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+PZkaW2h+tD2FVBYF0uUrhM0/C8fCznqOOc9TkSaHHFAT
-            qKnRBveU+HjT1cX9WEIMyRynx7UNxSjagLsJLFzcocLoR8/L1UXDq+YBCxPsB7Oa
-            bAccG1v8lY6TOSwux0nzap0P5TjHx68bRnH1eQNakxtDmEk+PhB2h11aHij3gIp6
-            lMhweUO9IvYS8E31uCUIf+BHkY/8Cf+WW7JoVbV4OqZRZ3aD+jF+SCVwHq3qHVbJ
-            PcD5IjzbIwDA5mO2c6Bw73NPp4kq4lhzHnNdYVQXb7ElRKX/V1yVXY6DrBNwh9R9
-            eAbfqU77ZLRP3lHaQu0g/BNIcr+513gK76rnCcLH0B6CDqgJwtTygkgOo1mLW01K
-            wQlp0FD9ldAPtGZTtWV93fi/KoJQB3gFU7GVAATmob41Rb/X+BupEfs6J6yAeKD+
-            ydWuwnQY3gIfdf6/wPIa0fG34WH1l7B70igCjBhP51+u0v+c4qLlVmfGXDA5sOpa
-            QwTRt7kz+GZgNwH8s2bM9zm2hCtzh6lmxEHdvXVUnG74DRq3feqzzGclzYJVolIf
-            V1LH/TM0J+swq5ehD/hDy5e/bNxZ24E1rx9n7g6CJlcnKvK+56YbQUgxZkjiamh3
-            Nn6gX9pnsJNCvblDT+ZUOJ/qD3+mUtAM+uKXUZBT+XraONpOtXOVkwFFJ6GekGzU
-            aAEJAhBqH6z9rruQ6SDzrGyar6YqHbrGmrP4YY2+8XSQc/sR65JttPKj9ev+OAED
-            dcmmPjEu6f6Dob7UmPb5Q45E8HmhjqyLFjSIdQhf6jZdGXH0QKWPtNo+vARElZVQ
-            +oDCewRRyrHf
-            =njhl
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(data|stringData|secret|loadBalancerIP)$
     mac_only_encrypted: true
     version: 3.12.2

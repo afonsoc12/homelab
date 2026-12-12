@@ -59,30 +59,18 @@ resources:
         cpu: 1000m
         memory: 1Gi
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBneFBicDBEWlZMOXpPZENS
+            V3ZRVStkMEExSTdZK3hndE0rQ1RYcEdmYlhFCndlTmZKYXBVNngyVHkvMHlFM21I
+            dHBnNkU3WDhVLzlkbHFhbWFnQytYU00KLS0tIDZ1VVRxQUJnbUE1V3dYSW0zRUly
+            UW5EV0NYM3V4Tmc0L25ZV0JKUEc1YlkKOxhQPRGFQ5DCzBYPXtgugGJodZ64rv7+
+            khUrTZYLJYSoMxq5CSaJlQwoj7ZNoE6y3L+1KqahN0iX4OTD95Vhag==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl)$
     lastmodified: "2026-11-13T23:13:40Z"
     mac: ENC[AES256_GCM,data:w9rkZjFPbiXcIUzgistGX+xy1goGkKjpX7uQ9OvD2ZVAtJ/GjabRg5CJJzUH/yUJ/MCtKR7einEVHPbr1ICGCEoxPWWwK6JhzjNDu3g//ICzYdVex0cmO95+i/tv8Ip4vuoXPqwuF4LFjZTnY8ewUiW3ulZcSjRxEwNaZAtycp8=,iv:GLR/1pc7jrs6vQB5v0XSFgwE6cHiK7yH5P0QRhkYt9E=,tag:WVtEDw/zdI95az+RAmBL6w==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-11-13T23:13:40Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+NofpHAMDmrttIvrH/4moOWM2n7Xx795NAsGMzqBlX/s7
-            mYsKUDdWMG+TVV0wtfc4vj5ZI6td5R0pH4LMe/CmAhtidG90CbmbRMQZiGNlFNtX
-            nblrrmxhjZh9bwy4g892Bizq/P4eXckEjUf+lrfh289gbCpjjr12hluNIhriZfzy
-            rg0LzJkyBBrPvXuYdW2xdgxNIB6ubu64tiJP1ATVXWLXOvychYTKa6qEmXcIxZEd
-            aZvepU3iVMP56ei/V3sdrCQr7AT8uoaYN+27w0whmeosRJI4SbziT/OvE4T3vnba
-            eNG8gOSMkrGCY6kHPAWkYXHFTF5kpp760pKCgoCVQHv/1R6tbiAuH6UnTf+JrFtJ
-            KslBrfFS5cY+8UbOjtaVq9sjVzRr/ma/E6bplXeNYF60DYHmhjryO1rbjVRdzHXB
-            3UqvkQEBK5wwJMbmHf9wCWInLa6FfBN9qpHEHFobY1VO5Yt9J/lef7GvfMVHjQrW
-            PeXfEkd/z/fmkoLO5rU88lQEnzfyOr7CjCfUCXe0evoz3+ocHYti74PL3cRWJ78z
-            2iWPHSkPX0bggQLPHtMa5JY+kUVsAlS8e3FdeXB/FH4wL8l5mSEbebMzOZf1pGc1
-            qC+IXwMnaQ9oan5FJWRLC/oWWLfJcN+jmmh4561w2VvobVpuj/47EsRUA+JbhnzU
-            aAEJAhBDw/uMMNOdJsLHuX+fhAjZkUXe+kkPPaDz/LrVmUejk7Bo1MH6/ggdWwF3
-            rtL5ubJ32HnOhVdeohcBC+KWrEkBOdqxNVRbyXBNmSiovEI+yo3Q9l6zmuPxvteq
-            3NROgO20NP4o
-            =u1yi
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

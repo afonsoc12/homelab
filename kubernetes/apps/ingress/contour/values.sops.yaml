@@ -6,7 +6,7 @@ configInline:
         fallback-certificate: {}
     accesslog-format: json
     json-fields:
-        - "@timestamp"
+        - '@timestamp'
         - authority
         - method
         - path
@@ -16,19 +16,19 @@ configInline:
         - user_agent
         - x_forwarded_for
         - request_id
-        - "direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
-        - "downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
-        - "cf_connecting_ip=%REQ(CF-CONNECTING-IP)%"
-        - "cf_ray=%REQ(CF-RAY)%"
-        - "upstream_host=%UPSTREAM_HOST%"
-        - "peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%"
-        - "original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%"
+        - direct_remote_address=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%
+        - downstream_remote_address=%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%
+        - cf_connecting_ip=%REQ(CF-CONNECTING-IP)%
+        - cf_ray=%REQ(CF-RAY)%
+        - upstream_host=%UPSTREAM_HOST%
+        - peer_with_port=%DOWNSTREAM_DIRECT_REMOTE_ADDRESS%
+        - original_xff=%REQ(X-AUDIT-ORIGINAL-XFF)%
     policy:
         applyToIngress: true
         request-headers:
             set:
-                X-Audit-Original-Xff: "%REQ(X-FORWARDED-FOR)%"
-                X-Forwarded-For: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                X-Audit-Original-Xff: '%REQ(X-FORWARDED-FOR)%'
+                X-Forwarded-For: '%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%'
             remove:
                 - CF-Connecting-IP
                 - CF-Connecting-IPv6
@@ -90,30 +90,18 @@ envoy:
 gatewayAPI:
     manageCRDs: false
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNbXo2WEtQUnU5UjE2WEhK
+            Qnd3N0syRmxCVi9QY1UzOXF4alplRjl2TGdBCnNoMzdhOG96V3VDN0RWZGVqTENU
+            S3VDUjNCT2pLd1hHcDk2TWVtTnVNQXMKLS0tIHVsRzBtTXovY2x5cFgyNWY1WTBN
+            UHo4THg1TU9NdlNicWFaNkVPcXh0bGMK/EPjkVXUMjnTjQ8kc9OZfMFZKkIhQZ8f
+            V3VGgKB9WV+FGjjz/Y6HwY78sfE5Gbz46jm4FK1shPDjP8784veSew==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(loadBalancerIP)$
     lastmodified: "2026-11-07T23:57:57Z"
     mac: ENC[AES256_GCM,data:z2SrSqlzqs17glVCZNIfNAGxPnk/WHIdq8OuhovZX4lHvFEJCqbwhIhN7m3TxiiMWtSB7dChrDAntctDor7NH+dU3fYyTb+nxtqE7tzYRJTUP4AhzxRpVDvauV/tfhgVtTyQVXdy8FelhSfWUeQZyxpieLI4rgmFV594yoRZhhU=,iv:zt707EN6qvW7aIYzOPe2wFynGtNMkgLiiRdKMA6/pV0=,tag:YiD+4pDsWOw/eIAIedsF9A==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-10-24T22:19:37Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//RZcX2qGcVe6PiuxCVIEPDjqMbistEhzIyR4XQ2hUcFQ1
-            SAjgd8N/Ll02xa0hdaYZYaufp1TD1THCIY+XhX0mwf312pvHkJ8L39mIaFXv3axW
-            pON6b/WE1lMV9dapk5xXsJGYdMcP7XchU4Ydb+0i+jg14cMx9A+VRgeNZ0VW9TZe
-            RXR2iK+LqWfaL3skumr/Jm+VpoNdh3OQ8x+Zar2HqZ/fGsHKnpxXZLGk5CBkpuVg
-            RixSgO6TkrYSfvLZ8FfV9nPJIEdgDHfnd3N3mrYrXsymGsGBUbtFBalNeIE21kO8
-            ZkmqGpxYr6FPUy/xRYaQXnrDRsBrw46SQ6/QNJxK46MUOV/LcgrTvzrXtVNswpTE
-            eMZW9Kw5xIIvGSuMEQr0DU6bg7XCeLX4JExaSdyR8fgsTevD+ZDV4RotcpAOH4ao
-            3duGrLm/8dJLNGFf33l5ACo5ia3e6wQPx1I5RY8boUiftmGTWxZ78sSLFMDamSzX
-            SmuKNp4bsFEOhsjSyo/wUwPDjZs9Tv0jg3Hi8+nD/HaKElrwSPm6XQfDUeDObEgE
-            YzRjQr8pzdw4J5+mf3gxI/TaUq6FwD+FHjBizFiAqWicuaPeMFYyBD5ooczA2M5t
-            Mqnvx8ZuCARA5j30hsYbg97SR11Rxwbz8v6uEFe+YioweIZDI2JV2Sx8uRiWbc3U
-            aAEJAhBc7NSNLKW8GYOdLu7bAZmMjmpV8tAZ8UrH1Yrmhp1ZemG+jWJP12DHdNP7
-            mqBK4+DUxNtUhWD+D3qPyGfV5jdqqMztJfxpvzmHo+pXhC29mgVMlI1LH0cN4WvJ
-            4NclxdlsSHjI
-            =/9pT
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

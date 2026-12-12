@@ -193,30 +193,18 @@ startupProbe:
     failureThreshold: 60
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrbUdpMFh0cjV0d1BZb2JP
+            NGpNOFRMbUorYWV2Z0c5NHFselFWSGo5NFVVCnJwUGY2ZVM0NUFkcGNYMEkwaTVN
+            Q0M4OTFQallOZ2taQlpjZm1qYjF1UUUKLS0tIHNTUFZjQm5HMkN4NXNrTDU4UG9M
+            a1p3bitENGdFREdYVnFmZWRoZUdPSzgKjxrSmPM0xSt23E32GE29SJ88r68FLnlQ
+            kuFYhePMg4qysmw61HHb6KSwhOPddAvW0KxWWDVXpJN0LoWX4uIv2A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
     lastmodified: "2026-12-11T22:27:00Z"
     mac: ENC[AES256_GCM,data:0NRPdCMdV1fxKQiIAzngztGcUlcErURGCEt4OKhRigGpXqBOiLr1+88nPhdFCX19RcUU3sIGLBRHjvVUFrTFI/KsEztWU+ot1t8Oj7kwgp1lS2fIS5mBORakskaRX/Gshug29Dyzn/eEJnS8tfSFhDNp8HMchgK7+vvde+rOnX4=,iv:AVOobaD6qNT/upISb7rPkQIcEWzc71GTpJaC+9z19Ds=,tag:LosOtOFa+mYbfbJ34rOPMA==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-12-11T22:27:00Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+N/3/8U8pFsiwFBjiutFrXIZwH60x+7R/FF9l5U7CNQr3
-            I2YWtCiOUnqi0hHp+QTPTLZ1Bx9Z4r6S4m0WYg+igcYR3LnaG5H2g0Y3W8UIgg0r
-            VsISVkQdGblO7NiWJgWtAfQsM+Y88s7QgWc99XCh+t0hkNwobi5s7AOF9Suo2LzS
-            Bt6gizDqarEplT1GxgU5ZE2jpNIXcliW7Z54L9Yz4yZP9TEuIDX2fh4rNjY0fM89
-            KHOSAZW4qt8MjYyev89pyHnDz4aNVhVNIV8+Shtmb1xYTbZ6NPASlUkI/98guKSQ
-            9PGG0i0tfKc+ZlCZA3vO1Z6TGokGow6Uk8yCdnZYj4pBkAbcjmy2D62/WaUg4fGR
-            qyStEIUBKAa/4zI4YVT3vmkfXiytZ9C02a98x2QaULtaiGR/gDEaMBFXDCNEOOYG
-            pZmxfFnBgmU9d3Ve6/aGJlEy4Hg1pLl6RoFPnEDFCIQdljLlFsTC7xGBPvYlg0QK
-            QcgldhETA8ceIVYOchg4YIT08hhHhoZlR9ngCIDDtIP91adgBC66XPqUwWeuL1zx
-            pR9QY4l/dwzgPrAYRSOmQYOKOgqiqKKd1sAARkZEQ4woxhwMNLHFZCrtyuanKE2d
-            VYR9mS2LvpJN+qmX0GMInCgsDWg4TWTK2ZJcGwOGpsa+9/jSU6zmvuQjSONIIsLU
-            aAEJAhDGLhd+dDrAr9/x5KZNw794Oy1A0ibKm7DGy77P4bXXvkyaA2e8KapPmpaJ
-            2fT46bTmy75Z/YsnAC+4O7AA1j8vbpYFAILo45GhFu/luQ/I/mYy3UMkJzrWqOs5
-            v2oRBDtgim3j
-            =zOL7
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3

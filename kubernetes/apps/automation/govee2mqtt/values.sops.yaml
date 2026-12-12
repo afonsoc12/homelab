@@ -65,30 +65,18 @@ startupProbe:
     failureThreshold: 12
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3a1RlaSs4L2lvWEFxdnJR
+            TVRqd1BpS0VGOGtoWCsra2JtVlg5S3dvZlNnCkp6UE41WXlBRlVKRXBPbkR0Zmk1
+            Mjc3TW44aW1qUlNodlcwN3MzcmF6bkUKLS0tIGQwYmpqTms5T0hpUDRPWEhrQkhw
+            N0FmaXlaR0gyTFNOc2RLZXFQWkY2QkUK0TNWd/irpti4FZ63IxbLuqEmnbE+8tCn
+            1AVXTsjywaRFT0wsGQ2tf1WSGqpWNVeMmzKwBt02NmKF5ABHQ5OWCA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
     lastmodified: "2026-08-17T23:38:01Z"
     mac: ENC[AES256_GCM,data:WB9QbnnmXUWzVThAMx81gNYESc1/YonvOLW8MDPXSHGDzRucxv/fj6V25Mm9yVdnjLXEW0hjw0okw7s88Uw3ZAaQc88bQaNzS3oAnymIhiiDqAti2AD4Fxqvo2ZQEeHX4LqrJBVt+Cv5I7/ivP3LngZbEhPAqH58VNNRzdyZ2js=,iv:mi2jKAtZOeOK2aeqkHHMWuBBh7xZlRvtfp5F4bB+zMw=,tag:1gBSLFbSnPMGYI0ThZDOZw==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:40Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGARAArwPEdX+r92wXIdiRkS+OzCYreEUN1cBIA72Tbzu0obAI
-            Dt7Ehr1Lw1uKDTRMSYTnvXVG58YINeIJRsip2tdmHACsDJCp53O6ArxggFndnSlU
-            0Ywl/pfajjDMQQE7or1myTu6uV1ieWi8MBFX5MALzGguHuA4JQfuu5mikWgIRg0c
-            6DC9F3SbcBSHoeQe5Giok2l7UQt/zbMAzxQzrYIAS4fj1z36m11wDL9DB9ReLPHQ
-            6Q9bc8H2yGuWgucKU6rqPVVChF6b6Wp1wK63YVIv0AyUhMFLf+K2fZL45Fg6H+0y
-            5MkKRri3Rjz19xSshcfH7Jw7GuXqbhnZfAAmtUA6+iAkwMtL1PPjngFACEeYLzhW
-            3qkCBHY04+nSdcNIYiX07/QyA67iv4r722W8e8+i1NHg+pdfUZIgdVxsGCy7y8DV
-            wfDlqLTjzPHDsvG/UeRif6GBqH0ssiiaYusu9Do+KIwaKWXH1UBQRbC9mf98sRnY
-            fo9XMjWMKLj9kg18MFYcmt75rV8r9mif1ESPHiafFHYwMUYfFEI7/mTyhyTnIebn
-            S9fGeejOCZUjcP3Eq9drHolNi4mmAhcQlgjkF/rcl6RnNOqrTMl5flcjiVbKXXiE
-            +Vs2Q/OOUEBNvi1PhOqp1xn0s1YAYr7qNif3uMEaxA6x2l4XR0ate+gVJfQ4mJLU
-            aAEJAhAtVbPkMEhV0GI1unMtffUBQ0QCNQQ9Y0q7A3dpymfxlW5OFug/2rfmhSI6
-            5QG378X08yAL4vGoEJDTvgw8n2hFnKqdRWfryd7PgXusk9BmGGQzOfvlAQtNXRFK
-            zoYAZgRhwo8h
-            =JZUf
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.12.2

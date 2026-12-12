@@ -44,22 +44,21 @@ pvc:
         requests:
             storage: 100Mi
 ingress:
-  enabled: true
-  className: contour
-  annotations:
-    ingress.kubernetes.io/force-ssl-redirect: 'true'
-    projectcontour.io/response-timeout: 60s
-  tls:
-    - secretName: local-wildcard-cert
-  hosts:
-    - host: tracktor.local.{{ .Values.domain }}
-      paths:
-        - path: /
-          pathType: Prefix
-          service:
-            name: authentik-homelab-proxy
-            port: 9000
-
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: tracktor.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: authentik-homelab-proxy
+                port: 9000
 livenessProbe:
     tcpSocket:
         port: 3000
@@ -91,30 +90,18 @@ resources:
 podSecurityContext: {}
 securityContext: {}
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrM2Q1clcwYlFuT1ZrdjlU
+            ZElHYjczNU5Ea290b3grSEpqOWlhZGs5OUh3CnB0SUdGWHZUTEdJcGx4TFV2U1cw
+            eUorL0ROMFpFdnNDUys0NTljbUZYOUUKLS0tIDh6eTR0U0svRzVuTEV6MmtFYnpB
+            cHVnRGZORGg5bEdyN2Z2czlpVFdXSjAKHLtvNE5p3Nh0uDtodSm8iwxmSg4lvvEN
+            hf7R4kdnxfcV+9liv77SspVEfDLY822LLOcs9sYjErhdJweREPsO1Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
     lastmodified: "2026-09-20T17:48:54Z"
     mac: ENC[AES256_GCM,data:WVZZCdua/QDyMY6lIXY/QmbzINU6+3uuGxf1rTDRtW4vtpLA4FppOvVKx/LEgJ99YyU1EhZhLhpa0sfoTGqJWFCVZpGngMBA1FnEXykuBpxiLaKJpJL8WU4zM0YkhO/DFpDCu9iWOV4hcsP85h6r9KELFIqwfdU8I98GAYvV7N0=,iv:Z30+H7VM+B/UgXmWhy/2bZ3r5mN31j7swneATPFPWnw=,tag:FCNHMC19cZkGOo/lYA+iLw==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-09-20T17:48:54Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGARAAmNNR5yl6/t3EqsdyYauqIcZGAxjPioT8jdhPh2Rf5GkX
-            EV5qkkPhqEdRzhYu5t97s1xFYUNl2MEfJnF6NPEKOCw9YHLVr8Qt/m5kB85Fg0T7
-            eOBT4pwYbf5BdtVfuaMZWlRObXAZWQlJJP5ih2N9fP3dNXTw07Vu8LnwD3jxJYDm
-            euw+Zb+4X9WT+BB2ZuFPUkAmCM+Qd6T1tdc3Ff+YiBJ9TybGIe2jclBMk/8BkwoN
-            ti/MuVIQv31RYBVFmM9uOHbtmNuZMNEc0bbLDYppzCDKCLeMcLbq+jpsuMR2TftM
-            OPdn2xqNNU2ZsjWJRGgUZhXycbv8F5bbY41PN25fKXYkprPNyXrrQ/evq76D+Z/F
-            dIkrFlHeloejd8NHbSK9fTe4J/TxPi1UuyDyKBYLcedMNmkwx2MpP0iEqmQPqwG/
-            PCl4Cm/9MFXgL0VqM/oCJtqM85D4XIvbrPgcFiY4lLbSXgU7xtJaU38kmK6oqt19
-            i7g6xJfNPA2siNDMYZGz6mfGIV9vtpHA2dIwPDsZmuWyPmAzlHg2QWvG/LOGgBJw
-            GYNlWEN27UbELfjGmAxV2hux1YfrBhyTA/0wheOuchNzc5PTglM9msCh8ptjrBgf
-            XUCIX+N8GgxXolqIQRwM8wL5PCe9uUE5nteqmua1rUkwQunsMLGAMU8mLqZIeILU
-            aAEJAhBDm9Il1cPtoKiuMKnvhfPi4vN6rU0Kr2AoLSLJrspd8Z9svpka8XwNvNVF
-            vhBJ/cwe50rIZqa+tuxAeDVLecwBb64gEfjBoFVebaPE8NOoWNqH/hbKRryPFBp0
-            1Fpfl0pTNdSq
-            =gsrP
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

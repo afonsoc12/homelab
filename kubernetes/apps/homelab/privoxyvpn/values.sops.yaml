@@ -103,60 +103,44 @@ initContainers:
           ls -alh
           echo "Will use file /config/$SURFSHARK_CONFIG"
 resources:
-  limits:
-    cpu: 25m
-    memory: 64Mi
-  requests:
-    cpu: 10m
-    memory: 32Mi
-
+    limits:
+        cpu: 25m
+        memory: 64Mi
+    requests:
+        cpu: 10m
+        memory: 32Mi
 livenessProbe:
-  tcpSocket:
-    port: 8118
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 8118
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 readinessProbe:
-  tcpSocket:
-    port: 8118
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 8118
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 startupProbe:
-  tcpSocket:
-    port: 8118
-  initialDelaySeconds: 10
-  periodSeconds: 10
-  failureThreshold: 30
-  timeoutSeconds: 5
-
+    tcpSocket:
+        port: 8118
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 30
+    timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzeDVnZ0JiYjJuQmdMNEhx
+            NWU1RXlCUmZaYjY1aW5tdkxkam9jcGhPa2hrCmhnSG9nMWRXZUdHQ3Q0bVpkT05W
+            MDlRM0VNeTFvQjhlMWpCQ2xFQVVFZjAKLS0tIFZSbmVtM09nRTVSK21TaHZQK1Qr
+            U0tTR2NPeFF0WTk2dTNLL0RkRmw4d2MKaAXuTeAMl6DRtw3h5+HQJ5cmdt7Rm0xz
+            nIbF/7Zt46Z6H84jB/+83D2SemjhBPOYuFB9BT60eOPX9zCxypv0VA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData)$
     lastmodified: "2026-04-13T20:28:42Z"
     mac: ENC[AES256_GCM,data:ZLmBJ/aQhn+KHImtDIkeq6WaQ+n8CbvMNBFT6qTISh372ZAhIPk3FLTOBYkq/2rmFn2mjWiG03tGxSdRsdxExLRiaoJ4P/cVmqu5PV3AvOyQB8mRwimQuDNgXjcULx2ZOMa7oN42IBHRoKXssjw/RxCiMBao1cP0YyrtJ44Phrw=,iv:mj5g4lao4TDpaxEP6lyKfPCiLSKZhkOvckmwS7HgFJc=,tag:2ZSLkz/wsyuFhzeb12EYTw==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:42Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//TWpbVC8d57kCiem4NjnC+7jno8BG/tT2AI4HihKxTD3U
-            Xu+GA0Y7g3ETFRhfBFfq747vdbQzf6mBeuGqoHRRgg7f4JPP4AqtDxy15Asli9vj
-            g6wdbjzuNdMDCNktbz52tUEHzH4XWKgb7bXtHLLvRLbVCJABNxH0SpOodM/R6Ei6
-            9NT2bsM9TGgdP5zfKe4xbj5K38LcNu89qXqLKvIxFsP3qgvuSDHKxobHos3G25CI
-            3MXlOwl8GIo/+JyJaX3Moh+QUamiReoG1Vl6IPZD88Evs69Prjh5yBNUX6/wUD0b
-            npU4Ww/Sopf2Kl4G+nIkG61y6v1ioFDkCYBwUr2vmQeQt9Bme5trNhdLDMzEBeJO
-            BvA1hGBCh+0wOR4/zXwfYJOdIWgX3qZjvkSm5cN2IvUBgIZaqZqZ/KiHmHJgmL+I
-            wmnWGWtQbdbR0Lub3M5u/O8MC8fYJGkW0Ua8iOJN10JlJGFNwkETD2C5Dy1WOMLG
-            qF5jdvh0GqsN2KFuhZIiWvo+2LC0/B+CbFGyvTujtr5mNv12NhzTEsmg91zfwHsV
-            Z3WNHfsLyubFuAMwa862JpTsBP9d7g+EIUNhwj51LG5nlidiRRsREHrnSOyxVv11
-            RxcpPyWlV1nIZ9da2PlGkE42mFfDax2GptZn9W8PRkCGK393rrjiwnFn1yE9uAvU
-            aAEJAhAAwmMVBR3hEACbYjGh/kjri3fqxnp2XDThfgzWsp6Zy81WrLjn51k08VdH
-            s9usPpBNo76x0XNtW06i32U1yfWNSMMQxc+i+wLRM3ttXBcAs43+7Qmd6cWZkqnj
-            E4/rj7oM/QE9
-            =n5O+
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(stringData)$
     mac_only_encrypted: true
     version: 3.12.2

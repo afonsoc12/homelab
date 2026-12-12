@@ -14,15 +14,7 @@ repositories:
     url: https://argoproj.github.io/argo-helm
 
 releases:
-  - name: homelab-sops-gpg
-    namespace: addons
-    createNamespace: true
-    chart: ../charts/adhoc-resources
-    values:
-      - values/homelab-sops-gpg.yaml.gotmpl
-
-  # age key for SOPS. Added alongside the GPG release during the GPG -> age migration;
-  # delete homelab-sops-gpg (release + secret) by hand once age is proven.
+  # age private key for SOPS (ArgoCD repo-server decrypts with it). Created from SOPS_AGE_KEY.
   - name: homelab-sops-age
     namespace: addons
     chart: ../charts/adhoc-resources
@@ -33,7 +25,7 @@ releases:
     namespace: addons
     chart: ../charts/adhoc-resources
     needs:
-      - homelab-sops-gpg
+      - homelab-sops-age
     secrets:
       - values/homelab-repo.sops.yaml
 
@@ -42,7 +34,7 @@ releases:
     chart: argo/argo-cd
     version: 10.20.9
     needs:
-      - homelab-sops-gpg
+      - homelab-sops-age
     secrets:
       - ../apps/values.sops.yaml
       - ../apps/addons/argocd/values.sops.yaml

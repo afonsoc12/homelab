@@ -585,30 +585,18 @@ prometheus:
                   replacement: $1
                   targetLabel: hostname
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUZGduUVBndjVkM28vbjV1
+            ZEl5czhUMDhQWFJwY29iM0dtQXlLVDZRVGhZClFKbzFRNDR5QWhlMDd1ZUtudHd0
+            N09MeG1KR2h6WGRVYTh0QkVEN2pCM00KLS0tIDYwbEF1SFRoRmppY1V1aUdPRkZC
+            Q3BSMVNJMVJMNTRZc0xZUWt4OEJNMDQKjrlKhbW9+fCZ903goofIlh65nlVAD2pp
+            DfrMqK7LqGkYtg5b9iFN1llBTrtYxThTeuNKBsTe9UyuubGgnvrR7Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard)$
     lastmodified: "2026-11-05T21:52:41Z"
     mac: ENC[AES256_GCM,data:LVL0IiZ9LOMLam4GmTj7N0YqyQp4M9Li8WmiYFsx5Vc5G2Xh93UsTxklETsjxdbO6MYXicaFmKV5IX4ucXJVE1dBgoeJHa7gWay3+VnguER3nR8G5iyMY1MVVssBqip8amAEA+kFRQVeHxcIWTu0DZoTZdfJTr/M1lfqn4iYSgs=,iv:d7BpF5T9dF4dw5X0O1nxxLYYq4f/8B9FFGib8Tm4Lo0=,tag:g4uy1M3suQsiGsjryoBOAA==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-11-05T21:52:41Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGARAAiYmYS3CWoepKF2Z2wyPlbPODoyrF5WXQtMCIP728CUo2
-            rtwuyt18tzKLM5zrkDbpWnPSo3k4Qv2ufxyoE8J/ZHasK59xPJhYUm+BWI7AGYRn
-            wRVi/lg6V5Z6n8MF3pnPff1kFiJnf0xbWcF8c7PzzRIwN6cWGSLiYH32x709O6vO
-            szYluPAnsVy7A3P/U6JiAsvD7dYy4+iOsijScKwUHLRskdGltsNQ+dbH3xrKQE3O
-            xNz9NImqkXQuWK1Om6a94gM0NHO0eW6DTnTh9g354jzTT2nMesgYzWPux/OEvwhQ
-            Ntg3wr1g4IFh7oKiK3cuTA4t2XWWfPnQ/gKu7VjasOuShYAlFRd6OQNpVCPQ4aMW
-            EjELvo4WHeGSedXY0to/XdzF2xH8LILDm01ZixVW/FMRqfsq0xCFyxGRmnxqjctp
-            YXwOYt45tiUgOhZ16Nakg5fEfaqflkKye0eXraWlCU0cq57sGce69o2CqqgvJ9PU
-            VUX1ze/M0xoYD1DMNiBeMLt2uKK2jna9cyjf4hJjr7ut7J+fYFdd2ZMUZRD0ItC6
-            DoYsTdHTmu5B7MPdHr3gTEm0jrvxELdTDYX8/HLO/ozHv+5cvn+lKPziQbKKx205
-            ip3mCTtSPCGLJSu3KNnc1Ac5ayzheRhZpeTcuOr+gEQmr92VWdP+64VnpDeFaNLU
-            aAEJAhCLPI1w/3tL32uKHSs0xi1pbpLLac3Gg877DMr6gveIF9SN2OiScULOaZP8
-            mP9pGz7UruitQnrwOWfHmZgKy8rKhCWC3phZdCM1z2Xt5TLI5GXuKAfL7NWnNzNk
-            W1EcVVc2rrdz
-            =XDSG
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.2

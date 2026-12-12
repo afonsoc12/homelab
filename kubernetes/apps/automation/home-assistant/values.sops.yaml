@@ -132,30 +132,18 @@ prometheusRule:
                 summary: 'Battery sensor stopped reporting: {{ $labels.friendly_name }}'
                 description: '{{ $labels.friendly_name }} has not reported a battery reading in over 48 hours — device may be offline or dead.'
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBBMnZrOVBzRmZYSm92K0M5
+            SFd3YWpnNnhSS296NTNpMlM2ck9kWVpVZUVBCmFYaVNqL2hDaTlLaTIyMzY5eVlY
+            czlRaFVKZDUxajduTmxaT1dCWWxnTWsKLS0tIEdhbGVDVzhPNU5rWmg0M01BYmdM
+            Z1Bnb0p2UzBqanhrbThzamwwZ0tXS3MKTwWe6zpe2Oxh2Gp7avfBuFJVLn2LN24/
+            zj9NP8Bb99QCOa56Ua2pgti88qBpI71OxkXM2FH9JQx++2QPmt9JMg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
     lastmodified: "2026-12-12T13:24:33Z"
     mac: ENC[AES256_GCM,data:QRDLSi2ILYoD9WORZ77JqidyfLUahaeBGsjvpdJHPTQ3gNPZrksLBKuUEYKMzm9TRS6maizmetgp29tqh0XuIJIKsTiYCqK7VUmaI5Bv5QonUjulUqG4wJzr0i48xW00n1xG2iGFHvZGTJRYTkOGopJxJI8nwv+/oImarblZE6I=,iv:FIh/PBHS/WPw6pAJUIyeWZ+AalEO6zB7zyN4t1/qSOg=,tag:GM+806Ngb00kNzEmXsIckg==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-08-23T17:13:43Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/7Bfzhq7JeCpLFeXHcv0248Ky8KihL6Vz0GCZcx4Kz0ATF
-            7eWsWdi8uvFLpbFtOCmozSc8yoZ9sdFki0iWk32buV6TTaK5eFztpH1L8wI3XIWw
-            INobY9c30OXGbGFn++P+Jj++dLrbUh2P32AV200g2iU2blD9G/0mswQV8IQv9BT5
-            iDlND+brldVB+CQt1XGQaw+8zw4qgfqwdNEHcNo1DZU09FIjq8E1C6oatjk+xVBY
-            e7gOsvORbq8AYsJYZK8nE0+3CWkTWC44xz+xyGaPamj+iLmC4+fqzWH+C4euh8df
-            eceeakpW7/vub5AoDA7bYCyhS0xS4B/ZyKDmHc+IRzny6Ylb06h+yL3bHstPoK3s
-            QFmuA91q2Pd71MtM6xKQgRUDMTvEBzwiIqaw2Zrn0uCajLISibS0n6Tp6pA6td9Y
-            wHzBLD/SUfpYTTAkfS8mPSWJS3betZEsmTBF62KrhX6K+hP0QSuJQKsg9xgigFZu
-            gFqk3mMVD6M5mt6l7pVwl+mVQEqkXKqnzZF4m8BIJBK3jGe9xlsGZZd0XKFebl3i
-            LDDjmgFUoZLgrjT21wQoc1RCPSMNxER9qzFjL01zN5DoDReWy7DisKYHoGdq06FM
-            ubxKzA+vfKuEwrveSEx1wfBz4bNBkQvzbFvYvdtpOFRuRasLf81SmJ56sRMqYFbU
-            ZgEJAhA3gq1QT6rsMaCGjvpFu2yjDVpnZqF+DTzTBn1Dm+xtVdmIjXyiNVjadEDa
-            wdRB4OeQmVxHEn5+atl+ueBibInah9JbnSSLPMEQa1chZLg6Jryup+gazHzz57zh
-            BCd3fiI9DA==
-            =Jtdz
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3

@@ -40,30 +40,18 @@ cronjobs:
             cpu: 100m
             memory: 32Mi
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHa0ozQS8yeHluTUNIekVa
+            MkN4dTI3YUIvNmNQanRZNXFuZGduSk5JSUJjCjdRTC9Oa1NBbnFxeTBXUkFKWnNv
+            TFJJYlhLaWFmZGJ3L25Tcng2MjYrdWcKLS0tIHdZNlA4cXVtY1IydGt3ZHB2ZTFT
+            VTFRSFo0WkNFTlYxVk5BMUdwcVJVeGMKDi8xopnQTJ2ntV+BHZoLMR4cmQjVsfPD
+            IT2sGfIk/srCw0y7QG8KeDMl0gpU6iOuUryGCF1p+kIVnN1Rp7mQMw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
     lastmodified: "2026-08-17T23:00:03Z"
     mac: ENC[AES256_GCM,data:oSEfycAg/iQkppMxe6dUFpB9FalCQMXqgLKPON7/RFl8DEOMIe8ixpHiz3LXPh+BQXHaTQnvAVrF0qWGUVPVnnPrumxulief047ZQ1MZDpuxI7scGTRpJs26MNoUzgOJ0jdSecei971t0j7GGNuZYav93znCHFpyo/dJqVDsD+Y=,iv:YtuIuP1mZ7Ftaaw5mWGEbjNVtmGtmrcpPjIfsRNHyok=,tag:DoP8M8ATEqfxZrBkn6WWlg==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:44Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGARAAjigp2GHqVpZBT2nta3XLmjezOxKdRqv0WhNj8NmYtYV2
-            /lPmocTPDs2BjodXZ/iCqGySMDsZAlhONtZMAMHLfQEKaMowJbBh8/gbPzZ9QC6g
-            XaLsDWGsX3/WEqVdIbCnQw/H7ARsMqFOZGK4UdldwTHVaR9x9BKuSP2j9j4yEAkT
-            e2E2iLJTgZin3bYxbJghtc2L4CMKMe52N23nW87nnlZa6zzfY4JWUPsrXNdOnv+N
-            +HXRzkPKKNx9E7d0ovtz1cDuUbs3cTsQ2wCR18JpmQtN8fNXR4oHUYPv8xCYs38S
-            tnVa9p0EIqb0KXXEDRH4AHGhhx6UnHDsBh6VwjLjxLDU9/F9/RIIbw8mRgJxHz8x
-            DXHFQGn/koGr73icJ01OMZyqD6KehnUCqx7xUacylRfvvyBV6pLRRFsYAKi5DDpB
-            qw2Gtt6WGrxb49LTBpzWFIb/CG1FIqODNcjo63EmqEpNAC9Jl9su1eAKnsbtAjyH
-            p0bwoiTWo4obbj6NlSpFlCbkOjaVQPFdLwalX1ieLvY2aoYK9Q18HchsJB4OV/J0
-            CsrygrjkQc0nhVpw9S5CKNqMcpRJBNHf8bE6/+9LjsPisNQPdpdptEmoMoOYp3MY
-            lqMZpDRECPbdknKC3z7AbGzz4bTXyOS/Y42JTPsl8vIYSTE/yM2uzRLVbGvccGbU
-            aAEJAhCcglDU9kU27Wnp0xESxJ6e+ndnPlztTdzroA8Q6zDcTbvzJ3/jp0mLnGl0
-            On6LILLvS2NW2Fjtv6e/jfE6vRwkioaPgIwrJ3yxXQ2gWIOzV1qqp4yTSJeJPzr9
-            VBP7FOqKHe1X
-            =N7Ev
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.12.2

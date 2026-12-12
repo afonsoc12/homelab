@@ -84,30 +84,18 @@ startupProbe:
     failureThreshold: 18
     timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYbGVnKzBiRzVlc2RHdUsv
+            NkhxZnFuOEtXU2JSNXl2V2JGSE5EMnpFaVJjCmpHSVA1dDVrdURxSEx3ckhaUytW
+            V0o4THNBOG81bDhmU3BWT3h4THlqZWMKLS0tIDd2cFRkRVhOVVpOdElnZkRVblow
+            ZEsxMzJ6WEZrMUYxT2g1TVRzSFh0R3MKL//Dchr0pgzw0qgYD+qcZ0yD70vZ+Mdq
+            4Djcjnai6ui/f3PDW3urJMuWp1/ogoqx780SpLTXfLrf4GzJ9R7dJQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
     lastmodified: "2026-08-17T23:18:51Z"
     mac: ENC[AES256_GCM,data:x/wR1i3h2BuYNX5R9d4YBYllNmmR4JbMJ1NtoA/N6O+xnr2SEgyMbrQjAtf8RinBpH8N1hLNs8oDCdTVkKVKFYbVwb5K+m6dBeMnU8g8Fs8M0e8nBjBdX8enGS5HFQAcho/wVauc+Jv3hykHkYA9Lp9Z/xcHujjqJiqekVoI/yQ=,iv:9w4VEiHjvtseTt77gSqWb/pTBMAvVkIRytJX8LJsYZo=,tag:7b6oMoy4ONxxjB1kpf5Ebw==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-04-13T20:28:40Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//bpWEC5+8nbMXxT65R05Axc/KY6BHZEa3DKVt4Xu3S34j
-            uiYSaOTOqHnk9mHFfJCG1a0Jexj7Q24WjlxZY/j8RuLhrG607jaM6yKbqZ7TLRLE
-            wlIYwG0i6fl/lMqbfC3gPo0FMGSU7tuSKJLrHrzXbVGsb/9fAy21WB+xbkbqndwe
-            y0CElcGAe9dijsMsV/ubZrcWDmaNXahD9HI34n1u+Ev/gvJqb3RPNaGZlUrmKk+s
-            slggEZrZ5ZggvMJk0+LGP6/HAJZhgNhTrfQ3wGzfA2SiQ4n7/wdRngjWgl0TkRdN
-            r4BQBRKeJRR4CkOvhCDYel4yA7jE3QaFqgy5gMmD/u8OUBJf7rMzKhmYi55PX1Sd
-            mXS7ymjY2bFwwP2aryq1caZ2xVepyGfA00h2d1teaGTDZM8Svy8f8EUxf3m8OKZp
-            fNf8fSb2VEX43ZUqxZqOj9+k0EXkc2lWFy1EJcrFf3yMcbsfpd6Dpak8je7vX4aG
-            7BdLJ5wNGizAKOLug+01mq5oDs2y9fyIukjzschMV19VyjnNxylW151vUqRQIasS
-            +fBwAWhmuNtyDJXutY0dU010KF89adjcAogrREZnpZg6h9Dv0viGBDfE8wtQpmqR
-            HBWogi1IUvqRunQC5ha3D81kpt7EzdxStmVjZEV66uwPSvCXsW3pPgjBN8clYw/U
-            aAEJAhBDlZubMWD3iiynLfaRhWCb5ahRbEbkN9i2qFHgP8nlmigdsOX5OPp5G8Ns
-            ac4a5rw6PBsiLZ/aDh9kDHNIU1tGry41V7B8jd7xOWEm2YKGGLk9PA20QJnmWzzM
-            UKX0W92AkJOZ
-            =WIFx
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.12.2

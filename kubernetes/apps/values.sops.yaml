@@ -29,37 +29,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCaW1IenlyZDk3SWI5aG5t
-            N2w2KytTZURldGlpQjhYVXZUZ1paZ2xkL0E0CkRSaHdYN21CM3RNaVlaM2toQ1pt
-            NmFiVFZ6L005bFhFS3BnRFVTaEVOVnMKLS0tIHFZMWNTQm9XWnJmVi8vZmh3MEVY
-            ZmlwMC9LdGV1MzVOZ2JrSTZxQktRUjgKotUY9wHpSMxwHqIvrQbkdGKVR9Bk8BVY
-            p224TI3hohSYq29GksCkfnvah1LNVARwuzGJifAMu/7jwoRLV3kU4A==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKUzRNWVFkNENQUXN2Vm9D
+            ZjJIaFlrSmpOQ2dwTXJ1RjNrbEtuci9oeW1jClR3eDgrRTBPOHVqUU5SRTMwWDc4
+            MzdUNVNCUHFPTW9NNGU1QTZRMVlDaEUKLS0tIHJweTZqQXl2OHJEZVk5ZENLaWRB
+            RjJ1NGNMNGNNRFpQUU9XMUVleFI0NWcKiLwKsFQJUDKg0kfnT61aQQ5mOajOi4Qd
+            f0RKmWkn5DBbGGF19Syf4480ii4oi4QN/t6GQf2hM30+lasJ8DwDHg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     lastmodified: "2026-11-08T22:25:43Z"
     mac: ENC[AES256_GCM,data:JHP0MSzQqQb2iY3dJ8rkET9H6I7TGOikXw2QpJntj8jzkwU6XqtXq8LdNyCRe6HrKvjL6WRe0nMz+x89sz94PlmaqH4V83aoNRjwu192cIGe0RDz2I89eqVtTEJdSjsqYqpCsRGemX5fymLq7sk2aSy0hibVv++5Wv5DCKxvxC4=,iv:EzwF5jYsdtbSePpm22TyPLAIRb+hj2FHyZdld1XCiPc=,tag:MqLrysD6wXvgt3h2NZNmag==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-12-12T21:04:23Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/9FNvWkp+g+E03Rwd4HUMjQvugwKosBjjmgqZ7ZVuJoWro
-            AoJ/T0CvrVmDAUvpUzlxUXKqtLbyG87QAyzcSKkUicJw3qjn0y3a9gvaTgIvumuA
-            gw4fRi72RRWRnen7Tdm3y2Hq20A4xOHv4g0fV3MvTmzArdhuP51sviwpqZekVyUt
-            V0A+YhZMeuZj81L7OExH/rHXpbIiO1m90w9tx3JDWQzVljVSOT9EbynrwUJGdDHL
-            zFsls/zvc6ruOIEorbQhxvXehPIliB3YO6bxw9FLqDJVMZKrNOesK1UiDbOs4Egs
-            XFmZ2L4eZ4rJZW1dCPcivahy6Vln9Bd+5xfpZdLIxqxaqo/yrHvl9Q50u6mmQHjf
-            ZQ2si4MIbGVBKlSY/iQoHoCITDT0m+nvJZlC5TVs0jd3DTrFJAoOd7GEFJsa+MgY
-            4ZDcGHU+I52JdMatvASDAA40zrvx8KpK19t1Mr7AfHs4j/93B6IWpV9f1DJbBlAS
-            VDEWZk/p+0BXc0VgXrFFujjA1IRHhUF5Vr3kz7kxNrHz281YUYBjymcdJWohpKhy
-            ogXMIGg0AWiUgKGyx1c2s1B7kuSUFBjQS7YVUg1WzrEby6jHewIT849yjGeLb+2X
-            4giUf94kwMYFdB94BiJThnnDFb7/VsOXD+tCm4IqLM/QShgUP4e4Pn6nF1Itk3PU
-            aAEJAhCQKvSND8Vd4hpY9UnZEqO4z+nW+513psZGsQiNf/+iqs6Q6zyuk2g9sYue
-            ACjbFYtXIr3+w1x6EfwbwjJeBm+mC7fz3W9R/VAAqgSSEPsu6Je6rVC8+Y/IMNo2
-            RRBr9ds5ub3K
-            =ZAWK
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     unencrypted_suffix: _unencrypted
     version: 3.13.2

@@ -58,7 +58,7 @@ Ad-hoc Kubernetes resources that don't belong to a specific app (CRDs, cluster-w
 
 ### <img src="https://github.com/helmfile/helmfile/blob/main/logo/helmfile.png?raw=true" width="20" valign="middle"> helmfile (bootstrap)
 
-A fresh cluster is bootstrapped with [Helmfile](https://helmfile.readthedocs.io/) via the `bootstrap` Ansible tag. Helmfile installs the SOPS GPG key secret, the GitHub deploy key, ArgoCD, and the root `argocd-apps` Application — in dependency order. After that, ArgoCD self-manages via the [App of Apps pattern](https://argo-cd.readthedocs.io/en/latest/operator-manual/cluster-bootstrapping/#app-of-apps-pattern-alternative).
+A fresh cluster is bootstrapped with [Helmfile](https://helmfile.readthedocs.io/) via the `bootstrap` Ansible tag. Helmfile installs the SOPS age key secret, the GitHub deploy key, ArgoCD, and the root `argocd-apps` Application — in dependency order. After that, ArgoCD self-manages via the [App of Apps pattern](https://argo-cd.readthedocs.io/en/latest/operator-manual/cluster-bootstrapping/#app-of-apps-pattern-alternative).
 
 ```bash
 uv run ansible-playbook ansible/playbooks/k3s-cluster.yml --tags bootstrap

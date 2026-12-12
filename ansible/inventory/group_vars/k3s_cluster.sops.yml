@@ -28,30 +28,18 @@ server_config_yaml: |
 extra_server_args: ""
 extra_agent_args: ""
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnMitlaHNrUjZXNWJubEZh
+            Q0JBbFJOYjVoYTdmMGxOMnNzQzFmSXRsMjJjCi8vSEYvY29GUjNzWUFtVGVDV2tJ
+            WllKM2txVEJsOFpDd1ZEVGdvejZCbVkKLS0tIDQ4NFQ1eUFyY3ZsbUYzY1IvMHZZ
+            QXNUbStOTTJxL0ljYm1QSy9UZFI1S00Kg9S6be5lpZc7J9LMIwqlFT/YGS9kzW1f
+            H49CR1McNSHREf9HSYMxNmGRJa73V3t3Lne0W2UXyeossxIp1RwlUQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
     lastmodified: "2026-04-29T21:29:19Z"
     mac: ENC[AES256_GCM,data:OgpHGxDBt3WY47I0QS7MSi5mKJp2wMvHXUMwYZwG1JQffopMYVW5PNZd4VHMg1aYakvHE3i6CPM2u2BqLPLA6ta2ueMwMKVz6vppeF16nm3kqKHXGOs6JoONVJL4wLeWqZO+L+6LU9+NtUYGtShk1xNxPZAI94T7F0Q9e65E1/Q=,iv:b2IwWQsutBQFzVVLoahVM6HCv1RkDcPPhqXekT7mtt4=,tag:l0gPHaNmbjdqhPzV/ivEnQ==,type:str]
-    pgp:
-        - created_at: "2026-04-29T21:29:19Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//V3uPF9rd+C+vXtk5vrqG6F4JLBUFWQfv8/AIy6Gsowj5
-            WvTZHrEmBFaLjmthBulJyBL7JwcwpfqpoU6iwc9aqGmn3Tle3ihM3jxrT3gQKKRN
-            oM5zJouEZlCktDmp3/zuczfeLJ3DEtPgOpcZCzSB2OLqD9WmbH0I6LVlUoIr+Nd/
-            LhwKBBv7KWzrwFUog8c6/0BXS/dZgoVLbe58nMIat0EbFbGFVo+l9uNyPG73ohMh
-            y7QhPt7u8hd4ORYh86ks0yVBv7HaqnBwd/fHLoOddet7Rz7rXZJujARxybbpE06/
-            WppH4wbzYbZ32a15REcdC9lV2KdozWdCi/QHrSHJGEjqkHQmRRVMdLzbwMosgVbm
-            2zzSF+kMRcLlQp+5pHXP9EShQkiD/BCcVcD1KTFhNV8vIKKM7XQ3RxOMA9LFofL9
-            by0gLz1JO8R7lWQag2aWT0PSeBq5FtG3tW3zS068Lfsgia634RQzxZ+Y4vI77EeT
-            nWLCCICOhkekoRTs/If0iH8y7mUrq4ngFd7cLmbnMABgvpsB6zStxvV80saUTC1R
-            8vSQbuefWV2WI19WWSJCR8AVQVmI49qm4KKDYKjxl3jA6bz0+CQGnj17KNp/XEpP
-            RyBwoYHQ3r1sml5oWQYFHXF4MmKcoIE8oJ2x8iw1ioWmTKhG+Dsad4ahDZQo1PXU
-            aAEJAhAC+C9qyDScpwTobEoff/GRxXCeRXJOFtildQrzhIKlegn+E+nua0/2DFd7
-            21QNgSQvpMzsEaBcvbe4u6Txhcbp92+H6bTw52WC+w1Rnh6bdrNcdbwpNsLRT37t
-            xgCI5jAL7GnM
-            =X729
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
     mac_only_encrypted: true
     version: 3.12.2

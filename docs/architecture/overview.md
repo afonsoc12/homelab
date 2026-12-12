@@ -39,7 +39,7 @@
 homelab/
 ├── kubernetes/               # All Kubernetes manifests
 │   ├── bootstrap/            # One-time cluster bootstrap (Helmfile)
-│   │   ├── helmfile.yaml     # Installs GPG secret, repo key, ArgoCD, root app
+│   │   ├── helmfile.yaml     # Installs age secret, repo key, ArgoCD, root app
 │   │   └── values/           # Values for bootstrap releases
 │   ├── apps/
 │   │   ├── addons/argocd-apps/    # Master chart — generates all ArgoCD Application CRDs
@@ -94,7 +94,7 @@ The **argocd-apps** chart is the root of the tree. It is itself an ArgoCD Applic
 | TLS | [cert-manager](https://cert-manager.io/) + Let's Encrypt |
 | Load balancer | [MetalLB](https://metallb.universe.tf/) |
 | Persistent storage | [Longhorn](https://longhorn.io/) |
-| Secret encryption | [SOPS](https://github.com/getsops/sops) + PGP |
+| Secret encryption | [SOPS](https://github.com/getsops/sops) + age |
 | Provisioning | [Ansible](https://www.ansible.com/) |
 | External infra | [Terraform](https://www.terraform.io/) |
 | DNS & tunnels | [Cloudflare](https://www.cloudflare.com/) |

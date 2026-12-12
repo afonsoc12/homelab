@@ -22,30 +22,18 @@ records:
       content: ENC[AES256_GCM,data:DtJ2tvrShXGJd9+jbu9W8cSekPtBRcdopYrwBY+hFewAS7M=,iv:s+zBuMF0oTQFXPaeN13ZAawCy3fRXW0UZAPkVYFcEKw=,tag:32Jbph1nQ0JQ4KpfZpH0Eg==,type:str]
       proxied: false
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYY1BpUGw4eVZta3pDRkgz
+            SEsyT0poMEhydGNGT2l2dU5kcXg5K01IbEFNCmgxSDlPejJROVhoV0lSWXc1ZStT
+            VkhNamtUVTJFYTR0d2Y0RmR6bUUvZlEKLS0tIEpsZHJiMzVSZ0Jxc21HdDFsNnZn
+            STN0WXBqSlpjd2dOWG13Uld1c00vOG8KD16IaAlqdpPINrift/RYRWBbKQcj7Xdi
+            Wy+2sduXMmWrTA2drLowNwMiZ8OIOxvEdW8mYzI5RwUG+fr5ohcUpw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(name|content)$
     lastmodified: "2026-12-11T21:26:31Z"
     mac: ENC[AES256_GCM,data:XyXXoUctcSTIrMVjz6U0hpt6b4rgEeMMHbXUUXx82UxxiKXpSFZQpneARa6WxartwxCfaAD8Z12qnDjvdWXbwqeBQRPfhiYJxvjCbTqmAlRhps2DexLvZ3QlskQR8E8TJexaRc9+NYpcfxwnArgUKb1py81okEz+A7KK1ZjCDqE=,iv:jzej6ieQOfVGzI4N3ZLtpMxrWttLL4lw4FGbBK8tFOE=,tag:wJ2Mo15lQgINuomgnzCErA==,type:str]
     mac_only_encrypted: true
-    pgp:
-        - created_at: "2026-12-11T21:26:31Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ//aQa1OwSuMEKBYer45bQpGXq+gIDlqcCFQl73MPmsPD0c
-            4b9pVvnvBe2uu7H5lFqVR8+V0G/Jwp7VVOCLWzNK636ttwarSJMdN9TIblBzqH2Q
-            Uri4Anu9/FAHFvQe2OEXVJ1YbKzm91HIln9AXtHQh2znXvH8iwFkXir+ILbJBvuG
-            QYJSwoFl/BUuOZVsH6Apc8asBSodQhiLgZOgmz4ZZFQopmgNKPr911KBKfnEg4Si
-            G+fJEGeCuSZ9D0yKg1ixGMuaFOs58lLUfOLOCVK9aVfz9dppE7HG66bkSGLUsa2O
-            DtCAraXJiXrdX5sHD5s+loSnzpXZhD7uDzuTLzJDDofqqHrM5mOOzybB8X5cKhlw
-            vm7h0fuumhFwtmWYupjeYdDpAcfzAQdKd7ffByKbcaEH9KFyPOx5IaCICBiVleiw
-            4KgkGRfaBXGZ39HwRHhtrL+UGuHTyEY5tkL4ttRYImfiu/SESI5g/yWziaaP6ui6
-            p4TiqmNf9VdE/4h6lbdB/MJuwGnt6qLjbCiWEoPSrBLxDGwAWah1GpWrQwJztV0e
-            v1p0872+MknEvaSB/7hK9CUZilzwZvSdwR6Kj92bz5iyC8aXQfZ34L0URvAxBYym
-            JPYDy/++FV+Q2msPFyfSA3RGBNCfO59o4VRMvhCpc9XNa1geP3tEuvhyRNmM8gPU
-            ZgEJAhC52P8ibeQ/89DK8paPrCawLlEvd7wHXzBMNJvittoxYCadNITLOQx/cS+8
-            QQUmpYuBk62MqLjDMnPZziIOcl6ej9VGMdRp+5Jq+w5T41ThcY8IQV+sV6ChZig4
-            U98K+D6b8Q==
-            =5Qqb
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
     version: 3.13.3

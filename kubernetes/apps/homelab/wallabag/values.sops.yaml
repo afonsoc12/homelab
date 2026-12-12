@@ -77,8 +77,8 @@ ingress:
             - path: /
               pathType: ImplementationSpecific
               service:
-                  name: authentik-homelab-proxy
-                  port: 9000
+                name: authentik-homelab-proxy
+                port: 9000
 podSecurityContext: {}
 # fsGroup: 2000
 securityContext: {}
@@ -92,63 +92,47 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 resources:
-  limits:
-    cpu: 500m
-    memory: 384Mi
-  requests:
-    cpu: 50m
-    memory: 192Mi
-
+    limits:
+        cpu: 500m
+        memory: 384Mi
+    requests:
+        cpu: 50m
+        memory: 192Mi
 livenessProbe:
-  httpGet:
-    path: /api/version.json
-    port: 80
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /api/version.json
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 readinessProbe:
-  httpGet:
-    path: /api/version.json
-    port: 80
-  periodSeconds: 10
-  failureThreshold: 3
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /api/version.json
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
 startupProbe:
-  httpGet:
-    path: /api/version.json
-    port: 80
-  initialDelaySeconds: 10
-  periodSeconds: 10
-  failureThreshold: 60
-  timeoutSeconds: 5
-
+    httpGet:
+        path: /api/version.json
+        port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 60
+    timeoutSeconds: 5
 sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA0WG5XbWI4MU51cnhZT3pY
+            aXJZdVlMbVVVSW9TRzZrTjBqc2hkTXhDTkcwCmQ4U2lWcWpRNGIyM2xNYjd1TW9a
+            NUQzNms2cTh2VUIycjE5aElMUWFCTVUKLS0tIEI2MlhJb2ZRM2I5NEREU0RkaVRy
+            cFFxa2wyTGg4UXRkM2ZCSVpmVUhybjAKOQ68Gtv5QSG0Eepe4VpLDZXib+3Gw2ur
+            +PeUVvfgRnGTpUPZf5x5iMWIKQh8/hO0S1RrH/nfr9C6Tboyg/a0rw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData)$
     lastmodified: "2026-04-29T00:26:03Z"
     mac: ENC[AES256_GCM,data:de0XB93F+gCksvMmB6jOiCBJsmQFDePo3U5PgB9F+Q5jvk/yLXKNr8nAjOgwtVeBy8OjgxfX0kta92HTwdvPR6DxrFJMhL9YKuHirNCyeNB76eHNybKMiiuknbP8UuaOD76AQAk6gEBnJzavVX1gygw5gVsks56ll9FvJIP6YBE=,iv:DkxgyqEl737Wt/d7MSvSYyoshr1760PvQZBTRchwnHc=,tag:8IV7XsE1gO32hNW7T57lIQ==,type:str]
-    pgp:
-        - created_at: "2026-04-13T20:28:43Z"
-          enc: |-
-            -----BEGIN PGP MESSAGE-----
-
-            hQIMA5NT/LvuRqeGAQ/+JwuMw7aiA05e/iFIwGt0RbjNLT+nehP6UIMsZlr7l+5b
-            xiZxXwpli15cTCpUdhNgFffceQ7EyjG4Kr5wUmT4L0Y+Rgl7XN6elix7SGGJgbz5
-            wQ7x7ENvG3+614yvd1QD0/jQptBFj2gKjUpsVRcGEtbCagvd7zem/rDvJYCr9gIK
-            O62YUtXLFiZMQaTuBrFakoUgBRIjCj4GG6pwjotOuFNrinRZ9GpaJYBp8zGKOX3L
-            mlAafGAXKyelM+0JRoiGU6WrX4IbfebibB7T04BqUdGidhSJIVf8/fSUZhECK9p+
-            TPEOqEcPW9BgCecdCZA3KQHwh1O1Mdn4ksWA1RsYuMwcL1Ilf2Y9306dDa7U16MG
-            jL98D4aXtdw/Pfo3BCH+xOkPU2PsOQPwsnR1sGFkwIm7LP73kmfRWZTz3+Z/KYt9
-            eLdR2kD+oAeb123ADS5fTNAbuqefTiNnx3ZZMPjcUtzU6t0Azf2Z4TQCUJDocURL
-            7gxvUR7xYqfUmb/yguiil/0iNdYgwhlxH8d3IIivAxBabFgnlx996v23bbuRyeX3
-            p9fd/aH8IRpRPMJdzauhisciaURsFTStWj69Vz5rqHqYOS+mE6xp3CHiN+R2AHpy
-            ABAPkFlGv+q47zCVOzbfQwsRWKrhfczGa++e1z7UokYl3jHXcngYJyE0mAmdNf3U
-            aAEJAhDlfvCv8zAJ07CRzjhrWkhe/CrZHNCXQa2lwaUbnRUfg0ctko9y2ORSH8Gd
-            StlHnVes6UOcH6pGBq/gF2yq9uQAbcJyQAAm1tCZYJ4yR4vgC2MgFkB26YVDUjXh
-            r11th5Hhv57g
-            =T9k/
-            -----END PGP MESSAGE-----
-          fp: 47E4999BED565F9874AA0E7C05DA03D000FC10D1
-    encrypted_regex: ^(stringData)$
     mac_only_encrypted: true
     version: 3.12.2

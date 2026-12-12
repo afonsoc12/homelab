@@ -4,17 +4,11 @@ All secrets in this repo are encrypted with [SOPS](https://github.com/getsops/so
 
 ## Encryption Key
 
-Encryption is done with a **PGP key**.
+Encryption is done with an [age](https://github.com/FiloSottile/age) key. The public recipient is in `.sops.yaml`; the **private key is never committed** and lives only on the operator machine and in the cluster.
 
-The PGP private key must be available in your local keyring to encrypt/decrypt. SOPS resolves it automatically via GPG.
+Set `SOPS_AGE_KEY_FILE` to your private key file to encrypt and decrypt locally. On macOS sops does not look in `~/.config`, so always set it explicitly.
 
-!!! info "Migrating from PGP to age (in progress)"
-    Every rule in `.sops.yaml` now lists the age recipient next to the PGP one. The age private key lives only on the operator machine
-    (point `SOPS_AGE_KEY_FILE` at it) and is never committed. On macOS sops does not look in `~/.config`, so always set `SOPS_AGE_KEY_FILE`.
-
-    - Bootstrap (Ansible + Helmfile) creates the `homelab-sops-age` secret from that file, next to the existing `homelab-sops-gpg` one. The ArgoCD repo server mounts it and sets `SOPS_AGE_KEY_FILE`.
-    - **Canary:** `kubernetes/apps/monitoring/speedtest-exporter/values.sops.yaml` is encrypted for age only (temporary rule at the top of `.sops.yaml`); the global `kubernetes/apps/values.sops.yaml` has both recipients. `uptime-kuma` covers the encrypted-global + plain per-app values pattern.
-    - Remaining files stay PGP-only until the canary renders in ArgoCD, then `sops updatekeys` runs repo-wide, PGP is dropped, and the `homelab-sops-gpg` release and secret are deleted by hand.
+In the cluster the key is the `homelab-sops-age` secret in `addons`, created by the bootstrap Helmfile from `SOPS_AGE_KEY`. The ArgoCD repo server mounts it at `/var/run/secrets/homelab-sops-age/homelab.key` and sets `SOPS_AGE_KEY_FILE` to that path.
 
 ## Encryption Rules (`.sops.yaml`)
 
