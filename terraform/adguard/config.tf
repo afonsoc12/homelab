@@ -47,6 +47,13 @@ resource "adguard_config" "main" {
 
   lifecycle {
     # TLS is managed outside this resource; the provider reports unstable computed values.
-    ignore_changes = [tls]
+    # The access lists (allowed/disallowed clients, blocked hosts) are edited in the UI;
+    # Terraform neither sets nor reverts them, and does not report them as drift.
+    ignore_changes = [
+      tls,
+      dns.allowed_clients,
+      dns.disallowed_clients,
+      dns.blocked_hosts,
+    ]
   }
 }
