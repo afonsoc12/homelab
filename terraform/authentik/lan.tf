@@ -7,15 +7,6 @@ locals {
       host      = "calibre"
       upstream  = "http://calibre-web-external-external-svc.homelab.svc.cluster.local:8083"
     }
-    "freshrss" = {
-      name      = "FreshRSS"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/freshrss.png"
-      namespace = "homelab"
-      host      = "rss"
-      upstream  = "http://freshrss.homelab.svc.cluster.local:80"
-      # Native reader clients authenticate with their FreshRSS API password.
-      skip_path_regex = "^/api/greader\\.php(/|$)"
-    }
     "adguard" = {
       name      = "adguard"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/adguard-home.png"
