@@ -74,3 +74,26 @@ startupProbe:
   periodSeconds: 10
   failureThreshold: 18
   timeoutSeconds: 5
+
+# Uptime Kuma is signed in through the Authentik proxy and its own login is switched off,
+# so it must only accept connections from that proxy.
+extraResources:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: uptime-kuma-ingress
+      namespace: monitoring
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: uptime-kuma
+      policyTypes:
+        - Ingress
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app: authentik-outpost
+          ports:
+            - port: 3001
+              protocol: TCP
