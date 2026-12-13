@@ -6,7 +6,7 @@ All services run on the **k3s-cluster** (`ai` namespace). Model inference runs o
 
 ---
 
-## llama-swap
+## <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/llama-cpp.png" class="svc-icon"> llama-swap
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>ai</code></em>
 
