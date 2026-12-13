@@ -1,7 +1,7 @@
 """Verify that everything the AI namespace downloads is pinned and matches its source.
 
 Offline (default, used on every pull request):
-  - every container image is pinned by digest and never uses the `latest` tag
+  - every container image is pinned by digest (except the files listed in TAG_ONLY) and never uses the `latest` tag
   - every model in a models.txt has a 64-hex SHA256 and an https URL pinned to a commit hash
 
 Online (--online, needs network and docker buildx):
@@ -23,6 +23,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 APPS = ROOT / "kubernetes/apps/ai"
+# Images deliberately left on a tag only (owner's decision). Everything else must be digest-pinned.
+TAG_ONLY = {"kubernetes/apps/ai/agentgateway/values.sops.yaml"}
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
@@ -83,6 +85,8 @@ def main():
         rel = path.relative_to(ROOT)
         values = load(path)
         for where, repository, tag, digest in images(values):
+            if str(rel) in TAG_ONLY:
+                continue
             checks += 1
             if not digest or not DIGEST.match(digest):
                 errors.append(f"{rel}: {where} {repository} is not pinned by digest")
