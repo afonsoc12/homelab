@@ -20,8 +20,8 @@ run "exact_callback_contract" {
 
   variables {
     aws_callback_endpoints = {
-      home                        = ["/auth/token", "/api/alexa/smart_home"]
-      music-assistant-alexa-skill = ["/"]
+      home     = ["/auth/token", "/api/alexa/smart_home"]
+      callback = ["/"]
     }
     github_webhook_rules = {
       allow_expression = "false"
@@ -31,12 +31,12 @@ run "exact_callback_contract" {
 
   # This exact policy admits only POST from the existing AWS ASN. Host/path
   # pairs must stay separate: it must not allow POST / on home or the Home
-  # Assistant APIs on the music callback hostname, unrelated hosts, or GET.
+  # Assistant APIs on the other callback hostname, unrelated hosts, or GET.
   assert {
     condition = local.aws_callback_expr == join("", [
       "(ip.src.asnum eq 16509 and ssl and http.request.method eq \"POST\" and (",
       "(http.host eq \"home.example.invalid\" and http.request.uri.path in {\"/api/alexa/smart_home\" \"/auth/token\"})",
-      " or (http.host eq \"music-assistant-alexa-skill.example.invalid\" and http.request.uri.path in {\"/\"})))",
+      " or (http.host eq \"callback.example.invalid\" and http.request.uri.path in {\"/\"})))",
     ])
     error_message = "AWS callbacks must match the exact source, method, hostname and documented endpoint pairs."
   }

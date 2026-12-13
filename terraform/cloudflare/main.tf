@@ -83,8 +83,7 @@ module "zone_homelab" {
 
   block_bots = true
   aws_callback_endpoints = {
-    music-assistant-alexa-skill = ["/"]
-    home                        = ["/api/alexa/smart_home", "/auth/token"]
+    home = ["/api/alexa/smart_home", "/auth/token"]
   }
   machine_endpoints = {
     home = ["/api/alexa/smart_home", "/auth/token"]

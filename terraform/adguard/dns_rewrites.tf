@@ -73,16 +73,6 @@ resource "adguard_rewrite" "wallabag" {
   answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
 }
 
-resource "adguard_rewrite" "music-assistant-alexa-skill" {
-  domain = "music-assistant-alexa-skill.${local.domain}"
-  answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
-}
-
-resource "adguard_rewrite" "music-assistant-stream" {
-  domain = "music-assistant-stream.${local.domain}"
-  answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
-}
-
 resource "adguard_rewrite" "hoarder" {
   domain = "hoarder.srv.${local.domain}"
   answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]

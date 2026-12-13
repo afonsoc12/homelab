@@ -20,14 +20,12 @@ locals {
   }
 
   interactive_apps = {
-    home                        = "Home Assistant"
-    seerr                       = "Seerr"
-    calibre                     = "Calibre-Web"
-    rss                         = "FreshRSS"
-    status                      = "Uptime Kuma"
-    wallabag                    = "Wallabag"
-    music-assistant-stream      = "Music Assistant stream"
-    music-assistant-alexa-skill = "Music Assistant Alexa skill"
+    home     = "Home Assistant"
+    seerr    = "Seerr"
+    calibre  = "Calibre-Web"
+    rss      = "FreshRSS"
+    status   = "Uptime Kuma"
+    wallabag = "Wallabag"
   }
 }
 
