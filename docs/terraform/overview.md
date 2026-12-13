@@ -92,6 +92,9 @@ Manages AdGuard Home running on `rpi-4b` via the [`gmichels/adguard`](https://re
 | `user_rules.tf` | Custom user rules |
 | `secrets.sops.yaml` | Encrypted: host, username, password, domain, OCI public IP |
 
+!!! info "Access lists are managed in the UI"
+    Allowed clients, disallowed clients and blocked hosts (Settings, DNS settings, Access settings) are edited in the AdGuard UI. `adguard_config` ignores them, so Terraform never reverts or reports them as drift. Filter lists declared in `filters_*.tf` stay managed here; lists added only in the UI are not in state and are left alone.
+
 !!! note "Known provider bug"
     `gmichels/adguard` v1.7.0 returns unknown values for `tls.*` fields after apply, which taints `adguard_config`. A `lifecycle { ignore_changes = [tls] }` workaround is in place. If the resource becomes tainted, run `terraform untaint adguard_config.main` before applying.
 
