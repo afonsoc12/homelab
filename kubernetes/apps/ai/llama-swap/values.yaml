@@ -5,8 +5,9 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
 # for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
-# Runs on the OCI node (4 ARM cores, 24 GB). Reachable inside the cluster only (no ingress): Home
-# Assistant and agentgateway call it; its built-in UI is for `kubectl -n ai port-forward svc/llama-swap 8080`.
+# Runs on the OCI node (4 ARM cores, 24 GB). Inside the cluster, Home Assistant and
+# agentgateway call the Service directly. The browser UI is at llm.local behind the Authentik proxy
+# (admin-only); llama-swap has no OIDC or login of its own.
 #
 # SECURITY: every model file is checked against a pinned SHA256 (models.txt) before the server
 # starts, on every pod start. A mismatch stops the pod.
@@ -175,6 +176,25 @@ pvc:
   resources:
     requests:
       storage: 5Gi
+
+ingress:
+  enabled: true
+  className: contour
+  annotations:
+    ingress.kubernetes.io/force-ssl-redirect: "true"
+    # The UI streams logs and chat tokens; model loads can take minutes.
+    projectcontour.io/websocket-routes: /
+    projectcontour.io/response-timeout: 600s
+  tls:
+    - secretName: local-wildcard-cert
+  hosts:
+    - host: llm.local.{{ .Values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: authentik-ai-proxy
+            port: 9000
 
 # A low CPU request lets this schedule on the OCI node (which is ~90% requested but ~20% used) and
 # keeps k3s and etcd ahead of inference under contention; the limit still allows 3 cores when idle.
