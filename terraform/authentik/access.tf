@@ -16,6 +16,7 @@ locals {
       "oidc-paperless"   = authentik_application.paperless_oidc.uuid
       "oidc-wireguard"   = authentik_application.native_oidc["wireguard"].uuid
       "oidc-forgejo"     = authentik_application.native_oidc["forgejo"].uuid
+      "oidc-freshrss"    = authentik_application.native_oidc["freshrss"].uuid
       "oidc-airflow"     = authentik_application.airflow_oidc.uuid
       "uptime-kuma"      = authentik_application.uptime_kuma.uuid
       "firefly"          = authentik_application.firefly.uuid

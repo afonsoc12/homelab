@@ -1,0 +1,117 @@
+# --------------------
+# FreshRSS
+#   - Repo:           https://github.com/FreshRSS/FreshRSS
+#   - Docs:           https://freshrss.github.io/FreshRSS/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+# Official image: it ships Apache with OpenID Connect support (the LinuxServer one has none).
+image:
+    repository: docker.io/freshrss/freshrss
+    tag: 1.31.0
+strategy:
+    type: Recreate
+# The OIDC module is only built for x86_64 images.
+nodeSelector:
+    kubernetes.io/arch: amd64
+# The official image runs as www-data; the data was written by the previous image.
+podSecurityContext:
+    fsGroup: 33
+    fsGroupChangePolicy: OnRootMismatch
+ports:
+    - containerPort: 80
+      service: true
+# Uses ports from .ports section, if service is true
+service:
+    enabled: true
+secret:
+    mountEnv: true
+    stringData:
+        OIDC_PROVIDER_METADATA_URL: ENC[AES256_GCM,data:AqPipCCdfJEacYBiNciJcor6LY3MDmWRWMN2V/uK8Q8Xm3lu1qZL+4QZdXBQfiX+ct4ctMR+7MPYdHPirNwlJbDKvpmcc5axv9UWH+h2DUdu,iv:G7byoxqhoOGOZ1+V9t+E6rKq17ExtLLjSPiIp9NbttI=,tag:DckEOWAF3GZyB+esez+cAw==,type:str]
+        OIDC_CLIENT_ID: ENC[AES256_GCM,data:OcIy52aVOg/KFEm/yokGexKQMvhcLQe/3ZCtR/fTRAozC5tnxBtObQ==,iv:unHQEg0dKRuSi1462djUuHcAaQmcZ8TV+1PE+alP8ng=,tag:pwR/8tWDLnRlBAl+xIvGkA==,type:str]
+        OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:sKPK/qiRf93QI6vvkbxAXwmwAiQOyGubXrFWE/99IRH322b4MPIRj6pJWQG7WTesladt+ZTZITL0YvFiyeIn2kliP8/es8s3qp0hILVaPdjfuSnSdpaVznat4ee7RS4x,iv:niSpO+Ed3Q2g/t+PivtuuX0fA5MS/p1aadlwUm66HOM=,tag:tBeJ+7YLNN59iX8HHuSe2A==,type:str]
+        OIDC_CLIENT_CRYPTO_KEY: ENC[AES256_GCM,data:2SRM0QjqT9x9Z1q3t4yFhyE/nMo0DXx+kg2Y1MjdyNJXSy2LNOm9imuI8HsLWJfc,iv:KtuzvEn6atruE0b+BJQZXdH/FiDYH7bQ27V3Wr0ou/U=,tag:7n6rLoLMjW7wK5HxUivsSg==,type:str]
+configmap:
+    mountEnv: true
+    data:
+        TZ: Europe/London
+        # Refresh feeds every 15 minutes.
+        CRON_MIN: 3,18,33,48
+        # Sign in only through Authentik; FreshRSS takes the username from the sign-in.
+        OIDC_ENABLED: "1"
+        OIDC_REMOTE_USER_CLAIM: preferred_username
+        OIDC_SCOPES: openid profile
+        OIDC_X_FORWARDED_HEADERS: X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto
+volumeMounts:
+    - name: config
+      mountPath: /var/www/FreshRSS/data
+      subPath: www/freshrss/data
+    - name: config
+      mountPath: /var/www/FreshRSS/extensions
+      subPath: www/freshrss/extensions
+volumes:
+    - name: config
+      mountPvc: true
+pvc:
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 5Gi
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+    tls:
+        - secretName: rss-cert
+    hosts:
+        - host: rss.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: freshrss
+                port: 80
+resources:
+    limits:
+        cpu: 500m
+        memory: 256Mi
+    requests:
+        cpu: 50m
+        memory: 128Mi
+livenessProbe:
+    tcpSocket:
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    tcpSocket:
+        port: 80
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+startupProbe:
+    tcpSocket:
+        port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 18
+    timeoutSeconds: 5
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1N0U2SDdKeDRWbk1UUEZP
+            SmJtQUs5NUtEeWVNVjZNSkNhUHFDYXIwa2dBCmtyYVYrSzFpRDVPMlBhK0o2b3Rj
+            UUxHQjNYWjFEeXZlMTRiazN2akxzRlkKLS0tIGM0cUhkcWYyMVZ0bUdVUU5qSTI1
+            ZmllTzluVGplNWVTN3l2R2ljYXFVQU0KsDVpO001fhuUp//zOxw3fW3zFH0d089V
+            8bOZNpY0UHggFQw1yvc5TNtP60aFsZW7BN+DjpVLylCU9HX+i136FA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-13T01:01:26Z"
+    mac: ENC[AES256_GCM,data:RZ8v1+Pme4nq3b/1sjrwO9mfZPSQ84ttfHwxN0t4P5xf+hfpLydqqfzgkLZSTxKKps0lor1Tazg01rhGu9cJ4EJwan0QyzYqUFNW+5n66RoZp6WgKDVn9wSJog0mAsOn4aI1aBAqMO3ZSoEfy0RbnKxoPRJi36YgX6MXKqGh0h8=,iv:i/nvQE7758N7qvftBI4g+MR0aY9qikUZlnhymCbOzaE=,tag:Aju1GlhpmXGj9DsjV+fGYw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
