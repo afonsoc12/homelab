@@ -20,8 +20,8 @@ standard AWS environment variables, not in backend configuration files.
 Review a saved plan before applying it. State and plan contents are sensitive.
 
 Supply `TF_VAR_alexa_session` from an authorized Alexa session. It is an ephemeral
-object containing `access_token` and an `etags` map keyed by `home_assistant`,
-`music_assistant`, and `account_linking`, using the current GET response headers. Do not save this object to a tfvars file. Get a
+object containing `access_token` and an `etags` map keyed by `home_assistant`
+and `account_linking`, using the current GET response headers. Do not save this object to a tfvars file. Get a
 fresh access token if needed, but keep the plan's ETags when applying it.
 If an ETag is stale, obtain new headers and create a new plan. Alexa credentials remain outside
 Terraform state; the encrypted account profile is retained for authorized client

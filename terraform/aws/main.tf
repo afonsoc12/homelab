@@ -38,8 +38,8 @@ variable "alexa_session" {
   sensitive = true
   ephemeral = true
   validation {
-    condition     = alltrue([for key in ["home_assistant", "music_assistant", "account_linking"] : try(length(var.alexa_session.etags[key]) > 0, false)])
-    error_message = "Supply current ETags for all three Alexa resources."
+    condition     = alltrue([for key in ["home_assistant", "account_linking"] : try(length(var.alexa_session.etags[key]) > 0, false)])
+    error_message = "Supply current ETags for both Alexa resources."
   }
 }
 data "sops_file" "settings" {
@@ -64,13 +64,6 @@ provider "restful" {
 }
 
 provider "restful" {
-  alias    = "music_assistant"
-  base_url = local.skills.api_uri
-  security = { http = { token = { token = var.alexa_session.access_token } } }
-  header   = { "If-Match" = lookup(var.alexa_session.etags, "music_assistant", "") }
-}
-
-provider "restful" {
   alias    = "account_linking"
   base_url = local.skills.api_uri
   security = { http = { token = { token = var.alexa_session.access_token } } }
@@ -85,7 +78,6 @@ module "alexa" {
   settings = local.skills
   providers = {
     restful.home_assistant  = restful.home_assistant
-    restful.music_assistant = restful.music_assistant
     restful.account_linking = restful.account_linking
   }
 }

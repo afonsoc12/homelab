@@ -3,7 +3,7 @@ terraform {
     restful = {
       source                = "magodo/restful"
       version               = "0.26.0"
-      configuration_aliases = [restful.home_assistant, restful.music_assistant, restful.account_linking]
+      configuration_aliases = [restful.home_assistant, restful.account_linking]
     }
   }
 }
@@ -21,22 +21,6 @@ resource "restful_resource" "home_assistant" {
   poll_update = {
     header            = { "Accept" = "application/json" }
     url_locator       = "exact.${var.settings.api_uri}/v1/skills/${var.settings.skills.home_assistant.id}/status?resource=manifest"
-    status_locator    = "body.manifest.lastUpdateRequest.status"
-    status            = { success = "SUCCEEDED", pending = ["IN_PROGRESS"] }
-    default_delay_sec = 2
-  }
-  lifecycle { prevent_destroy = true }
-}
-resource "restful_resource" "music_assistant" {
-  provider             = restful.music_assistant
-  path                 = "/v1/skills/${var.settings.skills.music_assistant.id}/stages/development/manifest"
-  body                 = var.settings.skills.music_assistant.manifest
-  create_method        = "PUT"
-  update_method        = "PUT"
-  use_sensitive_output = true
-  poll_update = {
-    header            = { "Accept" = "application/json" }
-    url_locator       = "exact.${var.settings.api_uri}/v1/skills/${var.settings.skills.music_assistant.id}/status?resource=manifest"
     status_locator    = "body.manifest.lastUpdateRequest.status"
     status            = { success = "SUCCEEDED", pending = ["IN_PROGRESS"] }
     default_delay_sec = 2
