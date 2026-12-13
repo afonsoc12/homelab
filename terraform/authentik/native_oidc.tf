@@ -40,8 +40,8 @@ locals {
       launch_url    = "https://rss.${local.apps_domain}"
       client_id     = local.freshrss_oidc_values.secret.stringData.OIDC_CLIENT_ID
       client_secret = local.freshrss_oidc_values.secret.stringData.OIDC_CLIENT_SECRET
-      # The port is required by the Apache OpenID module's callback.
-      redirect_uris = ["https://rss.${local.apps_domain}:443/i/oidc/"]
+      # Behind our ingress the Apache OpenID module sends the callback without a port.
+      redirect_uris = [for suffix in ["", ":443"] : "https://rss.${local.apps_domain}${suffix}/i/oidc/"]
     }
   }
 }
