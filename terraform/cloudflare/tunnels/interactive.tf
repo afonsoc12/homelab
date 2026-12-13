@@ -3,13 +3,13 @@
 locals {
   # Cloudflare allows an identity when its Authentik token carries one of these
   # labels (see authentik/cloudflare_groups.tf). Authentik's application
-  # bindings decide the rest. Home Assistant is for admin and house only.
+  # bindings decide the rest. Home Assistant and Calibre-Web are for admin and house only.
   public_groups = ["admin", "house", "media", "external"]
   home_groups   = ["admin", "house"]
 
   group_includes = {
     for host in concat(keys(local.interactive_apps), ["firefly", "split"]) : host => [
-      for group in(host == "home" ? local.home_groups : local.public_groups) : {
+      for group in(contains(["home", "calibre"], host) ? local.home_groups : local.public_groups) : {
         oidc = {
           claim_name           = "groups"
           claim_value          = group
