@@ -130,27 +130,6 @@ locals {
       host      = "longhorn.local"
       upstream  = "http://longhorn-frontend.longhorn-system.svc.cluster.local:80"
     }
-    "music-assistant" = {
-      name      = "music-assistant"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/music-assistant.png"
-      namespace = "automation"
-      host      = "music-assistant.local"
-      upstream  = "http://music-assistant.automation.svc.cluster.local:8095"
-    }
-    "music-assistant-alexa-skill" = {
-      name      = "Music Assistant Alexa Skill"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/music-assistant.png"
-      namespace = "automation"
-      host      = "music-assistant-alexa-skill"
-      upstream  = "http://music-assistant-alexa-skill.automation.svc.cluster.local:5000"
-    }
-    "music-assistant-stream" = {
-      name      = "Music Assistant Stream"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/music-assistant.png"
-      namespace = "automation"
-      host      = "music-assistant-stream"
-      upstream  = "http://music-assistant.automation.svc.cluster.local:8097"
-    }
     "n8n" = {
       name      = "n8n"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/n8n.png"
@@ -331,7 +310,7 @@ resource "authentik_application" "lan" {
   for_each          = local.lan_proxy_apps
   name              = each.value.name
   meta_icon         = try(each.value.icon, null)
-  meta_hide         = contains(local.dashboard_native_apps, each.key) || contains(["music-assistant-alexa-skill", "music-assistant-stream"], each.key)
+  meta_hide         = contains(local.dashboard_native_apps, each.key)
   slug              = "${each.key}-lan"
   group             = each.value.namespace
   protocol_provider = authentik_provider_proxy.lan[each.key].id
