@@ -54,13 +54,15 @@ ingress:
             name: authentik-homelab-proxy
             port: 9000
 
+# Puma + Rails + redis in one container. A 100m CPU limit throttled it ~58% of the time,
+# pages took 5-23s, and the liveness probe then killed the pod (300+ restarts).
 resources:
   limits:
-    cpu: 100m
-    memory: 256Mi
+    cpu: 1000m
+    memory: 512Mi
   requests:
-    cpu: 50m
-    memory: 128Mi
+    cpu: 100m
+    memory: 192Mi
 
 livenessProbe:
   httpGet:
@@ -68,7 +70,7 @@ livenessProbe:
     port: 3000
   periodSeconds: 10
   failureThreshold: 3
-  timeoutSeconds: 5
+  timeoutSeconds: 15
 
 readinessProbe:
   httpGet:
