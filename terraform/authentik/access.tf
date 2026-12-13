@@ -17,7 +17,6 @@ locals {
       "oidc-wireguard"   = authentik_application.native_oidc["wireguard"].uuid
       "oidc-forgejo"     = authentik_application.native_oidc["forgejo"].uuid
       "oidc-freshrss"    = authentik_application.native_oidc["freshrss"].uuid
-      "oidc-open-webui"  = authentik_application.native_oidc["open-webui"].uuid
       "oidc-airflow"     = authentik_application.airflow_oidc.uuid
       "uptime-kuma"      = authentik_application.uptime_kuma.uuid
       "firefly"          = authentik_application.firefly.uuid
@@ -40,7 +39,6 @@ locals {
     "longhorn", "adguard", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
     "tdarr", "n8n", "grocy", "oidc-node-red", "hyperion", "krusader",
     "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_mcp", "agentgateway_ui",
-    "oidc-open-webui",
   ])
 
   # Applications with their own rule. They are still classified here so nothing is left out.

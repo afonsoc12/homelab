@@ -48,7 +48,7 @@ Devices, sensors, flows, and integrations.
 
 Local language models, voice services, and the MCP gateway for AI assistants.
 
-→ [AI](ai.md) — Open WebUI, llama-swap, Agentgateway, Piper, Whisper
+→ [AI](ai.md) — llama-swap, Agentgateway, Piper, Whisper
 
 ---
 

@@ -251,10 +251,6 @@ configmap:
                         description: RSS news aggregator
                         icon: di:freshrss
                         url: https://rss.{{ .Values.domain }}
-                      - title: Open WebUI
-                        description: Local AI chat
-                        icon: di:open-webui
-                        url: https://chat.local.{{ .Values.domain }}
                       - title: OctoTrack
                         description: Electricity usage dashboard
                         icon: si:octopusdeploy

@@ -5,8 +5,8 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
 # for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
-# Runs on the OCI node (4 ARM cores, 24 GB). Reachable inside the cluster only, from Open WebUI
-# and agentgateway, enforced by the NetworkPolicy below.
+# Runs on the OCI node (4 ARM cores, 24 GB). Reachable inside the cluster only (no ingress): Home
+# Assistant and agentgateway call it; its built-in UI is for `kubectl -n ai port-forward svc/llama-swap 8080`.
 #
 # SECURITY: every model file is checked against a pinned SHA256 (models.txt) before the server
 # starts, on every pod start. A mismatch stops the pod. Images are pinned by digest.
@@ -176,31 +176,6 @@ pvc:
   resources:
     requests:
       storage: 5Gi
-
-# Only Open WebUI and agentgateway may talk to the model server.
-extraResources:
-  - apiVersion: networking.k8s.io/v1
-    kind: NetworkPolicy
-    metadata:
-      name: llama-swap-ingress
-      namespace: ai
-    spec:
-      podSelector:
-        matchLabels:
-          app.kubernetes.io/instance: llama-swap
-      policyTypes:
-        - Ingress
-      ingress:
-        - from:
-            - podSelector:
-                matchLabels:
-                  app.kubernetes.io/instance: open-webui
-            - podSelector:
-                matchLabels:
-                  app.kubernetes.io/instance: agentgateway
-          ports:
-            - port: 8080
-              protocol: TCP
 
 resources:
   requests:
