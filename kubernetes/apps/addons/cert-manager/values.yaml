@@ -22,6 +22,9 @@ crds:
   # This option decides if the CRDs should be installed
   # as part of the Helm installation.
   enabled: true
+# Delete a certificate's Secret when the Certificate is deleted. Without this the
+# Secret (and, via Reflector, its copies) outlives the Certificate and goes stale.
+enableCertificateOwnerRef: true
 # Resource requests/limits for the cert-manager controller
 resources:
   requests:
