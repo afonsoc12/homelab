@@ -242,6 +242,13 @@ locals {
       host      = "wled-kitchen.local"
       upstream  = "http://wled-kitchen-external-external-svc.homelab.svc.cluster.local:80"
     }
+    "llama-swap" = {
+      name      = "llama-swap"
+      icon      = "https://llama-swap.ai/static/img/logo-192.png?v=30cd542b944b"
+      namespace = "ai"
+      host      = "llm.local"
+      upstream  = "http://llama-swap.ai.svc.cluster.local:8080"
+    }
     "unraid" = {
       name      = "Unraid"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png"

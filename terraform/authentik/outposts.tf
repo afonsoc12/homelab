@@ -11,6 +11,12 @@ locals {
   }
 
   namespace_outposts = {
+    ai = {
+      providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "ai"]
+      config = {
+        kubernetes_disabled_components = concat(["ingress"], local.outpost_disabled_components)
+      }
+    }
     automation = {
       providers = concat([for provider in authentik_provider_proxy.automation : provider.id], [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "automation"])
       config = {

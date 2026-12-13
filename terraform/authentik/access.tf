@@ -38,7 +38,7 @@ locals {
   admin_only_apps = toset([
     "longhorn", "adguard", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
     "tdarr", "n8n", "oidc-node-red", "hyperion", "krusader", "scrutiny",
-    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_ui",
+    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_ui", "llama-swap",
   ])
 
   # Applications with their own rule. They are still classified here so nothing is left out.
