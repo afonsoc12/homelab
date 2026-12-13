@@ -54,8 +54,6 @@ MQTT message broker. Central message bus for all IoT devices and automation comp
 
 Visual flow-based programming for automation. Used for complex multi-step automations that would be verbose in Home Assistant YAML.
 
-The pod gets `NODERED_ADMIN_API_TOKEN` from SOPS. It is the token the MCP admin node uses to call the Admin API, so an assistant can read flows through the agentgateway; it only works when `settings.js` on the data volume has a matching `adminAuth.tokens` function.
-
 [:octicons-book-16: Documentation](https://nodered.org/docs/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/automation/node-red/values.sops.yaml)
 
 ---
