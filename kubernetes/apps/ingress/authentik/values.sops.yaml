@@ -182,8 +182,12 @@ redis:
     enabled: false
 additionalObjects:
     # One ClusterRole holds the rules. It is only ever bound with a RoleBinding (one per namespace
-    # below), so authentik can manage outpost Deployments, Services and Secrets in those namespaces
-    # and nowhere else.
+    # below), so authentik can manage outposts in those namespaces and nowhere else.
+    # Least privilege: the controller only reads, creates, patches and deletes its own objects, always
+    # by name (it never lists or watches), so it cannot read any other Secret in the namespace.
+    # `create` cannot be limited by name in Kubernetes RBAC, but it grants no read access.
+    # The names come from `object_naming_template` (authentik-<namespace>-proxy) in
+    # terraform/authentik/outposts.tf: add a name here when adding an outpost namespace.
     - apiVersion: rbac.authorization.k8s.io/v1
       kind: ClusterRole
       metadata:
@@ -195,21 +199,44 @@ additionalObjects:
             - secrets
             - services
           verbs:
-            - get
             - create
-            - delete
-            - list
-            - patch
         - apiGroups:
             - apps
           resources:
             - deployments
           verbs:
-            - get
             - create
-            - delete
-            - list
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+            - services
+          resourceNames:
+            - authentik-addons-proxy
+            - authentik-ai-proxy
+            - authentik-automation-proxy
+            - authentik-homelab-proxy
+            - authentik-longhorn-system-proxy
+            - authentik-monitoring-proxy
+          verbs:
+            - get
             - patch
+            - delete
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+          resourceNames:
+            - authentik-addons-proxy
+            - authentik-ai-proxy
+            - authentik-automation-proxy
+            - authentik-homelab-proxy
+            - authentik-longhorn-system-proxy
+            - authentik-monitoring-proxy
+          verbs:
+            - get
+            - patch
+            - delete
     - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
