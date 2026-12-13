@@ -37,8 +37,8 @@ locals {
   # Infrastructure the house group is NOT admitted to.
   admin_only_apps = toset([
     "longhorn", "adguard", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
-    "tdarr", "n8n", "grocy", "oidc-node-red", "hyperion", "krusader",
-    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_mcp", "agentgateway_ui",
+    "tdarr", "n8n", "oidc-node-red", "hyperion", "krusader", "scrutiny",
+    "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_ui",
   ])
 
   # Applications with their own rule. They are still classified here so nothing is left out.
@@ -74,7 +74,7 @@ resource "authentik_group" "media" {
 }
 
 resource "authentik_policy_binding" "media_access" {
-  for_each       = toset(["seerr"])
+  for_each       = toset(["seerr", "decide"])
   target         = local.access_apps[each.key]
   group          = authentik_group.media.id
   order          = 6

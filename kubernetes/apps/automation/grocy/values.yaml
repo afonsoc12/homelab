@@ -24,6 +24,9 @@ configmap:
     # Only the proxy and Home Assistant can reach Grocy (see extraResources below).
     GROCY_AUTH_CLASS: "Grocy\\Middleware\\Auth\\ReverseProxyAuthMiddleware"
     GROCY_REVERSE_PROXY_AUTH_HEADER: X-authentik-username
+    # A person signing in for the first time gets only this permission (the setting
+    # takes one name), not administrator rights. Grant more in Grocy as an admin.
+    GROCY_DEFAULT_PERMISSIONS: USERS_EDIT_SELF
     logs_to_stdout: |
       #!/usr/bin/with-contenv bash
       # nginx opens its logs as root, so they can point at the container's stdout.
