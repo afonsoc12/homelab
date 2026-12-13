@@ -52,7 +52,7 @@ resource "authentik_application" "agentgateway_mcp" {
 # Browser login for the agentgateway admin portal. The client secret lives in
 # the gateway's own values file so both sides read the same value.
 data "sops_file" "agentgateway" {
-  source_file = "../../kubernetes/apps/homelab/agentgateway/values.sops.yaml"
+  source_file = "../../kubernetes/apps/ai/agentgateway/values.sops.yaml"
   input_type  = "yaml"
 }
 

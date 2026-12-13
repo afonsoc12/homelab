@@ -2,7 +2,7 @@
 
 Manages the MCP servers behind agentgateway through the portal's API. They are stored in the
 gateway's Postgres database (`terraform/postgres`). Login, listeners and the secrets stay in
-`kubernetes/apps/homelab/agentgateway/values.sops.yaml`.
+`kubernetes/apps/ai/agentgateway/values.sops.yaml`.
 
 No tunnel is needed. The portal accepts a bearer token from its Authentik client, so Terraform
 signs in as the service account `agentgateway-terraform` with the client credentials grant. The account,

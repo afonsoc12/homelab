@@ -11,7 +11,8 @@ revisionHistoryLimit: 0
 image:
   repository: docker.io/rhasspy/wyoming-whisper
   tag: 3.12.0
-  pullPolicy: Always
+  digest: sha256:02221f39679d361139c410a092641e0eade7e1f8692925825ffda2053b5453f3
+  pullPolicy: IfNotPresent
 
 args:
   - --model=tiny-int8

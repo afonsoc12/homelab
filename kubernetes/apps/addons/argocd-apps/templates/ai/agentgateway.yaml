@@ -19,10 +19,10 @@ spec:
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - secrets://../../apps/homelab/agentgateway/values.sops.yaml
+        - secrets://../../apps/ai/agentgateway/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: homelab
+    namespace: ai
 
   syncPolicy:
     automated:

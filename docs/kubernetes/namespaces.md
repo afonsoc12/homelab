@@ -5,6 +5,7 @@
 | Namespace | Purpose |
 |-----------|---------|
 | `addons` | Cluster infrastructure (ArgoCD, cert-manager, MetalLB, Reflector, Airflow) |
+| `ai` | Local LLMs (llama-swap, Open WebUI), voice services (Piper, Whisper) and the agentgateway MCP gateway |
 | `automation` | Home automation stack |
 | `databases` | Shared database services |
 | `devops` | Self-hosted Git forge (Forgejo) and CI/CD runners |

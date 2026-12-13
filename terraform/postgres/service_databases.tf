@@ -21,7 +21,7 @@ locals {
 }
 
 data "sops_file" "agentgateway" {
-  source_file = "../../kubernetes/apps/homelab/agentgateway/values.sops.yaml"
+  source_file = "../../kubernetes/apps/ai/agentgateway/values.sops.yaml"
   input_type  = "yaml"
 }
 

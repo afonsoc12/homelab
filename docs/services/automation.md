@@ -1,6 +1,6 @@
 # Home Automation
 
-Devices, sensors, flows, integrations, and local voice assistant pipeline.
+Devices, sensors, flows, and integrations. The local voice services (Piper, Whisper) are in [AI](ai.md).
 
 Most services run on the **k3s-cluster** (`automation` namespace). Hyperion.ng runs on a dedicated Pi.
 
@@ -85,26 +85,6 @@ Bridges Govee smart lights to MQTT, exposing them as Home Assistant entities wit
 Household management: grocery tracking, chore schedules, and product inventory with barcode scanning support.
 
 [:octicons-book-16: Documentation](https://grocy.info/) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/automation/grocy/values.yaml)
-
----
-
-## Piper
-
-<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>automation</code></em>
-
-Local text-to-speech engine. Generates natural-sounding voice output for Home Assistant notifications without sending data to the cloud.
-
-[:octicons-book-16: Documentation](https://github.com/rhasspy/piper) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/automation/piper/values.yaml)
-
----
-
-## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/web-whisper.png" class="svc-icon"> Whisper
-
-<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>automation</code></em>
-
-Local speech-to-text powered by OpenAI Whisper. Used for the Home Assistant local voice assistant pipeline.
-
-[:octicons-book-16: Documentation](https://github.com/openai/whisper) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/automation/whisper/values.yaml)
 
 ---
 
