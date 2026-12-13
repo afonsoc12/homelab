@@ -17,8 +17,14 @@ service:
   enabled: true
 
 configmap:
+  mountEnv: true
   data:
-    10-logs-to-stdout: |
+    # Sign-in comes from the Authentik proxy in front: Grocy trusts the username it
+    # sends in this header, and its own login form and password are no longer used.
+    # Only the proxy and Home Assistant can reach Grocy (see extraResources below).
+    GROCY_AUTH_CLASS: "Grocy\\Middleware\\Auth\\ReverseProxyAuthMiddleware"
+    GROCY_REVERSE_PROXY_AUTH_HEADER: X-authentik-username
+    logs_to_stdout: |
       #!/usr/bin/with-contenv bash
       # nginx opens its logs as root, so they can point at the container's stdout.
       mkdir -p /config/log/nginx
@@ -38,6 +44,10 @@ volumes:
     configMap:
       name: grocy
       defaultMode: 493 # 0755
+      # Mount only the init script; the other keys are environment settings.
+      items:
+        - key: logs_to_stdout
+          path: 10-logs-to-stdout
 
 pvc:
   storageClassName: longhorn-persistent
@@ -92,3 +102,30 @@ startupProbe:
   periodSeconds: 10
   failureThreshold: 18
   timeoutSeconds: 5
+
+
+# The header sign-in trusts whoever can reach Grocy, so only the Authentik proxy and
+# Home Assistant (its API-key integration) may connect.
+extraResources:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: grocy-ingress
+      namespace: automation
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: grocy
+      policyTypes:
+        - Ingress
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app: authentik-outpost
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: home-assistant
+          ports:
+            - port: 80
+              protocol: TCP
