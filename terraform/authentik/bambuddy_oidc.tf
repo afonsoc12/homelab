@@ -1,5 +1,10 @@
+data "sops_file" "bambuddy_oidc" {
+  source_file = "../../kubernetes/apps/homelab/bambuddy/values.sops.yaml"
+  input_type  = "yaml"
+}
+
 locals {
-  bambuddy_oidc = jsondecode(data.sops_file.secrets.data["bambuddy.oidc"])
+  bambuddy_oidc = yamldecode(data.sops_file.bambuddy_oidc.raw).secret.stringData
 }
 
 resource "authentik_provider_oauth2" "bambuddy_oidc" {
@@ -32,8 +37,8 @@ resource "authentik_provider_oauth2" "bambuddy_oidc" {
 
 resource "authentik_application" "bambuddy_oidc" {
   name               = local.dashboard_service_names.bambuddy
-  meta_icon          = local.lan_proxy_apps.bambuddy.icon
-  meta_launch_url    = "https://${local.lan_proxy_apps.bambuddy.host}.${local.apps_domain}"
+  meta_icon          = "https://cdn.jsdelivr.net/gh/selfhst/icons/png/bambuddy.png"
+  meta_launch_url    = "https://bambu.local.${local.apps_domain}"
   slug               = "bambuddy"
   group              = "homelab"
   protocol_provider  = authentik_provider_oauth2.bambuddy_oidc.id

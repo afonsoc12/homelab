@@ -8,13 +8,20 @@ data "sops_file" "wireguard_oidc" {
   input_type  = "yaml"
 }
 
+data "sops_file" "freshrss_oidc" {
+  source_file = "../../kubernetes/apps/homelab/freshrss/values.sops.yaml"
+  input_type  = "yaml"
+}
+
 locals {
   forgejo_oidc_values   = yamldecode(data.sops_file.forgejo_oidc.raw)
   wireguard_oidc_values = yamldecode(data.sops_file.wireguard_oidc.raw)
+  freshrss_oidc_values  = yamldecode(data.sops_file.freshrss_oidc.raw)
   native_oidc_apps = {
     forgejo = {
       name          = "Forgejo"
       group         = "devops"
+      launch_url    = local.forgejo_oidc_values.gitea.config.server.ROOT_URL
       client_id     = local.forgejo_oidc_values.gitea.oauth[0].key
       client_secret = local.forgejo_oidc_values.gitea.oauth[0].secret
       redirect_uris = ["${trimsuffix(local.forgejo_oidc_values.gitea.config.server.ROOT_URL, "/")}/user/oauth2/authentik/callback"]
@@ -22,9 +29,19 @@ locals {
     wireguard = {
       name          = "WireGuard"
       group         = "ingress"
+      launch_url    = "https://wg.local.${local.apps_domain}"
       client_id     = local.wireguard_oidc_values.secret.stringData.OAUTH_OIDC_CLIENT_ID
       client_secret = local.wireguard_oidc_values.secret.stringData.OAUTH_OIDC_CLIENT_SECRET
       redirect_uris = [for endpoint in ["callback", "link"] : "https://wg.local.${local.apps_domain}/api/auth/oidc/${endpoint}"]
+    }
+    freshrss = {
+      name          = "FreshRSS"
+      group         = "homelab"
+      launch_url    = "https://rss.${local.apps_domain}"
+      client_id     = local.freshrss_oidc_values.secret.stringData.OIDC_CLIENT_ID
+      client_secret = local.freshrss_oidc_values.secret.stringData.OIDC_CLIENT_SECRET
+      # The port is required by the Apache OpenID module's callback.
+      redirect_uris = ["https://rss.${local.apps_domain}:443/i/oidc/"]
     }
   }
 }
@@ -55,7 +72,7 @@ resource "authentik_policy_expression" "native_oidc_verified_email" {
 
 resource "authentik_provider_oauth2" "native_oidc" {
   # Iterate over fixed public keys; decrypted consumer values remain sensitive.
-  for_each = toset(["forgejo", "wireguard"])
+  for_each = toset(["forgejo", "wireguard", "freshrss"])
 
   name                       = "${local.native_oidc_apps[each.key].name} OIDC"
   authentication_flow        = authentik_flow.login_choice.uuid
@@ -85,11 +102,11 @@ resource "authentik_provider_oauth2" "native_oidc" {
 }
 
 resource "authentik_application" "native_oidc" {
-  for_each = toset(["forgejo", "wireguard"])
+  for_each = toset(["forgejo", "wireguard", "freshrss"])
 
   name               = local.native_oidc_apps[each.key].name
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/${each.key}.png"
-  meta_launch_url    = each.key == "forgejo" ? local.forgejo_oidc_values.gitea.config.server.ROOT_URL : "https://wg.local.${local.apps_domain}"
+  meta_launch_url    = local.native_oidc_apps[each.key].launch_url
   slug               = each.key
   group              = local.native_oidc_apps[each.key].group
   protocol_provider  = authentik_provider_oauth2.native_oidc[each.key].id
@@ -97,7 +114,7 @@ resource "authentik_application" "native_oidc" {
 }
 
 resource "authentik_policy_binding" "native_oidc_admins" {
-  for_each = toset(["forgejo", "wireguard"])
+  for_each = toset(["forgejo", "wireguard", "freshrss"])
 
   target         = authentik_application.native_oidc[each.key].uuid
   group          = authentik_group.access["g1"].id

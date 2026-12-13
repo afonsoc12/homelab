@@ -7,15 +7,6 @@ locals {
       host      = "calibre"
       upstream  = "http://calibre-web-external-external-svc.homelab.svc.cluster.local:8083"
     }
-    "freshrss" = {
-      name      = "FreshRSS"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/freshrss.png"
-      namespace = "homelab"
-      host      = "rss"
-      upstream  = "http://freshrss.homelab.svc.cluster.local:80"
-      # Native reader clients authenticate with their FreshRSS API password.
-      skip_path_regex = "^/api/greader\\.php(/|$)"
-    }
     "adguard" = {
       name      = "adguard"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/adguard-home.png"
@@ -29,13 +20,6 @@ locals {
       namespace = "monitoring"
       host      = "alertmanager.local"
       upstream  = "http://promstack-alertmanager.monitoring.svc.cluster.local:9093"
-    }
-    "bambuddy" = {
-      name      = "bambuddy"
-      icon      = "https://cdn.jsdelivr.net/gh/selfhst/icons/png/bambuddy.png"
-      namespace = "homelab"
-      host      = "bambu.local"
-      upstream  = "http://bambuddy.homelab.svc.cluster.local:8000"
     }
     "bazarr" = {
       name      = "bazarr"
@@ -143,13 +127,6 @@ locals {
       namespace = "homelab"
       host      = "navidrome.local"
       upstream  = "http://navidrome-external-external-svc.homelab.svc.cluster.local:4533"
-    }
-    "node-red" = {
-      name      = "node-red"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/node-red.png"
-      namespace = "automation"
-      host      = "node-red.local"
-      upstream  = "http://node-red.automation.svc.cluster.local:1880"
     }
     "ntfy" = {
       name      = "ntfy"

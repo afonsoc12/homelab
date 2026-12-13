@@ -56,8 +56,8 @@ ingress:
         - path: /
           pathType: Prefix
           service:
-            name: authentik-automation-proxy
-            port: 9000
+            name: node-red
+            port: 1880
   annotations:
     ingress.kubernetes.io/force-ssl-redirect: 'true'
     projectcontour.io/response-timeout: 60s
