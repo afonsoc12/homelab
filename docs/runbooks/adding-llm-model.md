@@ -8,8 +8,7 @@ Models run in `llama-swap` (`kubernetes/apps/ai/llama-swap/values.yaml`). Every 
 2. Get the SHA256 Hugging Face publishes for that exact file at that commit (the `lfs.sha256` field of `https://huggingface.co/api/models/<repo>/revision/<commit>?blobs=true`). Do not compute it from your own download; that would trust the download.
 3. In `values.yaml`, add a line to `models.txt`: `<sha256> <https URL with /resolve/<commit>/> <file name>`.
 4. Add an entry under `models:` in `config.yaml` with the same file name, a `ttl` and the llama-server flags. Keep `--host 127.0.0.1`.
-5. If the PVC is too small, grow `pvc.resources.requests.storage`.
-6. Run `uv run python scripts/verify_ai_pins.py --online`. It must print `0 failed`.
-7. Open a pull request. CI runs the same check.
+5. Run `uv run python scripts/verify_ai_pins.py --online`. It must print `0 failed`.
+6. Open a pull request. CI runs the same check.
 
 The init container deletes any `.gguf` file that is not listed in `models.txt`, so removing a line removes the model from disk on the next restart.
