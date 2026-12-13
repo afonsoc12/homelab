@@ -12,7 +12,7 @@ All services run on the **k3s-cluster** (`ai` namespace). Model inference runs o
 
 CPU-only model server built on [llama.cpp](https://github.com/ggml-org/llama.cpp). Starts a model on its first request and unloads it after 15 idle minutes, so unused models cost no RAM. It serves an OpenAI-compatible API inside the cluster only (no ingress), for Home Assistant and agentgateway. Its built-in UI (model list, logs, playground) is reachable with `kubectl -n ai port-forward svc/llama-swap 8080`. Current model: DeepSeek R1 Distill Qwen 1.5B (abliterated, Q4_K_M).
 
-Every model file is checked against a pinned SHA256 on **every** pod start, from a Hugging Face URL pinned to a commit hash. A mismatch stops the pod. Images are pinned by digest. `scripts/verify_ai_pins.py --online` re-checks every pin against its source and runs in CI. See [Adding an LLM model](../runbooks/adding-llm-model.md).
+Every model file is checked against a pinned SHA256 on **every** pod start, from a Hugging Face URL pinned to a commit hash. A mismatch stops the pod. `scripts/verify_ai_pins.py --online` re-checks the model hashes against Hugging Face and runs in CI. See [Adding an LLM model](../runbooks/adding-llm-model.md).
 
 [:octicons-book-16: Documentation](https://github.com/mostlygeek/llama-swap) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ai/llama-swap/values.yaml)
 

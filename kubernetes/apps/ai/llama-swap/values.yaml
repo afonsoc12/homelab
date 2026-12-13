@@ -9,9 +9,9 @@
 # Assistant and agentgateway call it; its built-in UI is for `kubectl -n ai port-forward svc/llama-swap 8080`.
 #
 # SECURITY: every model file is checked against a pinned SHA256 (models.txt) before the server
-# starts, on every pod start. A mismatch stops the pod. Images are pinned by digest.
-# `scripts/verify-ai-pins.sh` re-checks all pins against their sources; run it before changing
-# a digest, SHA256 or revision.
+# starts, on every pod start. A mismatch stops the pod.
+# `scripts/verify_ai_pins.py --online` re-checks the model pins against Hugging Face; run it before
+# changing a SHA256 or revision.
 #
 # Add a model: add a line to models.txt (sha256, URL pinned to a commit hash, file name), add an
 # entry under `models:` in config.yaml, run scripts/verify-ai-pins.sh.
@@ -24,7 +24,6 @@ strategy:
 image:
   repository: ghcr.io/mostlygeek/llama-swap
   tag: v282-cpu-b13235-non-root
-  digest: sha256:e158180d092f28db4de96288985e0ea145f6bb01b58eed94936b8381fe3646d7
   pullPolicy: IfNotPresent
 
 args:
@@ -114,7 +113,7 @@ configmap:
 
 initContainers:
   - name: fetch-models
-    image: docker.io/curlimages/curl:8.11.1@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69
+    image: docker.io/curlimages/curl:8.11.1
     imagePullPolicy: IfNotPresent
     command: ["/bin/sh", "/config/fetch-models.sh"]
     securityContext:

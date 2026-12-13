@@ -13,7 +13,3 @@ Models run in `llama-swap` (`kubernetes/apps/ai/llama-swap/values.yaml`). Every 
 7. Open a pull request. CI runs the same check.
 
 The init container deletes any `.gguf` file that is not listed in `models.txt`, so removing a line removes the model from disk on the next restart.
-
-## Updating an image
-
-Change the tag and the digest together. Get the digest with `docker buildx imagetools inspect <image>:<tag>` and run the verifier. Never leave a tag without a digest.
