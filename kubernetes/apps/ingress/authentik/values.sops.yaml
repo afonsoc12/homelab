@@ -522,6 +522,46 @@ additionalObjects:
             L3BsZXgucHkiKS5yZWFkX3RleHQoKQogICAgcmVzdWx0ID0gcGF0Y2goc291cmNlKQogICAgY29tcGlsZShyZXN1bHQsICJw
             bGV4LnB5IiwgImV4ZWMiKQogICAgUGF0aCgiL2N1c3RvbWl6YXRpb24tcnVudGltZS9wbGV4LnB5Iikud3JpdGVfdGV4dChy
             ZXN1bHQpCg==
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: authentik-outposts
+        namespace: ai
+      rules:
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+            - services
+          verbs:
+            - get
+            - create
+            - delete
+            - list
+            - patch
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+          verbs:
+            - get
+            - create
+            - delete
+            - list
+            - patch
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: authentik-outposts
+        namespace: ai
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: Role
+        name: authentik-outposts
+      subjects:
+        - kind: ServiceAccount
+          name: authentik
+          namespace: ingress
 sops:
     age:
         - enc: |
