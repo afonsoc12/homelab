@@ -176,9 +176,11 @@ pvc:
     requests:
       storage: 5Gi
 
+# A low CPU request lets this schedule on the OCI node (which is ~90% requested but ~20% used) and
+# keeps k3s and etcd ahead of inference under contention; the limit still allows 3 cores when idle.
 resources:
   requests:
-    cpu: 500m
+    cpu: 250m
     memory: 1536Mi
   limits:
     cpu: "3"
