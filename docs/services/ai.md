@@ -22,7 +22,7 @@ Every model file is checked against a pinned SHA256 on **every** pod start, from
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>ai</code></em>
 
-Single endpoint that gives AI assistants access to Home Assistant and Grafana through the [Model Context Protocol](https://modelcontextprotocol.io/). Admins only. Sign-in uses Authentik. Reachable on the LAN only. MCP servers are managed in `terraform/agentgateway` and stored in Postgres, along with anything added in the portal. `/mcp` is the MCP endpoint; the rest of the host is the agentgateway portal, behind its own admin-only Authentik login. Grafana access is read-only.
+Single endpoint that gives AI assistants access to Home Assistant, Grafana and Node-RED through the [Model Context Protocol](https://modelcontextprotocol.io/). Admins only. Sign-in uses Authentik. Reachable on the LAN only. MCP servers are managed in `terraform/agentgateway` and stored in Postgres, along with anything added in the portal. `/mcp` is the MCP endpoint; the rest of the host is the agentgateway portal, behind its own admin-only Authentik login. Grafana access is read-only.
 
 [:octicons-book-16: Documentation](https://agentgateway.dev/docs/standalone/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ai/agentgateway/values.sops.yaml)
 

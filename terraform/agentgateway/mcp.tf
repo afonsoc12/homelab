@@ -10,12 +10,17 @@ locals {
       # Forward the caller's token so Grafana applies their own role
       policies = { backendAuth = { passthrough = {} } }
     }
+    nodered = {
+      mcp = { host = "http://node-red.automation.svc.cluster.local:1880/mcp/nodered" }
+      # Node-RED checks the caller's Authentik token itself
+      policies = { backendAuth = { passthrough = {} } }
+    }
   }
 }
 
 resource "restful_resource" "mcp_target" {
   # The names are not secret; the URLs inside are.
-  for_each = toset(["homeassistant", "grafana"])
+  for_each = toset(["homeassistant", "grafana", "nodered"])
 
   path          = "/api/config/resources/mcp.target"
   create_method = "PUT"
