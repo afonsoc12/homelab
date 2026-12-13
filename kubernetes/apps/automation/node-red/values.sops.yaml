@@ -1,0 +1,111 @@
+# --------------------
+# Node-RED
+#   - Repo:           https://github.com/node-red/node-red
+#   - Docs:           https://nodered.org/docs/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+    type: Recreate
+image:
+    repository: docker.io/nodered/node-red
+    tag: 5.0.10
+    pullPolicy: Always
+ports:
+    - containerPort: 1880
+      name: http
+      protocol: TCP
+      service: true
+# Uses ports from .ports section, if service is true
+service:
+    enabled: true
+volumeMounts:
+    - name: data
+      mountPath: /data
+volumes:
+    - name: data
+      mountPvc: true
+# - name: ssh-keys
+#   secret:
+#     defaultMode: 256
+#     secretName: ssh-keys-secret
+pvc:
+    storageClassName: longhorn-persistent
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 500Mi
+ingress:
+    enabled: true
+    className: contour
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: node-red.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: node-red
+                port: 1880
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+        projectcontour.io/websocket-routes: /
+podSecurityContext:
+    fsGroup: 1000
+nodeSelector:
+    kubernetes.io/hostname: k3s-m1
+tolerations: []
+affinity: {}
+resources:
+    limits:
+        cpu: 500m
+        memory: 512Mi
+    requests:
+        cpu: 50m
+        memory: 192Mi
+livenessProbe:
+    tcpSocket:
+        port: 1880
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    httpGet:
+        path: /
+        port: 1880
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 30
+startupProbe:
+    httpGet:
+        path: /
+        port: 1880
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 18
+    timeoutSeconds: 30
+# Token the Node-RED MCP admin node uses to call the Admin API (see docs/services/automation.md)
+secret:
+    mountEnv: true
+    stringData:
+        NODERED_ADMIN_API_TOKEN: ENC[AES256_GCM,data:J0lh2VwUdmjlpDkG6iOn4n8s5vem+ckAJ4+16Gl2PX4P8iG2JJUBvRJozQ2fETq8pkMe/3Vo/QpImcvMB4o0ww==,iv:KO9kTfFClqSELUk7vxTDndGn+p57ifRqg4t9I/O5mFs=,tag:vaCCqCff7jdpa2Ii6hAMjw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUOXFpYUszSHlCWGt3Z3hH
+            bDF1b2lFREg5dTFWRFJYTk4wYmM2UytPVWo4CmVLRzhwR3o1U3E4d3YvL3pPZWNl
+            cHRQT0ZiTDdUSHNUOTVzWWJ0WnFzY28KLS0tIDFOVEUxR1pNUWllOUk4cjZOMWl6
+            L1R4QTNlRVZGa3Zkd1E4MUlicldGaXcKLrDLPXmYt4u4jM/3rzmXeYwYpjdUaL3h
+            YPn0p3HBBSBolfN6fBstlUjMQyogfGFMuA8miiOWiduxkhziYYEp8Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-13T16:34:47Z"
+    mac: ENC[AES256_GCM,data:gugdt32wIQjs6YbCtDUx3uQA/ung6IkUTWra6rXtJBaLCB29FmtzxKJ5prJ2D+Ja3F4nvl87V4nWsCE+EZL1e7lHauPHGm6zwOkIQM5zZoaWTViHaVEEinoft27UhtD/mTBjNIOTqAAQVJDwKiij771DQ3t6wce8sxTyilVivy4=,iv:AHoh80V88CxsdSAdGcn4RspP3bTjB8vjLhYwuCg0h9g=,tag:5W4aVQRItt7JcnMFIzI6fg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
