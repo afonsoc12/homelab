@@ -11,7 +11,7 @@ data "sops_file" "platform" {
 
 # The gateway's own values hold the portal's Authentik client secret
 data "sops_file" "gateway" {
-  source_file = "../../kubernetes/apps/homelab/agentgateway/values.sops.yaml"
+  source_file = "../../kubernetes/apps/ai/agentgateway/values.sops.yaml"
   input_type  = "yaml"
 }
 

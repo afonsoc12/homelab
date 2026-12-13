@@ -20,10 +20,10 @@ spec:
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - ../../apps/automation/whisper/values.yaml
+        - ../../apps/ai/whisper/values.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: automation
+    namespace: ai
 
   syncPolicy:
     automated:

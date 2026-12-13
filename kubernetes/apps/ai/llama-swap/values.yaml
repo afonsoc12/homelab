@@ -1,0 +1,210 @@
+# --------------------
+# llama-swap (llama.cpp)
+#   - Repo:           https://github.com/mostlygeek/llama-swap
+#   - Docs:           https://github.com/mostlygeek/llama-swap/blob/main/docs/configuration.md
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
+# for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
+# Runs on the OCI node (4 ARM cores, 24 GB). Reachable inside the cluster only (no ingress): Home
+# Assistant and agentgateway call it; its built-in UI is for `kubectl -n ai port-forward svc/llama-swap 8080`.
+#
+# SECURITY: every model file is checked against a pinned SHA256 (models.txt) before the server
+# starts, on every pod start. A mismatch stops the pod.
+# `scripts/verify_ai_pins.py --online` re-checks the model pins against Hugging Face; run it before
+# changing a SHA256 or revision.
+#
+# Add a model: add a line to models.txt (sha256, URL pinned to a commit hash, file name), add an
+# entry under `models:` in config.yaml, run scripts/verify-ai-pins.sh.
+# --------------------
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+  type: Recreate
+
+image:
+  repository: ghcr.io/mostlygeek/llama-swap
+  tag: v282-cpu-b13235-non-root
+  pullPolicy: IfNotPresent
+
+args:
+  - -config
+  - /etc/llama-swap/config.yaml
+  - -listen
+  - 0.0.0.0:8080
+
+# The OCI node is the only one with enough RAM; leave one core free for k3s and etcd.
+nodeSelector:
+  kubernetes.io/hostname: k3s-oci-m3
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+ports:
+  - containerPort: 8080
+    name: http
+    protocol: TCP
+    service: true
+
+service:
+  enabled: true
+
+configmap:
+  data:
+    # llama-server listens on localhost only; llama-swap is the single entry point.
+    config.yaml: |
+      healthCheckTimeout: 180
+      logLevel: info
+      models:
+        deepseek-r1-1.5b:
+          name: DeepSeek R1 Distill Qwen 1.5B (abliterated)
+          ttl: 900
+          cmd: >
+            /app/llama-server
+            --host 127.0.0.1 --port ${PORT}
+            --model /models/DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf
+            --ctx-size 8192 --threads 3
+            --reasoning-format deepseek
+    # sha256, URL (Hugging Face commit hash, never a branch), file name. One model per line.
+    # yamllint disable rule:line-length
+    models.txt: |
+      20ad8fbd18fcf24656c457bc6929e4491324f63f7fdc239417bed5598d0133ec https://huggingface.co/mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-abliterated-GGUF/resolve/b4c8f307c8040a1697c035419688c929ea421cb6/DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf
+    # yamllint enable rule:line-length
+    fetch-models.sh: |
+      #!/bin/sh
+      # Fail closed: any download or checksum problem stops the pod, and unlisted models are deleted.
+      set -eu
+      cd /models
+      listed=""
+      while read -r sha url name; do
+        case "$sha" in ''|'#'*) continue ;; esac
+        listed="$listed $name"
+        if [ -f "$name" ] && echo "$sha  $name" | sha256sum -c -s -; then
+          echo "verified $name"
+          continue
+        fi
+        echo "fetching $name"
+        rm -f "$name" "$name.part"
+        curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 3 -o "$name.part" "$url"
+        if ! echo "$sha  $name.part" | sha256sum -c -s -; then
+          rm -f "$name.part"
+          echo "SHA256 MISMATCH for $name: refusing to use it" >&2
+          exit 1
+        fi
+        mv "$name.part" "$name"
+        echo "verified $name"
+      done < /config/models.txt
+      for f in *.gguf *.part; do
+        [ -e "$f" ] || continue
+        case " $listed " in *" $f "*) ;; *) echo "removing unlisted $f"; rm -f "$f" ;; esac
+      done
+
+initContainers:
+  - name: fetch-models
+    image: docker.io/curlimages/curl:8.11.1
+    imagePullPolicy: IfNotPresent
+    command: ["/bin/sh", "/config/fetch-models.sh"]
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 10001
+      runAsGroup: 10001
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 128Mi
+    volumeMounts:
+      - name: models
+        mountPath: /models
+      - name: scripts
+        mountPath: /config
+        readOnly: true
+
+volumeMounts:
+  # The server can only read the models.
+  - name: models
+    mountPath: /models
+    readOnly: true
+  - name: server-config
+    mountPath: /etc/llama-swap
+    readOnly: true
+  - name: tmp
+    mountPath: /tmp
+
+volumes:
+  - name: models
+    mountPvc: true
+  - name: server-config
+    projected:
+      sources:
+        - configMap:
+            name: llama-swap
+            items:
+              - key: config.yaml
+                path: config.yaml
+  - name: scripts
+    configMap:
+      name: llama-swap
+      defaultMode: 365 # 0555: scripts are read and execute only
+  - name: tmp
+    emptyDir:
+      sizeLimit: 256Mi
+
+pvc:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1536Mi
+  limits:
+    cpu: "3"
+    memory: 3Gi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  periodSeconds: 20
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  periodSeconds: 10
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+# Allows time for the first model download.
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  periodSeconds: 10
+  failureThreshold: 60
+  timeoutSeconds: 5

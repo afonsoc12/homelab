@@ -38,9 +38,17 @@ Shared stateful services.
 
 ## Home Automation
 
-Devices, sensors, flows, integrations, and local voice assistant pipeline.
+Devices, sensors, flows, and integrations.
 
-→ [Home Automation](automation.md) — Home Assistant, ESPHome, Zigbee2MQTT, Mosquitto, Node-RED, n8n, Govee2MQTT, Grocy, Piper, Whisper, Hyperion.ng
+→ [Home Automation](automation.md) — Home Assistant, ESPHome, Zigbee2MQTT, Mosquitto, Node-RED, n8n, Govee2MQTT, Grocy, Hyperion.ng
+
+---
+
+## AI
+
+Local language models, voice services, and the MCP gateway for AI assistants.
+
+→ [AI](ai.md) — llama-swap, Agentgateway, Piper, Whisper
 
 ---
 

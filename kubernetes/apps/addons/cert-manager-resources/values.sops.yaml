@@ -46,6 +46,7 @@ certificates:
         - '*.local.{{ .Values.domain }}'
       reflectNamespaces:
         - addons
+        - ai
         - automation
         - databases
         - devops
