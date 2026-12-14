@@ -79,6 +79,16 @@ Network-wide DNS ad blocker. Acts as the local DNS resolver for the LAN, blockin
 
 ---
 
+### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/coredns.png" class="svc-icon"> Tailnet DNS
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>ingress</code></em>
+
+Fallback DNS for devices on the Tailscale network. It answers the internal app hostnames, so they keep resolving when AdGuard Home is unavailable. Tailscale split DNS lists it alongside AdGuard Home.
+
+[:octicons-book-16: Documentation](https://coredns.io/manual/toc/)
+
+---
+
 ## Network Hardware
 
 ### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unifi.png" class="svc-icon"> UniFi Controller

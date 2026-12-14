@@ -17,6 +17,7 @@ terraform/
 ├── oci/           # Oracle Cloud instance (k3s-oci-m3) and networking
 ├── pagerduty/     # PagerDuty service, escalation policy and integration
 ├── postgres/      # PostgreSQL databases, users, and grants
+├── tailscale/     # Tailnet access policy, DNS and settings
 └── backblaze/     # B2 buckets and scoped application keys
 ```
 
@@ -123,6 +124,17 @@ Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](
 | `secrets.sops.yaml` | Encrypted: host:port, terraform credentials, per-user passwords |
 
 Add a new service database by appending its name to `local.service_databases` in `service_databases.tf`. Read-only accounts go in `read_only_users.tf`.
+
+### `tailscale`
+
+Manages the tailnet DNS configuration (split DNS for the internal app names) with the
+[Tailscale provider](https://registry.terraform.io/providers/tailscale/tailscale/latest/docs) and an OAuth client.
+The access policy and other tailnet settings are not managed here yet.
+
+| File | Purpose |
+|------|---------|
+| `dns.tf` | MagicDNS and split DNS |
+| `secrets.sops.yaml` | Encrypted: tailnet name, OAuth client credentials, domain and DNS server device names |
 
 ### `pagerduty` and `healthchecks`
 

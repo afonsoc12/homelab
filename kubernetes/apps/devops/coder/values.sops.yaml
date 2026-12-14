@@ -1,0 +1,91 @@
+# --------------------
+# Coder (Community edition) - self-hosted remote development environments
+#   - Docs:  https://coder.com/docs
+#   - Chart: https://helm.coder.com/v2 (coder)
+# Sign-in is native OIDC against Authentik, administrators only (terraform/authentik/coder_oidc.tf):
+# password login, Coder's default GitHub login and self sign-up are all off. The database is the
+# shared Postgres (terraform/postgres). Sensitive settings are in the Secret below, plain settings
+# in the ConfigMap; both are loaded as environment with envFrom. The ingress host is encrypted too
+# (the chart cannot template it), so this file adds `host` to the repo default encrypted keys.
+# --------------------
+coder:
+    image:
+        pullPolicy: IfNotPresent
+    envFrom:
+        - secretRef:
+            name: coder-secret
+        - configMapRef:
+            name: coder-config
+    # CODER_ACCESS_URL comes from the Secret, so the chart must not add its in-cluster default.
+    envUseClusterAccessURL: false
+    serviceAccount:
+        workspacePerms: true
+        enableDeployments: true
+    service:
+        type: ClusterIP
+    ingress:
+        enable: true
+        className: contour
+        host: ENC[AES256_GCM,data:avhrlqq/vMcrR1X32mhvMr1iYt2xmu3Nzg==,iv:x96w0HyhZcq7EMP0wsWzLCAP7wk7pbgtzT+5Gydrrb0=,tag:H5Pswt++eqFRwV9zgH07ZA==,type:str]
+        annotations:
+            ingress.kubernetes.io/force-ssl-redirect: "true"
+            projectcontour.io/websocket-routes: /
+            projectcontour.io/response-timeout: 600s
+        tls:
+            enable: true
+            secretName: local-wildcard-cert
+    resources:
+        requests:
+            cpu: 100m
+            memory: 256Mi
+        limits:
+            cpu: "1"
+            memory: 1Gi
+    affinity:
+        nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                    - matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: NotIn
+                          values:
+                            - k3s-m1
+extraTemplates:
+    # Keep the Secret first: terraform/authentik reads the OIDC client secret from here.
+    - apiVersion: v1
+      kind: Secret
+      metadata:
+        name: coder-secret
+      stringData:
+        CODER_ACCESS_URL: ENC[AES256_GCM,data:x//WVYiQBwqBuU+hRFxudv/sVvyQMbCy0E8dDrvZT69x,iv:bBTLepUNHSYra/BnXWpeVTyYITqx9L1Z5m/QYOsdEEQ=,tag:su7mMTcKG7MrjavIqwnYLA==,type:str]
+        CODER_PG_CONNECTION_URL: ENC[AES256_GCM,data:VW2MtAR8DjggPZPQTbbHFvgYnsbEFKEJeUyEuRbo9TEXrV7jeslBixfdCu0D3q5HNPpE4d+fYJAhmiiTccNiYHCR05AtSuXw7ZSbPx3HsJ31/lFAE+JDxp+oA/+zuQ3Pg6rTONKEpx8QlWHW8ArWMi0=,iv:yFDYiA1YQAoh/aRNkdY83tezu58dkz2nsDQlPrx1hdY=,tag:j3KfMXa+C6NjRLTy++5FPQ==,type:str]
+        CODER_OIDC_ISSUER_URL: ENC[AES256_GCM,data:ZX1d4S2dBIL1Dm4ded8HFtIjoexKNLnFKXywVdSppmnVdCY+BTdsy7swHbYdaQ==,iv:8ayYmCTjwxS3XhWX9eqpxbqGFOThuQRdto80yrAapUg=,tag:jj7GLbfb5cK6Jj/SKZEcmQ==,type:str]
+        CODER_OIDC_CLIENT_ID: ENC[AES256_GCM,data:2BbX+Es=,iv:J5FzlV6JZBvydvdaXhWxEHJMf5DdnEzfY/Pok+aKiXA=,tag:iqi8RdU0Rp7+GMYDMFkspA==,type:str]
+        CODER_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:TTKWoXcfvYZxZCRiZN1W/oxJiwk6q9/tixk5HTRWK+EZtytzUbvT1CDUdId85976QWQSACtXctSnnd+giMYcR5xc8vGy0oK6XY3lgJ8YDqOy2Ey/7fOBdaS68s5c50uQoQh+4icbKS1sD+ZUuxzBXm29yVWlbPGLtYXgb+qbFfw=,iv:VIapCPEeCuGyYYpQumChkB+kLEnch/vjB59oz5WM4rA=,tag:uWafTyTnsg7ErNqR+IGcbw==,type:str]
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: coder-config
+      data:
+        CODER_OIDC_ALLOW_SIGNUPS: "false"
+        CODER_OIDC_SIGN_IN_TEXT: Sign in with Authentik
+        CODER_DISABLE_PASSWORD_AUTH: "true"
+        CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
+        CODER_TELEMETRY_ENABLE: "false"
+        CODER_SECURE_AUTH_COOKIE: "true"
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2UWNRZlcybytSVGRFbjhX
+            SE9PV0tncmRSLzRhTXFObkREbGVTeDV6QlQwCk9WeTlhV2FKbmpFMmxsOTZCN1da
+            Nkp3cEExeThId2NnQ3A0emJoWVlDcU0KLS0tIDJHbU1xak1tbUkyTm9MQlFGN2Fz
+            VC9sNXhnNjBrcThQZ1hENGdwaHpHblEKRcGLdx1K8xwZDKIOL7vfLlJYHyr3q/Dq
+            UdW7BDzbq6zw/Va3R41ejDHodCVioHdh5wEadTYGVajexIbyX/x18w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|host)$
+    lastmodified: "2026-12-14T01:20:16Z"
+    mac: ENC[AES256_GCM,data:l3NayMO2WJCNShjNBsAr4oVC+CjjEzl7M8sTfaBwgenGtp2ODA39qTOchUGG1l8yH7G1dsEH6EqquDgSCprtOwaLbtm5LYO6El+r/ITWfXM8U4j//jymwGHgsjQSwWaAMIKIiFm1jlaAAMC0UPKlfAyJKakp5+LXcieQHuTZeXo=,iv:1QeUoaBSEQ5PfCgj93nSLSWJFByUG2otZjjgstztVQM=,tag:MvcFl1yTdMr4Fq8sQPWaQw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

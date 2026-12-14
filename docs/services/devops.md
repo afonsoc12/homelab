@@ -1,6 +1,6 @@
 # DevOps
 
-Self-hosted Git forge and CI/CD automation.
+Self-hosted Git forge, CI/CD automation and remote development environments.
 
 ---
 
@@ -23,3 +23,15 @@ Self-hosted lightweight Git forge with built-in CI/CD (Forgejo Actions). Support
 Forgejo Actions runners (2 replicas), docker-exec mode via a bundled Docker-in-Docker sidecar. Executes CI workflows for the mirrored repo.
 
 [:octicons-book-16: Documentation](https://forgejo.org/docs/latest/admin/actions/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/devops/forgejo-runners/values.sops.yaml)
+
+---
+
+## Development Environments
+
+### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/coder.png" class="svc-icon"> Coder
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>devops</code></em>
+
+Self-hosted remote development environments for AI-assisted coding. Admins only, with single sign-on through Authentik. Each workspace is its own pod. See the [Coder runbook](../runbooks/coder.md).
+
+[:octicons-book-16: Documentation](https://coder.com/docs) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/devops/coder/values.yaml)
