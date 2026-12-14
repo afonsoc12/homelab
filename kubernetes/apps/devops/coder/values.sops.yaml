@@ -1,0 +1,113 @@
+# --------------------
+# Coder (Community edition) - self-hosted remote development environments
+#   - Docs:  https://coder.com/docs
+#   - Chart: https://helm.coder.com/v2 (coder)
+# Sign-in is native OIDC against Authentik, administrators only (terraform/authentik/coder_oidc.tf):
+# password login, Coder's default GitHub login and self sign-up are all off. The database is the
+# shared Postgres (terraform/postgres). Sensitive settings are in the Secret below, plain settings
+# in the ConfigMap; both are loaded as environment with envFrom. The ingress host is encrypted too
+# (the chart cannot template it), so this file adds `host` to the repo default encrypted keys.
+# --------------------
+coder:
+    image:
+        pullPolicy: IfNotPresent
+    envFrom:
+        - secretRef:
+            name: coder-secret
+        - configMapRef:
+            name: coder-config
+    # CODER_ACCESS_URL comes from the Secret, so the chart must not add its in-cluster default.
+    envUseClusterAccessURL: false
+    serviceAccount:
+        workspacePerms: true
+        enableDeployments: true
+    # Cluster DNS does not know the internal hostname (it only exists in LAN DNS), and Coder calls its own
+    # access URL for its health check. Map it to the Envoy service, which reaches either replica.
+    hostAliases:
+        - ip: ENC[AES256_GCM,data:iYPBoWZ3kWb4zMqj2g==,iv:iWmZ1yx7ME2sYZrXamVuwjkn19fw1YP2X/44HdNz7I0=,tag:frOBf9L4AZoEiQnQ4o6AOQ==,type:str]
+          hostnames:
+            - ENC[AES256_GCM,data:TI+7SZuGIWZLFXHPMB18YdFA/708kaqYyQ==,iv:nYkaByE2Czw7qOI/Nwqqr9mCdF62M6bh61l1RZLz0U8=,tag:oyiPThu2PSVsknD0FUoO5A==,type:str]
+    service:
+        type: ClusterIP
+    ingress:
+        enable: true
+        className: contour
+        host: ENC[AES256_GCM,data:S2e8PInBShO3VY2whkqZIpmUnV1iJ0IYRQ==,iv:rmWeTptGrb5E4KG26O3gdZmT3kFyTBRPInFFJQUwFyA=,tag:YBYlnyoWpur3A4BSLneczA==,type:str]
+        annotations:
+            ingress.kubernetes.io/force-ssl-redirect: "true"
+            projectcontour.io/websocket-routes: /
+            projectcontour.io/response-timeout: 600s
+        tls:
+            enable: true
+            secretName: local-wildcard-cert
+    resources:
+        requests:
+            cpu: 100m
+            memory: 1Gi
+        limits:
+            cpu: "2"
+            memory: 2Gi
+    affinity:
+        nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                    - matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: NotIn
+                          values:
+                            - k3s-m1
+        # Prefer the node running Postgres, so the database stays a local hop wherever it is scheduled.
+        podAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    namespaceSelector: {}
+                    labelSelector:
+                        matchExpressions:
+                            - key: app.kubernetes.io/instance
+                              operator: In
+                              values:
+                                - postgres
+                    topologyKey: kubernetes.io/hostname
+extraTemplates:
+    # Keep the Secret first: terraform/authentik reads the OIDC client secret from here.
+    - apiVersion: v1
+      kind: Secret
+      metadata:
+        name: coder-secret
+      stringData:
+        CODER_ACCESS_URL: ENC[AES256_GCM,data:qsPCGiqTBrEWFyBQ+f2LIpExsRDYjj7Q6Y+uO7yglQ43,iv:6m0JbSpaEUrqFPcM9jiFQekarEWxYodhrNROK7aNN0M=,tag:6WYjPiTzaHft48ExETUgJg==,type:str]
+        CODER_PG_CONNECTION_URL: ENC[AES256_GCM,data:595ZqoMX2lo4c0CPqJGNB4CODtQYdyKqMvuDwWJmE0G4+PTqTBbic8IDwGBAgEUxdTDGUpppRL7vTHN6ThlPJQ1dEII7UZ4YjyCV3joa+o4chuM7PGhCG7slZtoXbriZaz/wxI2MXXJjJhvyb3MzldI=,iv:BEjVR/IuaR1dUmTdndMUjD9dAjv/T+OzMcr87X9xY7M=,tag:e7vYTFRa4cqO0ryl1xqObw==,type:str]
+        CODER_OIDC_ISSUER_URL: ENC[AES256_GCM,data:aG0xdDHjDqlECkJNB0yuVOi5Xp0TniBCbP7Aysu/l7N+JKUN50lKmYxkh2aNKQ==,iv:/nVp9MWjNJH1fMj82iyDKOVL1r4xoYN0Wvn+Jai+144=,tag:/ESksCN/JNERLKI3mx2khQ==,type:str]
+        CODER_OIDC_CLIENT_ID: ENC[AES256_GCM,data:JRrGFd0=,iv:jBnFU/dILMMc0dQnCCsZ4NOzTEZlwh4zKqUd0SobM84=,tag:8qlAibfKilhLcAGHdc7q/g==,type:str]
+        CODER_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:qzHqRnBsq5P29H5GYaspbxxtVE1dvwNtfIodv5TWP1mtqie1baF0mHMfKMq+e2efqwyOHNCnqxqUf8dd5K5epgMZNVxFnPTzTLiF3E9D2rcadi1sfqv0EYiZBIYjf0XuKZ7CBhZGpQ2gXpgRaDwqgXn4UF5O/9k/SJXizWpYnaE=,iv:pC75KZeLHDfPu+Ev7xNTLJ1ZYo00IElWk6UED6wnkPk=,tag:WwUcRnRd72EBWqism46BFw==,type:str]
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: coder-config
+      data:
+        CODER_OIDC_ALLOW_SIGNUPS: "false"
+        CODER_OIDC_SIGN_IN_TEXT: Sign in with Authentik
+        CODER_DISABLE_PASSWORD_AUTH: "true"
+        CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
+        CODER_TELEMETRY_ENABLE: "false"
+        CODER_SECURE_AUTH_COOKIE: "true"
+        # Ask the identity provider for a refresh token, so the sign-in is renewed instead of ending when
+        # the short-lived OIDC access token expires.
+        CODER_OIDC_SCOPES: openid,profile,email,offline_access
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAvZzhrMDBaMkJZRkUyTGdZ
+            SVdxaDBmS1hPUlVBRit5Si9XWktaeWdqc1JRClRoSlhON1hRZ1QvM3hSZ3dXZkQv
+            Y2xKK2llR3ZlSXhUN2E4MkEwMzhjZGMKLS0tIHRWRGZJa2ttYWhicjVlaUptcC8w
+            SzhCT0V0LzJRK3RjVzduWmgvUlVadzgKxHzJpSOkwhQmgULO0YOihZhHZ4+Tc+UQ
+            wROzx+rocdHDmCoVvNcuDtvXXo7UYGIrJF8l4wJrTbFvl52CLtDlKA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|host|ip|hostnames)$
+    lastmodified: "2026-12-14T10:48:39Z"
+    mac: ENC[AES256_GCM,data:dYspejt9j8f5oYfHFqTcS/R3/tahzz+UZXn0mxs/qF3waSYqe4jwfFcSZcRwgXpt3e8ywSzjCvcyUs6CfvNMJdD+0OFI4xrl/gMBtsJ9i5M31gZ6K0fSm3CUKpB3oNNxSxy59WSuoxSPt7A/9AuEawKz9ioECdH3HuaPnFMDGms=,iv:bdLy00jeNLo2LdFH+pMWvQiwAyI0nGYW0apscqujfMQ=,tag:gzsh3NFWcgW7pOXyM0bBfA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

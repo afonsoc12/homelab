@@ -24,7 +24,7 @@ locals {
 # service account agentgateway-terraform (managed in terraform/authentik, access to the
 # portal app only) trades its app password for one with the client credentials grant.
 provider "restful" {
-  base_url = coalesce(var.admin_url, "https://mcp.local.${local.domain}")
+  base_url = coalesce(var.admin_url, "https://ai.local.${local.domain}")
 
   security = {
     oauth2 = {

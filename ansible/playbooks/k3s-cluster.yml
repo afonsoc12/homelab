@@ -204,16 +204,10 @@
     sops_age_key_file: "{{ lookup('ansible.builtin.env', 'SOPS_AGE_KEY_FILE', default=undef()) }}"
     helmfile_path: "{{ playbook_dir }}/../../kubernetes/bootstrap/helmfile.yaml"
   tasks:
-    - name: Read age private key
-      ansible.builtin.slurp:
-        src: "{{ sops_age_key_file }}"
-      register: age_key
-      no_log: true
-
     - name: Run helmfile apply
       ansible.builtin.command: helmfile apply -f "{{ helmfile_path }}" --interactive=false
       environment:
-        SOPS_AGE_KEY: "{{ age_key.content | b64decode }}"
+        SOPS_AGE_KEY_FILE: "{{ sops_age_key_file }}"
       register: helmfile_result
       changed_when: "'UPDATED RELEASES' in helmfile_result.stderr"
 

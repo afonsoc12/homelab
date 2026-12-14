@@ -6,6 +6,7 @@ locals {
     "airflow_data",
     "authentik",
     "bambuddy",
+    "coder",
     "cookistash",
     "forgejo",
     "mealie",

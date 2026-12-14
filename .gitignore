@@ -13,6 +13,7 @@ backend.tf
 .env
 /tmp
 .agents/plans
+.plans/
 .agents/todo.md
 .agents/worktrees/
 .claude/plans

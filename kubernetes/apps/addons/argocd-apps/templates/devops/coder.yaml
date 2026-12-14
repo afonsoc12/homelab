@@ -1,0 +1,37 @@
+# --------------------
+# Coder (Community edition)
+#   - Docs:  https://coder.com/docs
+#   - Chart: https://helm.coder.com/v2 (coder)
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coder
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://helm.coder.com/v2
+      chart: coder
+      targetRevision: 2.40.1
+      helm:
+        valueFiles:
+          - $values/kubernetes/apps/values.sops.yaml
+          - $values/kubernetes/apps/devops/coder/values.sops.yaml
+    - repoURL: git@github.com:afonsoc12/homelab.git
+      targetRevision: HEAD
+      ref: values
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: devops
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

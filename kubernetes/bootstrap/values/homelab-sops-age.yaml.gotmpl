@@ -1,7 +1,13 @@
 ---
 secrets:
   - name: homelab-sops-age
+    # Mirrored into devops only (Reflector), so Coder workspaces can edit SOPS files.
+    annotations:
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: devops
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: devops
     data:
     stringData:
       homelab.key: |
-        {{ requiredEnv "SOPS_AGE_KEY" | nindent 8 }}
+        {{ readFile (requiredEnv "SOPS_AGE_KEY_FILE") | trim | nindent 8 }}

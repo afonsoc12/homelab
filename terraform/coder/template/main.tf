@@ -1,0 +1,422 @@
+# Coder workspace template "ai-dev": one workspace per GitHub repository.
+# A workspace is one Deployment (non-root) plus a home volume in the devops namespace. It clones the
+# repository, installs Claude Code and a few pinned tools, runs code-server, and keeps Claude Code
+# Remote Control running so a Claude app session can drive it.
+#
+# One-time per workspace, in its terminal: `claude auth login`, then `claude remote-control` once to
+# answer its "Enable Remote Control?" question. After that the supervisor below keeps it running.
+terraform {
+  required_providers {
+    coder      = { source = "coder/coder" }
+    kubernetes = { source = "hashicorp/kubernetes" }
+  }
+}
+
+provider "coder" {}
+provider "kubernetes" {}
+
+variable "namespace" {
+  type = string
+}
+
+# Public hostname Coder is served on; the agent is pointed at the in-cluster Service instead.
+variable "coder_host" {
+  type = string
+}
+
+# Where the age key is mounted in the workspace, and the email commits are made with (both from SOPS).
+variable "age_key_file" {
+  type      = string
+  sensitive = true
+}
+
+variable "git_email" {
+  type      = string
+  sensitive = true
+}
+
+# Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
+variable "owners" {
+  type = string
+}
+
+data "coder_workspace" "me" {}
+data "coder_workspace_owner" "me" {}
+
+# GitHub login for private repositories and pushing. Needs a GitHub OAuth app registered in Coder
+# (CODER_EXTERNAL_AUTH_0_*); not set up yet, so public repositories only for now.
+# data "coder_external_auth" "github" {
+#   id       = "github"
+#   optional = true
+# }
+
+locals {
+  owner_list = split(",", var.owners)
+}
+
+data "coder_parameter" "owner" {
+  name         = "owner"
+  display_name = "GitHub owner"
+  description  = "The user or organization that owns the repository"
+  type         = "string"
+  default      = local.owner_list[0]
+  mutable      = false
+  dynamic "option" {
+    for_each = local.owner_list
+    content {
+      name  = option.value
+      value = option.value
+    }
+  }
+}
+
+data "coder_parameter" "repo" {
+  name         = "repo"
+  display_name = "Repository name"
+  description  = "Cloned over HTTPS from the owner above (public repositories only for now)"
+  type         = "string"
+  default      = "homelab"
+  mutable      = false
+}
+
+data "coder_parameter" "cpu" {
+  name         = "cpu"
+  display_name = "CPU cores"
+  type         = "number"
+  default      = "2"
+  mutable      = true
+  option {
+    name  = "2"
+    value = "2"
+  }
+  option {
+    name  = "4"
+    value = "4"
+  }
+}
+
+data "coder_parameter" "memory" {
+  name         = "memory"
+  display_name = "Memory (GiB)"
+  type         = "number"
+  default      = "4"
+  mutable      = true
+  option {
+    name  = "4"
+    value = "4"
+  }
+  option {
+    name  = "8"
+    value = "8"
+  }
+}
+
+data "coder_parameter" "disk" {
+  name         = "disk"
+  display_name = "Home disk (GiB)"
+  type         = "number"
+  default      = "20"
+  mutable      = false
+  option {
+    name  = "20"
+    value = "20"
+  }
+  option {
+    name  = "50"
+    value = "50"
+  }
+}
+
+locals {
+  repo      = "${data.coder_parameter.owner.value}/${data.coder_parameter.repo.value}"
+  repo_name = data.coder_parameter.repo.value
+  # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
+  # owner: renaming it would create an empty volume and drop the workspace's files.
+  name     = "coder-${lower(data.coder_workspace.me.name)}"
+  pvc_name = "coder-${lower(data.coder_workspace_owner.me.name)}-${lower(data.coder_workspace.me.name)}-home"
+  labels = {
+    "app.kubernetes.io/name"    = "coder-workspace"
+    "app.kubernetes.io/part-of" = "coder-workspace"
+    "coder.owner"               = lower(data.coder_workspace_owner.me.name)
+    "coder.workspace"           = lower(data.coder_workspace.me.name)
+  }
+}
+
+resource "coder_agent" "main" {
+  os = "linux"
+  # Only selects the agent bootstrap script; the pod runs on either architecture and the real binary is
+  # chosen at start from the node (see the container command).
+  arch = "amd64"
+  dir  = "/home/coder"
+
+  env = {
+    REPO = local.repo
+    # renovate: datasource=npm depName=@anthropic-ai/claude-code
+    CLAUDE_VERSION      = "2.1.346"
+    DISABLE_AUTOUPDATER = "1"
+    GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.full_name
+    GIT_COMMITTER_NAME  = data.coder_workspace_owner.me.full_name
+    GIT_AUTHOR_EMAIL    = var.git_email
+    GIT_COMMITTER_EMAIL = var.git_email
+    SOPS_AGE_KEY_FILE   = var.age_key_file
+  }
+
+  startup_script_behavior = "non-blocking"
+  startup_script          = <<-EOT
+    set -u
+    export PATH="$HOME/.local/bin:$PATH"
+    mkdir -p "$HOME/.local/bin" "$HOME/work"
+    NAME="$${REPO##*/}"
+
+    grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
+    # coder workspace
+    export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
+    RC
+
+    # Pinned tools for the architecture of the node this pod landed on, each verified against the checksum
+    # its project publishes for exactly this version. Renovate bumps the versions.
+    # renovate: datasource=github-releases depName=kubernetes/kubernetes
+    KUBECTL_VERSION=v1.37.4
+    # renovate: datasource=github-releases depName=getsops/sops
+    SOPS_VERSION=v3.13.3
+    # renovate: datasource=github-releases depName=helm/helm
+    HELM_VERSION=v4.3.3
+    # renovate: datasource=github-releases depName=astral-sh/uv
+    UV_VERSION=0.13.15
+    case "$(uname -m)" in
+      aarch64|arm64) GOARCH=arm64; UVARCH=aarch64 ;;
+      *) GOARCH=amd64; UVARCH=x86_64 ;;
+    esac
+    W=$(mktemp -d)
+    sum_of() { # checksum-url file-name: print the published sha256 of that file
+      curl -fsSL --retry 3 "$1" | awk -v f="$2" 'NF==1 {print $1; exit} $2==f || $2=="*"f {print $1; exit}'
+    }
+    fetch() { # url checksum-url destination
+      f=$(basename "$1"); s=$(sum_of "$2" "$f")
+      curl -fsSL --retry 3 -o "$3" "$1" && [ -n "$s" ] && echo "$s  $3" | sha256sum -c - >/dev/null
+    }
+    bin() { # name url checksum-url
+      fetch "$2" "$3" "$W/$1" && install -m0755 "$W/$1" "$HOME/.local/bin/$1" || echo "install of $1 failed"
+    }
+    tgz() { # name url checksum-url path-inside-archive...
+      n=$1; u=$2; c=$3; shift 3
+      fetch "$u" "$c" "$W/$n.tgz" && mkdir -p "$W/$n" && tar -xzf "$W/$n.tgz" -C "$W/$n" \
+        && for p in "$@"; do install -m0755 "$W/$n/$p" "$HOME/.local/bin/$(basename "$p")"; done \
+        || echo "install of $n failed"
+    }
+    K=https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/$GOARCH/kubectl
+    [ -x "$HOME/.local/bin/kubectl" ] || bin kubectl "$K" "$K.sha256"
+    S=https://github.com/getsops/sops/releases/download/$SOPS_VERSION
+    [ -x "$HOME/.local/bin/sops" ] || bin sops "$S/sops-$SOPS_VERSION.linux.$GOARCH" "$S/sops-$SOPS_VERSION.checksums.txt"
+    H=https://get.helm.sh/helm-$HELM_VERSION-linux-$GOARCH.tar.gz
+    [ -x "$HOME/.local/bin/helm" ] || tgz helm "$H" "$H.sha256sum" "linux-$GOARCH/helm"
+    U=https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$UVARCH-unknown-linux-musl.tar.gz
+    [ -x "$HOME/.local/bin/uv" ] || tgz uv "$U" "$U.sha256" "uv-$UVARCH-unknown-linux-musl/uv" "uv-$UVARCH-unknown-linux-musl/uvx"
+
+    [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
+      || echo "claude install failed; retry: curl -fsSL https://claude.ai/install.sh | bash -s -- $CLAUDE_VERSION"
+
+    git config --global user.name "$GIT_AUTHOR_NAME"
+    git config --global user.email "$GIT_AUTHOR_EMAIL"
+    git config --global pull.ff only
+    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "https://github.com/$REPO.git" "$HOME/work/$NAME" \
+      || echo "clone of $REPO failed"
+
+    # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
+    /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
+    if(!d.projects||typeof d.projects!=="object")d.projects={};const k=process.env.HOME+"/work/"+process.argv[1];d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
+    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$NAME" || true
+
+    # Editor in the browser.
+    nohup code-server --bind-addr 127.0.0.1:13337 --auth none --disable-telemetry --disable-update-check "$HOME/work/$NAME" >"$HOME/.code-server.log" 2>&1 &
+
+    # Keep Claude Code Remote Control running once you are logged in (see the header of this template).
+    nohup bash -c '
+      export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
+      cd "$HOME/work/'"$NAME"'" || exit 1
+      while :; do
+        until claude auth status 2>/dev/null | grep -q "\"loggedIn\": true"; do
+          echo "rc: waiting for login (run: claude auth login)"; sleep 30
+        done
+        echo "rc: starting remote-control"
+        claude remote-control --spawn worktree --name "'"$NAME"'" || true
+        echo "rc: exited, restarting in 30s"; sleep 30
+      done' >"$HOME/.rc.log" 2>&1 &
+  EOT
+
+  metadata {
+    display_name = "CPU"
+    key          = "cpu"
+    script       = "coder stat cpu"
+    interval     = 30
+    timeout      = 5
+  }
+  metadata {
+    display_name = "Memory"
+    key          = "mem"
+    script       = "coder stat mem"
+    interval     = 30
+    timeout      = 5
+  }
+}
+
+resource "coder_app" "code-server" {
+  agent_id     = coder_agent.main.id
+  slug         = "code-server"
+  display_name = "VS Code"
+  url          = "http://localhost:13337/?folder=/home/coder/work/${local.repo_name}"
+  icon         = "/icon/code.svg"
+  subdomain    = false
+  share        = "owner"
+  healthcheck {
+    url       = "http://localhost:13337/healthz"
+    interval  = 5
+    threshold = 12
+  }
+}
+
+resource "kubernetes_persistent_volume_claim_v1" "home" {
+  metadata {
+    name      = local.pvc_name
+    namespace = var.namespace
+    labels    = local.labels
+  }
+  wait_until_bound = false
+  spec {
+    access_modes = ["ReadWriteOnce"]
+    # One replica on the pod's own node: the default class replicates every write across the sites.
+    storage_class_name = "longhorn-workspace"
+    resources {
+      requests = { storage = "${data.coder_parameter.disk.value}Gi" }
+    }
+  }
+}
+
+resource "kubernetes_deployment_v1" "workspace" {
+  count            = data.coder_workspace.me.start_count
+  wait_for_rollout = false
+  metadata {
+    name      = local.name
+    namespace = var.namespace
+    labels    = local.labels
+  }
+  spec {
+    replicas = 1
+    strategy {
+      type = "Recreate"
+    }
+    selector {
+      match_labels = {
+        "app.kubernetes.io/name" = "coder-workspace"
+        "coder.owner"            = local.labels["coder.owner"]
+        "coder.workspace"        = local.labels["coder.workspace"]
+      }
+    }
+    template {
+      metadata {
+        labels = local.labels
+      }
+      spec {
+        # A fixed hostname, so every restart is the same machine to Claude (its remote sessions are named after
+        # the hostname, which would otherwise be the pod name with a new suffix each time).
+        hostname = local.name
+        security_context {
+          run_as_non_root = true
+          run_as_user     = 1000
+          run_as_group    = 1000
+          fs_group        = 1000
+          seccomp_profile {
+            type = "RuntimeDefault"
+          }
+        }
+        affinity {
+          # Prefer the node the Coder server (and its embedded relay) runs on, so the relayed connection
+          # stays on one node. Preferred only: the k3s-m1 exclusion below is the one hard constraint, and the
+          # pod runs on amd64 or arm64.
+          pod_affinity {
+            preferred_during_scheduling_ignored_during_execution {
+              weight = 100
+              pod_affinity_term {
+                topology_key = "kubernetes.io/hostname"
+                label_selector {
+                  match_labels = {
+                    "app.kubernetes.io/name" = "coder"
+                  }
+                }
+              }
+            }
+          }
+          node_affinity {
+            required_during_scheduling_ignored_during_execution {
+              node_selector_term {
+                match_expressions {
+                  key      = "kubernetes.io/hostname"
+                  operator = "NotIn"
+                  values   = ["k3s-m1"]
+                }
+              }
+            }
+          }
+        }
+        container {
+          name              = "workspace"
+          image             = "codercom/code-server:4.150.0"
+          image_pull_policy = "IfNotPresent"
+          # The bootstrap script is generated for amd64; fetch the agent binary that matches the node instead.
+          command = ["/bin/bash", "-c", join("", [
+            "case \"$(uname -m)\" in aarch64|arm64) AGENT_ARCH=arm64;; *) AGENT_ARCH=amd64;; esac\n",
+            replace(
+              replace(coder_agent.main.init_script, "bin/coder-linux-amd64", "bin/coder-linux-$${AGENT_ARCH}"),
+              "https://${var.coder_host}/", "http://coder.${var.namespace}.svc.cluster.local/",
+            ),
+          ])]
+          security_context {
+            allow_privilege_escalation = false
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
+          env {
+            name  = "CODER_AGENT_TOKEN"
+            value = coder_agent.main.token
+          }
+          resources {
+            requests = {
+              cpu    = "250m"
+              memory = "1Gi"
+            }
+            limits = {
+              cpu    = data.coder_parameter.cpu.value
+              memory = "${data.coder_parameter.memory.value}Gi"
+            }
+          }
+          volume_mount {
+            mount_path = "/home/coder"
+            name       = "home"
+          }
+          volume_mount {
+            mount_path = dirname(var.age_key_file)
+            name       = "sops-age"
+            read_only  = true
+          }
+        }
+        volume {
+          name = "home"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.home.metadata[0].name
+          }
+        }
+        volume {
+          # The age key copy in this namespace (mirrored from addons); optional so a workspace still
+          # starts if the copy does not exist yet.
+          name = "sops-age"
+          secret {
+            secret_name  = "homelab-sops-age"
+            optional     = true
+            default_mode = "0440"
+          }
+        }
+      }
+    }
+  }
+}

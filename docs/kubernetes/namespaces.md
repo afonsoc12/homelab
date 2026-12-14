@@ -8,7 +8,7 @@
 | `ai` | Local LLMs (llama-swap), voice services (Piper, Whisper) and the agentgateway MCP gateway |
 | `automation` | Home automation stack |
 | `databases` | Shared database services |
-| `devops` | Self-hosted Git forge (Forgejo) and CI/CD runners |
+| `devops` | Self-hosted Git forge (Forgejo), CI/CD runners and Coder dev environments |
 | `homelab` | Self-hosted productivity and media apps |
 | `ingress` | External access layer |
 | `longhorn-system` | Distributed storage |

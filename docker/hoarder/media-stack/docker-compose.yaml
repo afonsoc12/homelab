@@ -59,7 +59,7 @@ services:
       start_period: 60s
 
   bazarr:
-    image: ghcr.io/linuxserver/bazarr:1.6.2
+    image: ghcr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr
     restart: unless-stopped
     network_mode: "service:privoxyvpn"
@@ -285,7 +285,7 @@ services:
       - "/mnt/user/appdata/tautulli:/config"
 
   tdarr:
-    image: ghcr.io/haveagitgat/tdarr:3.12.00
+    image: ghcr.io/haveagitgat/tdarr:3.13.00
     container_name: tdarr
     restart: unless-stopped
     ports:
