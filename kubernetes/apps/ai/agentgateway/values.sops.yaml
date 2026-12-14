@@ -95,6 +95,8 @@ secret:
         OIDC_COOKIE_SECRET: ENC[AES256_GCM,data:aJqiUVsfOejeSgGbTpVTE0spEz/MfQuzkUXCD9//iE55+YVEZOprVnCIxPzJykeix0fxBNWDzjYkzFvIY/Jg8g==,iv:VlpMK3lY3IY3b7t7Lc4sm6AC2YZZalVgLhOTrQnq9l8=,tag:f2/8G6aypnaKCQCpk84BEA==,type:str]
         LLM_CLIENT_API_KEY: ENC[AES256_GCM,data:HdNFUZoNtDyUZX0Hv4rE0Bo7aR7fEUy8ShFFUMGtqY2sgi24Xx/qNnP2Y3EipInPlfx7gVpiBU5GgHJCwnG73Q==,iv:pIl2yT96HxB5XdUwWxvDtMjrKumMja45CDrG7d8gy98=,tag:lLVFbO+MmJVIPuK4pja5cA==,type:str]
         OPENROUTER_API_KEY: ENC[AES256_GCM,data:lbl7pzmxrqpNQfsN3gAT1vurx6oOaRjIySn3vc42dYoeHJYbrFnhlZp3jcTJRWO0R8YkrbzSBzH6/wJ/35BL/NZgScfkekdj5A==,iv:KKXHy4SkFtOSbEtb8RW6sSMl/N//p/KKWwE1YCFGivM=,tag:HuNo4iRciYZclYCT0HlCjw==,type:str]
+nodeSelector:
+    kubernetes.io/hostname: k3s-m1
 sops:
     age:
         - enc: |
@@ -107,7 +109,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-14T19:32:14Z"
-    mac: ENC[AES256_GCM,data:N0UtRi4t4W79Yf4rg2aEiDyJq9KRcr54McUcUJXmYu6PJhqq5EpfMnfAg8Nc09zFBnQvfMpHUhQGIdr1nphjCtMuhgqPsfjoKNF8YbFTtwPIOtgPcJR+weC/CaMMs6/Pva0u82bhbk8D429253q8PxCFsZMEJobXCArSJO0DJgg=,iv:bcz96pyOsRTTJ/X+eI7gCgsLWFcLUTIthpRWN4MjMAg=,tag:8HjeubYsKoEKFQVLsdwHoQ==,type:str]
+    lastmodified: "2026-12-14T19:54:44Z"
+    mac: ENC[AES256_GCM,data:HoYS9Mc1mXPj9U/7F6Cj44flp1qZBcHge03kDOgRv5VeRYYiA/5HdysCwPj/PtwmemA2wwvRTK4HNHOoIe4Djl2jTv8iRJQ5wgq/M3ex5X7AdUHoL+LxEgeLpEKc4Dcx9SLZFKcPjioWgyP6xCGR2XYflCjSzhIYAnfmEwGovRI=,iv:m6CZNu2MRe72mGA/VvxFT6y2gt28cyQLjFMT8xae+uQ=,tag:PwcClFjeSRMJttmPKWFb/Q==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
