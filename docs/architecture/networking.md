@@ -45,7 +45,7 @@ Tailscale is used for:
 
 - **Cluster inter-server communication** — especially between home servers and the OCI master
 - **Admin access** — direct `kubectl` / SSH access from trusted devices
-- **LAN access from every node** — the home server advertises its LAN to the mesh and the other nodes accept it, so apps on any node can reach LAN devices
+- **LAN access from every node** — the home server advertises a short list of LAN addresses to the mesh (not the whole network) and the other nodes accept them, so apps on any node can reach those devices
 
 All K3s servers are enrolled in the Tailscale network. The `artis3n.tailscale` Ansible role manages installation and auth.
 

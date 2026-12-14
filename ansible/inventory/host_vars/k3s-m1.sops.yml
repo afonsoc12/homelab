@@ -2,7 +2,12 @@ ansible_host: ENC[AES256_GCM,data:i+cKK80ocoFwQRs=,iv:7KWjNrlwbgUEc+I53ge1RCjwoJ
 tailscale_args: --ssh --advertise-routes={{ tailscale_advertise_routes | join(',') }}
 # Only the UniFi address is advertised to the mesh (not the whole LAN), as an encrypted list.
 tailscale_advertise_routes:
+    - ENC[AES256_GCM,data:KhlX814kvSG3NJSstL0=,iv:teIKxx9IV6RPVb8Om40n/nmMhoBzZpY1pTxFf5kQYfA=,tag:6xX6aA0hq+BKQ32ixlJW8Q==,type:str]
+    - ENC[AES256_GCM,data:YtrBLVHdFQfAf7N0OMs=,iv:cUsDra6JtrtDP2aRrcaVLPcy7PDJhlRbYwLo8MaGlAU=,tag:wAzJ5pHETtpSAY11vWByHA==,type:str]
+    - ENC[AES256_GCM,data:mK6MPS9KXzQKcsPI7Mo=,iv:S+N2hcfBbfH52PnqNI8r1uyi9F22JTZz2nyF+906sJw=,tag:YFKAUStevxZ5h6KIw67zsg==,type:str]
     - ENC[AES256_GCM,data:ouHosIWEMFbwucA=,iv:24wCH6wqpgudj1LcSZMAo2/X2M5KCKTLK3E4ExSQnf4=,tag:jNeFwMtDgHOZb6GzDgpgrw==,type:str]
+    - ENC[AES256_GCM,data:MUcj0vBa+DSLFcOfbg==,iv:B+FOEtgWnYWYRO+QINK4RVAOwg4eAtAtEyCyVNFLfZI=,tag:w+c0HZNivhoor4uv3VMeIw==,type:str]
+    - ENC[AES256_GCM,data:4+a81N3SjqrUdqW+TFY=,iv:oRWocoLSWhM1NRiIP1GE0X/mA5bGo83K5i+4bZSrKkQ=,tag:F+Ycflvjc2f3MQU2NWIo7A==,type:str]
 sops:
     age:
         - enc: |
@@ -15,7 +20,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-12-14T19:53:00Z"
-    mac: ENC[AES256_GCM,data:Y8Ie6NGBwQEb0hzvi/pE4DriZnGizIbHJoqC2rvPY95U9zMMGP7GVWy2Px5ERZp5oPpR6p4bxZ3ieW2zmD1GUcGuPcGYuBZBA8s66QJQITNn9qgPMaJZNzZFXQto1qaYVfDn0Uic/ZHk1n/0C3oYKhkqMeZd0uzR6yvQbDDrrFk=,iv:7dFyRDO/ICT7+Y14mBJErYju/nHumLVc+bPMMv/md+E=,tag:lll/QScT2lkgu4AbVM9XkA==,type:str]
+    lastmodified: "2026-12-14T20:15:02Z"
+    mac: ENC[AES256_GCM,data:Lvs/2dHQCzh5IrvXKuMooIjzzGKcWTDgD0W3dVfPUOD/SnYZjUXI6LHZPZa+XO2sJIzp+1Oip+5HjtNUDq67lzlnAhrenuYJkfy8OkcSnKSMNWafSnAEMs6JES4e4d7k8aaauoNDRI4NLSjrbNcHjfVLqXQ94Ji9vX4vmXAltCI=,iv:XwWshWxgCmlGGLCqvIZfTwCujY3Of/FX5rzzyX5g62Y=,tag:UNhnKSlJ97rW9LnwulREpg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

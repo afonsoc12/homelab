@@ -13,7 +13,8 @@ labels:
 
 # External server configuration
 server:
-  ip: "{{ .Values.ips.rpi_4b }}"
+  # Reached over Tailscale so the proxy works from any node.
+  ip: "{{ .Values.ips_tailscale.rpi_4b }}"
   port: 80
 
 # Ingress configuration
