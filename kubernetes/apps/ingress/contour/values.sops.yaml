@@ -58,9 +58,25 @@ contour:
         failureThreshold: 30
 envoy:
     kind: deployment
-    replicaCount: 1
-    nodeSelector:
-        kubernetes.io/hostname: k3s-m1
+    replicaCount: 2
+    # One replica on k3s-m1, which announces the LAN address (externalTrafficPolicy Local, so LAN traffic
+    # only reaches a replica on that node), and one on k3s-m2. In-cluster traffic uses the service
+    # address and reaches either, so it keeps working while k3s-m1 is drained.
+    affinity:
+        nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                    - matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: In
+                          values: [k3s-m1, k3s-m2]
+        podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                        app.kubernetes.io/component: envoy
+                        app.kubernetes.io/instance: contour
+                  topologyKey: kubernetes.io/hostname
     resources:
         requests:
             cpu: 50m
