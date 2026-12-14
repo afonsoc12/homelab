@@ -130,7 +130,10 @@ data "coder_parameter" "disk" {
 locals {
   repo      = "${data.coder_parameter.owner.value}/${data.coder_parameter.repo.value}"
   repo_name = data.coder_parameter.repo.value
-  name      = "coder-${lower(data.coder_workspace_owner.me.name)}-${lower(data.coder_workspace.me.name)}"
+  # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
+  # owner: renaming it would create an empty volume and drop the workspace's files.
+  name     = "coder-${lower(data.coder_workspace.me.name)}"
+  pvc_name = "coder-${lower(data.coder_workspace_owner.me.name)}-${lower(data.coder_workspace.me.name)}-home"
   labels = {
     "app.kubernetes.io/name"    = "coder-workspace"
     "app.kubernetes.io/part-of" = "coder-workspace"
@@ -147,7 +150,8 @@ resource "coder_agent" "main" {
   dir  = "/home/coder"
 
   env = {
-    REPO                = local.repo
+    REPO = local.repo
+    # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
     GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.full_name
@@ -169,35 +173,45 @@ resource "coder_agent" "main" {
     export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
     RC
 
-    # Pinned, checksum-verified tools for the architecture of the node this pod landed on.
+    # Pinned tools for the architecture of the node this pod landed on, each verified against the checksum
+    # its project publishes for exactly this version. Renovate bumps the versions.
+    # renovate: datasource=github-releases depName=kubernetes/kubernetes
+    KUBECTL_VERSION=v1.37.4
+    # renovate: datasource=github-releases depName=getsops/sops
+    SOPS_VERSION=v3.13.3
+    # renovate: datasource=github-releases depName=helm/helm
+    HELM_VERSION=v4.3.3
+    # renovate: datasource=github-releases depName=astral-sh/uv
+    UV_VERSION=0.13.15
     case "$(uname -m)" in
-      aarch64|arm64) GOARCH=arm64; UVARCH=aarch64
-        SUM_KUBECTL=266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871
-        SUM_SOPS=53b0abacd38ef1b12a66d6c100956691b9cefce018d91f81e73ddf7438b94d77
-        SUM_HELM=4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637
-        SUM_UV=eab6756903bfbaf27015064efa62cf673666824af90cae099f5ba309005fd133 ;;
-      *) GOARCH=amd64; UVARCH=x86_64
-        SUM_KUBECTL=dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8
-        SUM_SOPS=e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
-        SUM_HELM=6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656
-        SUM_UV=9312d81a64fc84137f4dadcd7159dbe5d646abb5d1d409a7f3c5a3ba2f6eed3b ;;
+      aarch64|arm64) GOARCH=arm64; UVARCH=aarch64 ;;
+      *) GOARCH=amd64; UVARCH=x86_64 ;;
     esac
     W=$(mktemp -d)
-    bin() { # name url sha256
-      curl -fsSL --retry 3 -o "$W/$1" "$2" && echo "$3  $W/$1" | sha256sum -c - >/dev/null \
-        && install -m0755 "$W/$1" "$HOME/.local/bin/$1" || echo "install of $1 failed"
+    sum_of() { # checksum-url file-name: print the published sha256 of that file
+      curl -fsSL --retry 3 "$1" | awk -v f="$2" 'NF==1 {print $1; exit} $2==f || $2=="*"f {print $1; exit}'
     }
-    tgz() { # name url sha256 path-inside-archive...
-      n=$1; u=$2; s=$3; shift 3
-      curl -fsSL --retry 3 -o "$W/$n.tgz" "$u" && echo "$s  $W/$n.tgz" | sha256sum -c - >/dev/null \
-        && mkdir -p "$W/$n" && tar -xzf "$W/$n.tgz" -C "$W/$n" \
+    fetch() { # url checksum-url destination
+      f=$(basename "$1"); s=$(sum_of "$2" "$f")
+      curl -fsSL --retry 3 -o "$3" "$1" && [ -n "$s" ] && echo "$s  $3" | sha256sum -c - >/dev/null
+    }
+    bin() { # name url checksum-url
+      fetch "$2" "$3" "$W/$1" && install -m0755 "$W/$1" "$HOME/.local/bin/$1" || echo "install of $1 failed"
+    }
+    tgz() { # name url checksum-url path-inside-archive...
+      n=$1; u=$2; c=$3; shift 3
+      fetch "$u" "$c" "$W/$n.tgz" && mkdir -p "$W/$n" && tar -xzf "$W/$n.tgz" -C "$W/$n" \
         && for p in "$@"; do install -m0755 "$W/$n/$p" "$HOME/.local/bin/$(basename "$p")"; done \
         || echo "install of $n failed"
     }
-    [ -x "$HOME/.local/bin/kubectl" ] || bin kubectl "https://dl.k8s.io/release/v1.37.4/bin/linux/$GOARCH/kubectl" "$SUM_KUBECTL"
-    [ -x "$HOME/.local/bin/sops" ] || bin sops "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.$GOARCH" "$SUM_SOPS"
-    [ -x "$HOME/.local/bin/helm" ] || tgz helm "https://get.helm.sh/helm-v4.3.3-linux-$GOARCH.tar.gz" "$SUM_HELM" "linux-$GOARCH/helm"
-    [ -x "$HOME/.local/bin/uv" ] || tgz uv "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-$UVARCH-unknown-linux-musl.tar.gz" "$SUM_UV" "uv-$UVARCH-unknown-linux-musl/uv" "uv-$UVARCH-unknown-linux-musl/uvx"
+    K=https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/$GOARCH/kubectl
+    [ -x "$HOME/.local/bin/kubectl" ] || bin kubectl "$K" "$K.sha256"
+    S=https://github.com/getsops/sops/releases/download/$SOPS_VERSION
+    [ -x "$HOME/.local/bin/sops" ] || bin sops "$S/sops-$SOPS_VERSION.linux.$GOARCH" "$S/sops-$SOPS_VERSION.checksums.txt"
+    H=https://get.helm.sh/helm-$HELM_VERSION-linux-$GOARCH.tar.gz
+    [ -x "$HOME/.local/bin/helm" ] || tgz helm "$H" "$H.sha256sum" "linux-$GOARCH/helm"
+    U=https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$UVARCH-unknown-linux-musl.tar.gz
+    [ -x "$HOME/.local/bin/uv" ] || tgz uv "$U" "$U.sha256" "uv-$UVARCH-unknown-linux-musl/uv" "uv-$UVARCH-unknown-linux-musl/uvx"
 
     [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
       || echo "claude install failed; retry: curl -fsSL https://claude.ai/install.sh | bash -s -- $CLAUDE_VERSION"
@@ -263,7 +277,7 @@ resource "coder_app" "code-server" {
 
 resource "kubernetes_persistent_volume_claim_v1" "home" {
   metadata {
-    name      = "${local.name}-home"
+    name      = local.pvc_name
     namespace = var.namespace
     labels    = local.labels
   }

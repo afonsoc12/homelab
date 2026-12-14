@@ -321,6 +321,16 @@
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver-coerced",
       "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the tool and Claude Code versions in the Coder workspace template (each annotated with a renovate comment)",
+      "managerFilePatterns": [
+        "/^terraform\\/coder\\/template\\/main\\.tf$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+[A-Z_]+_VERSION\\s*=\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
+      ]
     }
   ]
 }
