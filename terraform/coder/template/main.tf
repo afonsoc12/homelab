@@ -35,6 +35,12 @@ variable "git_email" {
   sensitive = true
 }
 
+# The commit author and committer name: the GitHub App's bot login, so git and GitHub show the same name.
+variable "git_name" {
+  type      = string
+  sensitive = true
+}
+
 # Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
 variable "owners" {
   type = string
@@ -154,8 +160,8 @@ resource "coder_agent" "main" {
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
-    GIT_AUTHOR_NAME     = "Coder[bot]"
-    GIT_COMMITTER_NAME  = "Coder[bot]"
+    GIT_AUTHOR_NAME     = var.git_name
+    GIT_COMMITTER_NAME  = var.git_name
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file

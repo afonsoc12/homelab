@@ -11,6 +11,7 @@ locals {
     # Where the age key is mounted in workspaces, and the email commits are made with.
     age_key_file = data.sops_file.secrets.data["age_key_file"]
     git_email    = data.sops_file.secrets.data["git_email"]
+    git_name     = data.sops_file.secrets.data["git_name"]
   }
 
   # A new version is created whenever the template files or variables change; its name must change too.
