@@ -1,0 +1,37 @@
+# Tailnet DNS. This one resource owns all DNS settings; do not mix it with the separate
+# tailscale_dns_nameservers / split_nameservers / search_paths / preferences resources.
+#
+# Split DNS: only names under local.<domain> are sent to these resolvers, so devices away from home
+# get the same answers as on the LAN. Public names are not sent there, so they keep working if every
+# resolver is down. Resolvers, in order: AdGuard, then the two tailnet-dns fallback pods
+# (kubernetes/apps/ingress/tailnet-dns). Their device names are in secrets.sops.yaml and their
+# addresses are read from the device records, so nothing is stored in Git.
+locals {
+  local_domain = "local.${data.sops_file.secrets.data["domain"]}"
+  dns_servers  = toset(["adguard", "fallback_1", "fallback_2"])
+}
+
+data "tailscale_device" "dns" {
+  for_each = local.dns_servers
+  hostname = data.sops_file.secrets.data["dns_${each.key}_device"]
+}
+
+locals {
+  dns_ipv4 = { for k, d in data.tailscale_device.dns : k => [for a in d.addresses : a if !strcontains(a, ":")][0] }
+}
+
+resource "tailscale_dns_configuration" "this" {
+  magic_dns          = true
+  override_local_dns = false
+  search_paths       = []
+
+  split_dns {
+    domain = local.local_domain
+    dynamic "nameservers" {
+      for_each = ["adguard", "fallback_1", "fallback_2"]
+      content {
+        address = local.dns_ipv4[nameservers.value]
+      }
+    }
+  }
+}

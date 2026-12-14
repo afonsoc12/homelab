@@ -110,4 +110,5 @@ nav:
       - Adding a Server: runbooks/adding-server.md
       - Adding a New App: runbooks/adding-app.md
       - Adding an LLM Model: runbooks/adding-llm-model.md
+      - Coder: runbooks/coder.md
       - Migrating Ingress and SSO: runbooks/migrating-ingress-sso.md

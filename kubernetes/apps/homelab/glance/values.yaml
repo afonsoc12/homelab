@@ -403,6 +403,10 @@ configmap:
                         description: Git repositories
                         icon: di:forgejo
                         url: https://git.local.{{ .Values.domain }}
+                      - title: Coder
+                        description: Remote dev environments
+                        icon: di:coder
+                        url: https://coder.local.{{ .Values.domain }}
                       - title: Airflow
                         description: Workflow scheduling
                         icon: di:apache-airflow
