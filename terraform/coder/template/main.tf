@@ -219,8 +219,36 @@ resource "coder_agent" "main" {
     git config --global user.name "$GIT_AUTHOR_NAME"
     git config --global user.email "$GIT_AUTHOR_EMAIL"
     git config --global pull.ff only
-    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "https://github.com/$REPO.git" "$HOME/work/$NAME" \
-      || echo "clone of $REPO failed"
+
+    # Git talks to GitHub over SSH only, with the key Coder holds for you (GIT_SSH_COMMAND is set by the agent and
+    # the key never lands on disk). The host keys come from GitHub's own published list.
+    git config --global url."git@github.com:".insteadOf "https://github.com/"
+    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+    curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
+      > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
+      && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
+    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
+      || echo "clone of $REPO failed: add this workspace's Coder SSH key to GitHub (Account, SSH keys)"
+    [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+
+    # Rules for the agent: it never opens pull requests unless asked, and cannot use the GitHub CLI.
+    mkdir -p "$HOME/.claude"
+    touch "$HOME/.claude/CLAUDE.md"
+    sed -i '/<!-- coder-managed:start -->/,/<!-- coder-managed:end -->/d' "$HOME/.claude/CLAUDE.md"
+    cat >> "$HOME/.claude/CLAUDE.md" <<'MD'
+    <!-- coder-managed:start -->
+    # Git and GitHub (managed by the workspace template)
+
+    - NEVER open, create, edit or merge a pull request, and never call the GitHub API or the `gh` CLI, unless the
+      user explicitly asks for it in this conversation. Committing to a branch and pushing that branch is fine:
+      the user reviews it and opens the pull request.
+    - Never push to the default branch, never force-push, never merge.
+    - Repositories are fetched and pushed over SSH only. Do not change a remote to HTTPS.
+    <!-- coder-managed:end -->
+    MD
+    /usr/lib/code-server/lib/node -e 'const fs=require("fs"),h=process.env.HOME,p=h+"/.claude/settings.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
+    d.permissions=d.permissions||{};const deny=new Set(d.permissions.deny||[]);for(const r of process.argv.slice(1))deny.add(r);d.permissions.deny=[...deny];
+    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
