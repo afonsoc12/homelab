@@ -90,8 +90,30 @@ module "zone_homelab" {
   }
   # The identity provider's admin UI is only for the LAN/VPN.
   blocked_paths = {
-    sso = ["/if/admin"]
+    sso = ["/if/admin", "/-/metrics"]
   }
+  # Admin-only API areas browsers never call (end users need flows, applications,
+  # the current user and brand, authenticators and the OIDC endpoints). Machine
+  # clients (outposts, Terraform) send a bearer token and are not affected.
+  token_only_paths = {
+    sso = [
+      "/api/v3/schema",
+      "/api/v3/admin/",
+      "/api/v3/outposts/",
+      "/api/v3/policies/",
+      "/api/v3/propertymappings/",
+      "/api/v3/providers/",
+      "/api/v3/rbac/",
+      "/api/v3/crypto/",
+      "/api/v3/managed/",
+      "/api/v3/core/groups/",
+    ]
+  }
+  # The OAuth token exchange is always a form post.
+  machine_endpoint_content_types = {
+    home = { "/auth/token" = "application/x-www-form-urlencoded" }
+  }
+  dnssec_enabled                = true
   forwarding_header_block_hosts = ["sso"]
   geo_block_enabled             = true
   geo_allowlist                 = ["PT", "GB"]
@@ -109,6 +131,7 @@ module "zone_personal" {
 
   block_bots        = true
   geo_block_enabled = false
+  dnssec_enabled    = true
 }
 
 module "tunnels" {

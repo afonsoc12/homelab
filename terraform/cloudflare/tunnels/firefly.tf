@@ -24,6 +24,8 @@ resource "cloudflare_zero_trust_access_application" "firefly" {
   allowed_idps               = [var.authentik_idp_id]
   auto_redirect_to_identity  = false
   http_only_cookie_attribute = true
+  same_site_cookie_attribute = "lax"
+  app_launcher_visible       = false
   policies = [{
     id         = cloudflare_zero_trust_access_policy.firefly.id
     precedence = 1

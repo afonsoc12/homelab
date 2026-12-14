@@ -23,10 +23,6 @@ run "exact_callback_contract" {
       home     = ["/auth/token", "/api/alexa/smart_home"]
       callback = ["/"]
     }
-    github_webhook_rules = {
-      allow_expression = "false"
-      block_expression = "false"
-    }
   }
 
   # This exact policy admits only POST from the existing AWS ASN. Host/path
@@ -35,24 +31,22 @@ run "exact_callback_contract" {
   assert {
     condition = local.aws_callback_expr == join("", [
       "(ip.src.asnum eq 16509 and ssl and http.request.method eq \"POST\" and (",
-      "(http.host eq \"home.example.invalid\" and http.request.uri.path in {\"/api/alexa/smart_home\" \"/auth/token\"})",
-      " or (http.host eq \"callback.example.invalid\" and http.request.uri.path in {\"/\"})))",
+      "(http.host eq \"callback.example.invalid\" and http.request.uri.path in {\"/\"})",
+      " or (http.host eq \"home.example.invalid\" and http.request.uri.path in {\"/api/alexa/smart_home\" \"/auth/token\"})))",
     ])
     error_message = "AWS callbacks must match the exact source, method, hostname and documented endpoint pairs."
   }
 
   assert {
     condition = (
-      length(cloudflare_ruleset.waf[0].rules) == 4 &&
-      cloudflare_ruleset.waf[0].rules[0].description == "Allow GitHub webhook IPs" &&
-      cloudflare_ruleset.waf[0].rules[1].description == "Block webhook requests outside GitHub IPs" &&
-      cloudflare_ruleset.waf[0].rules[2].action == "block" &&
-      cloudflare_ruleset.waf[0].rules[3].action == "block" &&
-      cloudflare_ruleset.waf[0].rules[2].expression == "(cf.client.bot and not ${local.aws_callback_expr})" &&
-      cloudflare_ruleset.waf[0].rules[3].expression == "(${local.geo_expr} and not ${local.aws_callback_expr})" &&
-      alltrue([for rule in cloudflare_ruleset.waf[0].rules : rule.action != "skip" || rule.description == "Allow GitHub webhook IPs"])
+      length(cloudflare_ruleset.waf[0].rules) == 2 &&
+      cloudflare_ruleset.waf[0].rules[0].action == "block" &&
+      cloudflare_ruleset.waf[0].rules[1].action == "block" &&
+      cloudflare_ruleset.waf[0].rules[0].expression == "(cf.client.bot and not ${local.aws_callback_expr})" &&
+      cloudflare_ruleset.waf[0].rules[1].expression == "(${local.geo_expr} and not ${local.aws_callback_expr})" &&
+      alltrue([for rule in cloudflare_ruleset.waf[0].rules : rule.action != "skip"])
     )
-    error_message = "AWS callbacks must only amend bot/geo predicates; no callback skip action may bypass present or future rules."
+    error_message = "AWS callbacks must only amend bot/geo predicates; no skip action may bypass present or future rules."
   }
 }
 
@@ -104,8 +98,13 @@ run "admin_paths_blocked_at_the_edge" {
   }
 
   assert {
-    condition     = local.waf_rules[0].expression == "(http.host eq \"sso.example.invalid\" and (starts_with(http.request.uri.path, \"/if/admin\")))"
-    error_message = "Only the exact host and path prefix may be blocked."
+    condition     = strcontains(local.waf_rules[0].expression, "http.host eq \"sso.example.invalid\" and ((starts_with(lower(http.request.uri.path), \"/if/admin\") or starts_with(lower(url_decode(raw.http.request.uri.path)), \"/if/admin\"))")
+    error_message = "Only the exact host and path prefix may be blocked, on both the normalised and the decoded raw path."
+  }
+
+  assert {
+    condition     = strcontains(local.waf_rules[0].expression, "contains \"//\"") && strcontains(local.waf_rules[0].expression, "contains \"%2f\"") && strcontains(local.waf_rules[0].expression, "contains \"%5c\"")
+    error_message = "Doubled slashes and encoded slashes must be blocked on the host."
   }
 
   assert {
@@ -134,5 +133,57 @@ run "visitor_forwarding_headers_blocked" {
   assert {
     condition     = length(cloudflare_ruleset.waf[0].rules) == 3
     error_message = "The forwarding header rule should be added to the bot and country rules."
+  }
+}
+
+run "token_only_paths_need_authorization_header" {
+  command = plan
+
+  variables {
+    token_only_paths = {
+      sso = ["/api/v3/admin/"]
+    }
+  }
+
+  assert {
+    condition     = strcontains(local.waf_rules[0].expression, "starts_with(lower(http.request.uri.path), \"/api/v3/admin/\")") && strcontains(local.waf_rules[0].expression, "not any(http.request.headers.names[*] eq \"authorization\")")
+    error_message = "Token-only prefixes are blocked only when no Authorization header is present."
+  }
+
+  assert {
+    condition     = length(cloudflare_ruleset.waf[0].rules) == 3
+    error_message = "Blocked and token-only paths for one host share a single rule."
+  }
+}
+
+run "machine_endpoint_content_type" {
+  command = plan
+
+  variables {
+    machine_endpoints              = { home = ["/auth/token", "/api/alexa/smart_home"] }
+    machine_endpoint_content_types = { home = { "/auth/token" = "application/x-www-form-urlencoded" } }
+  }
+
+  assert {
+    condition     = strcontains(local.waf_rules[0].expression, "(raw.http.request.uri.path eq \"/auth/token\" and not any(starts_with(lower(http.request.headers[\"content-type\"][*]), \"application/x-www-form-urlencoded\")))")
+    error_message = "Only the token path may require the form content type."
+  }
+
+  assert {
+    condition     = !strcontains(local.waf_rules[0].expression, "smart_home\" and not any")
+    error_message = "The smart home path must not get a content type requirement."
+  }
+}
+
+run "dnssec_and_hsts" {
+  command = plan
+
+  variables {
+    dnssec_enabled = true
+  }
+
+  assert {
+    condition     = length(cloudflare_zone_dnssec.this) == 1 && contains(keys(cloudflare_zone_setting.this), "security_header")
+    error_message = "DNSSEC and HSTS must be configured."
   }
 }

@@ -71,15 +71,6 @@ variable "domain" {
   default     = ""
 }
 
-variable "github_webhook_rules" {
-  description = "Paired GitHub webhook source rules supplied from encrypted configuration"
-  type = object({
-    allow_expression = string
-    block_expression = string
-  })
-  default = null
-}
-
 variable "blocked_paths" {
   description = "Hostname label => path prefixes that are blocked at the edge (reachable only from the LAN/VPN)"
   type        = map(set(string))
@@ -96,4 +87,28 @@ variable "forwarding_header_block_hosts" {
   description = "Hostname labels whose requests are blocked when the visitor sends X-Forwarded-For, X-Real-IP or Forwarded"
   type        = set(string)
   default     = []
+}
+
+variable "token_only_paths" {
+  description = "Hostname label => path prefixes blocked at the edge unless the request carries an Authorization header (machine clients). Browsers sign in with cookies and never need them"
+  type        = map(set(string))
+  default     = {}
+}
+
+variable "machine_endpoint_content_types" {
+  description = "Hostname label => exact machine path => required Content-Type prefix; other content types are blocked"
+  type        = map(map(string))
+  default     = {}
+}
+
+variable "dnssec_enabled" {
+  description = "Sign the zone with DNSSEC (the DS record must also be published at the registrar)"
+  type        = bool
+  default     = false
+}
+
+variable "hsts_max_age" {
+  description = "Strict-Transport-Security max-age in seconds served by Cloudflare (0 disables HSTS)"
+  type        = number
+  default     = 15552000
 }

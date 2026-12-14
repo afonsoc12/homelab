@@ -18,44 +18,26 @@ locals {
       expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and any(http.request.headers.names[*] in {\"x-forwarded-for\" \"x-real-ip\" \"forwarded\"}))"
       enabled     = true
     }],
-    [for host, paths in var.blocked_paths : {
+    # One rule per host (the Free plan allows five custom rules): admin prefixes
+    # are blocked outright, token-only prefixes are blocked unless the request
+    # carries an Authorization header (machine clients such as the outposts and
+    # Terraform), and encoded or doubled slashes are never legitimate here.
+    [for host in sort(tolist(setunion(keys(var.blocked_paths), keys(var.token_only_paths)))) : {
       action      = "block"
       description = "Block ${host} admin paths from the internet"
-      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}))"
-      enabled     = true
+      expression = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", concat(
+        [for path in sort(tolist(lookup(var.blocked_paths, host, []))) : "(starts_with(lower(http.request.uri.path), ${jsonencode(path)}) or starts_with(lower(url_decode(raw.http.request.uri.path)), ${jsonencode(path)}))"],
+        [for path in sort(tolist(lookup(var.token_only_paths, host, []))) : "((starts_with(lower(http.request.uri.path), ${jsonencode(path)}) or starts_with(lower(url_decode(raw.http.request.uri.path)), ${jsonencode(path)})) and not any(http.request.headers.names[*] eq \"authorization\"))"],
+        ["lower(raw.http.request.uri.path) contains \"//\"", "lower(raw.http.request.uri.path) contains \"%2f\"", "lower(raw.http.request.uri.path) contains \"%5c\""],
+      ))}))"
+      enabled = true
     }],
     [for host, paths in var.machine_endpoints : {
       action      = "block"
       description = "Restrict machine endpoint methods and raw paths"
-      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}) and (not ssl or http.request.method ne \"POST\" or not raw.http.request.uri.path in {${join(" ", [for path in sort(tolist(paths)) : jsonencode(path)])}}))"
+      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}) and (not ssl or http.request.method ne \"POST\" or not raw.http.request.uri.path in {${join(" ", [for path in sort(tolist(paths)) : jsonencode(path)])}}${join("", [for path in sort(keys(lookup(var.machine_endpoint_content_types, host, {}))) : " or (raw.http.request.uri.path eq ${jsonencode(path)} and not any(starts_with(lower(http.request.headers[\"content-type\"][*]), ${jsonencode(var.machine_endpoint_content_types[host][path])})))"])}))"
       enabled     = true
     }],
-    # Keep the source allowlist and its matching deny rule together, before
-    # general bot/geo checks. Neither expression is stored in plaintext.
-    var.github_webhook_rules != null ? [
-      {
-        action      = "skip"
-        description = "Allow GitHub webhook IPs"
-        expression  = var.github_webhook_rules.allow_expression
-        action_parameters = {
-          ruleset = "current"
-        }
-        logging = { enabled = true }
-        enabled = true
-      },
-    ] : [],
-
-    var.github_webhook_rules != null ? [
-      {
-        action            = "block"
-        description       = "Block webhook requests outside GitHub IPs"
-        expression        = var.github_webhook_rules.block_expression
-        action_parameters = null
-        logging           = null
-        enabled           = true
-      },
-    ] : [],
-
     var.block_bots ? [{
       action      = "block"
       description = "Block bots"
@@ -101,12 +83,14 @@ resource "cloudflare_ruleset" "oauth_rate_limit" {
   phase   = "http_ratelimit"
   rules = [{
     description = "Limit Home Assistant token and SSO login/token requests"
-    expression  = "((http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\") or (http.host eq ${jsonencode("sso.${var.domain}")} and (starts_with(http.request.uri.path, \"/api/v3/flows/executor/\") or http.request.uri.path eq \"/application/o/token/\")))"
+    expression  = "(http.request.method eq \"POST\" and ((http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\") or (http.host eq ${jsonencode("sso.${var.domain}")} and (starts_with(http.request.uri.path, \"/api/v3/flows/executor/\") or http.request.uri.path eq \"/application/o/token/\"))))"
     action      = "block"
+    # Free plan limits: one rule, 10 s period, 10 s mitigation, IP + colo only.
+    # Raise mitigation_timeout and drop cf.colo.id on a paid plan.
     ratelimit = {
       characteristics     = ["cf.colo.id", "ip.src"]
       period              = 10
-      requests_per_period = 20
+      requests_per_period = 10
       mitigation_timeout  = 10
     }
   }]

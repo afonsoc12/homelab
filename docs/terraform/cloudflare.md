@@ -39,3 +39,7 @@ Creates and configures the Cloudflared tunnel that connects the k3s-cluster to t
 The homelab zone allows Portugal and the UK. AWS traffic receives an exception only for `POST /` on the Alexa skill callback subdomain; other AWS traffic is subject to the same country and bot rules. Application request verification remains required on that callback.
 
 Forgejo has no public tunnel, DNS record or webhook ingress. Its LAN ingress remains available; GitHub cannot use the former public mirror-sync endpoint.
+
+## Hardening summary
+
+The zone module also enables HSTS, DNSSEC, a longer challenge lifetime and disabled 0-RTT, and blocks admin-only API areas of the identity provider at the edge for browsers (machine clients using bearer tokens are unaffected). Machine endpoints accept only the expected method and content type, and token requests are rate limited. Plan limits (five custom rules, one rate limit rule) apply, so related checks share rules. Access applications use SameSite cookies and stay hidden from the app launcher.
