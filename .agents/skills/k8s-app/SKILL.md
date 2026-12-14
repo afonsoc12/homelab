@@ -54,4 +54,4 @@ Full details: `@docs/runbooks/adding-app.md`
 
 ## Sign-in
 
-Follow `.agents/rules/oidc-only.md`: apps with OIDC use it directly (no proxy in front) with local sign-in disabled and no default admin; apps without OIDC go behind the Authentik proxy.
+Follow `.agents/rules/sso-signin.md`: use native OIDC, OAuth or SAML when the app supports it (no proxy in front), then LDAP, then header sign-in behind the proxy, and keep the proxy as the only gate only for apps with no SSO. Local sign-in off and no default admin in every case.
