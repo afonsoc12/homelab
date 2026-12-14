@@ -19,7 +19,7 @@ hostNetwork: true
 
 image:
   repository: coredns/coredns
-  tag: 1.14.7
+  tag: 1.15.0
   pullPolicy: IfNotPresent
 
 args:
@@ -78,7 +78,7 @@ affinity:
 
 initContainers:
   - name: zone
-    image: curlimages/curl:8.11.1
+    image: curlimages/curl:8.24.0
     command: [sh, /config/zone.sh]
     securityContext:
       allowPrivilegeEscalation: false

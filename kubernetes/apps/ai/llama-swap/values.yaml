@@ -114,7 +114,7 @@ configmap:
 
 initContainers:
   - name: fetch-models
-    image: docker.io/curlimages/curl:8.11.1
+    image: docker.io/curlimages/curl:8.24.0
     imagePullPolicy: IfNotPresent
     command: ["/bin/sh", "/config/fetch-models.sh"]
     securityContext:
