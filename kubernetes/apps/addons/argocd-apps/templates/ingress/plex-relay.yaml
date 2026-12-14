@@ -2,6 +2,7 @@
 # Plex Relay
 #   - Nginx reverse proxy on k3s-oci-m3 relaying Plex traffic via Tailscale
 #   - Passes the client address to Tautulli
+#   - Geo-restricted (PT/GB), rate limited, upstream TLS verified, fail2ban on the host
 #   - Chart: homelab-svc
 # --------------------
 ---
@@ -22,6 +23,8 @@ spec:
         valueFiles:
           - secrets://../../apps/values.sops.yaml
           - ../../apps/ingress/plex-relay/values.yaml
+          # Generated country allow-list for the nginx geo map (see update-geo-allow.sh)
+          - ../../apps/ingress/plex-relay/geo-allow.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
     namespace: ingress
@@ -31,3 +34,5 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      # geo-allow.yaml makes the ConfigMap too big for the client-side last-applied annotation
+      - ServerSideApply=true

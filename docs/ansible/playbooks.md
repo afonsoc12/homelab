@@ -16,6 +16,8 @@ The primary playbook for managing the k3s-cluster. Runs in plays:
 |------|-------|------|-------------|
 | Update packages | `k3s_cluster` | `update` | `apt upgrade` on all servers |
 | Connect to Tailscale | `k3s_cluster` | *(always)* | Enroll / re-enroll servers in Tailscale |
+| Manage UFW on the OCI node | `k3s-oci-m3` | *(always)* | Default-deny host firewall; only the public relay and Tailscale ports are open, the rest is reachable over Tailscale only |
+| Manage fail2ban for the Plex relay | `k3s-oci-m3` | *(always)* | Bans abusive clients of the public relay |
 | K3s prerequisites | `k3s_cluster` | *(always)* | System prereqs: inotify, multipath, sysctl |
 | Configure multipath | `k3s_cluster` | *(always)* | Longhorn multipath blacklist in `/etc/multipath.conf` |
 | Setup K3s nodes | `nodes` | *(always)* | Install K3s agent on worker nodes |
