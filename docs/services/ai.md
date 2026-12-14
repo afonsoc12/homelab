@@ -24,6 +24,8 @@ Every model file is checked against a pinned SHA256 on **every** pod start, from
 
 Single endpoint that gives AI assistants access to Home Assistant and Grafana through the [Model Context Protocol](https://modelcontextprotocol.io/). Admins only. Sign-in uses Authentik. Reachable on the LAN only. MCP servers are managed in `terraform/agentgateway` and stored in Postgres, along with anything added in the portal. `/mcp` is the MCP endpoint; the rest of the host is the agentgateway portal, behind its own admin-only Authentik login. Grafana access is read-only.
 
+It also serves an **LLM API** on the same host (`/v1/chat/completions` for OpenAI clients, `/v1/messages` for Claude Code and other Anthropic clients). Clients send a bearer key (`LLM_CLIENT_API_KEY` in the values file). Only the models listed in its config can be used: `deepseek-r1-1.5b` (local, via llama-swap) and the OpenRouter free models `nemotron-ultra-free`, `glm-5.3-free`, `muse-ember-free`, `gemma-4-31b-free` and `openrouter-free`. The OpenRouter key is `OPENROUTER_API_KEY` in the same file. Free models run on OpenRouter, not on the cluster, and are rate limited.
+
 [:octicons-book-16: Documentation](https://agentgateway.dev/docs/standalone/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ai/agentgateway/values.sops.yaml)
 
 ---
