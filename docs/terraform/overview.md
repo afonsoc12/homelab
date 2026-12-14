@@ -11,6 +11,7 @@ terraform/
 ├── agentgateway/  # MCP servers behind agentgateway
 ├── aws/           # AWS services and supporting identity resources
 ├── cloudflare/    # DNS records, tunnels, WAF, zone settings
+├── coder/         # Coder workspace template
 ├── healthchecks/  # Healthchecks.io checks
 ├── mailjet/       # Mailjet senders, the sending key and the DNS values it expects
 ├── mariadb/       # MariaDB databases, users, and grants
@@ -125,6 +126,20 @@ Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](
 
 Add a new service database by appending its name to `local.service_databases` in `service_databases.tf`. Read-only accounts go in `read_only_users.tf`.
 
+### `coder`
+
+Manages the workspace template of the self-hosted [Coder](https://coder.com/docs) with the
+[`coderd` provider](https://registry.terraform.io/providers/coder/coderd/latest/docs) and an API token. The Coder
+server itself is deployed by ArgoCD; this module only owns the template, so workspaces are created from Coder.
+
+| File | Purpose |
+|------|---------|
+| `template.tf` | The `coderd_template` resource; a new version is created whenever the template files or variables change |
+| `template/main.tf` | The workspace template: a pod with a persistent home volume, the editor in the browser and Claude Code Remote Control |
+| `secrets.sops.yaml` | Encrypted: API token, the GitHub owners offered when creating a workspace, the age key location and the commit email |
+
+The token is created in Coder and is short-lived, so replace it in `secrets.sops.yaml` before applying.
+
 ### `tailscale`
 
 Manages the tailnet DNS configuration (split DNS for the internal app names) with the
@@ -201,6 +216,7 @@ terraform init -backend-config=../.decrypted~backend.sops.tfbackend
 | `Backblaze/b2` | `~> 0.14.0` | Backblaze B2 buckets and application keys |
 | `petoju/mysql` | `~> 3.0` | MariaDB databases, users, and grants |
 | `cyrilgdn/postgresql` | `~> 1.25` | PostgreSQL databases, roles, and grants |
+| `coder/coderd` | `~> 0.0.31` | Coder workspace template |
 | `PagerDuty/pagerduty` | `~> 3.37` | PagerDuty user, service and escalation policy |
 | `kristofferahl/healthchecksio` | `~> 2.3` | Healthchecks.io checks |
 | `hashicorp/random` | `~> 3.0` | Random password generation |
