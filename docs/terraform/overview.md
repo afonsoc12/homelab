@@ -74,7 +74,7 @@ unused Authentik application/provider are removed.
 
 ### `agentgateway`
 
-Manages the MCP servers behind agentgateway through the portal's API with the
+Manages the MCP servers, the OpenRouter provider and free models, the `free-best` failover model and the playground key behind agentgateway through the portal's API with the
 [REST provider](https://registry.terraform.io/providers/magodo/restful/latest/docs). They are stored in the
 gateway's Postgres database. No tunnel is needed: Terraform signs in to the portal's Authentik client with the
 client credentials grant, using the `agentgateway-terraform` service account. The `authentik` module owns that

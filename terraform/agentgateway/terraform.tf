@@ -18,6 +18,10 @@ terraform {
       source  = "carlpett/sops"
       version = "~> 1.1"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
+    }
     restful = {
       source  = "magodo/restful"
       version = "0.26.0"
