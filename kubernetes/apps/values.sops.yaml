@@ -12,7 +12,7 @@ ips:
     hoarder: ENC[AES256_GCM,data:lZzbbaxUJUmjIow=,iv:ZpaG21B2JkKfGjZd/JZISEY1wEcLJmSrrFVHT6Mhz+4=,tag:5JGpSlZXwH1xR3WowwR4Sw==,type:str]
     rpi_4b: ENC[AES256_GCM,data:TsuFUh/qomAgNmU=,iv:aZmMQaqvA9+MOuJ8vFVdMUhUIFwWT263seoFehDr8ts=,tag:wrl9Obh1ejN2hTzTnsBOOw==,type:str]
     k3s-m1: ENC[AES256_GCM,data:MvhEkj0Na3XRFSc=,iv:EQWcfEfuNTanwcaATFDcOdI7ZLZTsnTtjMTI6cyoaVk=,tag:CC3hJN/EGCpJCnRv6f12Xg==,type:str]
-    unifi: ENC[AES256_GCM,data:+nvpXCtBXokV,iv:dW8mk6aENkxN9AIeXgrA2FhrSXvFG42i8L6lzLWri84=,tag:Kuw9pgP8fCi9VpgvJ1HC2w==,type:str]
+    unifi: ENC[AES256_GCM,data:qcRYaQieloo=,iv:Shw35QJg4hEJQme7C9GIWyVZ3ZgKIfiQhHZUJbhshtU=,tag:h7t2fRD1ksyQqRDbWZxNaA==,type:str]
     rpi-z2w: ENC[AES256_GCM,data:4rkdvgrB8L0JtQ==,iv:15PWIZn1S1goacbAxdlsBJdO++z688jEQYQanYY4/lk=,tag:UHDkpArapmQ2D8YJ/koJ7A==,type:str]
     wled-kitchen: ENC[AES256_GCM,data:6WHrKj5C4L8fFA==,iv:61j8yky1NPkETCE3OANK6/BOUkUa20Ta2pWdMtN2zh4=,tag:ah6jsBNrmZyW0lV7Wv39ww==,type:str]
 ips_tailscale:
@@ -36,8 +36,8 @@ sops:
             f0RKmWkn5DBbGGF19Syf4480ii4oi4QN/t6GQf2hM30+lasJ8DwDHg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    lastmodified: "2026-11-08T22:25:43Z"
-    mac: ENC[AES256_GCM,data:JHP0MSzQqQb2iY3dJ8rkET9H6I7TGOikXw2QpJntj8jzkwU6XqtXq8LdNyCRe6HrKvjL6WRe0nMz+x89sz94PlmaqH4V83aoNRjwu192cIGe0RDz2I89eqVtTEJdSjsqYqpCsRGemX5fymLq7sk2aSy0hibVv++5Wv5DCKxvxC4=,iv:EzwF5jYsdtbSePpm22TyPLAIRb+hj2FHyZdld1XCiPc=,tag:MqLrysD6wXvgt3h2NZNmag==,type:str]
+    lastmodified: "2026-12-14T19:53:21Z"
+    mac: ENC[AES256_GCM,data:by+B3qzOaKDP2c0X+nKoSJokGH29QBZYlggLM3TE94kz4U9ENO+ETeHB5T2Z5x6S6537T8zFfrlB4KrPaihnxWTF9ydoyBZAEaA8ucsB9RtIIb4ajoLF1b1DRZTSy0jBEAS821qbUsyAyA7bRbb2SX3iIx8+xCZGgc8TJ/1igRA=,iv:NZpSpij+QBZn2uYRl8nmcAMhWN13HgvUXniPgcdwqPU=,tag:mVStToOEyUOOHKPgL7gZsQ==,type:str]
     mac_only_encrypted: true
     unencrypted_suffix: _unencrypted
-    version: 3.13.2
+    version: 3.13.3
