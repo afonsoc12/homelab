@@ -33,5 +33,5 @@ ingress:
         - path: /
           pathType: Prefix
           service:
-            name: authentik-homelab-proxy
+            name: authentik-unifi-proxy
             port: 9000

@@ -24,12 +24,25 @@ locals {
       }
     }
     homelab = {
-      providers = concat([authentik_provider_proxy.firefly.id, authentik_provider_proxy.unifi.id], [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "homelab"])
+      providers = concat([authentik_provider_proxy.firefly.id], [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "homelab"])
       config = {
         kubernetes_disabled_components = concat(["ingress"], local.outpost_disabled_components)
       }
-      # UniFi requires its private trust certificate alongside public CAs.
+    }
+    # UniFi sits on the LAN that only k3s-m1 is on (when that node is down the LAN, and so UniFi,
+    # is down too), so it has its own proxy pinned there. It also needs its private trust
+    # certificate alongside the public CAs. Every other app keeps the unpinned shared proxy.
+    unifi = {
+      namespace = "homelab"
+      providers = [authentik_provider_proxy.unifi.id]
+      config = {
+        kubernetes_disabled_components = concat(["ingress"], local.outpost_disabled_components)
+      }
       deployment_patches = [{
+        op    = "add"
+        path  = "/spec/template/spec/nodeSelector"
+        value = { "kubernetes.io/hostname" = "k3s-m1" }
+        }, {
         op   = "add"
         path = "/spec/template/spec/hostAliases"
         value = [{
@@ -102,7 +115,7 @@ resource "authentik_outpost" "lan" {
     authentik_host_insecure = false
     container_image         = "ghcr.io/goauthentik/proxy:2026.8.5"
     object_naming_template  = "authentik-${each.key}-proxy"
-    kubernetes_namespace    = each.key
+    kubernetes_namespace    = try(each.value.namespace, each.key)
     kubernetes_replicas     = 1
     kubernetes_service_type = "ClusterIP"
     kubernetes_json_patches = {
