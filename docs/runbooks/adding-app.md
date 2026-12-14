@@ -85,9 +85,9 @@ spec:
     namespace: homelab
 ```
 
-## Sign-in: OIDC only
+## Sign-in
 
-Apps sign in through the identity provider: use OIDC or OAuth where the app supports it, with local sign-in and default admin accounts switched off. Apps without OIDC support go behind the identity provider's proxy instead.
+Apps sign in through the identity provider. Use a single sign-on protocol the app supports (OIDC, OAuth, SAML or LDAP), with local sign-in and default admin accounts switched off. Only apps with no single sign-on support go behind the identity provider's proxy.
 
 ## Step 3 — Add a Glance Bookmark
 
