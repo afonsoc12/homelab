@@ -317,6 +317,9 @@ resource "kubernetes_deployment_v1" "workspace" {
         labels = local.labels
       }
       spec {
+        # A fixed hostname, so every restart is the same machine to Claude (its remote sessions are named after
+        # the hostname, which would otherwise be the pod name with a new suffix each time).
+        hostname = local.name
         security_context {
           run_as_non_root = true
           run_as_user     = 1000
