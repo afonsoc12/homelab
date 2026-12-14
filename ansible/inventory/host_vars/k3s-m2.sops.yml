@@ -1,5 +1,6 @@
 ansible_host: ENC[AES256_GCM,data:wgF1I/skIXUk5W+N,iv:7DYRca+F4Fu7mF0lRS2cWm81Z2oDx+repMTxlHxVhxY=,tag:nHag1W4KvaEC8ET3ha6oTQ==,type:str]
-tailscale_args: --ssh --advertise-exit-node
+# --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
+tailscale_args: --ssh --advertise-exit-node --accept-routes
 sops:
     age:
         - enc: |
