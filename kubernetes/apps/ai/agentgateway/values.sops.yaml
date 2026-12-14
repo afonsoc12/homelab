@@ -94,7 +94,7 @@ secret:
         UI_CLIENT_SECRET: ENC[AES256_GCM,data:B81XSVUAgN24l8w6G5N9RypalJvHg2lY197gDaagaNP6tLxWgHMFjjSKtH7/nMHqAQ3CuKPiLDoOTceZTVWzoA==,iv:HXzT/UzNbH1GMBzSo34Lj/jato1vnK8PDcEzzYKUNqI=,tag:vmJVCI0oHFdIIyiawdP8VQ==,type:str]
         OIDC_COOKIE_SECRET: ENC[AES256_GCM,data:XljkhcXfzky3FqvhOXueaNv5TRIMFm+8lgs2bt/t7Jqmuojpl0vqdzlx1tjlDHKoLRsERBwG7R4YbYMZ/a/GFw==,iv:sB+erG5oiq6xaOoXkD8tWwJ5kRmePLnnRij/2kXFZP0=,tag:56GXuxsM1K6G0JoJP/Sg9A==,type:str]
         LLM_CLIENT_API_KEY: ENC[AES256_GCM,data:smHyzHoeuzz0MlYfAGmO/s0OlgvX4zEgag8vScta0mScg+VRADgynYJDGcFVjYo9qCFEp1ycOsviYlPOorzbbA==,iv:8svXvKjp8XlVOn4wocueh4u7jdYGoTt3EXaqcu8f2fY=,tag:NsdWJJBaLgBVC5lcNCeV3A==,type:str]
-        OPENROUTER_API_KEY: ENC[AES256_GCM,data:o78DBNkuoNHb7XQBFoAEu23h8+8tnJWd3Jt7cLVVIF8AzRg=,iv:L2XRoibXIOPrHNpxKIo+3bKcVTf2m6E+DTuV6Uc2sB0=,tag:yqiKkdQDRl88WzoQJOeXUw==,type:str]
+        OPENROUTER_API_KEY: ENC[AES256_GCM,data:b2IazW3L7BMdHM5P1qqo0x0Zp6uxrLOaQxnT5WoZOZz9m45jmFQdoxIPcVt3gloMfIF5sWrCof8IsDFbZOJY+s2MrIX4hcPFIw==,iv:J+XD0a0WgEHvtgNcb/ONLOnKdkb0dS7aZecXEsG69sY=,tag:9GAutYT8c89Yu+n+ypbxFg==,type:str]
 sops:
     age:
         - enc: |
@@ -107,7 +107,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-14T14:59:29Z"
-    mac: ENC[AES256_GCM,data:F6jRCZO2d9OjzJIMWTqgH6bQ5NIP7TKSkaCtKWpQUyIPYI/9dEoG6Ki2X/3tSGvY0qWWxNpO/4D43Zwlu59yGhv64cCn8YxZdawbNd9wmmbdWpndOAFNxt4+i/fv8eE3V6V8CwZCJErRutUSxSdfeFL2Mai3ECS+ADjhdcdDVZk=,iv:BVPKMle2KygQXdri6DsMQzMaIKl/yY8U3k7mu2JCrtw=,tag:8jsIAroJtmJ7t2Sqqastrg==,type:str]
+    lastmodified: "2026-12-14T15:05:47Z"
+    mac: ENC[AES256_GCM,data:KffzNLP2xfSOe98/bQ7tk/NHkt3Mdx/bSczOoby7PQg1sFdSHHSmy6pyNaheuwbdEcmVfI49pNSVC7yToQDFKP5V6HwFTxcOyAEu6LPBbPqiM6VRelJJd+wPQsIARpivLtlpz7kcNhqn6ZcZ/UTGbcmfVfk6HwHo/c2NyFYzd5k=,iv:j2dBskRnxNVkF9yXtKugBbTdVPXBWGjhXTTbcgE9nzI=,tag:sL5C48NJQY/iE9iWRjLjhg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
