@@ -231,7 +231,7 @@ resource "coder_agent" "main" {
       || echo "clone of $REPO failed: add this workspace's Coder SSH key to GitHub (Account, SSH keys)"
     [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
 
-    # Rules for the agent: it never opens pull requests unless asked, and cannot use the GitHub CLI.
+    # Instructions for the agent. The rules themselves are the read-only managed policy mounted at /etc/claude-code.
     mkdir -p "$HOME/.claude"
     touch "$HOME/.claude/CLAUDE.md"
     sed -i '/<!-- coder-managed:start -->/,/<!-- coder-managed:end -->/d' "$HOME/.claude/CLAUDE.md"
@@ -239,15 +239,15 @@ resource "coder_agent" "main" {
     <!-- coder-managed:start -->
     # Git and GitHub (managed by the workspace template)
 
-    - NEVER open, create, edit or merge a pull request, and never call the GitHub API or the `gh` CLI, unless the
-      user explicitly asks for it in this conversation. Committing to a branch and pushing that branch is fine:
-      the user reviews it and opens the pull request.
-    - Never push to the default branch, never force-push, never merge.
+    - Commit to a local branch and stop. Do NOT push, open, edit or merge a pull request, or call the GitHub API
+      or the `gh` CLI until the user has reviewed the change and explicitly asks for it in this conversation.
+      Even then the workspace policy asks the user to approve each such action; wait for that approval.
+    - Push only to a `claude/<topic>` branch, never to the default branch. Never force-push, never merge.
     - Repositories are fetched and pushed over SSH only. Do not change a remote to HTTPS.
     <!-- coder-managed:end -->
     MD
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),h=process.env.HOME,p=h+"/.claude/settings.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
-    d.permissions=d.permissions||{};const deny=new Set(d.permissions.deny||[]);for(const r of process.argv.slice(1))deny.add(r);d.permissions.deny=[...deny];
+    if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
@@ -300,6 +300,34 @@ resource "coder_app" "code-server" {
     url       = "http://localhost:13337/healthz"
     interval  = 5
     threshold = 12
+  }
+}
+
+# Claude Code's managed policy. An init container writes it into a volume that the workspace container mounts
+# read-only, so neither the user settings nor the agent can change it, and no extra RBAC is needed.
+# Anything that could put data, branches or pull requests on GitHub always asks, in every permission mode.
+locals {
+  claude_policy = {
+    permissions = {
+      ask = [
+        "Bash(git push *)",
+        "Bash(git * push *)",
+        "Bash(git remote *)",
+        "Bash(gh *)",
+        "mcp__github",
+      ]
+      deny = [
+        "Bash(git push --force *)",
+        "Bash(git push -f *)",
+        "Bash(git push --force-with-lease *)",
+      ]
+    }
+    hooks = {
+      PreToolUse = [{
+        matcher = "Bash"
+        hooks   = [{ type = "command", command = "/usr/lib/code-server/lib/node /etc/claude-code/github-gate.js" }]
+      }]
+    }
   }
 }
 
@@ -386,6 +414,40 @@ resource "kubernetes_deployment_v1" "workspace" {
             }
           }
         }
+        init_container {
+          name              = "claude-policy"
+          image             = "codercom/code-server:4.150.0"
+          image_pull_policy = "IfNotPresent"
+          command           = ["/bin/sh", "-c", "printf '%s' \"$POLICY\" > /policy/managed-settings.json && printf '%s' \"$GATE\" > /policy/github-gate.js && chmod 0444 /policy/*"]
+          env {
+            name  = "POLICY"
+            value = jsonencode(local.claude_policy)
+          }
+          env {
+            name  = "GATE"
+            value = file("${path.module}/github-gate.js")
+          }
+          resources {
+            requests = {
+              cpu    = "10m"
+              memory = "16Mi"
+            }
+            limits = {
+              cpu    = "100m"
+              memory = "64Mi"
+            }
+          }
+          security_context {
+            allow_privilege_escalation = false
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
+          volume_mount {
+            mount_path = "/policy"
+            name       = "claude-policy"
+          }
+        }
         container {
           name              = "workspace"
           image             = "codercom/code-server:4.150.0"
@@ -427,6 +489,15 @@ resource "kubernetes_deployment_v1" "workspace" {
             name       = "sops-age"
             read_only  = true
           }
+          volume_mount {
+            mount_path = "/etc/claude-code"
+            name       = "claude-policy"
+            read_only  = true
+          }
+        }
+        volume {
+          name = "claude-policy"
+          empty_dir {}
         }
         volume {
           name = "home"
