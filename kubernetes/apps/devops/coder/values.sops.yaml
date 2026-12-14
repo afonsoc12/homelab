@@ -50,6 +50,19 @@ coder:
                           operator: NotIn
                           values:
                             - k3s-m1
+        # Prefer the node running Postgres, so the database stays a local hop wherever it is scheduled.
+        podAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 1
+                  podAffinityTerm:
+                    namespaceSelector: {}
+                    labelSelector:
+                        matchExpressions:
+                            - key: app.kubernetes.io/instance
+                              operator: In
+                              values:
+                                - postgres
+                    topologyKey: kubernetes.io/hostname
 extraTemplates:
     # Keep the Secret first: terraform/authentik reads the OIDC client secret from here.
     - apiVersion: v1
