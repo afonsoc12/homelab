@@ -59,7 +59,7 @@ coder:
         # Prefer the node running Postgres, so the database stays a local hop wherever it is scheduled.
         podAffinity:
             preferredDuringSchedulingIgnoredDuringExecution:
-                - weight: 1
+                - weight: 100
                   podAffinityTerm:
                     namespaceSelector: {}
                     labelSelector:

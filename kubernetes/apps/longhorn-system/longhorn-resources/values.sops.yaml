@@ -26,9 +26,9 @@ resources:
         numberOfReplicas: "1"
         # staleReplicaTimeout: "30"
         recurringJobSelector: '[ { "name":"bidaily-snapshot", "isGroup":false }, { "name":"weekly-backup", "isGroup":false } ]'
-    # Coder workspace homes: one replica on the pod's own node. With three replicas spread over the sites,
-    # every synchronous write waits on the WAN, which made workspaces very slow. The data is disposable
-    # (code lives in git), so no redundancy is kept.
+    # Coder workspace homes: one replica, kept on the node the pod runs on (best-effort moves it if the pod is
+    # scheduled elsewhere). With three replicas spread over the sites, every synchronous write waits on the
+    # WAN, which made workspaces very slow. The data is disposable (code lives in git), so no redundancy.
     - apiVersion: storage.k8s.io/v1
       kind: StorageClass
       metadata:
@@ -38,7 +38,7 @@ resources:
       reclaimPolicy: Delete
       volumeBindingMode: WaitForFirstConsumer
       parameters:
-        dataLocality: strict-local
+        dataLocality: best-effort
         fsType: ext4
         numberOfReplicas: "1"
         disableRevisionCounter: "true"
