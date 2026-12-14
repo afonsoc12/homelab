@@ -11,17 +11,20 @@ process.stdin.on("end", () => {
   } catch (e) {
     return;
   }
+  // Host names that appear in the command, compared exactly (not as substrings).
+  const hosts = new Set(command.toLowerCase().match(/[a-z0-9.-]+/g) || []);
+  const mentions = (...names) => names.some((name) => hosts.has(name));
   const checks = [
     [/\bgit\b[^\n]*\bpush\b/i, "pushes to a Git remote"],
     [/\bgit\b[^\n]*\bremote\b[^\n]*\b(add|set-url|rename)\b/i, "changes a Git remote"],
     [/\bgit\b[^\n]*\bsend-pack\b/i, "pushes to a Git remote"],
     [/(^|[\s;&|(`'"])gh(\s|$)/, "uses the GitHub CLI"],
-    [/(api|uploads)\.github\.com/i, "calls the GitHub API"],
-    [/git@github\.com|\bssh\b[^\n]*github\.com/i, "talks to GitHub over SSH"],
+    [mentions("api.github.com", "uploads.github.com"), "calls the GitHub API"],
+    [mentions("github.com") && /\bssh\b/i.test(command), "talks to GitHub over SSH"],
     [/\.claude\/(settings|hooks)|\/etc\/claude-code/i, "touches the Claude Code policy or settings"],
   ];
-  for (const [pattern, what] of checks) {
-    if (pattern.test(command)) {
+  for (const [check, what] of checks) {
+    if (check instanceof RegExp ? check.test(command) : check) {
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
