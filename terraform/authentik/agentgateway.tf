@@ -70,11 +70,10 @@ resource "authentik_provider_oauth2" "agentgateway_ui" {
   access_code_validity       = "minutes=1"
   access_token_validity      = "minutes=5"
   include_claims_in_id_token = true
-  # mcp.local is the old hostname, kept until every client has moved to ai.local.
-  allowed_redirect_uris = [for host in ["ai.local", "mcp.local"] : {
+  allowed_redirect_uris = [{
     matching_mode     = "strict"
     redirect_uri_type = "authorization"
-    url               = "https://${host}.${local.apps_domain}/oauth/callback"
+    url               = "https://ai.local.${local.apps_domain}/oauth/callback"
   }]
   signing_key = authentik_certificate_key_pair.signing.id
   issuer_mode = "per_provider"
