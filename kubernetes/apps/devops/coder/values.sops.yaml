@@ -73,6 +73,10 @@ extraTemplates:
         CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
         CODER_TELEMETRY_ENABLE: "false"
         CODER_SECURE_AUTH_COOKIE: "true"
+        # Ask the identity provider for a refresh token, so the sign-in is renewed instead of ending when
+        # the short-lived OIDC access token expires; and keep Coder sessions for 30 days.
+        CODER_OIDC_SCOPES: openid,profile,email,offline_access
+        CODER_SESSION_DURATION: 720h
 sops:
     age:
         - enc: |
