@@ -20,9 +20,10 @@ resource "authentik_provider_oauth2" "coder" {
   client_id                  = "coder"
   client_secret              = local.coder_oidc_secret
   client_type                = "confidential"
-  grant_types                = ["authorization_code"]
+  grant_types                = ["authorization_code", "refresh_token"]
   access_code_validity       = "minutes=1"
   access_token_validity      = "minutes=5"
+  refresh_token_validity     = "hours=8"
   include_claims_in_id_token = true
   allowed_redirect_uris = [{
     matching_mode     = "strict"
@@ -36,6 +37,7 @@ resource "authentik_provider_oauth2" "coder" {
     authentik_property_mapping_provider_scope.oidc_openid.id,
     authentik_property_mapping_provider_scope.native_oidc_email.id,
     authentik_property_mapping_provider_scope.oidc_profile.id,
+    authentik_property_mapping_provider_scope.oidc_offline_access.id,
   ]
 }
 

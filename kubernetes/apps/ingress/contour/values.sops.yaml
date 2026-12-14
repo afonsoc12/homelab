@@ -77,6 +77,13 @@ envoy:
                         app.kubernetes.io/component: envoy
                         app.kubernetes.io/instance: contour
                   topologyKey: kubernetes.io/hostname
+    # With required anti-affinity a new pod cannot start while the old one holds its node, so allow one
+    # pod to be taken down first instead of waiting for a surge pod that can never be scheduled.
+    updateStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     resources:
         requests:
             cpu: 50m
