@@ -8,7 +8,7 @@ Encryption is done with an [age](https://github.com/FiloSottile/age) key. The pu
 
 Set `SOPS_AGE_KEY_FILE` to your private key file to encrypt and decrypt locally. On macOS sops does not look in `~/.config`, so always set it explicitly.
 
-In the cluster the key is the `homelab-sops-age` secret in `addons`, created by the bootstrap Helmfile from `SOPS_AGE_KEY`. The ArgoCD repo server mounts it at `/var/run/secrets/homelab-sops-age/homelab.key` and sets `SOPS_AGE_KEY_FILE` to that path.
+In the cluster the key is the `homelab-sops-age` secret in `addons`, created by the bootstrap Helmfile from the file `SOPS_AGE_KEY_FILE` points at. The ArgoCD repo server mounts it at `/var/run/secrets/homelab-sops-age/homelab.key` and sets `SOPS_AGE_KEY_FILE` to that path.
 
 ## Encryption Rules (`.sops.yaml`)
 
