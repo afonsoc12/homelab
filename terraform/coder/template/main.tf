@@ -154,8 +154,8 @@ resource "coder_agent" "main" {
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
-    GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.full_name
-    GIT_COMMITTER_NAME  = data.coder_workspace_owner.me.full_name
+    GIT_AUTHOR_NAME     = "Coder[bot]"
+    GIT_COMMITTER_NAME  = "Coder[bot]"
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
