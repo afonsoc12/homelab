@@ -237,6 +237,25 @@ additionalObjects:
             - get
             - patch
             - delete
+        # Only the monitoring and longhorn-system outposts create an Ingress (the others have the
+        # ingress component disabled in terraform/authentik/outposts.tf).
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+          verbs:
+            - create
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+          resourceNames:
+            - authentik-longhorn-system-proxy
+            - authentik-monitoring-proxy
+          verbs:
+            - get
+            - patch
+            - delete
     - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
