@@ -5,7 +5,7 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
 # for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
-# Runs on the OCI node (4 ARM cores, 24 GB). Inside the cluster, Home Assistant and
+# Runs on any node except k3s-m1. Inside the cluster, Home Assistant and
 # agentgateway call the Service directly. The browser UI is at llm.local behind the Authentik proxy
 # (admin-only); llama-swap has no OIDC or login of its own.
 #
@@ -33,9 +33,15 @@ args:
   - -listen
   - 0.0.0.0:8080
 
-# The OCI node is the only one with enough RAM; leave one core free for k3s and etcd.
-nodeSelector:
-  kubernetes.io/hostname: k3s-oci-m3
+# Any node except k3s-m1.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values: [k3s-m1]
 
 podSecurityContext:
   runAsNonRoot: true
@@ -196,7 +202,7 @@ ingress:
             name: authentik-ai-proxy
             port: 9000
 
-# A low CPU request lets this schedule on the OCI node (which is ~90% requested but ~20% used) and
+# A low CPU request lets this schedule on a busy node (the OCI node is ~90% requested but ~20% used) and
 # keeps k3s and etcd ahead of inference under contention; the limit still allows 3 cores when idle.
 resources:
   requests:
