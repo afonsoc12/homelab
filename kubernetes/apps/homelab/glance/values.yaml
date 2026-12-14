@@ -254,7 +254,7 @@ configmap:
                       - title: llama-swap
                         description: Local AI models
                         icon: https://llama-swap.ai/static/img/logo-192.png?v=30cd542b944b
-                        url: https://llm.local.{{ .Values.domain }}
+                        url: https://llama.local.{{ .Values.domain }}
                       - title: OctoTrack
                         description: Electricity usage dashboard
                         icon: si:octopusdeploy

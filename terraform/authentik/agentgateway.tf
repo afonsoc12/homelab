@@ -70,10 +70,11 @@ resource "authentik_provider_oauth2" "agentgateway_ui" {
   access_code_validity       = "minutes=1"
   access_token_validity      = "minutes=5"
   include_claims_in_id_token = true
-  allowed_redirect_uris = [{
+  # mcp.local is the old hostname, kept until every client has moved to ai.local.
+  allowed_redirect_uris = [for host in ["ai.local", "mcp.local"] : {
     matching_mode     = "strict"
     redirect_uri_type = "authorization"
-    url               = "https://mcp.local.${local.apps_domain}/oauth/callback"
+    url               = "https://${host}.${local.apps_domain}/oauth/callback"
   }]
   signing_key = authentik_certificate_key_pair.signing.id
   issuer_mode = "per_provider"
@@ -90,7 +91,7 @@ resource "authentik_application" "agentgateway_ui" {
   slug               = "agentgateway-ui"
   group              = "ingress"
   meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/model-context-protocol.png"
-  meta_launch_url    = "https://mcp.local.${local.apps_domain}/ui/"
+  meta_launch_url    = "https://ai.local.${local.apps_domain}/ui/"
   protocol_provider  = authentik_provider_oauth2.agentgateway_ui.id
   policy_engine_mode = "any"
 }

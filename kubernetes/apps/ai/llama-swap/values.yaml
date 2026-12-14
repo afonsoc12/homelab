@@ -6,7 +6,7 @@
 # CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
 # for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
 # Runs on any node except k3s-m1. Inside the cluster, Home Assistant and
-# agentgateway call the Service directly. The browser UI is at llm.local behind the Authentik proxy
+# agentgateway call the Service directly. The browser UI is at llama.local behind the Authentik proxy
 # (admin-only); llama-swap has no OIDC or login of its own.
 #
 # SECURITY: every model file is checked against a pinned SHA256 (models.txt) before the server
@@ -194,7 +194,7 @@ ingress:
   tls:
     - secretName: local-wildcard-cert
   hosts:
-    - host: llm.local.{{ .Values.domain }}
+    - host: llama.local.{{ .Values.domain }}
       paths:
         - path: /
           pathType: Prefix
