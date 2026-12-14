@@ -1,5 +1,7 @@
 ansible_host: ENC[AES256_GCM,data:JR+SJA+LEvF62Ma8nPzc,iv:DGpXgf7XjilH3QuewuE+Jv1+cLUZy3ouo23sY+WSQDE=,tag:UCy0Ut4sFIpTFWOVeqLzAQ==,type:str]
 ansible_user: ENC[AES256_GCM,data:ZtRHbVIh,iv:/m3bjtaO59gh8fHYDz7Hu/ZdKE8mgDPhSLR/RxBJGfc=,tag:df3BD6KDkFrxYQttvKJC7Q==,type:str]
+# --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
+tailscale_args: --ssh --accept-routes
 sops:
     age:
         - enc: |
