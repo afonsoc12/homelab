@@ -42,7 +42,7 @@ coder:
             secretName: local-wildcard-cert
     resources:
         requests:
-            cpu: 250m
+            cpu: 100m
             memory: 1Gi
         limits:
             cpu: "2"
