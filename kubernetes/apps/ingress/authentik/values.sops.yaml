@@ -181,11 +181,17 @@ postgresql:
 redis:
     enabled: false
 additionalObjects:
+    # One ClusterRole holds the rules. It is only ever bound with a RoleBinding (one per namespace
+    # below), so authentik can manage outposts in those namespaces and nowhere else.
+    # Least privilege: the controller only reads, creates, patches and deletes its own objects, always
+    # by name (it never lists or watches), so it cannot read any other Secret in the namespace.
+    # `create` cannot be limited by name in Kubernetes RBAC, but it grants no read access.
+    # The names come from `object_naming_template` (authentik-<namespace>-proxy) in
+    # terraform/authentik/outposts.tf: add a name here when adding an outpost namespace.
     - apiVersion: rbac.authorization.k8s.io/v1
-      kind: Role
+      kind: ClusterRole
       metadata:
         name: authentik-outposts
-        namespace: automation
       rules:
         - apiGroups:
             - ""
@@ -193,209 +199,104 @@ additionalObjects:
             - secrets
             - services
           verbs:
-            - get
             - create
-            - delete
-            - list
-            - patch
         - apiGroups:
             - apps
           resources:
             - deployments
           verbs:
-            - get
             - create
-            - delete
-            - list
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+            - services
+          resourceNames:
+            - authentik-addons-proxy
+            - authentik-ai-proxy
+            - authentik-automation-proxy
+            - authentik-homelab-proxy
+            - authentik-longhorn-system-proxy
+            - authentik-monitoring-proxy
+          verbs:
+            - get
             - patch
+            - delete
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+          resourceNames:
+            - authentik-addons-proxy
+            - authentik-ai-proxy
+            - authentik-automation-proxy
+            - authentik-homelab-proxy
+            - authentik-longhorn-system-proxy
+            - authentik-monitoring-proxy
+          verbs:
+            - get
+            - patch
+            - delete
     - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
-        name: authentik-outposts
+        name: authentik-outposts-controller
         namespace: automation
       roleRef:
         apiGroup: rbac.authorization.k8s.io
-        kind: Role
+        kind: ClusterRole
         name: authentik-outposts
       subjects:
         - kind: ServiceAccount
           name: authentik
           namespace: ingress
     - apiVersion: rbac.authorization.k8s.io/v1
-      kind: Role
-      metadata:
-        name: authentik-outposts
-        namespace: homelab
-      rules:
-        - apiGroups:
-            - ""
-          resources:
-            - secrets
-            - services
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - apps
-          resources:
-            - deployments
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-    - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
-        name: authentik-outposts
+        name: authentik-outposts-controller
         namespace: homelab
       roleRef:
         apiGroup: rbac.authorization.k8s.io
-        kind: Role
+        kind: ClusterRole
         name: authentik-outposts
       subjects:
         - kind: ServiceAccount
           name: authentik
           namespace: ingress
     - apiVersion: rbac.authorization.k8s.io/v1
-      kind: Role
-      metadata:
-        name: authentik-outposts
-        namespace: monitoring
-      rules:
-        - apiGroups:
-            - ""
-          resources:
-            - secrets
-            - services
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - apps
-          resources:
-            - deployments
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - networking.k8s.io
-          resources:
-            - ingresses
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-    - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
-        name: authentik-outposts
+        name: authentik-outposts-controller
         namespace: monitoring
       roleRef:
         apiGroup: rbac.authorization.k8s.io
-        kind: Role
+        kind: ClusterRole
         name: authentik-outposts
       subjects:
         - kind: ServiceAccount
           name: authentik
           namespace: ingress
     - apiVersion: rbac.authorization.k8s.io/v1
-      kind: Role
-      metadata:
-        name: authentik-outposts
-        namespace: addons
-      rules:
-        - apiGroups:
-            - ""
-          resources:
-            - secrets
-            - services
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - apps
-          resources:
-            - deployments
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-    - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
-        name: authentik-outposts
+        name: authentik-outposts-controller
         namespace: addons
       roleRef:
         apiGroup: rbac.authorization.k8s.io
-        kind: Role
+        kind: ClusterRole
         name: authentik-outposts
       subjects:
         - kind: ServiceAccount
           name: authentik
           namespace: ingress
     - apiVersion: rbac.authorization.k8s.io/v1
-      kind: Role
-      metadata:
-        name: authentik-outposts
-        namespace: longhorn-system
-      rules:
-        - apiGroups:
-            - ""
-          resources:
-            - secrets
-            - services
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - apps
-          resources:
-            - deployments
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-        - apiGroups:
-            - networking.k8s.io
-          resources:
-            - ingresses
-          verbs:
-            - get
-            - create
-            - delete
-            - list
-            - patch
-    - apiVersion: rbac.authorization.k8s.io/v1
       kind: RoleBinding
       metadata:
-        name: authentik-outposts
+        name: authentik-outposts-controller
         namespace: longhorn-system
       roleRef:
         apiGroup: rbac.authorization.k8s.io
-        kind: Role
+        kind: ClusterRole
         name: authentik-outposts
       subjects:
         - kind: ServiceAccount
@@ -522,6 +423,19 @@ additionalObjects:
             L3BsZXgucHkiKS5yZWFkX3RleHQoKQogICAgcmVzdWx0ID0gcGF0Y2goc291cmNlKQogICAgY29tcGlsZShyZXN1bHQsICJw
             bGV4LnB5IiwgImV4ZWMiKQogICAgUGF0aCgiL2N1c3RvbWl6YXRpb24tcnVudGltZS9wbGV4LnB5Iikud3JpdGVfdGV4dChy
             ZXN1bHQpCg==
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: authentik-outposts-controller
+        namespace: ai
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: authentik-outposts
+      subjects:
+        - kind: ServiceAccount
+          name: authentik
+          namespace: ingress
 sops:
     age:
         - enc: |
