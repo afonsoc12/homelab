@@ -246,7 +246,7 @@ locals {
       name      = "llama-swap"
       icon      = "https://llama-swap.ai/static/img/logo-192.png?v=30cd542b944b"
       namespace = "ai"
-      host      = "llama.local"
+      host      = "llm.local"
       upstream  = "http://llama-swap.ai.svc.cluster.local:8080"
     }
     "unraid" = {

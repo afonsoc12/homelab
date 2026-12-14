@@ -10,7 +10,7 @@ All services run on the **k3s-cluster** (`ai` namespace). Model inference runs o
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>ai</code></em>
 
-CPU-only model server built on [llama.cpp](https://github.com/ggml-org/llama.cpp). Starts a model on its first request and unloads it after 15 idle minutes, so unused models cost no RAM. Home Assistant and agentgateway call its OpenAI-compatible API inside the cluster. Its built-in UI (model list, logs, playground) is at `llama.local`, behind the Authentik proxy and admin-only, because llama-swap has no OIDC or login of its own. Current model: DeepSeek R1 Distill Qwen 1.5B (abliterated, Q4_K_M).
+CPU-only model server built on [llama.cpp](https://github.com/ggml-org/llama.cpp). Starts a model on its first request and unloads it after 15 idle minutes, so unused models cost no RAM. Home Assistant and agentgateway call its OpenAI-compatible API inside the cluster. Its built-in UI (model list, logs, playground) is at `llm.local`, behind the Authentik proxy and admin-only, because llama-swap has no OIDC or login of its own. Current model: DeepSeek R1 Distill Qwen 1.5B (abliterated, Q4_K_M).
 
 Every model file is checked against a pinned SHA256 on **every** pod start, from a Hugging Face URL pinned to a commit hash. A mismatch stops the pod. `scripts/verify_ai_pins.py --online` re-checks the model hashes against Hugging Face and runs in CI. See [Adding an LLM model](../runbooks/adding-llm-model.md).
 
