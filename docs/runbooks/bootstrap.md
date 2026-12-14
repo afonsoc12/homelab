@@ -31,7 +31,7 @@ uv run ansible-playbook ansible/playbooks/k3s-cluster.yml --skip-tags bootstrap
 
 ### 2 — Bootstrap ArgoCD (Ansible + Helmfile)
 
-Runs `kubernetes/bootstrap/helmfile.yaml` via Ansible — reads the age private key from `SOPS_AGE_KEY_FILE` and passes it to Helmfile:
+Runs `kubernetes/bootstrap/helmfile.yaml` via Ansible — passes `SOPS_AGE_KEY_FILE` to Helmfile, which reads the age private key from that file:
 
 ```bash
 uv run ansible-playbook ansible/playbooks/k3s-cluster.yml --tags bootstrap
@@ -51,13 +51,12 @@ Once `argocd-apps` is applied, ArgoCD syncs all remaining apps from `master` aut
 #### Helmfile internals
 
 - `secrets:` key — uses `helm-secrets` to decrypt SOPS-encrypted values files before passing to Helm
-- `values:` with `.gotmpl` suffix — processed as Go templates by Helmfile (used for `homelab-sops-age` to inject the `SOPS_AGE_KEY` env var)
+- `values:` with `.gotmpl` suffix — processed as Go templates by Helmfile (used for `homelab-sops-age` to read the key from the file `SOPS_AGE_KEY_FILE` points at)
 - `helmfile diff` shows what would change without applying
 
 ```bash
-# Preview changes without applying
-SOPS_AGE_KEY="$(cat "$SOPS_AGE_KEY_FILE")" \
-  helmfile diff -f kubernetes/bootstrap/helmfile.yaml
+# Preview changes without applying (SOPS_AGE_KEY_FILE must point at the age key file)
+helmfile diff -f kubernetes/bootstrap/helmfile.yaml
 ```
 
 ### 3 — Provision external infrastructure (Terraform)

@@ -10,4 +10,4 @@ secrets:
     data:
     stringData:
       homelab.key: |
-        {{ requiredEnv "SOPS_AGE_KEY" | nindent 8 }}
+        {{ readFile (requiredEnv "SOPS_AGE_KEY_FILE") | trim | nindent 8 }}
