@@ -136,7 +136,7 @@ server itself is deployed by ArgoCD; this module only owns the template, so work
 |------|---------|
 | `template.tf` | The `coderd_template` resource; a new version is created whenever the template files or variables change |
 | `template/main.tf` | The workspace template: a pod with a persistent home volume, the editor in the browser and Claude Code Remote Control |
-| `secrets.sops.yaml` | Encrypted: API token and the GitHub owners offered when creating a workspace |
+| `secrets.sops.yaml` | Encrypted: API token, the GitHub owners offered when creating a workspace, the age key location and the commit email |
 
 The token is created in Coder and is short-lived, so replace it in `secrets.sops.yaml` before applying.
 

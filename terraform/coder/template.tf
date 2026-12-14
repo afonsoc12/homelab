@@ -8,6 +8,9 @@ locals {
     coder_host = local.coder_host
     # Comma-separated GitHub owners (user or organization) offered by the workspace's owner dropdown.
     owners = data.sops_file.secrets.data["owners"]
+    # Where the age key is mounted in workspaces, and the email commits are made with.
+    age_key_file = data.sops_file.secrets.data["age_key_file"]
+    git_email    = data.sops_file.secrets.data["git_email"]
   }
 
   # A new version is created whenever the template files or variables change; its name must change too.

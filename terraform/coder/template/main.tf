@@ -24,6 +24,17 @@ variable "coder_host" {
   type = string
 }
 
+# Where the age key is mounted in the workspace, and the email commits are made with (both from SOPS).
+variable "age_key_file" {
+  type      = string
+  sensitive = true
+}
+
+variable "git_email" {
+  type      = string
+  sensitive = true
+}
+
 # Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
 variable "owners" {
   type = string
@@ -141,9 +152,9 @@ resource "coder_agent" "main" {
     DISABLE_AUTOUPDATER = "1"
     GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.full_name
     GIT_COMMITTER_NAME  = data.coder_workspace_owner.me.full_name
-    GIT_AUTHOR_EMAIL    = data.coder_workspace_owner.me.email
-    GIT_COMMITTER_EMAIL = data.coder_workspace_owner.me.email
-    SOPS_AGE_KEY_FILE   = "/run/secrets/sops-age/homelab.key"
+    GIT_AUTHOR_EMAIL    = var.git_email
+    GIT_COMMITTER_EMAIL = var.git_email
+    SOPS_AGE_KEY_FILE   = var.age_key_file
   }
 
   startup_script_behavior = "non-blocking"
@@ -155,7 +166,7 @@ resource "coder_agent" "main" {
 
     grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
     # coder workspace
-    export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1 SOPS_AGE_KEY_FILE=/run/secrets/sops-age/homelab.key
+    export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
     RC
 
     # Pinned, checksum-verified tools for the architecture of the node this pod landed on.
@@ -367,7 +378,7 @@ resource "kubernetes_deployment_v1" "workspace" {
             name       = "home"
           }
           volume_mount {
-            mount_path = "/run/secrets/sops-age"
+            mount_path = dirname(var.age_key_file)
             name       = "sops-age"
             read_only  = true
           }
