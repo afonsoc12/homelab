@@ -29,6 +29,7 @@ locals {
 locals {
   env_vars = merge(local.template_vars, {
     owners         = ""
+    rc_name        = data.sops_file.secrets.data["env_display_name"]
     repos          = data.sops_file.secrets.data["env_repos"]
     cluster_access = "false"
   })
@@ -39,7 +40,7 @@ locals {
 }
 
 resource "coderd_template" "env" {
-  name         = "env"
+  name         = nonsensitive(data.sops_file.secrets.data["env_template_name"])
   display_name = nonsensitive(data.sops_file.secrets.data["env_display_name"])
   description  = "Several repositories side by side in one workspace, with Claude Code Remote Control, code-server and the same tools and rules."
   icon         = "/icon/code.svg"
