@@ -49,6 +49,13 @@ variable "owners" {
 
 # Multi-repository mode: a comma-separated list of owner/repo. When set, the workspace clones all of them into
 # ~/work, and the owner and repo parameters are not asked for.
+# The name Claude's apps show for a multi-repository workspace's Remote Control environment (default: the workspace name).
+variable "rc_name" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
 variable "repos" {
   type      = string
   default   = ""
@@ -166,7 +173,7 @@ locals {
   # Where the editor and Claude Code start: the single repository, or ~/work with every repository inside it.
   workdir = local.multi ? "/home/coder/work" : "/home/coder/work/${local.repo_name}"
   # The name Claude's apps show for this workspace's Remote Control environment.
-  rc_name = local.multi ? lower(data.coder_workspace.me.name) : local.repo_name
+  rc_name = local.multi ? (var.rc_name != "" ? var.rc_name : lower(data.coder_workspace.me.name)) : local.repo_name
   # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
   # owner: renaming it would create an empty volume and drop the workspace's files.
   name     = "coder-${lower(data.coder_workspace.me.name)}"
@@ -351,9 +358,10 @@ resource "coder_agent" "main" {
 
     chmod go-w "$HOME/.gitconfig" "$HOME/.config" "$HOME/.config/git" "$HOME/work" $DIRS 2>/dev/null || true
 
-    # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
+    # Claude Code asks to trust a folder, and "Enable Remote Control?", interactively. Nobody can answer in a background
+    # process, so pre-accept both: the folders, and the one-time Remote Control question (remoteDialogSeen).
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
-    if(!d.projects||typeof d.projects!=="object")d.projects={};for(const k of process.argv.slice(1))d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
+    d.remoteDialogSeen=true;if(!d.projects||typeof d.projects!=="object")d.projects={};for(const k of process.argv.slice(1))d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$WORKDIR" $DIRS || true
 
     # Editor in the browser.
