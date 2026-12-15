@@ -43,7 +43,23 @@ variable "git_name" {
 
 # Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
 variable "owners" {
-  type = string
+  type    = string
+  default = ""
+}
+
+# Multi-repository mode: a comma-separated list of owner/repo. When set, the workspace clones all of them into
+# ~/work, and the owner and repo parameters are not asked for.
+variable "repos" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
+# Whether the workspace may talk to the cluster. When true it runs as the read-only `workspace-ops` service account
+# (defined in the Coder values); when false no service account token is mounted at all.
+variable "cluster_access" {
+  type    = bool
+  default = false
 }
 
 data "coder_workspace" "me" {}
@@ -61,6 +77,7 @@ locals {
 }
 
 data "coder_parameter" "owner" {
+  count        = var.repos == "" ? 1 : 0
   name         = "owner"
   display_name = "GitHub owner"
   description  = "The user or organization that owns the repository"
@@ -77,6 +94,7 @@ data "coder_parameter" "owner" {
 }
 
 data "coder_parameter" "repo" {
+  count        = var.repos == "" ? 1 : 0
   name         = "repo"
   display_name = "Repository name"
   description  = "Cloned over HTTPS from the owner above (public repositories only for now)"
@@ -134,8 +152,21 @@ data "coder_parameter" "disk" {
 }
 
 locals {
-  repo      = "${data.coder_parameter.owner.value}/${data.coder_parameter.repo.value}"
-  repo_name = data.coder_parameter.repo.value
+  # Shown to the agent only in a workspace that has cluster access. Written for column 0 of the instructions file.
+  cluster_note = <<-NOTE
+    - `kubectl` works against the cluster as a read-only service account: you can read almost everything in every
+      namespace (pods, logs, events, deployments, ArgoCD applications, certificates, `kubectl top`), delete a pod to
+      restart it, run `kubectl rollout restart`, and add labels or annotations to Deployments, StatefulSets and
+      DaemonSets. You cannot read Secrets, exec into pods, scale, or change what a workload runs: the API server
+      rejects it. Fix problems through Git and ArgoCD, not with `kubectl edit`.
+  NOTE
+  multi        = var.repos != ""
+  repos_list   = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]
+  repo_name    = local.multi ? "" : data.coder_parameter.repo[0].value
+  # Where the editor and Claude Code start: the single repository, or ~/work with every repository inside it.
+  workdir = local.multi ? "/home/coder/work" : "/home/coder/work/${local.repo_name}"
+  # The name Claude's apps show for this workspace's Remote Control environment.
+  rc_name = local.multi ? lower(data.coder_workspace.me.name) : local.repo_name
   # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
   # owner: renaming it would create an empty volume and drop the workspace's files.
   name     = "coder-${lower(data.coder_workspace.me.name)}"
@@ -156,7 +187,9 @@ resource "coder_agent" "main" {
   dir  = "/home/coder"
 
   env = {
-    REPO = local.repo
+    REPOS   = join(" ", local.repos_list)
+    WORKDIR = local.workdir
+    RC_NAME = local.rc_name
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
@@ -165,6 +198,7 @@ resource "coder_agent" "main" {
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
+    CODE_SERVER_URL     = "https://${var.coder_host}/@${data.coder_workspace_owner.me.name}/${data.coder_workspace.me.name}.main/apps/code-server/"
   }
 
   startup_script_behavior = "non-blocking"
@@ -174,7 +208,6 @@ resource "coder_agent" "main" {
     umask 022
     export PATH="$HOME/.local/bin:$PATH"
     mkdir -p "$HOME/.local/bin" "$HOME/work"
-    NAME="$${REPO##*/}"
 
     grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
     # coder workspace
@@ -238,6 +271,19 @@ resource "coder_agent" "main" {
         || echo "install of git gtr failed"
     fi
 
+    # Python: uv downloads a managed Python on demand; install one up front so `python3` is on the PATH.
+    [ -x "$HOME/.local/bin/python3" ] || { nohup uv python install 3.13 --default >"$HOME/.uv-python.log" 2>&1 & }
+
+    # Standard network and shell tools (dig, ping, iperf3, nc, ss, jq, ...), installed without root from Debian's
+    # signed repository by workspace-tools. Runs in the background so a slow mirror cannot delay the rest.
+    echo '${filebase64("${path.module}/workspace-tools.sh")}' | base64 -d > "$HOME/.local/bin/workspace-tools" \
+      && chmod +x "$HOME/.local/bin/workspace-tools" \
+      && { nohup "$HOME/.local/bin/workspace-tools" >"$HOME/.workspace-tools.log" 2>&1 & }
+
+    # review-diff: opens all changes of a branch as one diff in code-server.
+    echo '${filebase64("${path.module}/review-diff.sh")}' | base64 -d > "$HOME/.local/bin/review-diff" \
+      && chmod +x "$HOME/.local/bin/review-diff"
+
     [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
       || echo "claude install failed; retry: curl -fsSL https://claude.ai/install.sh | bash -s -- $CLAUDE_VERSION"
 
@@ -252,9 +298,14 @@ resource "coder_agent" "main" {
     curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
       > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
       && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
-    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
-      || echo "clone of $REPO failed: add this workspace's Coder SSH key to GitHub (Account, SSH keys)"
-    [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+    DIRS=""
+    for REPO in $REPOS; do
+      NAME="$${REPO##*/}"
+      [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
+        || echo "clone of $REPO failed: add this workspace's SSH key to GitHub"
+      [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+      DIRS="$DIRS $HOME/work/$NAME $HOME/work/$NAME/.git $HOME/work/$NAME/.git/config"
+    done
 
     # Instructions for the agent. The rules themselves are the read-only managed policy mounted at /etc/claude-code.
     mkdir -p "$HOME/.claude"
@@ -262,7 +313,28 @@ resource "coder_agent" "main" {
     sed -i '/<!-- coder-managed:start -->/,/<!-- coder-managed:end -->/d' "$HOME/.claude/CLAUDE.md"
     cat >> "$HOME/.claude/CLAUDE.md" <<'MD'
     <!-- coder-managed:start -->
-    # Git and GitHub (managed by the workspace template)
+    # This is a Coder workspace (managed by the workspace template)
+
+    - You run inside a Kubernetes pod as the unprivileged user `coder`, in a Coder workspace. There is no root and no
+      `sudo` (the pod forbids privilege escalation), so you cannot install system packages. Put tools in `~/.local/bin`.
+    - Standard network and shell tools are installed under `~/.local/bin` without root, from Debian's signed repository:
+      `dig`, `host`, `nslookup`, `ping`, `traceroute`, `iperf3`, `nc`, `socat`, `ss`, `ip`, `whois`, `jq`, `rg`
+      (ripgrep), `fd`, `tmux`, `tree`, `zip`, `unzip`, `make`, `shellcheck`, `htop` and `nano`, plus `curl`, `uv` and
+      `python3` (a managed Python from `uv`). `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
+      minute: they install in the background (log in `~/.workspace-tools.log`).
+    ${var.cluster_access ? local.cluster_note : ""}
+    - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
+      Kubernetes secret is copied into this namespace by a bootstrap step.
+    - If more than one repository is checked out under `~/work`, they are all part of your context: they are separate Git
+      repositories side by side, so run Git commands inside the one you mean and use `review-diff` from inside it.
+    - The user reads code in code-server (VS Code in the browser) rather than on this machine. Its base link is in
+      `$CODE_SERVER_URL`. Give links, not paths: `$CODE_SERVER_URL?folder=<absolute directory>` opens a folder.
+    - When the user asks to see changes, run `review-diff` (current branch against the default branch) or
+      `review-diff <branch>` and give them the link it prints. It opens a Source Control view that lists every change on
+      the branch as a diff, like a pull request review, without creating a pull request. `review-diff --clean`
+      removes the copies afterwards.
+
+    # Git and GitHub
 
     - Commit to a local branch and stop. Do NOT push, open, edit or merge a pull request, or call the GitHub API
       or the `gh` CLI until the user has reviewed the change and explicitly asks for it in this conversation.
@@ -277,26 +349,26 @@ resource "coder_agent" "main" {
     if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
-    chmod go-w "$HOME/.gitconfig" "$HOME/work/$NAME/.git/config" "$HOME/.config" "$HOME/.config/git" "$HOME/work" "$HOME/work/$NAME" "$HOME/work/$NAME/.git" 2>/dev/null || true
+    chmod go-w "$HOME/.gitconfig" "$HOME/.config" "$HOME/.config/git" "$HOME/work" $DIRS 2>/dev/null || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
-    if(!d.projects||typeof d.projects!=="object")d.projects={};const k=process.env.HOME+"/work/"+process.argv[1];d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
-    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$NAME" || true
+    if(!d.projects||typeof d.projects!=="object")d.projects={};for(const k of process.argv.slice(1))d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
+    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$WORKDIR" $DIRS || true
 
     # Editor in the browser.
-    nohup code-server --bind-addr 127.0.0.1:13337 --auth none --disable-telemetry --disable-update-check "$HOME/work/$NAME" >"$HOME/.code-server.log" 2>&1 &
+    nohup code-server --bind-addr 127.0.0.1:13337 --auth none --disable-telemetry --disable-update-check "$WORKDIR" >"$HOME/.code-server.log" 2>&1 &
 
     # Keep Claude Code Remote Control running once you are logged in (see the header of this template).
     nohup bash -c '
       export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
-      cd "$HOME/work/'"$NAME"'" || exit 1
+      cd "$WORKDIR" || exit 1
       while :; do
         until claude auth status 2>/dev/null | grep -q "\"loggedIn\": true"; do
           echo "rc: waiting for login (run: claude auth login)"; sleep 30
         done
         echo "rc: starting remote-control"
-        claude remote-control --spawn same-dir --name "'"$NAME"'" || true
+        claude remote-control --spawn same-dir --name "$RC_NAME" || true
         echo "rc: exited, restarting in 30s"; sleep 30
       done' >"$HOME/.rc.log" 2>&1 &
   EOT
@@ -321,7 +393,7 @@ resource "coder_app" "code-server" {
   agent_id     = coder_agent.main.id
   slug         = "code-server"
   display_name = "VS Code"
-  url          = "http://localhost:13337/?folder=/home/coder/work/${local.repo_name}"
+  url          = "http://localhost:13337/?folder=${local.workdir}"
   icon         = "/icon/code.svg"
   subdomain    = false
   share        = "owner"
@@ -405,6 +477,9 @@ resource "kubernetes_deployment_v1" "workspace" {
         # A fixed hostname, so every restart is the same machine to Claude (its remote sessions are named after
         # the hostname, which would otherwise be the pod name with a new suffix each time).
         hostname = local.name
+        # Only a workspace that is meant to look at the cluster gets a token, and then only the read-only account's.
+        service_account_name            = var.cluster_access ? "workspace-ops" : null
+        automount_service_account_token = var.cluster_access
         security_context {
           run_as_non_root = true
           run_as_user     = 1000
