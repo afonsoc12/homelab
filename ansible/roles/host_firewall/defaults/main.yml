@@ -32,10 +32,6 @@ host_firewall_skip_lockout_check: false
 # The interface the default route uses: where public traffic arrives.
 host_firewall_public_iface: "{{ ansible_facts['default_ipv4']['interface'] | default('') }}"
 
-# Plex relay (k3s-oci-m3): the pod writes its access log here for fail2ban; uid of `nginx` in the image.
-host_firewall_relay_log_dir: /var/log/plex-relay
-host_firewall_relay_uid: 101
-
 # OCI SSH cutover (profile `ssh_open_until_cutover`). Off until a Bastion port-forwarding session to
 # the node's SSH has been created and tested; then run with `-e host_firewall_ssh_cutover=true`.
 host_firewall_ssh_cutover: false

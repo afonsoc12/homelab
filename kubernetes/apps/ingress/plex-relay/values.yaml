@@ -5,7 +5,7 @@
 #   host nftables (country allow-list + fail2ban bans, before NAT) -> Host/SNI check
 #   -> rate limits -> verified TLS to Plex.
 # Host side (Ansible, host_firewall role): default-deny nftables ruleset with the PT/GB allow-list
-# and the ban set, plus fail2ban reading /var/log/plex-relay.
+# and the ban set, plus fail2ban reading the relay's lines from the host journal.
 #
 # Needs the global secret `plex_direct_id` (kubernetes/apps/values.sops.yaml): the hash in the
 # `*.<id>.plex.direct` certificate Plex serves. Get it from the Plex host with:
@@ -79,10 +79,11 @@ configmap:
           scgi_temp_path        /tmp/scgi_temp;
 
           # The query string is never logged: Plex puts X-Plex-Token in it.
-          # stdout goes to Loki; the file is read by fail2ban on the host.
+          # stdout goes to Loki; the same lines also go to the host journal, which fail2ban reads
+          # (a socket, so nothing depends on a container-specific log file path).
           log_format relay '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent "$http_user_agent"';
           access_log /dev/stdout relay;
-          access_log /var/log/plex-relay/access.log relay;
+          access_log syslog:server=unix:/run/systemd/journal/dev-log,tag=plex_relay,nohostname relay;
 
           map $http_upgrade $connection_upgrade {
               default upgrade;
@@ -255,8 +256,8 @@ volumeMounts:
     readOnly: true
   - name: tmp
     mountPath: /tmp
-  - name: access-log
-    mountPath: /var/log/plex-relay
+  - name: journal-socket
+    mountPath: /run/systemd/journal/dev-log
 
 volumes:
   - name: nginx-config
@@ -268,12 +269,11 @@ volumes:
   - name: tmp
     emptyDir:
       sizeLimit: 64Mi
-  # Created, owned by uid 101 and watched by fail2ban through Ansible (host_firewall role).
-  # `Directory` (not DirectoryOrCreate) on purpose: run the playbook first.
-  - name: access-log
+  # The host's syslog socket (journald), write-only for the pod. fail2ban reads the lines back from the journal.
+  - name: journal-socket
     hostPath:
-      path: /var/log/plex-relay
-      type: Directory
+      path: /run/systemd/journal/dev-log
+      type: Socket
 
 resources:
   requests:
