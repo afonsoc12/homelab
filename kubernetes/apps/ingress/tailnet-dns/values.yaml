@@ -2,10 +2,10 @@
 # tailnet-dns: fallback DNS for tailnet devices
 #   - Docs:  https://coredns.io/manual/toc/
 #   - Chart: homelab-svc
-# Tailscale split DNS sends local.<domain> here as well as to AdGuard, so those names still resolve
-# when AdGuard is down. Two pods on always-on nodes (never k3s-m1), host network, bound to
-# the Tailscale interface only. They answer *.local.<domain> with the Contour address and nothing
-# else. The address is read from the contour-envoy Service at pod start (no IP stored in Git).
+# Tailscale split DNS sends local.<domain> and sso.<domain> here as well as to AdGuard, so those names
+# still resolve when AdGuard is down. Two pods on always-on nodes (never k3s-m1), host network, bound to
+# the Tailscale interface only. They answer *.local.<domain> and sso.<domain> with the Contour address and
+# nothing else. The address is read from the contour-envoy Service at pod start (no IP stored in Git).
 # --------------------
 replicas: 2
 revisionHistoryLimit: 1
@@ -126,6 +126,11 @@ configmap:
           file /zone/local.zone
           errors
       }
+      sso.{{ .Values.domain }}:53 {
+          bind tailscale0
+          file /zone/sso.zone
+          errors
+      }
     zone.sh: |
       set -eu
       D="local.{{ .Values.domain }}"
@@ -142,4 +147,13 @@ configmap:
       ns IN A $LB
       @ IN A $LB
       * IN A $LB
+      ZONE
+      S="sso.{{ .Values.domain }}"
+      cat > /zone/sso.zone <<ZONE
+      \$ORIGIN $S.
+      \$TTL 60
+      @ IN SOA ns.$S. hostmaster.$S. 1 60 60 3600 60
+      @ IN NS ns.$S.
+      ns IN A $LB
+      @ IN A $LB
       ZONE
