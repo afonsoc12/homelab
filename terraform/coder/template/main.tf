@@ -165,6 +165,7 @@ resource "coder_agent" "main" {
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
+    CODE_SERVER_URL     = "https://${var.coder_host}/@${data.coder_workspace_owner.me.name}/${data.coder_workspace.me.name}.main/apps/code-server/"
   }
 
   startup_script_behavior = "non-blocking"
@@ -238,6 +239,16 @@ resource "coder_agent" "main" {
         || echo "install of git gtr failed"
     fi
 
+    # doggo: a DNS lookup tool (there is no root here to install dig). Verified against the project's checksum file.
+    # renovate: datasource=github-releases depName=mr-karan/doggo
+    DOGGO_VERSION=v1.5.0
+    D=https://github.com/mr-karan/doggo/releases/download/$DOGGO_VERSION
+    [ -x "$HOME/.local/bin/doggo" ] || tgz doggo "$D/doggo-linux-$UVARCH.tar.gz" "$D/doggo_$${DOGGO_VERSION#v}_checksums.txt" doggo
+
+    # review-diff: opens all changes of a branch as one diff in code-server.
+    echo '${filebase64("${path.module}/review-diff.sh")}' | base64 -d > "$HOME/.local/bin/review-diff" \
+      && chmod +x "$HOME/.local/bin/review-diff"
+
     [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
       || echo "claude install failed; retry: curl -fsSL https://claude.ai/install.sh | bash -s -- $CLAUDE_VERSION"
 
@@ -262,7 +273,21 @@ resource "coder_agent" "main" {
     sed -i '/<!-- coder-managed:start -->/,/<!-- coder-managed:end -->/d' "$HOME/.claude/CLAUDE.md"
     cat >> "$HOME/.claude/CLAUDE.md" <<'MD'
     <!-- coder-managed:start -->
-    # Git and GitHub (managed by the workspace template)
+    # This is a Coder workspace (managed by the workspace template)
+
+    - You run inside a Kubernetes pod as the unprivileged user `coder`, in a Coder workspace. There is no root and no
+      `sudo` (the pod forbids privilege escalation), so you cannot install system packages. Put tools in `~/.local/bin`.
+    - DNS lookups: `dig` is not installed. Use `doggo <name>` or `getent hosts <name>`.
+    - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
+      Kubernetes secret is copied into this namespace by a bootstrap step.
+    - The user reads code in code-server (VS Code in the browser) rather than on this machine. Its base link is in
+      `$CODE_SERVER_URL`. Give links, not paths: `$CODE_SERVER_URL?folder=<absolute directory>` opens a folder.
+    - When the user asks to see changes, run `review-diff` (current branch against the default branch) or
+      `review-diff <branch>` and give them the link it prints. It opens a Source Control view that lists every change on
+      the branch as a diff, like a pull request review, without creating a pull request. `review-diff --clean`
+      removes the copies afterwards.
+
+    # Git and GitHub
 
     - Commit to a local branch and stop. Do NOT push, open, edit or merge a pull request, or call the GitHub API
       or the `gh` CLI until the user has reviewed the change and explicitly asks for it in this conversation.
