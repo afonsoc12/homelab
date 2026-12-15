@@ -10,7 +10,8 @@
 #   workspace-tools --update   fetch current versions of everything
 set -euo pipefail
 
-PACKAGES=(bind9-dnsutils bind9-host iperf3 iputils-ping netcat-openbsd traceroute iproute2 jq socat whois)
+PACKAGES=(bind9-dnsutils bind9-host iperf3 iputils-ping netcat-openbsd traceroute iproute2 jq socat whois
+  ripgrep fd-find tmux tree zip unzip make shellcheck htop nano)
 
 base="$HOME/.local/apt-user"
 root="$base/root"
@@ -45,9 +46,9 @@ done
 # Wrappers for the programs of the packages asked for (not for their dependencies), so they find their libraries.
 # A tool that already exists on the system is left alone.
 for package in "${PACKAGES[@]}"; do
-  deb=$(ls "$work"/cache/archives/"${package}"_*.deb 2>/dev/null | head -1)
+  # A package that is already part of the system image is not downloaded; its programs are already there.
+  deb=$(ls "$work"/cache/archives/"${package}"_*.deb 2>/dev/null | head -1 || true)
   if [ -z "$deb" ]; then
-    echo "workspace-tools: no package file for $package, skipping its programs" >&2
     continue
   fi
   dpkg -c "$deb" | awk '{print $6}' | grep -E '^\./(usr/)?s?bin/[^/]+$' | while read -r entry; do
@@ -59,6 +60,7 @@ for package in "${PACKAGES[@]}"; do
     printf '#!/bin/sh\nexport LD_LIBRARY_PATH="%s/usr/lib/%s:%s/lib/%s${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\nexec "%s" "$@"\n' \
       "$root" "$triplet" "$root" "$triplet" "$real" > "$HOME/.local/bin/$name"
     chmod +x "$HOME/.local/bin/$name"
+    if [ "$name" = fdfind ] && [ ! -e /usr/bin/fd ]; then cp "$HOME/.local/bin/fdfind" "$HOME/.local/bin/fd"; fi
   done
 done
 

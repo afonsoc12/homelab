@@ -313,8 +313,8 @@ resource "coder_agent" "main" {
     - You run inside a Kubernetes pod as the unprivileged user `coder`, in a Coder workspace. There is no root and no
       `sudo` (the pod forbids privilege escalation), so you cannot install system packages. Put tools in `~/.local/bin`.
     - Standard network and shell tools are installed under `~/.local/bin` without root, from Debian's signed repository:
-      `dig`, `host`, `nslookup`, `ping`, `traceroute`, `iperf3`, `nc`, `socat`, `ss`, `ip`, `jq`, `whois`, plus `curl`
-      and `uv`. `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
+      `dig`, `host`, `nslookup`, `ping`, `traceroute`, `iperf3`, `nc`, `socat`, `ss`, `ip`, `whois`, `jq`, `rg`
+      (ripgrep), `fd`, `tmux`, `tree`, `zip`, `unzip`, `make`, `shellcheck`, `htop` and `nano`, plus `curl` and `uv`. `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
       minute: they install in the background (log in `~/.workspace-tools.log`).
     - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
       Kubernetes secret is copied into this namespace by a bootstrap step.
