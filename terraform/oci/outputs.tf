@@ -22,3 +22,8 @@ output "subnet_id" {
   description = "OCID of the public subnet"
   value       = module.networking.subnet_id
 }
+
+output "bastion_id" {
+  description = "OCID of the break-glass OCI Bastion (see scripts/oci-bastion-ssh.sh)"
+  value       = module.bastion.bastion_id
+}

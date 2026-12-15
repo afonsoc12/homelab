@@ -1,3 +1,7 @@
+locals {
+  subnet_cidr = "10.0.0.0/24"
+}
+
 resource "oci_core_vcn" "main" {
   compartment_id = var.compartment_id
   cidr_blocks    = ["10.0.0.0/16"]
@@ -62,6 +66,18 @@ resource "oci_core_default_security_list" "main" {
     }
   }
 
+  # Break-glass SSH: the OCI Bastion's private endpoint lives in this subnet. Never open to the internet.
+  ingress_security_rules {
+    description = "SSH from the subnet (OCI Bastion)"
+    protocol    = "6"
+    source      = local.subnet_cidr
+    stateless   = false
+    tcp_options {
+      min = 22
+      max = 22
+    }
+  }
+
   ingress_security_rules {
     description = "Plex Relay"
     protocol    = "6"
@@ -86,7 +102,7 @@ resource "oci_core_default_dhcp_options" "main" {
 resource "oci_core_subnet" "main" {
   compartment_id    = var.compartment_id
   vcn_id            = oci_core_vcn.main.id
-  cidr_block        = "10.0.0.0/24"
+  cidr_block        = local.subnet_cidr
   display_name      = "subnet-20230526-1915"
   dns_label         = "subnet05261919"
   route_table_id    = oci_core_vcn.main.default_route_table_id
