@@ -298,6 +298,18 @@ extraTemplates:
               message: workspace-ops may not change finalizers
             - expression: has(object.operation) == has(oldObject.operation) && (!has(object.operation) || object.operation == oldObject.operation)
               message: workspace-ops may not start or change a sync operation
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: coder-config
+      data:
+        CODER_OIDC_ALLOW_SIGNUPS: "false"
+        CODER_OIDC_SIGN_IN_TEXT: Sign in with Authentik
+        CODER_DISABLE_PASSWORD_AUTH: "true"
+        CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
+        CODER_TELEMETRY_ENABLE: "false"
+        CODER_SECURE_AUTH_COOKIE: "true"
+        CODER_OIDC_SCOPES: openid,profile,email,offline_access
     - apiVersion: admissionregistration.k8s.io/v1
       kind: ValidatingAdmissionPolicyBinding
       metadata:
@@ -318,7 +330,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-15T21:57:31Z"
-    mac: ENC[AES256_GCM,data:Em5yesFZQ8BbDXIcVHYJZBqR4cKAYiIlr9lIFcobcx6tXsRYru+23/UcWhTZfY73xWnCpLglR3uTqioShm+6/3MxejNBYlfGqarD9aOJq0Tk3buu+Eivb3J4t416hTmVoYOtAT04XUFR4nKtXn+f/Opi8R/oWVRttsYoVKyvJes=,iv:ZqQlq7jJcIbyYeyVaawU52xufQPXTXCrK3V9vueWnhg=,tag:36enOkcjXbZbm+rPf4F4bg==,type:str]
+    lastmodified: "2026-12-15T22:25:13Z"
+    mac: ENC[AES256_GCM,data:RRFDubQE3dD2DjvYC0dS5qOwAp18UrimbatAWcCcm2C5Mj00m5YWD6DRlnyMdZora1REQlcBYjSovSjmB3+44nKSPzO6blxZryOvgnztxwd43heUsGWTGK+LWcL5nnbxdS4SGzH0z5cBMGUpjZr8qyEEfp6a5HBGDNqhvBIGTnM=,iv:TIzIx/mjr2+1/0DMpFvffqjDkKwGw3XXCLcFLopWZ2E=,tag:/2QEgU+xsFXGb9XHl10RWA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
