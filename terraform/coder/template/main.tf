@@ -178,6 +178,11 @@ resource "coder_agent" "main" {
     # coder workspace
     export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
     RC
+    # Login shells (the Coder web terminal) read ~/.profile instead of ~/.bashrc; give them the same PATH.
+    grep -q '# coder workspace' ~/.profile 2>/dev/null || cat >> ~/.profile <<'RC'
+    # coder workspace
+    [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+    RC
 
     # Pinned tools for the architecture of the node this pod landed on, each verified against the checksum
     # its project publishes for exactly this version. Renovate bumps the versions.
@@ -273,7 +278,7 @@ resource "coder_agent" "main" {
           echo "rc: waiting for login (run: claude auth login)"; sleep 30
         done
         echo "rc: starting remote-control"
-        claude remote-control --spawn worktree --name "'"$NAME"'" || true
+        claude remote-control --spawn same-dir --name "'"$NAME"'" || true
         echo "rc: exited, restarting in 30s"; sleep 30
       done' >"$HOME/.rc.log" 2>&1 &
   EOT
