@@ -16,8 +16,6 @@ The primary playbook for managing the k3s-cluster. Runs in plays:
 |------|-------|------|-------------|
 | Update packages | `k3s_cluster` | `update` | `apt upgrade` on all servers |
 | Connect to Tailscale | `k3s_cluster` | *(always)* | Enroll / re-enroll servers in Tailscale |
-| Manage UFW on the OCI node | `k3s-oci-m3` | *(always)* | Default-deny host firewall; only the public relay and Tailscale ports are open, the rest is reachable over Tailscale only |
-| Manage fail2ban for the Plex relay | `k3s-oci-m3` | *(always)* | Bans abusive clients of the public relay |
 | K3s prerequisites | `k3s_cluster` | *(always)* | System prereqs: inotify, multipath, sysctl |
 | Configure multipath | `k3s_cluster` | *(always)* | Longhorn multipath blacklist in `/etc/multipath.conf` |
 | Setup K3s nodes | `nodes` | *(always)* | Install K3s agent on worker nodes |
@@ -120,4 +118,12 @@ uv run ansible masters -m command -a "df -h"
 
 # Gather facts from a single host
 uv run ansible k3s-m1 -m setup
+```
+
+## `firewall.yml` — Host Firewall
+
+Applies the `host_firewall` role: a default-deny inbound firewall (nftables) on every managed host except the NAS. Networks and per-host behaviour come from the inventory (`group_vars/host_firewall*.yml`); changes are rolled out one host at a time and are rolled back automatically if the host stops answering.
+
+```bash
+uv run ansible-playbook ansible/playbooks/firewall.yml --limit <host> --check --diff
 ```
