@@ -56,9 +56,10 @@ configmap:
         SESSION_DRIVER: redis
         REDIS_HOST: redis.databases
         REDIS_PORT: "6379"
-        TRUSTED_PROXIES: '**'
+        TRUSTED_PROXIES: 10.42.0.0/16
         MAIL_MAILER: smtp
         MAIL_ENCRYPTION: tls
+        TRUSTED_PROXY: "off"
 volumeMounts:
     - mountPath: /var/www/html/storage/upload
       name: upload
@@ -204,7 +205,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-15T22:03:43Z"
-    mac: ENC[AES256_GCM,data:CY6wRzA+krenb8QK2ZLOYd+X3fPUihi+aSnE28LSMJGa/szgjs1BRam1hk7YmAhJznFDqVzU9nHEMoWhfsHiTobyhHc8oa7foibNsUEUm/FOne5vg3JcNtWpmfMLuy5sYqLlHUvXbwYcuzYjQOZXoNwBu0Tj1VKsWHcTVqKf9TY=,iv:cn3LLKcazIkoMbofOrLpPo/oLtMYWKYiemmI+F768AU=,tag:2/NZuvdU3rzhHFvd/M7WNQ==,type:str]
+    lastmodified: "2026-12-15T22:04:45Z"
+    mac: ENC[AES256_GCM,data:4+Qz0QEcx9ZAl/ioliArvCaOdkL9I2zqGEziB2LS7w/ZWvfO+NocxjQqZKv/xrxH63YVO/VDuCCdyC3HofTFFvXjvQ7lNvRc2YY8GVnhaMzd1pF2eua/p4XmXR83ZRvquWQk6I5oT7mEtYsFP0Ex5hNhwDTusiexO68P1r1YjU0=,iv:A9qybTn2I6vs6ZilbaOfoydMLQuWwb+92mV5xMP+Dhw=,tag:63PpbGPXzGF/lpdYURMQaQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
