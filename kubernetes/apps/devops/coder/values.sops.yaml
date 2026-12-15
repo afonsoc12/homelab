@@ -27,6 +27,7 @@ coder:
         - ip: ENC[AES256_GCM,data:iYPBoWZ3kWb4zMqj2g==,iv:iWmZ1yx7ME2sYZrXamVuwjkn19fw1YP2X/44HdNz7I0=,tag:frOBf9L4AZoEiQnQ4o6AOQ==,type:str]
           hostnames:
             - ENC[AES256_GCM,data:TI+7SZuGIWZLFXHPMB18YdFA/708kaqYyQ==,iv:nYkaByE2Czw7qOI/Nwqqr9mCdF62M6bh61l1RZLz0U8=,tag:oyiPThu2PSVsknD0FUoO5A==,type:str]
+            - ENC[AES256_GCM,data:CMeyHI9EZrYzv3h/DRYg2fA=,iv:f5/uHxcmiodIc0CYGLf9zqFN5lcuhhNrA5zr6q+W7PA=,tag:TCS0sLwQcHkn2XFuPlDHYQ==,type:str]
     service:
         type: ClusterIP
     ingress:
@@ -107,7 +108,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-14T10:48:39Z"
-    mac: ENC[AES256_GCM,data:dYspejt9j8f5oYfHFqTcS/R3/tahzz+UZXn0mxs/qF3waSYqe4jwfFcSZcRwgXpt3e8ywSzjCvcyUs6CfvNMJdD+0OFI4xrl/gMBtsJ9i5M31gZ6K0fSm3CUKpB3oNNxSxy59WSuoxSPt7A/9AuEawKz9ioECdH3HuaPnFMDGms=,iv:bdLy00jeNLo2LdFH+pMWvQiwAyI0nGYW0apscqujfMQ=,tag:gzsh3NFWcgW7pOXyM0bBfA==,type:str]
+    lastmodified: "2026-12-15T09:20:53Z"
+    mac: ENC[AES256_GCM,data:krsoB7m6WXuyI9HxoIcKRz1SBFRp4gJTn3yGYtkmPSrLo8T+g/7D/l6r0dkAl8c7soEDGqwHCKv/fD0dd4jb7KawQx38gEh0l4mZlwvEQOeCJUgyz+Xj0Kn8ss3kYnGJ0gvPi8SzC6qzQHLxqwKGr6Z/xrzWs/mnSmkeBGipc9s=,iv:zN+9jWVvDgS5FhRT7kUtAS2RDYrf1/x+VLdLlcoCtTY=,tag:geVQl0ounYqQ1N0QHDXVGw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

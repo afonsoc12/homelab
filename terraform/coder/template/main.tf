@@ -170,6 +170,8 @@ resource "coder_agent" "main" {
   startup_script_behavior = "non-blocking"
   startup_script          = <<-EOT
     set -u
+    # Files created here must not be group-writable: git gtr refuses to use Git config files that are.
+    umask 022
     export PATH="$HOME/.local/bin:$PATH"
     mkdir -p "$HOME/.local/bin" "$HOME/work"
     NAME="$${REPO##*/}"
@@ -177,6 +179,7 @@ resource "coder_agent" "main" {
     grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
     # coder workspace
     export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
+    umask 022
     RC
     # Login shells (the Coder web terminal) read ~/.profile instead of ~/.bashrc; give them the same PATH.
     grep -q '# coder workspace' ~/.profile 2>/dev/null || cat >> ~/.profile <<'RC'
@@ -224,6 +227,17 @@ resource "coder_agent" "main" {
     U=https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$UVARCH-unknown-linux-musl.tar.gz
     [ -x "$HOME/.local/bin/uv" ] || tgz uv "$U" "$U.sha256" "uv-$UVARCH-unknown-linux-musl/uv" "uv-$UVARCH-unknown-linux-musl/uvx"
 
+    # git gtr (git worktree runner): a shell tool, installed from its pinned tag into ~/.local.
+    # renovate: datasource=github-tags depName=coderabbitai/git-worktree-runner
+    GTR_VERSION=v3.1.0
+    if ! command -v git-gtr >/dev/null 2>&1; then
+      rm -rf "$HOME/.local/share/git-worktree-runner"
+      git clone -q --depth 1 --branch "$GTR_VERSION" https://github.com/coderabbitai/git-worktree-runner.git \
+        "$HOME/.local/share/git-worktree-runner" \
+        && ln -sf "$HOME/.local/share/git-worktree-runner/bin/git-gtr" "$HOME/.local/bin/git-gtr" \
+        || echo "install of git gtr failed"
+    fi
+
     [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_VERSION" \
       || echo "claude install failed; retry: curl -fsSL https://claude.ai/install.sh | bash -s -- $CLAUDE_VERSION"
 
@@ -255,11 +269,15 @@ resource "coder_agent" "main" {
       Even then the workspace policy asks the user to approve each such action; wait for that approval.
     - Push only to a `claude/<topic>` branch, never to the default branch. Never force-push, never merge.
     - Repositories are fetched and pushed over SSH only. Do not change a remote to HTTPS.
+    - Never use the built-in EnterWorktree tool. Create and remove worktrees with `git gtr` (`git gtr new <branch>`,
+      `git gtr rm <branch>`), which is installed in this workspace.
     <!-- coder-managed:end -->
     MD
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),h=process.env.HOME,p=h+"/.claude/settings.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
     if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
+
+    chmod go-w "$HOME/.gitconfig" "$HOME/work/$NAME/.git/config" "$HOME/.config" "$HOME/.config/git" "$HOME/work" "$HOME/work/$NAME" "$HOME/work/$NAME/.git" 2>/dev/null || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
@@ -423,6 +441,39 @@ resource "kubernetes_deployment_v1" "workspace" {
                 }
               }
             }
+          }
+        }
+        init_container {
+          # Kubernetes makes the home volume root-owned and group-writable (fsGroup). git gtr refuses to run when
+          # a Git config path is group-writable, so hand the directory to the workspace user. Runs as root with
+          # every capability dropped except CHOWN and FOWNER.
+          name              = "home-owner"
+          image             = "codercom/code-server:4.150.0"
+          image_pull_policy = "IfNotPresent"
+          command           = ["/bin/sh", "-c", "chmod 0755 /home/coder && chown 1000:1000 /home/coder"]
+          resources {
+            requests = {
+              cpu    = "10m"
+              memory = "16Mi"
+            }
+            limits = {
+              cpu    = "100m"
+              memory = "64Mi"
+            }
+          }
+          security_context {
+            run_as_user                = 0
+            run_as_non_root            = false
+            allow_privilege_escalation = false
+            read_only_root_filesystem  = true
+            capabilities {
+              drop = ["ALL"]
+              add  = ["CHOWN", "FOWNER"]
+            }
+          }
+          volume_mount {
+            mount_path = "/home/coder"
+            name       = "home"
           }
         }
         init_container {
