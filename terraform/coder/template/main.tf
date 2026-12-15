@@ -35,6 +35,12 @@ variable "git_email" {
   sensitive = true
 }
 
+# The commit author and committer name: the GitHub App's bot login, so git and GitHub show the same name.
+variable "git_name" {
+  type      = string
+  sensitive = true
+}
+
 # Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
 variable "owners" {
   type = string
@@ -154,8 +160,8 @@ resource "coder_agent" "main" {
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
-    GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.full_name
-    GIT_COMMITTER_NAME  = data.coder_workspace_owner.me.full_name
+    GIT_AUTHOR_NAME     = var.git_name
+    GIT_COMMITTER_NAME  = var.git_name
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
@@ -219,8 +225,36 @@ resource "coder_agent" "main" {
     git config --global user.name "$GIT_AUTHOR_NAME"
     git config --global user.email "$GIT_AUTHOR_EMAIL"
     git config --global pull.ff only
-    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "https://github.com/$REPO.git" "$HOME/work/$NAME" \
-      || echo "clone of $REPO failed"
+
+    # Git talks to GitHub over SSH only, with the key Coder holds for you (GIT_SSH_COMMAND is set by the agent and
+    # the key never lands on disk). The host keys come from GitHub's own published list.
+    git config --global url."git@github.com:".insteadOf "https://github.com/"
+    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+    curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
+      > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
+      && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
+    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
+      || echo "clone of $REPO failed: add this workspace's Coder SSH key to GitHub (Account, SSH keys)"
+    [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+
+    # Instructions for the agent. The rules themselves are the read-only managed policy mounted at /etc/claude-code.
+    mkdir -p "$HOME/.claude"
+    touch "$HOME/.claude/CLAUDE.md"
+    sed -i '/<!-- coder-managed:start -->/,/<!-- coder-managed:end -->/d' "$HOME/.claude/CLAUDE.md"
+    cat >> "$HOME/.claude/CLAUDE.md" <<'MD'
+    <!-- coder-managed:start -->
+    # Git and GitHub (managed by the workspace template)
+
+    - Commit to a local branch and stop. Do NOT push, open, edit or merge a pull request, or call the GitHub API
+      or the `gh` CLI until the user has reviewed the change and explicitly asks for it in this conversation.
+      Even then the workspace policy asks the user to approve each such action; wait for that approval.
+    - Push only to a `claude/<topic>` branch, never to the default branch. Never force-push, never merge.
+    - Repositories are fetched and pushed over SSH only. Do not change a remote to HTTPS.
+    <!-- coder-managed:end -->
+    MD
+    /usr/lib/code-server/lib/node -e 'const fs=require("fs"),h=process.env.HOME,p=h+"/.claude/settings.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
+    if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
+    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
@@ -272,6 +306,34 @@ resource "coder_app" "code-server" {
     url       = "http://localhost:13337/healthz"
     interval  = 5
     threshold = 12
+  }
+}
+
+# Claude Code's managed policy. An init container writes it into a volume that the workspace container mounts
+# read-only, so neither the user settings nor the agent can change it, and no extra RBAC is needed.
+# Anything that could put data, branches or pull requests on GitHub always asks, in every permission mode.
+locals {
+  claude_policy = {
+    permissions = {
+      ask = [
+        "Bash(git push *)",
+        "Bash(git * push *)",
+        "Bash(git remote *)",
+        "Bash(gh *)",
+        "mcp__github",
+      ]
+      deny = [
+        "Bash(git push --force *)",
+        "Bash(git push -f *)",
+        "Bash(git push --force-with-lease *)",
+      ]
+    }
+    hooks = {
+      PreToolUse = [{
+        matcher = "Bash"
+        hooks   = [{ type = "command", command = "/usr/lib/code-server/lib/node /etc/claude-code/github-gate.js" }]
+      }]
+    }
   }
 }
 
@@ -358,6 +420,40 @@ resource "kubernetes_deployment_v1" "workspace" {
             }
           }
         }
+        init_container {
+          name              = "claude-policy"
+          image             = "codercom/code-server:4.150.0"
+          image_pull_policy = "IfNotPresent"
+          command           = ["/bin/sh", "-c", "printf '%s' \"$POLICY\" > /policy/managed-settings.json && printf '%s' \"$GATE\" > /policy/github-gate.js && chmod 0444 /policy/*"]
+          env {
+            name  = "POLICY"
+            value = jsonencode(local.claude_policy)
+          }
+          env {
+            name  = "GATE"
+            value = file("${path.module}/github-gate.js")
+          }
+          resources {
+            requests = {
+              cpu    = "10m"
+              memory = "16Mi"
+            }
+            limits = {
+              cpu    = "100m"
+              memory = "64Mi"
+            }
+          }
+          security_context {
+            allow_privilege_escalation = false
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
+          volume_mount {
+            mount_path = "/policy"
+            name       = "claude-policy"
+          }
+        }
         container {
           name              = "workspace"
           image             = "codercom/code-server:4.150.0"
@@ -399,6 +495,15 @@ resource "kubernetes_deployment_v1" "workspace" {
             name       = "sops-age"
             read_only  = true
           }
+          volume_mount {
+            mount_path = "/etc/claude-code"
+            name       = "claude-policy"
+            read_only  = true
+          }
+        }
+        volume {
+          name = "claude-policy"
+          empty_dir {}
         }
         volume {
           name = "home"
