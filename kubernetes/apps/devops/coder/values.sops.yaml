@@ -183,6 +183,26 @@ extraTemplates:
             - list
             - watch
         - apiGroups:
+            - argoproj.io
+          resources:
+            - applications
+            - applicationsets
+          verbs:
+            - patch
+        - apiGroups:
+            - longhorn.io
+          resources:
+            - volumes
+            - nodes
+            - replicas
+            - engines
+            - instancemanagers
+            - backups
+            - backingimages
+            - recurringjobs
+          verbs:
+            - patch
+        - apiGroups:
             - ""
           resources:
             - pods
@@ -236,6 +256,56 @@ extraTemplates:
         policyName: workspace-ops-labels-and-annotations-only
         validationActions:
             - Deny
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicy
+      metadata:
+        name: workspace-ops-annotations-only
+      spec:
+        failurePolicy: Fail
+        matchConstraints:
+            resourceRules:
+                - apiGroups:
+                    - argoproj.io
+                  apiVersions:
+                    - '*'
+                  operations:
+                    - UPDATE
+                  resources:
+                    - applications
+                    - applicationsets
+                - apiGroups:
+                    - longhorn.io
+                  apiVersions:
+                    - '*'
+                  operations:
+                    - UPDATE
+                  resources:
+                    - volumes
+                    - nodes
+                    - replicas
+                    - engines
+                    - instancemanagers
+                    - backups
+                    - backingimages
+                    - recurringjobs
+        matchConditions:
+            - name: only-workspace-ops
+              expression: request.userInfo.username == 'system:serviceaccount:devops:workspace-ops'
+        validations:
+            - expression: object.spec == oldObject.spec
+              message: workspace-ops may only change labels and annotations (this changes the spec)
+            - expression: '(has(object.metadata.finalizers) ? object.metadata.finalizers : []) == (has(oldObject.metadata.finalizers) ? oldObject.metadata.finalizers : [])'
+              message: workspace-ops may not change finalizers
+            - expression: has(object.operation) == has(oldObject.operation) && (!has(object.operation) || object.operation == oldObject.operation)
+              message: workspace-ops may not start or change a sync operation
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicyBinding
+      metadata:
+        name: workspace-ops-annotations-only
+      spec:
+        policyName: workspace-ops-annotations-only
+        validationActions:
+            - Deny
 sops:
     age:
         - enc: |
@@ -248,7 +318,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-15T20:17:23Z"
-    mac: ENC[AES256_GCM,data:0tMa7v2SCNCaS3RItX0pEWcIXUB5uIEmgiZ9LQkh0zCHYZRxktQ3NKhffZbaW4lKP902Y55Gid8cW61flZqmi2Ifr59jX+AmsAjtCKbevyRWXLr4RACkOX2QC4nUDD2+EbUEgAgHLGEy/CFhQMoLQcmnqyFcpmF8VG+0QbB5clk=,iv:uw3M1D2xtiJKT0Le0s1IrMitDmshULFPe5zgkyndTDE=,tag:7F8KCJj6XG6gICjPFZu1UA==,type:str]
+    lastmodified: "2026-12-15T21:57:31Z"
+    mac: ENC[AES256_GCM,data:Em5yesFZQ8BbDXIcVHYJZBqR4cKAYiIlr9lIFcobcx6tXsRYru+23/UcWhTZfY73xWnCpLglR3uTqioShm+6/3MxejNBYlfGqarD9aOJq0Tk3buu+Eivb3J4t416hTmVoYOtAT04XUFR4nKtXn+f/Opi8R/oWVRttsYoVKyvJes=,iv:ZqQlq7jJcIbyYeyVaawU52xufQPXTXCrK3V9vueWnhg=,tag:36enOkcjXbZbm+rPf4F4bg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
