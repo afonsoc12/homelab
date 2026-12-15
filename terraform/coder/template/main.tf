@@ -239,11 +239,11 @@ resource "coder_agent" "main" {
         || echo "install of git gtr failed"
     fi
 
-    # doggo: a DNS lookup tool (there is no root here to install dig). Verified against the project's checksum file.
-    # renovate: datasource=github-releases depName=mr-karan/doggo
-    DOGGO_VERSION=v1.5.0
-    D=https://github.com/mr-karan/doggo/releases/download/$DOGGO_VERSION
-    [ -x "$HOME/.local/bin/doggo" ] || tgz doggo "$D/doggo-linux-$UVARCH.tar.gz" "$D/doggo_$${DOGGO_VERSION#v}_checksums.txt" doggo
+    # Standard network and shell tools (dig, ping, iperf3, nc, ss, jq, ...), installed without root from Debian's
+    # signed repository by workspace-tools. Runs in the background so a slow mirror cannot delay the rest.
+    echo '${filebase64("${path.module}/workspace-tools.sh")}' | base64 -d > "$HOME/.local/bin/workspace-tools" \
+      && chmod +x "$HOME/.local/bin/workspace-tools" \
+      && { nohup "$HOME/.local/bin/workspace-tools" >"$HOME/.workspace-tools.log" 2>&1 & }
 
     # review-diff: opens all changes of a branch as one diff in code-server.
     echo '${filebase64("${path.module}/review-diff.sh")}' | base64 -d > "$HOME/.local/bin/review-diff" \
@@ -277,7 +277,10 @@ resource "coder_agent" "main" {
 
     - You run inside a Kubernetes pod as the unprivileged user `coder`, in a Coder workspace. There is no root and no
       `sudo` (the pod forbids privilege escalation), so you cannot install system packages. Put tools in `~/.local/bin`.
-    - DNS lookups: `dig` is not installed. Use `doggo <name>` or `getent hosts <name>`.
+    - Standard network and shell tools are installed under `~/.local/bin` without root, from Debian's signed repository:
+      `dig`, `host`, `nslookup`, `ping`, `traceroute`, `iperf3`, `nc`, `socat`, `ss`, `ip`, `jq`, `whois`, plus `curl`
+      and `uv`. `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
+      minute: they install in the background (log in `~/.workspace-tools.log`).
     - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
       Kubernetes secret is copied into this namespace by a bootstrap step.
     - The user reads code in code-server (VS Code in the browser) rather than on this machine. Its base link is in
