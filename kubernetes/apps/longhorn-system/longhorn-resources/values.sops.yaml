@@ -28,14 +28,19 @@ resources:
         recurringJobSelector: '[ { "name":"bidaily-snapshot", "isGroup":false }, { "name":"weekly-backup", "isGroup":false } ]'
     # Coder workspace homes: one replica, kept on the node the pod runs on (best-effort moves it if the pod is
     # scheduled elsewhere). With three replicas spread over the sites, every synchronous write waits on the
-    # WAN, which made workspaces very slow. The data is disposable (code lives in git), so no redundancy.
+    # WAN, which made workspaces very slow, so no redundancy. The volume is kept when its claim is deleted (Retain):
+    # deleting a workspace must not lose uncommitted work. Reattach it to a recreated workspace with the
+    # longhorn-pvc-reattach skill, and delete leftover volumes by hand.
     - apiVersion: storage.k8s.io/v1
       kind: StorageClass
       metadata:
         name: longhorn-workspace
+        annotations:
+          # A StorageClass cannot change its reclaim policy in place; recreate it (volumes are not affected).
+          argocd.argoproj.io/sync-options: Force=true,Replace=true
       allowVolumeExpansion: true
       provisioner: driver.longhorn.io
-      reclaimPolicy: Delete
+      reclaimPolicy: Retain
       volumeBindingMode: WaitForFirstConsumer
       parameters:
         dataLocality: best-effort
