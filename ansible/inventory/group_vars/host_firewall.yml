@@ -1,0 +1,61 @@
+---
+# Behaviour of the host firewall per host (role host_firewall). No addresses here: networks live in
+# host_firewall.sops.yml (host_firewall_addresses).
+#
+#   trusted_ifaces            interfaces whose traffic is always accepted (Tailscale is implicit)
+#   forward_mode              dnat_guard (default): forward everything except DNAT'd connections from outside
+#                             strict: drop all forwarding except pods, Tailscale and forward_exceptions
+#   forward_exceptions        connections DNAT'd from anywhere that must keep working (original dst port)
+#   public_ports              extra ports opened to the world on the input chain
+#   geo                       country allow-list + ban set on the relay port (OCI only)
+#   require_tailscale_session the Ansible session itself must arrive over Tailscale
+#   revert_seconds            how long the revert timer waits before undoing an unconfirmed change
+#   post_checks               commands that must succeed on a fresh connection before the change is kept
+host_firewall_profiles:
+  rpi-z2w-hyperion:
+    trusted_ifaces: []
+    post_checks:
+      - systemctl is-active tailscaled
+      - systemctl is-active hyperion@root.service
+
+  rpi-4b:
+    trusted_ifaces: [docker0, "br-*"]
+    post_checks:
+      - systemctl is-active tailscaled
+      - systemctl is-active docker
+
+  k3s-m1:
+    trusted_ifaces: [cni0, flannel.1, docker0]
+    post_checks:
+      - systemctl is-active tailscaled
+      - systemctl is-active k3s
+
+  # Offsite: only reachable over Tailscale from here, so the most conservative settings.
+  k3s-m2:
+    trusted_ifaces: [cni0, flannel.1]
+    # wg-easy: the router forwards the VPN port to the LoadBalancer address, kube-proxy DNATs it to the pod.
+    forward_exceptions:
+      - { proto: udp, port: 51820 }
+    require_tailscale_session: true
+    revert_seconds: 600
+    post_checks:
+      - systemctl is-active tailscaled
+      - systemctl is-active k3s
+
+  k3s-oci-m3:
+    trusted_ifaces: [cni0, flannel.1]
+    forward_mode: strict
+    # The public Plex relay (NodePort, DNAT'd to the pod).
+    forward_exceptions:
+      - { proto: tcp, port: 32400 }
+    geo:
+      port: 32400
+    fail2ban: true
+    oci_cleanup: true
+    # Public SSH stays allowed on the host until the Bastion path is proven (host_firewall_ssh_cutover).
+    ssh_open_until_cutover: true
+    require_tailscale_session: true
+    revert_seconds: 300
+    post_checks:
+      - systemctl is-active tailscaled
+      - systemctl is-active k3s

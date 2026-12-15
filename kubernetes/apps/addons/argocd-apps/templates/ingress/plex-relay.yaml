@@ -2,6 +2,7 @@
 # Plex Relay
 #   - Nginx reverse proxy on k3s-oci-m3 relaying Plex traffic via Tailscale
 #   - Passes the client address to Tautulli
+#   - Geo-restricted (PT/GB) and banned on the host (nftables), rate limited, upstream TLS verified
 #   - Chart: homelab-svc
 # --------------------
 ---

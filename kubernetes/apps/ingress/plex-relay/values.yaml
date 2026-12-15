@@ -1,10 +1,40 @@
 ---
+# Plex relay: public TLS front for the home Plex server (reached over Tailscale because
+# the home line is behind CGNAT). Cloudflare cannot proxy it (non-HTTP port, and Plex media
+# is not allowed through Cloudflare), so this pod is the whole public attack surface:
+#   host nftables (country allow-list + fail2ban bans, before NAT) -> Host/SNI check
+#   -> rate limits -> verified TLS to Plex.
+# Host side (Ansible, host_firewall role): default-deny nftables ruleset with the PT/GB allow-list
+# and the ban set, plus fail2ban reading /var/log/plex-relay.
+#
+# Needs the global secret `plex_direct_id` (kubernetes/apps/values.sops.yaml): the hash in the
+# `*.<id>.plex.direct` certificate Plex serves. Get it from the Plex host with:
+#   openssl s_client -connect <hoarder>:32400 </dev/null | openssl x509 -noout -ext subjectAltName
 image:
   repository: nginx
   tag: 1.31.11
   pullPolicy: IfNotPresent
 
 replicas: 1
+
+# Run as the image's `nginx` user (uid 101) with a read-only root filesystem.
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  runAsGroup: 101
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+
+# Skip the image entrypoint (it edits /etc/nginx and needs root); config is fully mounted.
+command: ["nginx", "-g", "daemon off;"]
 
 ports:
   - containerPort: 32400
@@ -16,6 +46,7 @@ ports:
 service:
   enabled: true
   type: NodePort
+  # Keeps the real client address (needed for geo, rate limits and fail2ban).
   externalTrafficPolicy: Local
 
 nodeSelector:
@@ -25,13 +56,69 @@ configmap:
   mountEnv: false
   data:
     # yamllint disable rule:line-length
+    nginx.conf: |
+      worker_processes 2;
+      pid /tmp/nginx.pid;
+      error_log /dev/stderr warn;
+
+      events {
+          worker_connections 1024;
+      }
+
+      http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+
+          server_tokens off;
+
+          # Everything nginx would write goes to the /tmp emptyDir (root fs is read-only).
+          client_body_temp_path /tmp/client_temp;
+          proxy_temp_path       /tmp/proxy_temp;
+          fastcgi_temp_path     /tmp/fastcgi_temp;
+          uwsgi_temp_path       /tmp/uwsgi_temp;
+          scgi_temp_path        /tmp/scgi_temp;
+
+          # The query string is never logged: Plex puts X-Plex-Token in it.
+          # stdout goes to Loki; the file is read by fail2ban on the host.
+          log_format relay '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent "$http_user_agent"';
+          access_log /dev/stdout relay;
+          access_log /var/log/plex-relay/access.log relay;
+
+          map $http_upgrade $connection_upgrade {
+              default upgrade;
+              ''      '';
+          }
+
+          # Rate limits per client address. Media segments are not request-limited (a stream is
+          # many fast requests); they are covered by the connection limit instead.
+          limit_req_zone  $binary_remote_addr zone=plex_root:2m  rate=2r/s;
+          limit_req_zone  $binary_remote_addr zone=plex_web:5m   rate=10r/s;
+          limit_req_zone  $binary_remote_addr zone=plex_state:5m rate=10r/s;
+          limit_req_zone  $binary_remote_addr zone=plex_api:10m  rate=30r/s;
+          limit_conn_zone $binary_remote_addr zone=plex_conn:10m;
+          limit_req_status  429;
+          limit_conn_status 429;
+          limit_req_log_level  warn;
+          limit_conn_log_level warn;
+
+          # Anything not addressed to the relay's own name (scanners hitting the IP, wrong SNI)
+          # is refused during the TLS handshake, before any HTTP.
+          server {
+              listen 32400 ssl default_server;
+              ssl_reject_handshake on;
+          }
+
+          include /etc/nginx/conf.d/*.conf;
+      }
     default.conf: |
+      upstream plex_upstream {
+          server {{ .Values.ips_tailscale.hoarder }}:32400;
+          keepalive 8;
+      }
+
       server {
           listen 32400 ssl;
           server_name plex.{{ .Values.domain }};
-
-          access_log /dev/stdout;
-          error_log /dev/stderr;
 
           ssl_certificate     /etc/nginx/tls/tls.crt;
           ssl_certificate_key /etc/nginx/tls/tls.key;
@@ -43,56 +130,108 @@ configmap:
           ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305';
           ssl_ecdh_curve      X25519:secp384r1;
 
-
           add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
           add_header X-Content-Type-Options nosniff always;
           add_header X-Frame-Options SAMEORIGIN always;
+          add_header Referrer-Policy no-referrer always;
 
-          send_timeout         100m;
-          client_max_body_size 0;
+          # The country allow-list is enforced on the host (nftables, before NAT), so a client
+          # outside PT/GB never reaches this pod.
+          # Plex uses these methods only.
+          if ($request_method !~ ^(GET|HEAD|POST|PUT|DELETE|OPTIONS)$) {
+              return 405;
+          }
+
+          # Timeouts. send_timeout is the gap between two writes to a client: a paused player
+          # stops reading while it holds a buffer, so it must stay generous.
+          client_header_timeout 15s;
+          client_body_timeout   30s;
+          keepalive_timeout     65s;
+          send_timeout          300s;
+          # Uploads are posters and small artwork only.
+          client_max_body_size  20m;
+          limit_conn plex_conn 40;
 
           gzip on;
           gzip_vary on;
           gzip_min_length 1000;
           gzip_proxied any;
-          gzip_types text/plain text/css text/xml application/xml text/javascript application/x-javascript image/svg+xml;
+          gzip_types text/plain text/css text/xml application/xml application/json text/javascript application/x-javascript image/svg+xml;
           gzip_disable "MSIE [1-6]\.";
 
-          proxy_http_version   1.1;
-          proxy_redirect       off;
-          proxy_buffering      off;
+          # Upstream: Plex over Tailscale, certificate verified.
+          # Plex serves a publicly trusted *.<id>.plex.direct certificate (renewed by Plex on its own),
+          # so it is checked against the system CA bundle with a plex.direct name. No pinning,
+          # which would break at every renewal.
+          proxy_http_version      1.1;
+          proxy_ssl_server_name   on;
+          proxy_ssl_name          relay.{{ required `plex_direct_id is missing from kubernetes/apps/values.sops.yaml` .Values.plex_direct_id }}.plex.direct;
+          proxy_ssl_verify        on;
+          proxy_ssl_verify_depth  3;
+          proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+          proxy_ssl_protocols     TLSv1.2 TLSv1.3;
+          proxy_redirect          off;
+          proxy_buffering         off;
+          proxy_connect_timeout   5s;
+          proxy_send_timeout      60s;
+          proxy_read_timeout      3600s;
+          error_page 502 503 504 = @upstream_down;
+
+          # This is the public edge: the client address is set, never appended to client input.
           proxy_set_header Host              $host;
           proxy_set_header X-Real-IP         $remote_addr;
           proxy_set_header X-Forwarded-For   $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
           proxy_set_header Upgrade           $http_upgrade;
-          proxy_set_header Connection        "upgrade";
+          proxy_set_header Connection        $connection_upgrade;
           proxy_set_header Accept-Encoding   "";
+          proxy_hide_header Server;
+          proxy_hide_header X-Powered-By;
+          proxy_hide_header Via;
 
-          location / {
-              proxy_pass https://{{ .Values.ips_tailscale.hoarder }}:32400;
-              proxy_ssl_verify off;
-              proxy_connect_timeout 5s;
-              proxy_read_timeout 86400s;
-              error_page 502 503 504 = @upstream_down;
-              proxy_set_header X-Plex-Client-Identifier $http_x_plex_client_identifier;
-              proxy_set_header X-Plex-Device $http_x_plex_device;
-              proxy_set_header X-Plex-Device-Name $http_x_plex_device_name;
-              proxy_set_header X-Plex-Platform $http_x_plex_platform;
-              proxy_set_header X-Plex-Platform-Version $http_x_plex_platform_version;
-              proxy_set_header X-Plex-Product $http_x_plex_product;
-              proxy_set_header X-Plex-Token $http_x_plex_token;
-              proxy_set_header X-Plex-Version $http_x_plex_version;
-              proxy_set_header X-Plex-Nocache $http_x_plex_nocache;
-              proxy_set_header X-Plex-Provides $http_x_plex_provides;
-              proxy_set_header X-Plex-Device-Vendor $http_x_plex_device_vendor;
-              proxy_set_header X-Plex-Model $http_x_plex_model;
+          # Dotfiles and anything hidden.
+          location ~ /\. {
+              return 404;
           }
 
+          # Landing and probe endpoints: tight.
+          location = / {
+              limit_req zone=plex_root burst=5 nodelay;
+              proxy_pass https://plex_upstream;
+          }
+          location = /identity {
+              limit_req zone=plex_root burst=5 nodelay;
+              proxy_pass https://plex_upstream;
+          }
+          # Plex Web static files (many small files on first load).
+          location /web {
+              limit_req zone=plex_web burst=60 nodelay;
+              proxy_pass https://plex_upstream;
+          }
+          # Timeline / scrobble / notifications.
+          location /:/ {
+              limit_req zone=plex_state burst=40 nodelay;
+              proxy_pass https://plex_upstream;
+          }
+          # Long-lived WebSocket and event stream.
+          location ~ ^/:/(websockets|eventsource)/ {
+              limit_req zone=plex_state burst=10 nodelay;
+              proxy_read_timeout 86400s;
+              proxy_pass https://plex_upstream;
+          }
+          # Media: no request rate limit, the connection limit above applies.
+          location ~ ^/(video|audio|music|photo|transcode|library/parts)/ {
+              proxy_read_timeout 86400s;
+              proxy_pass https://plex_upstream;
+          }
           location /library/streams/ {
-              proxy_pass https://{{ .Values.ips_tailscale.hoarder }}:32400;
-              proxy_ssl_verify off;
               proxy_pass_request_headers off;
+              proxy_pass https://plex_upstream;
+          }
+          # Everything else (library browsing, hubs, search, ...).
+          location / {
+              limit_req zone=plex_api burst=100 nodelay;
+              proxy_pass https://plex_upstream;
           }
 
           location @upstream_down {
@@ -104,31 +243,45 @@ configmap:
 
 volumeMounts:
   - name: nginx-config
+    mountPath: /etc/nginx/nginx.conf
+    subPath: nginx.conf
+    readOnly: true
+  - name: nginx-config
     mountPath: /etc/nginx/conf.d/default.conf
     subPath: default.conf
     readOnly: true
   - name: tls
     mountPath: /etc/nginx/tls
     readOnly: true
+  - name: tmp
+    mountPath: /tmp
+  - name: access-log
+    mountPath: /var/log/plex-relay
 
 volumes:
   - name: nginx-config
     configMap:
       name: plex-relay
-      items:
-        - key: default.conf
-          path: default.conf
   - name: tls
     secret:
       secretName: plex-cert
+  - name: tmp
+    emptyDir:
+      sizeLimit: 64Mi
+  # Created, owned by uid 101 and watched by fail2ban through Ansible (host_firewall role).
+  # `Directory` (not DirectoryOrCreate) on purpose: run the playbook first.
+  - name: access-log
+    hostPath:
+      path: /var/log/plex-relay
+      type: Directory
 
 resources:
   requests:
     cpu: 10m
     memory: 32Mi
   limits:
-    cpu: 100m
-    memory: 64Mi
+    cpu: 200m
+    memory: 96Mi
 
 livenessProbe:
   tcpSocket:
@@ -151,3 +304,30 @@ startupProbe:
   periodSeconds: 10
   failureThreshold: 18
   timeoutSeconds: 5
+
+# Ingress from anywhere on 32400 only; egress only to Plex over Tailscale. nginx talks to the
+# upstream by address, so no DNS egress is needed. k3s enforces NetworkPolicy (kube-router).
+extraResources:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: plex-relay
+      namespace: ingress
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: plex-relay
+      policyTypes:
+        - Ingress
+        - Egress
+      ingress:
+        - ports:
+            - port: 32400
+              protocol: TCP
+      egress:
+        - to:
+            - ipBlock:
+                cidr: "{{ .Values.ips_tailscale.hoarder }}/32"
+          ports:
+            - port: 32400
+              protocol: TCP

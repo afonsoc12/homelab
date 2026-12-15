@@ -7,20 +7,19 @@ terraform/oci/
 ├── terraform.tf       # Provider config + S3 backend
 ├── main.tf            # Module composition
 ├── compute/           # Boot volume + instance (k3s-oci-m3)
-└── networking/        # VCN, subnet, security lists, route table
+├── networking/        # VCN, subnet, internet gateway, route table, security list
+└── bastion/           # Break-glass access
 ```
-
-## `compute`
-
-Boot volume (200 GB) + `VM.Standard.A1.Flex` instance (4 OCPUs, 24 GB RAM). Both resources have `prevent_destroy = true`.
 
 ## `networking`
 
-VCN, subnet, internet gateway, route table, and security list with the following open ports:
+The security list is default-deny inbound; administration goes over Tailscale. Only the following is allowed in:
 
 | Port | Protocol | Purpose |
 |------|----------|---------|
-| 22 | TCP | SSH |
-| — | ICMP | Ping |
-| 41641 | UDP | Tailscale |
-| 32400 | TCP | Plex |
+| — | ICMP | Path MTU discovery (type 3) |
+| 41641 | UDP | Tailscale direct connections |
+| 32400 | TCP | Plex relay |
+| 22 | TCP | SSH from inside the subnet only (break-glass Bastion) |
+
+The instance has no network security groups; the security list is the only cloud-side filter, and the host firewall (see [Ansible playbooks](../ansible/playbooks.md)) repeats the same policy.

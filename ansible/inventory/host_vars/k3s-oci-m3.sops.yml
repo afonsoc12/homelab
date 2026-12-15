@@ -2,6 +2,9 @@ ansible_host: ENC[AES256_GCM,data:JR+SJA+LEvF62Ma8nPzc,iv:DGpXgf7XjilH3QuewuE+Jv
 ansible_user: ENC[AES256_GCM,data:ZtRHbVIh,iv:/m3bjtaO59gh8fHYDz7Hu/ZdKE8mgDPhSLR/RxBJGfc=,tag:df3BD6KDkFrxYQttvKJC7Q==,type:str]
 # --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
 tailscale_args: --ssh --accept-routes
+maintenance_host_apt_packages:
+    - fail2ban
+    - curl
 sops:
     age:
         - enc: |
@@ -14,7 +17,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-04-29T21:29:19Z"
-    mac: ENC[AES256_GCM,data:lIhkGEqGaPVJlCA3j1qR77nd3f1uWB22+XCIa2t9IhKU69SHmg/kMQzm65YXJOBDDldTyNtnfDABfsaRn7xNli+WjkvVzMr5a54XweDJWMeDu9jfX0iCdtk8PvQV+9AWb216driFtXnA6ULXGtlmx38p5dmkMuEV0wT0Os8WMmc=,iv:xdiINSYXJLoeQrrKY6RKXScKRCi8iKcAFPqaQ+57Cts=,tag:3qRE5PatvnwKUQZ3/7jTKA==,type:str]
+    lastmodified: "2026-12-15T22:41:18Z"
+    mac: ENC[AES256_GCM,data:wdczosJbzS9q4A28LTT1aMIu9oHHGZupPisvM6NrCyy6D/rdaQoMOHO8+8EFKK9tqVhouArRUye8dS6x4uTFeWedSXzPs/7paquqkM5XFxExqTsXI7VLChq0KOBJMFQeTDaJ8oEsrqcPl/POLReKPSaVJkmdwQ4ubG2BYQXHLhs=,iv:xWO8ox95XSCs0lO4CP63rhy/DYDSiVuYwb3HzwvQvko=,tag:ZHzJLkWnkA8sTQJXLbC+Xw==,type:str]
     mac_only_encrypted: true
     version: 3.12.2

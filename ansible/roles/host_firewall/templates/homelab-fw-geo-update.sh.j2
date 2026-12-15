@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Managed by Ansible (role host_firewall).
+# Refresh the country allow-list (nft set geo_allow4) from the ipdeny aggregated zone files.
+#   - every list is validated before anything changes; on any problem the old list stays in place
+#   - the live set is replaced in one nft transaction (flush + add), then the persisted copy that the
+#     boot-time ruleset includes is swapped atomically
+set -euo pipefail
+umask 027
+
+TABLE="{{ host_firewall_table }}"
+STATE="{{ host_firewall_state_dir }}"
+NFT="{{ host_firewall_nft_bin }}"
+URL_TEMPLATE='{{ host_firewall_geo_url }}'
+COUNTRIES=({{ host_firewall_geo_countries | join(' ') }})
+MIN_PER_COUNTRY={{ host_firewall_geo_min_per_country }}
+MIN_TOTAL={{ host_firewall_geo_min_total }}
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+total=0
+for c in "${COUNTRIES[@]}"; do
+  url="${URL_TEMPLATE//\{country\}/$c}"
+  curl -fsS --retry 3 --max-time 60 -o "$tmp/$c.zone" "$url"
+  # Only well-formed IPv4 CIDRs with a sane prefix; anything else fails the run.
+  if grep -vE '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$' "$tmp/$c.zone" | grep -q .; then
+    echo "homelab-fw-geo-update: $c list contains unexpected lines" >&2
+    exit 1
+  fi
+  n="$(wc -l <"$tmp/$c.zone")"
+  if [ "$n" -lt "$MIN_PER_COUNTRY" ]; then
+    echo "homelab-fw-geo-update: $c list too short ($n < $MIN_PER_COUNTRY)" >&2
+    exit 1
+  fi
+  total=$((total + n))
+  cat "$tmp/$c.zone" >>"$tmp/all.raw"
+done
+if [ "$total" -lt "$MIN_TOTAL" ]; then
+  echo "homelab-fw-geo-update: lists too short ($total < $MIN_TOTAL)" >&2
+  exit 1
+fi
+sort -u "$tmp/all.raw" >"$tmp/all"
+# Octets <= 255 and prefix >= 8 (a /1 would allow half the internet).
+awk -F'[./]' '$1>255||$2>255||$3>255||$4>255||$5<8||$5>32 {bad=1} END {exit bad}' "$tmp/all" ||
+  { echo "homelab-fw-geo-update: invalid range in list" >&2; exit 1; }
+
+elements="$(awk 'NR>1{printf ",\n"} {printf "    %s", $0} END{print ""}' "$tmp/all")"
+add="add element inet $TABLE geo_allow4 {
+$elements
+  }"
+
+# Syntax check against a scratch table so the real one is never touched.
+{
+  printf 'table inet %s_check {\n  set geo_allow4 {\n    type ipv4_addr\n    flags interval\n    auto-merge\n  }\n}\n' "$TABLE"
+  echo "${add//inet $TABLE geo_allow4/inet ${TABLE}_check geo_allow4}"
+} >"$tmp/check.nft"
+"$NFT" -c -f "$tmp/check.nft"
+
+printf '%s\n' "$add" >"$tmp/geo_allow4.nft"
+
+# Replace the live set (if the firewall is loaded) in one transaction.
+if "$NFT" list set inet "$TABLE" geo_allow4 >/dev/null 2>&1; then
+  { echo "flush set inet $TABLE geo_allow4"; cat "$tmp/geo_allow4.nft"; } >"$tmp/live.nft"
+  "$NFT" -c -f "$tmp/live.nft"
+  "$NFT" -f "$tmp/live.nft"
+fi
+
+install -m 0640 -o root -g root "$tmp/geo_allow4.nft" "$STATE/geo_allow4.nft.new"
+mv -f "$STATE/geo_allow4.nft.new" "$STATE/geo_allow4.nft"
+echo "homelab-fw-geo-update: $(wc -l <"$tmp/all") ranges for ${COUNTRIES[*]}"

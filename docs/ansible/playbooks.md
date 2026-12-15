@@ -119,3 +119,11 @@ uv run ansible masters -m command -a "df -h"
 # Gather facts from a single host
 uv run ansible k3s-m1 -m setup
 ```
+
+## `firewall.yml` — Host Firewall
+
+Applies the `host_firewall` role: a default-deny inbound firewall (nftables) on every managed host except the NAS. Networks and per-host behaviour come from the inventory (`group_vars/host_firewall*.yml`); changes are rolled out one host at a time and are rolled back automatically if the host stops answering. The packages it needs (nftables, and fail2ban and curl on the Plex relay node) are installed by the `maintenance` role, so run the `update` tag first; the playbook stops before changing anything if one is missing.
+
+```bash
+uv run ansible-playbook ansible/playbooks/firewall.yml --limit <host> --check --diff
+```
