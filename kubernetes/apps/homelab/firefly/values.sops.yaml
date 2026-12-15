@@ -48,7 +48,7 @@ secret:
 configmap:
     mountEnv: true
     data:
-        APP_URL: firefly.{{ .Values.domain }}
+        APP_URL: https://firefly.{{ .Values.domain }}
         DB_CONNECTION: mysql
         DB_HOST: mariadb.databases
         DB_PORT: "3306"
@@ -204,7 +204,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-11T22:27:00Z"
-    mac: ENC[AES256_GCM,data:0NRPdCMdV1fxKQiIAzngztGcUlcErURGCEt4OKhRigGpXqBOiLr1+88nPhdFCX19RcUU3sIGLBRHjvVUFrTFI/KsEztWU+ot1t8Oj7kwgp1lS2fIS5mBORakskaRX/Gshug29Dyzn/eEJnS8tfSFhDNp8HMchgK7+vvde+rOnX4=,iv:AVOobaD6qNT/upISb7rPkQIcEWzc71GTpJaC+9z19Ds=,tag:LosOtOFa+mYbfbJ34rOPMA==,type:str]
+    lastmodified: "2026-12-15T21:45:24Z"
+    mac: ENC[AES256_GCM,data:X2cq95KspwDlybTkYuUaRCPcZRTrIdiKj+bcTZcGlwXSJVwsVjzHMsMFfuKxrQgIDE9G7SnF0C1sf9aZuxHjA/QVSgnjx0XF1ZZw/xRuqwrqOY7HPrCLp0KnSPyp5IHkLCbbwnkEMl7oUKeChHG+hFHPv+0GUhdLvjqzCXKey5Y=,iv:j1Xbw1gCrG/UnALqPs4LuS9GfXUr8ooOjndCsA3o7dM=,tag:ZuaD1IRmkAzsHDn1XfnwEg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
