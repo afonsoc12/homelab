@@ -165,7 +165,7 @@ run "machine_endpoint_content_type" {
   }
 
   assert {
-    condition     = strcontains(local.waf_rules[0].expression, "(raw.http.request.uri.path eq \"/auth/token\" and not any(starts_with(lower(http.request.headers[\"content-type\"][*]), \"application/x-www-form-urlencoded\")))")
+    condition     = strcontains(local.waf_rules[0].expression, "(raw.http.request.uri.path eq \"/auth/token\" and not starts_with(lower(http.request.headers[\"content-type\"][0]), \"application/x-www-form-urlencoded\"))")
     error_message = "Only the token path may require the form content type."
   }
 

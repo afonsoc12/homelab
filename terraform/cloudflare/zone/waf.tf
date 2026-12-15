@@ -35,7 +35,7 @@ locals {
     [for host, paths in var.machine_endpoints : {
       action      = "block"
       description = "Restrict machine endpoint methods and raw paths"
-      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}) and (not ssl or http.request.method ne \"POST\" or not raw.http.request.uri.path in {${join(" ", [for path in sort(tolist(paths)) : jsonencode(path)])}}${join("", [for path in sort(keys(lookup(var.machine_endpoint_content_types, host, {}))) : " or (raw.http.request.uri.path eq ${jsonencode(path)} and not any(starts_with(lower(http.request.headers[\"content-type\"][*]), ${jsonencode(var.machine_endpoint_content_types[host][path])})))"])}))"
+      expression  = "(http.host eq ${jsonencode("${host}.${var.domain}")} and (${join(" or ", [for path in sort(tolist(paths)) : "starts_with(http.request.uri.path, ${jsonencode(path)})"])}) and (not ssl or http.request.method ne \"POST\" or not raw.http.request.uri.path in {${join(" ", [for path in sort(tolist(paths)) : jsonencode(path)])}}${join("", [for path in sort(keys(lookup(var.machine_endpoint_content_types, host, {}))) : " or (raw.http.request.uri.path eq ${jsonencode(path)} and not starts_with(lower(http.request.headers[\"content-type\"][0]), ${jsonencode(var.machine_endpoint_content_types[host][path])}))"])}))"
       enabled     = true
     }],
     var.block_bots ? [{
