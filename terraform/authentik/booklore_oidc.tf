@@ -86,3 +86,19 @@ resource "authentik_policy_binding" "booklore_existing_account" {
   enabled        = true
   failure_result = false
 }
+
+# Only people in these groups may open BookLore.
+resource "authentik_policy_expression" "booklore_home_or_admin" {
+  name       = "Application access - home or admin"
+  expression = <<-EOT
+    return request.user.groups.filter(name__in=["home", "admin"]).exists()
+  EOT
+}
+
+resource "authentik_policy_binding" "booklore_home_or_admin" {
+  target         = authentik_application.booklore_oidc.uuid
+  policy         = authentik_policy_expression.booklore_home_or_admin.id
+  order          = 2
+  enabled        = true
+  failure_result = false
+}
