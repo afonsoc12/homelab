@@ -12,6 +12,8 @@ locals {
     age_key_file = data.sops_file.secrets.data["age_key_file"]
     git_email    = data.sops_file.secrets.data["git_email"]
     git_name     = data.sops_file.secrets.data["git_name"]
+    # This one looks after the cluster, so it gets the read-only workspace-ops account; the other template gets none.
+    cluster_access = "true"
   }
 
   # A new version is created whenever the template files or variables change; its name must change too.
@@ -26,9 +28,10 @@ locals {
 # this repository. The key itself is a Kubernetes Secret defined in the Coder values.
 locals {
   env_vars = merge(local.template_vars, {
-    owners     = ""
-    repos      = data.sops_file.secrets.data["env_repos"]
-    ssh_secret = "env-git-ssh"
+    owners         = ""
+    repos          = data.sops_file.secrets.data["env_repos"]
+    ssh_secret     = "env-git-ssh"
+    cluster_access = "false"
   })
   env_hash = nonsensitive(substr(sha1(join("", concat(
     [for f in sort(tolist(fileset("${path.module}/template", "**"))) : filesha1("${path.module}/template/${f}")],

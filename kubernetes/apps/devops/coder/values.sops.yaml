@@ -89,6 +89,153 @@ extraTemplates:
       type: Opaque
       stringData:
         key: ENC[AES256_GCM,data:dt0yT8i/KMSnwH56GcendeYrWsu6DeVqorH6EzCfB1c11YVDEVhSbT1nVRIfj93w56B5A/EgRftB1FXW8gh9o/Q4pU4wUsUtKNmQziTTy8BP0SL5vQiMi35O4rDvnJdcQP7/zguFNsjj5LLPbHVpPR1krrnjRj0RH2DMFktS58Q1FEJzO62q8d/oZpE83zLfLG80CDpE3BKenOqn+529wTcLkSYDVXdqe4OZJbd9s94wjNXsGsyN6JVjPoOH5Ux3Makh90zXX2afHoE/NF+cm2Yjt2xhd9fokQKYTFZ56OGSq1DY4Xwo9jT3ZH5B6xCXIXmlr/beXUP7Ft/OTWI1GCwFLUva/jn4nXbuv7KLj68hNd2UQjydeGQTCBUoEK5a/W5ZYTKlU3hz7Yt+HEtKekAcaDeo70L0V63X2j9pCk20Bl7UOgZWw0TTl9x3DlDdadjsuZV6RschHOkkRD/D8JrrcPzI7GeXpQcDOQh0UhOwAbD2YIhMQ6RujGhTIe0qA4KDOBwSB0vVhaxapBx/,iv:g3KTudoXdw4/iAQSsgmqELfMU5WbUQKvOP71OSC5nxU=,tag:hX/DaM9nfhdolc+dGDCd6Q==,type:str]
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: workspace-ops
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata:
+        name: workspace-ops
+      rules:
+        - apiGroups:
+            - ""
+          resources:
+            - pods
+            - pods/log
+            - services
+            - endpoints
+            - namespaces
+            - nodes
+            - events
+            - persistentvolumeclaims
+            - persistentvolumes
+            - serviceaccounts
+            - resourcequotas
+            - limitranges
+            - replicationcontrollers
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - daemonsets
+            - replicasets
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - daemonsets
+          verbs:
+            - patch
+        - apiGroups:
+            - batch
+          resources:
+            - jobs
+            - cronjobs
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+            - networkpolicies
+            - ingressclasses
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - storage.k8s.io
+            - discovery.k8s.io
+            - events.k8s.io
+            - autoscaling
+            - policy
+            - metrics.k8s.io
+          resources:
+            - '*'
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - argoproj.io
+            - cert-manager.io
+            - acme.cert-manager.io
+            - projectcontour.io
+            - longhorn.io
+            - metallb.io
+          resources:
+            - '*'
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - ""
+          resources:
+            - pods
+          verbs:
+            - delete
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: workspace-ops
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: workspace-ops
+      subjects:
+        - kind: ServiceAccount
+          name: workspace-ops
+          namespace: devops
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicy
+      metadata:
+        name: workspace-ops-labels-and-annotations-only
+      spec:
+        failurePolicy: Fail
+        matchConstraints:
+            resourceRules:
+                - apiGroups:
+                    - apps
+                  apiVersions:
+                    - v1
+                  operations:
+                    - UPDATE
+                  resources:
+                    - deployments
+                    - statefulsets
+                    - daemonsets
+        matchConditions:
+            - name: only-workspace-ops
+              expression: request.userInfo.username == 'system:serviceaccount:devops:workspace-ops'
+        validations:
+            - expression: object.spec.template.spec == oldObject.spec.template.spec
+              message: workspace-ops may only change labels and annotations (this changes what the pods run)
+            - expression: object.spec.selector == oldObject.spec.selector
+              message: workspace-ops may not change the selector
+            - expression: '!has(object.spec.replicas) || object.spec.replicas == oldObject.spec.replicas'
+              message: workspace-ops may not scale workloads
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicyBinding
+      metadata:
+        name: workspace-ops-labels-and-annotations-only
+      spec:
+        policyName: workspace-ops-labels-and-annotations-only
+        validationActions:
+            - Deny
 sops:
     age:
         - enc: |
@@ -101,7 +248,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-15T19:30:31Z"
-    mac: ENC[AES256_GCM,data:u8bABm9HBxebjdY/3bnXYr8CzRNjDrbLbNva9sCRkMCnQF+qP/0neB+1SfpFS4nGxFAYmLw4bMtRlOxpHZ8ToZqVvlAbVn0BOzWZD6E6lhQp9OsDolpApGdKi0EeG0QaX3tJuMSM9iSyWvqzyTSpTzrY70j+nzSJdBBx+hcxsag=,iv:Te5ojp8hnPQGGfSxvbHFGoLeSS2h6oNwPwS/xWQ/dvk=,tag:0O1M4CBTqwC6wHDUG7aVmQ==,type:str]
+    lastmodified: "2026-12-15T20:17:23Z"
+    mac: ENC[AES256_GCM,data:0tMa7v2SCNCaS3RItX0pEWcIXUB5uIEmgiZ9LQkh0zCHYZRxktQ3NKhffZbaW4lKP902Y55Gid8cW61flZqmi2Ifr59jX+AmsAjtCKbevyRWXLr4RACkOX2QC4nUDD2+EbUEgAgHLGEy/CFhQMoLQcmnqyFcpmF8VG+0QbB5clk=,iv:uw3M1D2xtiJKT0Le0s1IrMitDmshULFPe5zgkyndTDE=,tag:7F8KCJj6XG6gICjPFZu1UA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

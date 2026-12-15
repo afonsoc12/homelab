@@ -55,6 +55,13 @@ variable "repos" {
   sensitive = true
 }
 
+# Whether the workspace may talk to the cluster. When true it runs as the read-only `workspace-ops` service account
+# (defined in the Coder values); when false no service account token is mounted at all.
+variable "cluster_access" {
+  type    = bool
+  default = false
+}
+
 # Name of a Kubernetes Secret (key `key`) holding a dedicated SSH private key for Git. When set, Git uses that key
 # instead of the one Coder holds for the user.
 variable "ssh_secret" {
@@ -152,9 +159,17 @@ data "coder_parameter" "disk" {
 }
 
 locals {
-  multi      = var.repos != ""
-  repos_list = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]
-  repo_name  = local.multi ? "" : data.coder_parameter.repo[0].value
+  # Shown to the agent only in a workspace that has cluster access. Written for column 0 of the instructions file.
+  cluster_note = <<-NOTE
+    - `kubectl` works against the cluster as a read-only service account: you can read almost everything in every
+      namespace (pods, logs, events, deployments, ArgoCD applications, certificates, `kubectl top`), delete a pod to
+      restart it, run `kubectl rollout restart`, and add labels or annotations to Deployments, StatefulSets and
+      DaemonSets. You cannot read Secrets, exec into pods, scale, or change what a workload runs: the API server
+      rejects it. Fix problems through Git and ArgoCD, not with `kubectl edit`.
+  NOTE
+  multi        = var.repos != ""
+  repos_list   = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]
+  repo_name    = local.multi ? "" : data.coder_parameter.repo[0].value
   # Where the editor and Claude Code start: the single repository, or ~/work with every repository inside it.
   workdir = local.multi ? "/home/coder/work" : "/home/coder/work/${local.repo_name}"
   # The name Claude's apps show for this workspace's Remote Control environment.
@@ -264,6 +279,9 @@ resource "coder_agent" "main" {
         || echo "install of git gtr failed"
     fi
 
+    # Python: uv downloads a managed Python on demand; install one up front so `python3` is on the PATH.
+    [ -x "$HOME/.local/bin/python3" ] || { nohup uv python install 3.13 --default >"$HOME/.uv-python.log" 2>&1 & }
+
     # Standard network and shell tools (dig, ping, iperf3, nc, ss, jq, ...), installed without root from Debian's
     # signed repository by workspace-tools. Runs in the background so a slow mirror cannot delay the rest.
     echo '${filebase64("${path.module}/workspace-tools.sh")}' | base64 -d > "$HOME/.local/bin/workspace-tools" \
@@ -314,8 +332,10 @@ resource "coder_agent" "main" {
       `sudo` (the pod forbids privilege escalation), so you cannot install system packages. Put tools in `~/.local/bin`.
     - Standard network and shell tools are installed under `~/.local/bin` without root, from Debian's signed repository:
       `dig`, `host`, `nslookup`, `ping`, `traceroute`, `iperf3`, `nc`, `socat`, `ss`, `ip`, `whois`, `jq`, `rg`
-      (ripgrep), `fd`, `tmux`, `tree`, `zip`, `unzip`, `make`, `shellcheck`, `htop` and `nano`, plus `curl` and `uv`. `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
+      (ripgrep), `fd`, `tmux`, `tree`, `zip`, `unzip`, `make`, `shellcheck`, `htop` and `nano`, plus `curl`, `uv` and
+      `python3` (a managed Python from `uv`). `workspace-tools --update` refreshes them. If one is missing right after the workspace starts, wait a
       minute: they install in the background (log in `~/.workspace-tools.log`).
+    ${var.cluster_access ? local.cluster_note : ""}
     - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
       Kubernetes secret is copied into this namespace by a bootstrap step.
     - If more than one repository is checked out under `~/work`, they are all part of your context: they are separate Git
@@ -470,6 +490,9 @@ resource "kubernetes_deployment_v1" "workspace" {
         # A fixed hostname, so every restart is the same machine to Claude (its remote sessions are named after
         # the hostname, which would otherwise be the pod name with a new suffix each time).
         hostname = local.name
+        # Only a workspace that is meant to look at the cluster gets a token, and then only the read-only account's.
+        service_account_name            = var.cluster_access ? "workspace-ops" : null
+        automount_service_account_token = var.cluster_access
         security_context {
           run_as_non_root = true
           run_as_user     = 1000
