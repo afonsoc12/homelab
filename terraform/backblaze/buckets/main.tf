@@ -4,7 +4,7 @@ resource "b2_bucket" "this" {
 
   lifecycle_rules {
     file_name_prefix             = ""
-    days_from_hiding_to_deleting = 30
+    days_from_hiding_to_deleting = var.version_retention_days
   }
 
   # B2 requires encryption for new uploads and no longer accepts "none".

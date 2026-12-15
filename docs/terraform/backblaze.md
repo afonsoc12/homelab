@@ -15,15 +15,25 @@ terraform/backblaze/
 |--------|-----------|-------------|---------|
 | `longhorn` | Disabled | No | Longhorn backups |
 | `terraform` | SSE-B2 | Yes | Terraform state backend |
-| `velero` | Disabled | No | Velero cluster backups |
+
+## Version retention
+
+B2 buckets are always versioned: deleting or overwriting a file only hides it, and the hidden version
+is billed until a lifecycle rule removes it. The module sets `days_from_hiding_to_deleting` from
+`version_retention_days` (default 30). Override it per bucket in `local.version_retention_days` in
+`main.tf`.
+
+| Bucket | Retention | Why |
+|--------|-----------|-----|
+| `longhorn` | 1 day | Longhorn prunes backup blocks constantly and never restores from old versions |
+| `terraform` | 30 days (default) | Old state versions are worth keeping |
 
 ## Application Keys
 
-Scoped application keys (`longhorn`, `velero`) are managed as Terraform resources. To rotate:
+The scoped application key (`longhorn`) are managed as Terraform resources. To rotate:
 
 ```bash
-terraform apply -replace=b2_application_key.longhorn -replace=b2_application_key.velero
+terraform apply -replace=b2_application_key.longhorn
 terraform output -raw longhorn_application_key
-terraform output -raw velero_application_key
 
 ```
