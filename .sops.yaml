@@ -8,7 +8,7 @@ creation_rules:
 
   # Ansible - group/host var secrets
   - path_regex: "ansible/inventory/(group|host)_vars/.*\\.sops\\.ya?ml"
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file)$
+    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file|host_firewall_addresses|host_firewall_tailscale_cidr|host_firewall_tailscale_cidr6|host_firewall_pod_cidrs)$
     mac_only_encrypted: true
     age: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
 

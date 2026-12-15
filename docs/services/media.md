@@ -20,7 +20,7 @@ Media server. Streams movies, TV shows, and music to all devices on the network 
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-oci-m3 · `ingress`</em>
 
-nginx pod running on the OCI node that SSL-proxies port 32400 from the internet to Plex on hoarder via Tailscale. Required because Plex direct play needs port 32400 which cannot go through the Cloudflare tunnel.
+nginx pod running on the OCI node that SSL-proxies port 32400 from the internet to Plex on hoarder via Tailscale. Required because Plex direct play needs port 32400 which cannot go through the Cloudflare tunnel. It is hardened as the only publicly reachable part of the cluster: country allow-list, rate limiting, verified upstream TLS, a restricted pod and network policy, and fail2ban on the host.
 
 [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/plex-relay/values.yaml)
 

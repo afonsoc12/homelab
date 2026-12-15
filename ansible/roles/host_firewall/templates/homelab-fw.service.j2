@@ -1,0 +1,19 @@
+[Unit]
+Description=Homelab host firewall (nftables table {{ host_firewall_table }})
+Documentation=file://{{ host_firewall_ruleset_file }}
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+After=local-fs.target systemd-sysctl.service
+ConditionPathExists={{ host_firewall_ruleset_file }}
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart={{ host_firewall_nft_bin }} -f {{ host_firewall_ruleset_file }}
+ExecReload={{ host_firewall_nft_bin }} -f {{ host_firewall_ruleset_file }}
+ExecStop=-{{ host_firewall_nft_bin }} delete table inet {{ host_firewall_table }}
+
+[Install]
+WantedBy=sysinit.target

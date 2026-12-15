@@ -22,6 +22,7 @@ maintenance_base_apt_packages:
     - iperf3
     - net-tools
     - rsync
+    - nftables
 maintenance_base_pip_packages: []
 sops:
     age:
@@ -35,7 +36,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-04-29T21:29:19Z"
-    mac: ENC[AES256_GCM,data:mJSc0xI/v3e0AzDIalEd7RmtSd44Nc0FYONrrdDuJjqHxi29lDkpalGNy9ptl0yRDMUwbCNMXmiuslj33Rx5ZtE0r2sz/WC7QHWxY1Ctw+RHR7M6q6xjgZtG5tbePg6c1Eqm2yPJpgYP7X9T6ZwYEttkRIzgeFaWcXI+W7IR3jU=,iv:t/a+Cv1QGjwyQwonGC4gLUeq+mK/7MsPcYr2wrGKI/I=,tag:zW4gBlnFyiFZMNGSC+NJZw==,type:str]
+    lastmodified: "2026-12-15T22:41:13Z"
+    mac: ENC[AES256_GCM,data:CUYH26Upls9hqVPYUn7MNF5460g4KpJPtp9B+Mhu2EMt/ADg0B5vgqaq7luVFCKjjCnv4mqLbtUiHHDfdyxl1ZU50g2z/X10xBKbAWFG+qnhqsKfuZ2WoCgkfR2qtRC6FYmi7Fl0cgxuhMrV4phgxzFa7WYc0K1vTG31cdoC1so=,iv:7dbEaHjsbK+uqqankDyH7LVoWGd3Iiyj3ce1khsvkYY=,tag:PMAmaqc15tOlsF9DIv+WOg==,type:str]
     mac_only_encrypted: true
     version: 3.12.2

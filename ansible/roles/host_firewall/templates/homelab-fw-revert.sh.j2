@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run by the transient homelab-fw-revert timer if an apply was not confirmed: put the previous
+# ruleset back, or remove ours if there was none.
+set -eu
+if [ -s {{ host_firewall_state_dir }}/previous.nft ]; then
+  {{ host_firewall_nft_bin }} -f {{ host_firewall_state_dir }}/previous.nft
+else
+  {{ host_firewall_nft_bin }} delete table inet {{ host_firewall_table }} 2>/dev/null || true
+fi

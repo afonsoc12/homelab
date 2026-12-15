@@ -1,0 +1,19 @@
+---
+# Idempotent on every host: nothing happens where UFW is not installed. Nothing NFS or Longhorn related
+# (rpcbind, nfs-common, ...) is touched here or anywhere else in this role.
+- name: Check for UFW
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
+  register: host_firewall_ufw
+
+- name: Turn UFW off (it may be active)
+  ansible.builtin.command: ufw --force disable
+  changed_when: true
+  when: host_firewall_ufw.stat.exists
+
+- name: Purge UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: absent
+    purge: true
+  when: host_firewall_ufw.stat.exists

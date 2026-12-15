@@ -1,0 +1,17 @@
+---
+# Default-deny host firewall (nftables, table `inet homelab_fw`) on every managed host except the NAS.
+# One host at a time, stopping at the first failure; each change is undone by a timer unless a fresh SSH
+# connection works afterwards. Host order matters (least critical first, the offsite node and the cloud node
+# last), so run it per host as listed in docs/runbooks/host-firewall.md:
+#
+#   uv run ansible-playbook playbooks/firewall.yml --limit rpi-z2w-hyperion --check --diff   # preview
+#   uv run ansible-playbook playbooks/firewall.yml --limit rpi-z2w-hyperion                  # apply
+#   uv run ansible-playbook playbooks/firewall.yml --limit k3s-oci-m3 -e host_firewall_ssh_cutover=true
+- name: Host firewall
+  hosts: host_firewall
+  become: true
+  serial: 1
+  any_errors_fatal: true
+  tags: [firewall]
+  roles:
+    - host_firewall

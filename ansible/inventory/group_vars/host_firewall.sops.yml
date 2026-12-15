@@ -1,0 +1,38 @@
+host_firewall_addresses:
+    rpi-z2w-hyperion:
+        lan_cidrs:
+            - ENC[AES256_GCM,data:BD9vod3miPV4tuU=,iv:uwFwisMmiGV4W9Pe5/XpS0XNgE10qDW60iuInDZh28Y=,tag:G2ZfiL3DYAW/F9YYIN3shA==,type:str]
+    rpi-4b:
+        lan_cidrs:
+            - ENC[AES256_GCM,data:P65Vps4XLBlOH9c=,iv:68BX22urYOLz+43cvJzuegILbIPfAFLaav+IhXcDoxg=,tag:ZlqnEWgtckwBWjhRQkLAPw==,type:str]
+    k3s-m1:
+        lan_cidrs:
+            - ENC[AES256_GCM,data:k06Tn2ZigxmMmnk=,iv:jKT1+Z11Whbqdz6cCSw2tBQm6gnLFWseatg1dbJsmss=,tag:kRj1VDsC3YAsaSQ8zSv+Zg==,type:str]
+    k3s-m2:
+        lan_cidrs:
+            - ENC[AES256_GCM,data:l7MMbBYByyfEORJLJBU=,iv:bXzRh67hTI+bjIf1+7JVDkl4XEcNctlB7dWsCWYrT8c=,tag:Bce8z9x6hFtETEIlZy/X+g==,type:str]
+    k3s-oci-m3:
+        lan_cidrs: []
+        ssh_cidrs:
+            - ENC[AES256_GCM,data:Y5y2tjC4uAbpUvQ=,iv:J7LQsoqofTDLn730Rtgd4Pc8KPazsnWhi/c9lZ3p6hY=,tag:tKB2kvCHppG7ZASY3fkJuA==,type:str]
+host_firewall_tailscale_cidr: ENC[AES256_GCM,data:bY+TDdxczRdvt6pkoQ==,iv:2YcVSs1vJOdQV7gVQMezs/lnTQmrdmQbMBomNxfrViY=,tag:YsnA7S5Dfu2k/A54BTnJqg==,type:str]
+host_firewall_tailscale_cidr6: ENC[AES256_GCM,data:BX3GfCvqyMJwbHJ8s+XtwV52hA==,iv:72pL1GVLK1pVybZoa64hwg9z3UVCXnvW4bjTcZ2+Z1I=,tag:xzurHhdhK3QW1gvupyz1Zg==,type:str]
+host_firewall_pod_cidrs:
+    - ENC[AES256_GCM,data:doCSL2UIqbhcIGnL,iv:RbG2xc5gxce7hiWKo39hpftSUaZx/zagjwW0MKY+zM4=,tag:SiqeN4c/LzVY2i89EHemuA==,type:str]
+    - ENC[AES256_GCM,data:Kti0zaYsauL4ytw3,iv:d1S9nEY4SfMjQ542kUUbXe+vpg8Lr84aRLt9Cw2zgBY=,tag:0tzn1OnCsbOtWNhCu92tAg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBuUmZTUTlPWWhCc1hSVmdI
+            VE1CbFFCTW8vNHd2SGpsdm4xMnNPQ1o1Mkg0Cm1NRTUyNGs5VTVEZi9XRTNHQ1h1
+            NmVPaDVISEtVdlBuQkRYaVl5MVRVOXcKLS0tIEVaMkFteUNydVc2MFRDeGsvZmpP
+            dTBIeEZMVjFoOHZvWGdQcE9GOXBJMUkKldyhUvl+0A67s1xaSUS9tIbE8xqYSYeF
+            fyYI4XYH8qGOLTJgJ3XWl8G2XjrZ0eXl2vnfK01P8Q3FPCSSdYSMkw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file|host_firewall_addresses|host_firewall_tailscale_cidr|host_firewall_tailscale_cidr6|host_firewall_pod_cidrs)$
+    lastmodified: "2026-12-15T22:56:12Z"
+    mac: ENC[AES256_GCM,data:/G/7f/7rrlFgVn3ZozzFnE3pxdyBh6MXmmYab8yVhTnTNlsZxx+0BD+tVaBByJnKfN6KUZsii8L7EdzBdWVpByD7uUsr6Aizoj11LXKYPAACcJIVes3kgDksUfQQO9ai5kWWD5jpW4dwkSu0EQ8FmvSi3zpbZQeV5JGr/3SRl00=,iv:LNV25yPxax9/wb329MbUVRj39yE7LSNnb01G0smipm8=,tag:C5DBhiDPjJBdc14bIZxVrg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

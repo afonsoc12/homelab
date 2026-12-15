@@ -1,0 +1,37 @@
+---
+# k3s-oci-m3 only. Runs after the nftables ruleset is loaded and confirmed (and UFW is gone), so removing
+# the image's saved iptables rules never leaves the node open: the `inet homelab_fw` table already drops.
+#
+# Why this is needed: the OCI Ubuntu image ships /etc/iptables/rules.v4 (restored at boot by
+# netfilter-persistent) that still ACCEPTs tcp/22, tcp/32400 and any UDP with source port 123, then
+# REJECTs the rest. Those rules sat behind UFW's chains and kept working whatever UFW said. UFW's own
+# routed rule (`route allow to the pod CIDR from anywhere`) also let any source reach any NodePort.
+#
+# Kept on purpose: the `InstanceServices` chain and the OUTPUT jump to it. Oracle uses them for the
+# boot volume (iSCSI) and the metadata service; removing them can hang the instance.
+- name: Delete the image's stale INPUT/FORWARD accepts and rejects from the running firewall
+  ansible.builtin.command:
+    argv: "{{ ['iptables', '-w', '-D'] + item }}"
+  loop:
+    - [INPUT, -p, tcp, -m, state, --state, NEW, -m, tcp, --dport, "22", -j, ACCEPT]
+    - [INPUT, -p, tcp, -m, state, --state, NEW, -m, tcp, --dport, "32400", -j, ACCEPT]
+    - [INPUT, -p, udp, -m, udp, --sport, "123", -j, ACCEPT]
+    - [INPUT, -j, REJECT, --reject-with, icmp-host-prohibited]
+    - [FORWARD, -j, REJECT, --reject-with, icmp-host-prohibited]
+  register: host_firewall_oci_iptables_delete
+  changed_when: host_firewall_oci_iptables_delete.rc == 0
+  failed_when: false
+
+# The same lines in the saved file, so they do not come back at boot. No `netfilter-persistent
+# reload`: that would replace the live kube-proxy, kube-router and Tailscale rules.
+- name: Remove the stale rules from the saved IPv4 rules
+  ansible.builtin.lineinfile:
+    path: /etc/iptables/rules.v4
+    regexp: "{{ item }}"
+    state: absent
+    backup: true
+  loop:
+    - "^-A INPUT -p tcp -m state --state NEW -m tcp --dport (22|32400) -j ACCEPT$"
+    - "^-A INPUT -p udp --sport 123 -j ACCEPT$"
+    - "^-A INPUT -j REJECT --reject-with icmp-host-prohibited$"
+    - "^-A FORWARD -j REJECT --reject-with icmp-host-prohibited$"

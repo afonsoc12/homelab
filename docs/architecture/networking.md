@@ -52,3 +52,7 @@ All K3s servers are enrolled in the Tailscale network. The `artis3n.tailscale` A
 ## Wireguard
 
 A Wireguard pod runs in the `ingress` namespace for direct VPN access to the cluster network, used for devices that need full network-level access (e.g. IoT devices, internal tooling).
+
+## Host Firewalls
+
+Managed hosts run a default-deny inbound firewall (nftables) deployed by the `host_firewall` Ansible role. Management access is limited to the local network and Tailscale.
