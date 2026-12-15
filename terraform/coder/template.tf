@@ -30,7 +30,6 @@ locals {
   env_vars = merge(local.template_vars, {
     owners         = ""
     repos          = data.sops_file.secrets.data["env_repos"]
-    ssh_secret     = "env-git-ssh"
     cluster_access = "false"
   })
   env_hash = nonsensitive(substr(sha1(join("", concat(

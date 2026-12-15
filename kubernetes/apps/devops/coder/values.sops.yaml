@@ -83,13 +83,6 @@ extraTemplates:
         CODER_OIDC_CLIENT_ID: ENC[AES256_GCM,data:JRrGFd0=,iv:jBnFU/dILMMc0dQnCCsZ4NOzTEZlwh4zKqUd0SobM84=,tag:8qlAibfKilhLcAGHdc7q/g==,type:str]
         CODER_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:qzHqRnBsq5P29H5GYaspbxxtVE1dvwNtfIodv5TWP1mtqie1baF0mHMfKMq+e2efqwyOHNCnqxqUf8dd5K5epgMZNVxFnPTzTLiF3E9D2rcadi1sfqv0EYiZBIYjf0XuKZ7CBhZGpQ2gXpgRaDwqgXn4UF5O/9k/SJXizWpYnaE=,iv:pC75KZeLHDfPu+Ev7xNTLJ1ZYo00IElWk6UED6wnkPk=,tag:WwUcRnRd72EBWqism46BFw==,type:str]
     - apiVersion: v1
-      kind: Secret
-      metadata:
-        name: env-git-ssh
-      type: Opaque
-      stringData:
-        key: ENC[AES256_GCM,data:dt0yT8i/KMSnwH56GcendeYrWsu6DeVqorH6EzCfB1c11YVDEVhSbT1nVRIfj93w56B5A/EgRftB1FXW8gh9o/Q4pU4wUsUtKNmQziTTy8BP0SL5vQiMi35O4rDvnJdcQP7/zguFNsjj5LLPbHVpPR1krrnjRj0RH2DMFktS58Q1FEJzO62q8d/oZpE83zLfLG80CDpE3BKenOqn+529wTcLkSYDVXdqe4OZJbd9s94wjNXsGsyN6JVjPoOH5Ux3Makh90zXX2afHoE/NF+cm2Yjt2xhd9fokQKYTFZ56OGSq1DY4Xwo9jT3ZH5B6xCXIXmlr/beXUP7Ft/OTWI1GCwFLUva/jn4nXbuv7KLj68hNd2UQjydeGQTCBUoEK5a/W5ZYTKlU3hz7Yt+HEtKekAcaDeo70L0V63X2j9pCk20Bl7UOgZWw0TTl9x3DlDdadjsuZV6RschHOkkRD/D8JrrcPzI7GeXpQcDOQh0UhOwAbD2YIhMQ6RujGhTIe0qA4KDOBwSB0vVhaxapBx/,iv:g3KTudoXdw4/iAQSsgmqELfMU5WbUQKvOP71OSC5nxU=,tag:hX/DaM9nfhdolc+dGDCd6Q==,type:str]
-    - apiVersion: v1
       kind: ServiceAccount
       metadata:
         name: workspace-ops
@@ -330,7 +323,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-15T22:25:13Z"
-    mac: ENC[AES256_GCM,data:RRFDubQE3dD2DjvYC0dS5qOwAp18UrimbatAWcCcm2C5Mj00m5YWD6DRlnyMdZora1REQlcBYjSovSjmB3+44nKSPzO6blxZryOvgnztxwd43heUsGWTGK+LWcL5nnbxdS4SGzH0z5cBMGUpjZr8qyEEfp6a5HBGDNqhvBIGTnM=,iv:TIzIx/mjr2+1/0DMpFvffqjDkKwGw3XXCLcFLopWZ2E=,tag:/2QEgU+xsFXGb9XHl10RWA==,type:str]
+    lastmodified: "2026-12-15T22:31:55Z"
+    mac: ENC[AES256_GCM,data:wdgYGshKY4nSSlTRSXlr/i80GaHJszKIoLzrkxiW+WGXjQQ/1R8bMyvQGNyci7GfiscdjhusPJ6oCtQtYk/pt+bhPvPYRS+JXIepP6tVzI8DRPSGZ1CzPnXcbzClhT2CNor9N2zucdNxx4QAVW/7y1tUk8cKhNtCzYuK75SJwQ0=,iv:bqGYgUiUbMZhZWiSaJz9EpyggfsgXtyOGYuVU0yecCY=,tag:tgoOZztOzFuleLAFO1tNqg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

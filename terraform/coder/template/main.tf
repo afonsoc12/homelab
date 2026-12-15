@@ -62,13 +62,6 @@ variable "cluster_access" {
   default = false
 }
 
-# Name of a Kubernetes Secret (key `key`) holding a dedicated SSH private key for Git. When set, Git uses that key
-# instead of the one Coder holds for the user.
-variable "ssh_secret" {
-  type    = string
-  default = ""
-}
-
 data "coder_workspace" "me" {}
 data "coder_workspace_owner" "me" {}
 
@@ -205,7 +198,6 @@ resource "coder_agent" "main" {
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
-    GIT_SSH_COMMAND     = var.ssh_secret == "" ? null : "ssh -i /tmp/.git-ssh-key -o IdentitiesOnly=yes"
     CODE_SERVER_URL     = "https://${var.coder_host}/@${data.coder_workspace_owner.me.name}/${data.coder_workspace.me.name}.main/apps/code-server/"
   }
 
@@ -306,11 +298,6 @@ resource "coder_agent" "main" {
     curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
       > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
       && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
-    # A dedicated key (mounted from a Secret) is copied to a private file in the container's own filesystem, because
-    # ssh refuses keys that other users or groups can read.
-    if [ -r /run/git-ssh/key ]; then
-      install -m 0600 /run/git-ssh/key /tmp/.git-ssh-key
-    fi
     DIRS=""
     for REPO in $REPOS; do
       NAME="$${REPO##*/}"
@@ -643,27 +630,6 @@ resource "kubernetes_deployment_v1" "workspace" {
             mount_path = "/etc/claude-code"
             name       = "claude-policy"
             read_only  = true
-          }
-          dynamic "volume_mount" {
-            for_each = var.ssh_secret == "" ? [] : [1]
-            content {
-              mount_path = "/run/git-ssh"
-              name       = "git-ssh"
-              read_only  = true
-            }
-          }
-        }
-        dynamic "volume" {
-          # The dedicated Git SSH key, from a Secret in this namespace. Optional so the workspace still starts if the
-          # Secret does not exist yet.
-          for_each = var.ssh_secret == "" ? [] : [1]
-          content {
-            name = "git-ssh"
-            secret {
-              secret_name  = var.ssh_secret
-              optional     = true
-              default_mode = "0440"
-            }
           }
         }
         volume {
