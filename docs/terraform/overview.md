@@ -136,7 +136,11 @@ server itself is deployed by ArgoCD; this module only owns the template, so work
 |------|---------|
 | `template.tf` | The `coderd_template` resource; a new version is created whenever the template files or variables change |
 | `template/main.tf` | The workspace template: a pod with a persistent home volume, the editor in the browser and Claude Code Remote Control |
-| `secrets.sops.yaml` | Encrypted: API token, the GitHub owners offered when creating a workspace, the age key location and the commit email |
+| `secrets.sops.yaml` | Encrypted: API token, the GitHub owners offered when creating a workspace, the age key location, the commit identity and the repositories of the second template |
+
+The module publishes two templates from the same files: one workspace per repository, and a second that checks a
+set of repositories out side by side in one workspace. Which repositories, and the SSH key used to reach them, are in
+encrypted files (the key is a Kubernetes Secret in the Coder values).
 
 The token is created in Coder and is short-lived, so replace it in `secrets.sops.yaml` before applying.
 

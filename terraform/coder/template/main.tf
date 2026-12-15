@@ -43,7 +43,23 @@ variable "git_name" {
 
 # Comma-separated GitHub owners (a user or an organization) for the workspace's owner dropdown.
 variable "owners" {
-  type = string
+  type    = string
+  default = ""
+}
+
+# Multi-repository mode: a comma-separated list of owner/repo. When set, the workspace clones all of them into
+# ~/work, and the owner and repo parameters are not asked for.
+variable "repos" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
+# Name of a Kubernetes Secret (key `key`) holding a dedicated SSH private key for Git. When set, Git uses that key
+# instead of the one Coder holds for the user.
+variable "ssh_secret" {
+  type    = string
+  default = ""
 }
 
 data "coder_workspace" "me" {}
@@ -61,6 +77,7 @@ locals {
 }
 
 data "coder_parameter" "owner" {
+  count        = var.repos == "" ? 1 : 0
   name         = "owner"
   display_name = "GitHub owner"
   description  = "The user or organization that owns the repository"
@@ -77,6 +94,7 @@ data "coder_parameter" "owner" {
 }
 
 data "coder_parameter" "repo" {
+  count        = var.repos == "" ? 1 : 0
   name         = "repo"
   display_name = "Repository name"
   description  = "Cloned over HTTPS from the owner above (public repositories only for now)"
@@ -134,8 +152,13 @@ data "coder_parameter" "disk" {
 }
 
 locals {
-  repo      = "${data.coder_parameter.owner.value}/${data.coder_parameter.repo.value}"
-  repo_name = data.coder_parameter.repo.value
+  multi      = var.repos != ""
+  repos_list = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]
+  repo_name  = local.multi ? "" : data.coder_parameter.repo[0].value
+  # Where the editor and Claude Code start: the single repository, or ~/work with every repository inside it.
+  workdir = local.multi ? "/home/coder/work" : "/home/coder/work/${local.repo_name}"
+  # The name Claude's apps show for this workspace's Remote Control environment.
+  rc_name = local.multi ? lower(data.coder_workspace.me.name) : local.repo_name
   # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
   # owner: renaming it would create an empty volume and drop the workspace's files.
   name     = "coder-${lower(data.coder_workspace.me.name)}"
@@ -156,7 +179,9 @@ resource "coder_agent" "main" {
   dir  = "/home/coder"
 
   env = {
-    REPO = local.repo
+    REPOS   = join(" ", local.repos_list)
+    WORKDIR = local.workdir
+    RC_NAME = local.rc_name
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
     CLAUDE_VERSION      = "2.1.346"
     DISABLE_AUTOUPDATER = "1"
@@ -165,6 +190,7 @@ resource "coder_agent" "main" {
     GIT_AUTHOR_EMAIL    = var.git_email
     GIT_COMMITTER_EMAIL = var.git_email
     SOPS_AGE_KEY_FILE   = var.age_key_file
+    GIT_SSH_COMMAND     = var.ssh_secret == "" ? null : "ssh -i /tmp/.git-ssh-key -o IdentitiesOnly=yes"
     CODE_SERVER_URL     = "https://${var.coder_host}/@${data.coder_workspace_owner.me.name}/${data.coder_workspace.me.name}.main/apps/code-server/"
   }
 
@@ -175,7 +201,6 @@ resource "coder_agent" "main" {
     umask 022
     export PATH="$HOME/.local/bin:$PATH"
     mkdir -p "$HOME/.local/bin" "$HOME/work"
-    NAME="$${REPO##*/}"
 
     grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
     # coder workspace
@@ -263,9 +288,19 @@ resource "coder_agent" "main" {
     curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
       > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
       && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
-    [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
-      || echo "clone of $REPO failed: add this workspace's Coder SSH key to GitHub (Account, SSH keys)"
-    [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+    # A dedicated key (mounted from a Secret) is copied to a private file in the container's own filesystem, because
+    # ssh refuses keys that other users or groups can read.
+    if [ -r /run/git-ssh/key ]; then
+      install -m 0600 /run/git-ssh/key /tmp/.git-ssh-key
+    fi
+    DIRS=""
+    for REPO in $REPOS; do
+      NAME="$${REPO##*/}"
+      [ -d "$HOME/work/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$HOME/work/$NAME" \
+        || echo "clone of $REPO failed: add this workspace's SSH key to GitHub"
+      [ -d "$HOME/work/$NAME/.git" ] && git -C "$HOME/work/$NAME" remote set-url origin "git@github.com:$REPO.git"
+      DIRS="$DIRS $HOME/work/$NAME $HOME/work/$NAME/.git $HOME/work/$NAME/.git/config"
+    done
 
     # Instructions for the agent. The rules themselves are the read-only managed policy mounted at /etc/claude-code.
     mkdir -p "$HOME/.claude"
@@ -283,6 +318,8 @@ resource "coder_agent" "main" {
       minute: they install in the background (log in `~/.workspace-tools.log`).
     - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
       Kubernetes secret is copied into this namespace by a bootstrap step.
+    - If more than one repository is checked out under `~/work`, they are all part of your context: they are separate Git
+      repositories side by side, so run Git commands inside the one you mean and use `review-diff` from inside it.
     - The user reads code in code-server (VS Code in the browser) rather than on this machine. Its base link is in
       `$CODE_SERVER_URL`. Give links, not paths: `$CODE_SERVER_URL?folder=<absolute directory>` opens a folder.
     - When the user asks to see changes, run `review-diff` (current branch against the default branch) or
@@ -305,26 +342,26 @@ resource "coder_agent" "main" {
     if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
-    chmod go-w "$HOME/.gitconfig" "$HOME/work/$NAME/.git/config" "$HOME/.config" "$HOME/.config/git" "$HOME/work" "$HOME/work/$NAME" "$HOME/work/$NAME/.git" 2>/dev/null || true
+    chmod go-w "$HOME/.gitconfig" "$HOME/.config" "$HOME/.config/git" "$HOME/work" $DIRS 2>/dev/null || true
 
     # Claude Code asks to trust a folder interactively; pre-accept it for the cloned repository.
     /usr/lib/code-server/lib/node -e 'const fs=require("fs"),p=process.env.HOME+"/.claude.json";let d={};try{d=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}
-    if(!d.projects||typeof d.projects!=="object")d.projects={};const k=process.env.HOME+"/work/"+process.argv[1];d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
-    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$NAME" || true
+    if(!d.projects||typeof d.projects!=="object")d.projects={};for(const k of process.argv.slice(1))d.projects[k]=Object.assign(d.projects[k]||{},{hasTrustDialogAccepted:true});
+    fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' "$WORKDIR" $DIRS || true
 
     # Editor in the browser.
-    nohup code-server --bind-addr 127.0.0.1:13337 --auth none --disable-telemetry --disable-update-check "$HOME/work/$NAME" >"$HOME/.code-server.log" 2>&1 &
+    nohup code-server --bind-addr 127.0.0.1:13337 --auth none --disable-telemetry --disable-update-check "$WORKDIR" >"$HOME/.code-server.log" 2>&1 &
 
     # Keep Claude Code Remote Control running once you are logged in (see the header of this template).
     nohup bash -c '
       export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1
-      cd "$HOME/work/'"$NAME"'" || exit 1
+      cd "$WORKDIR" || exit 1
       while :; do
         until claude auth status 2>/dev/null | grep -q "\"loggedIn\": true"; do
           echo "rc: waiting for login (run: claude auth login)"; sleep 30
         done
         echo "rc: starting remote-control"
-        claude remote-control --spawn same-dir --name "'"$NAME"'" || true
+        claude remote-control --spawn same-dir --name "$RC_NAME" || true
         echo "rc: exited, restarting in 30s"; sleep 30
       done' >"$HOME/.rc.log" 2>&1 &
   EOT
@@ -349,7 +386,7 @@ resource "coder_app" "code-server" {
   agent_id     = coder_agent.main.id
   slug         = "code-server"
   display_name = "VS Code"
-  url          = "http://localhost:13337/?folder=/home/coder/work/${local.repo_name}"
+  url          = "http://localhost:13337/?folder=${local.workdir}"
   icon         = "/icon/code.svg"
   subdomain    = false
   share        = "owner"
@@ -583,6 +620,27 @@ resource "kubernetes_deployment_v1" "workspace" {
             mount_path = "/etc/claude-code"
             name       = "claude-policy"
             read_only  = true
+          }
+          dynamic "volume_mount" {
+            for_each = var.ssh_secret == "" ? [] : [1]
+            content {
+              mount_path = "/run/git-ssh"
+              name       = "git-ssh"
+              read_only  = true
+            }
+          }
+        }
+        dynamic "volume" {
+          # The dedicated Git SSH key, from a Secret in this namespace. Optional so the workspace still starts if the
+          # Secret does not exist yet.
+          for_each = var.ssh_secret == "" ? [] : [1]
+          content {
+            name = "git-ssh"
+            secret {
+              secret_name  = var.ssh_secret
+              optional     = true
+              default_mode = "0440"
+            }
           }
         }
         volume {

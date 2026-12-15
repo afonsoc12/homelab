@@ -21,6 +21,39 @@ locals {
   ))), 0, 10))
 }
 
+# A second template, from the same files, for a group of repositories checked out side by side in one workspace.
+# Which repositories, and the key used to reach them, come from the encrypted secrets; nothing identifying is in
+# this repository. The key itself is a Kubernetes Secret defined in the Coder values.
+locals {
+  env_vars = merge(local.template_vars, {
+    owners     = ""
+    repos      = data.sops_file.secrets.data["env_repos"]
+    ssh_secret = "env-git-ssh"
+  })
+  env_hash = nonsensitive(substr(sha1(join("", concat(
+    [for f in sort(tolist(fileset("${path.module}/template", "**"))) : filesha1("${path.module}/template/${f}")],
+    [for k, v in local.env_vars : "${k}=${v}"],
+  ))), 0, 10))
+}
+
+resource "coderd_template" "env" {
+  name         = "env"
+  display_name = "Environment"
+  description  = "Several repositories side by side in one workspace, with Claude Code Remote Control, code-server and the same tools and rules."
+  icon         = "/icon/code.svg"
+
+  versions = [{
+    name      = "v-${local.env_hash}"
+    directory = "${path.module}/template"
+    active    = true
+    message   = "Managed by terraform/coder"
+    tf_vars = [for k, v in local.env_vars : {
+      name  = k
+      value = v
+    }]
+  }]
+}
+
 resource "coderd_template" "ai_dev" {
   name         = "ai-dev"
   display_name = "AI dev (Claude Code)"

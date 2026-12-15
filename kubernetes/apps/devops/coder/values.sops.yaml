@@ -83,19 +83,12 @@ extraTemplates:
         CODER_OIDC_CLIENT_ID: ENC[AES256_GCM,data:JRrGFd0=,iv:jBnFU/dILMMc0dQnCCsZ4NOzTEZlwh4zKqUd0SobM84=,tag:8qlAibfKilhLcAGHdc7q/g==,type:str]
         CODER_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:qzHqRnBsq5P29H5GYaspbxxtVE1dvwNtfIodv5TWP1mtqie1baF0mHMfKMq+e2efqwyOHNCnqxqUf8dd5K5epgMZNVxFnPTzTLiF3E9D2rcadi1sfqv0EYiZBIYjf0XuKZ7CBhZGpQ2gXpgRaDwqgXn4UF5O/9k/SJXizWpYnaE=,iv:pC75KZeLHDfPu+Ev7xNTLJ1ZYo00IElWk6UED6wnkPk=,tag:WwUcRnRd72EBWqism46BFw==,type:str]
     - apiVersion: v1
-      kind: ConfigMap
+      kind: Secret
       metadata:
-        name: coder-config
-      data:
-        CODER_OIDC_ALLOW_SIGNUPS: "false"
-        CODER_OIDC_SIGN_IN_TEXT: Sign in with Authentik
-        CODER_DISABLE_PASSWORD_AUTH: "true"
-        CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
-        CODER_TELEMETRY_ENABLE: "false"
-        CODER_SECURE_AUTH_COOKIE: "true"
-        # Ask the identity provider for a refresh token, so the sign-in is renewed instead of ending when
-        # the short-lived OIDC access token expires.
-        CODER_OIDC_SCOPES: openid,profile,email,offline_access
+        name: env-git-ssh
+      type: Opaque
+      stringData:
+        key: ENC[AES256_GCM,data:dt0yT8i/KMSnwH56GcendeYrWsu6DeVqorH6EzCfB1c11YVDEVhSbT1nVRIfj93w56B5A/EgRftB1FXW8gh9o/Q4pU4wUsUtKNmQziTTy8BP0SL5vQiMi35O4rDvnJdcQP7/zguFNsjj5LLPbHVpPR1krrnjRj0RH2DMFktS58Q1FEJzO62q8d/oZpE83zLfLG80CDpE3BKenOqn+529wTcLkSYDVXdqe4OZJbd9s94wjNXsGsyN6JVjPoOH5Ux3Makh90zXX2afHoE/NF+cm2Yjt2xhd9fokQKYTFZ56OGSq1DY4Xwo9jT3ZH5B6xCXIXmlr/beXUP7Ft/OTWI1GCwFLUva/jn4nXbuv7KLj68hNd2UQjydeGQTCBUoEK5a/W5ZYTKlU3hz7Yt+HEtKekAcaDeo70L0V63X2j9pCk20Bl7UOgZWw0TTl9x3DlDdadjsuZV6RschHOkkRD/D8JrrcPzI7GeXpQcDOQh0UhOwAbD2YIhMQ6RujGhTIe0qA4KDOBwSB0vVhaxapBx/,iv:g3KTudoXdw4/iAQSsgmqELfMU5WbUQKvOP71OSC5nxU=,tag:hX/DaM9nfhdolc+dGDCd6Q==,type:str]
 sops:
     age:
         - enc: |
@@ -108,7 +101,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|host|ip|hostnames)$
-    lastmodified: "2026-12-15T09:20:53Z"
-    mac: ENC[AES256_GCM,data:krsoB7m6WXuyI9HxoIcKRz1SBFRp4gJTn3yGYtkmPSrLo8T+g/7D/l6r0dkAl8c7soEDGqwHCKv/fD0dd4jb7KawQx38gEh0l4mZlwvEQOeCJUgyz+Xj0Kn8ss3kYnGJ0gvPi8SzC6qzQHLxqwKGr6Z/xrzWs/mnSmkeBGipc9s=,iv:zN+9jWVvDgS5FhRT7kUtAS2RDYrf1/x+VLdLlcoCtTY=,tag:geVQl0ounYqQ1N0QHDXVGw==,type:str]
+    lastmodified: "2026-12-15T19:30:31Z"
+    mac: ENC[AES256_GCM,data:u8bABm9HBxebjdY/3bnXYr8CzRNjDrbLbNva9sCRkMCnQF+qP/0neB+1SfpFS4nGxFAYmLw4bMtRlOxpHZ8ToZqVvlAbVn0BOzWZD6E6lhQp9OsDolpApGdKi0EeG0QaX3tJuMSM9iSyWvqzyTSpTzrY70j+nzSJdBBx+hcxsag=,iv:Te5ojp8hnPQGGfSxvbHFGoLeSS2h6oNwPwS/xWQ/dvk=,tag:0O1M4CBTqwC6wHDUG7aVmQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
