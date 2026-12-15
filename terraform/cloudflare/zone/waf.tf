@@ -83,14 +83,14 @@ resource "cloudflare_ruleset" "oauth_rate_limit" {
   phase   = "http_ratelimit"
   rules = [{
     description = "Limit Home Assistant token and SSO login/token requests"
-    expression  = "(http.request.method eq \"POST\" and ((http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\") or (http.host eq ${jsonencode("sso.${var.domain}")} and (starts_with(http.request.uri.path, \"/api/v3/flows/executor/\") or http.request.uri.path eq \"/application/o/token/\"))))"
+    expression  = "((http.host eq ${jsonencode("home.${var.domain}")} and http.request.uri.path eq \"/auth/token\") or (http.host eq ${jsonencode("sso.${var.domain}")} and (starts_with(http.request.uri.path, \"/api/v3/flows/executor/\") or http.request.uri.path eq \"/application/o/token/\")))"
     action      = "block"
     # Free plan limits: one rule, 10 s period, 10 s mitigation, IP + colo only.
     # Raise mitigation_timeout and drop cf.colo.id on a paid plan.
     ratelimit = {
       characteristics     = ["cf.colo.id", "ip.src"]
       period              = 10
-      requests_per_period = 10
+      requests_per_period = 20
       mitigation_timeout  = 10
     }
   }]
