@@ -38,7 +38,7 @@ locals {
 
 resource "coderd_template" "env" {
   name         = "env"
-  display_name = "Environment"
+  display_name = nonsensitive(data.sops_file.secrets.data["env_display_name"])
   description  = "Several repositories side by side in one workspace, with Claude Code Remote Control, code-server and the same tools and rules."
   icon         = "/icon/code.svg"
 
