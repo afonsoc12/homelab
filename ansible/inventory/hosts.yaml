@@ -26,3 +26,11 @@ k3s_cluster:
 hyperion:
   hosts:
     rpi-z2w-hyperion:
+# Hosts that get the nftables host firewall (role host_firewall; apply order is in docs/runbooks/host-firewall.md).
+host_firewall:
+  hosts:
+    rpi-z2w-hyperion:
+    rpi-4b:
+    k3s-m1:
+    k3s-m2:
+    k3s-oci-m3:

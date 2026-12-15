@@ -1,0 +1,44 @@
+---
+# The allow-list must exist before the ruleset that includes it is loaded, otherwise the geo
+# rule would drop every client. The first run fails the whole play if the lists cannot be fetched.
+- name: Install curl
+  ansible.builtin.apt:
+    name: curl
+    state: present
+    cache_valid_time: 3600
+
+- name: Install the allow-list updater
+  ansible.builtin.template:
+    src: homelab-fw-geo-update.sh.j2
+    dest: /usr/local/sbin/homelab-fw-geo-update
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Fetch the initial allow-list
+  ansible.builtin.command: /usr/local/sbin/homelab-fw-geo-update
+  args:
+    creates: "{{ host_firewall_state_dir }}/geo_allow4.nft"
+  when: not ansible_check_mode
+
+- name: Install the refresh service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - homelab-fw-geo.service
+    - homelab-fw-geo.timer
+  notify: Reload systemd
+
+- name: Flush handlers so the timer unit is known to systemd
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the weekly refresh
+  ansible.builtin.systemd:
+    name: homelab-fw-geo.timer
+    enabled: true
+    state: started
+  when: not ansible_check_mode

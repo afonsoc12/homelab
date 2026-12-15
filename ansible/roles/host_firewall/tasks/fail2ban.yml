@@ -1,0 +1,117 @@
+---
+# fail2ban for the Plex relay. The relay is a pod that writes its access log to a hostPath
+# (host_firewall_relay_log_dir). Traffic to the NodePort is DNAT'd and forwarded, so it never reaches INPUT:
+# bans are entries in the `banned4` set that the firewall's prerouting chain drops before NAT.
+- name: Install fail2ban
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the relay log directory (owned by the nginx uid in the pod)
+  ansible.builtin.file:
+    path: "{{ host_firewall_relay_log_dir }}"
+    state: directory
+    owner: "{{ host_firewall_relay_uid }}"
+    group: "{{ host_firewall_relay_uid }}"
+    mode: "0750"
+
+# fail2ban refuses to start a jail whose log file does not exist, and nginx only creates it once the pod runs.
+- name: Create the relay access log so fail2ban can start before the pod does
+  ansible.builtin.file:
+    path: "{{ host_firewall_relay_log_dir }}/access.log"
+    state: touch
+    owner: "{{ host_firewall_relay_uid }}"
+    group: "{{ host_firewall_relay_uid }}"
+    mode: "0640"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Rotate the relay access log (nginx keeps the file open, so truncate in place)
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/plex-relay
+    mode: "0644"
+    content: |
+      {{ host_firewall_relay_log_dir }}/*.log {
+          daily
+          rotate 7
+          maxsize 100M
+          missingok
+          notifempty
+          compress
+          delaycompress
+          copytruncate
+      }
+
+- name: Install the relay fail2ban filter
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/filter.d/plex-relay.conf
+    mode: "0644"
+    content: |
+      # Log format (nginx `relay`): <ip> - [<time>] "<METHOD> <uri>" <status> <bytes> "<ua>"
+      # The query string (X-Plex-Token) is never logged. Counts client errors that a real
+      # Plex client rarely produces: bad token (401), forbidden (403), bad request (400),
+      # method not allowed (405) and rate limited (429).
+      # fail2ban cuts the timestamp (brackets included) out of the line before it applies failregex.
+      [Definition]
+      failregex = ^<HOST> - +"[A-Z]+ [^"]*" (?:400|401|403|405|429) \d+
+      datepattern = \[%%d/%%b/%%Y:%%H:%%M:%%S %%z\]
+  notify: Restart fail2ban
+
+- name: Install the nftables ban action
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/action.d/plex-relay-nft.conf
+    mode: "0644"
+    content: |
+      [Definition]
+      actionstart =
+      actionstop =
+      actioncheck = {{ host_firewall_nft_bin }} list set inet {{ host_firewall_table }} banned4 >/dev/null
+      actionban = {{ host_firewall_nft_bin }} add element inet {{ host_firewall_table }} banned4 { <ip> timeout <bantime>s }
+      actionunban = {{ host_firewall_nft_bin }} delete element inet {{ host_firewall_table }} banned4 { <ip> } || true
+  notify: Restart fail2ban
+
+- name: Remove the old iptables ban action
+  ansible.builtin.file:
+    path: /etc/fail2ban/action.d/plex-relay-raw.conf
+    state: absent
+  notify: Restart fail2ban
+
+# The distribution enables a stock sshd jail whose default action bans with iptables. SSH is not public
+# here (key-only, firewalled), and the only bans we want are the relay's, written to our nft set.
+- name: Disable the stock sshd jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/sshd.local
+    mode: "0644"
+    content: |
+      [sshd]
+      enabled = false
+  notify: Restart fail2ban
+
+- name: Install the relay jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/plex-relay.local
+    mode: "0644"
+    content: |
+      [plex-relay]
+      enabled = true
+      backend = polling
+      filter = plex-relay
+      logpath = {{ host_firewall_relay_log_dir }}/access.log
+      action = plex-relay-nft
+      # Never ban loopback, Tailscale, the cluster or the subnet the host sits in.
+      ignoreip = 127.0.0.0/8 {{ host_firewall_tailscale_cidr }} {{ (host_firewall_pod_cidrs + (host_firewall_addr.ssh_cidrs | default([]))) | join(' ') }}
+      maxretry = 30
+      findtime = 10m
+      bantime = 1h
+      bantime.increment = true
+      bantime.factor = 4
+      bantime.maxtime = 14d
+  notify: Restart fail2ban
+
+- name: Enable and start fail2ban
+  ansible.builtin.systemd:
+    name: fail2ban
+    enabled: true
+    state: started

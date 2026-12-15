@@ -1,0 +1,80 @@
+---
+# Load the ruleset so that a mistake cannot lock the host out for good:
+#   - the previous table is saved and a transient timer restores it after `host_firewall_revert_seconds`
+#   - a brand new SSH connection must work and the post-checks must pass
+#   - only then is the timer cancelled
+# If anything fails (including an unreachable host), the play stops and the timer reverts the change.
+- name: Save the current table for the revert script
+  ansible.builtin.shell:
+    cmd: |
+      set -eu
+      prev={{ host_firewall_state_dir }}/previous.nft
+      if {{ host_firewall_nft_bin }} list table inet {{ host_firewall_table }} >/dev/null 2>&1; then
+        {
+          echo 'table inet {{ host_firewall_table }}'
+          echo 'delete table inet {{ host_firewall_table }}'
+          {{ host_firewall_nft_bin }} list table inet {{ host_firewall_table }}
+        } > "$prev"
+      else
+        : > "$prev"
+      fi
+  changed_when: false
+
+- name: Clear a leftover revert timer
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+  loop: [homelab-fw-revert.timer, homelab-fw-revert.service]
+  failed_when: false
+
+- name: Arm the revert timer
+  ansible.builtin.command: >-
+    systemd-run --unit=homelab-fw-revert --on-active={{ host_firewall_profile.revert_seconds | default(host_firewall_revert_seconds) }}s
+    --description="Revert the homelab firewall if the change is not confirmed" /usr/local/sbin/homelab-fw-revert
+  changed_when: true
+
+- name: Load the ruleset
+  ansible.builtin.command: "{{ host_firewall_nft_bin }} -f {{ host_firewall_staged_file }}"
+  changed_when: true
+
+- name: Drop the old connection
+  ansible.builtin.meta: reset_connection
+
+- name: Prove a fresh connection works
+  ansible.builtin.wait_for_connection:
+    delay: 2
+    timeout: 60
+
+- name: Post-checks
+  ansible.builtin.command: "{{ item }}"
+  loop: "{{ host_firewall_profile.post_checks | default([]) }}"
+  changed_when: false
+
+- name: Confirm the table is loaded
+  ansible.builtin.command: "{{ host_firewall_nft_bin }} list table inet {{ host_firewall_table }}"
+  changed_when: false
+  register: host_firewall_loaded
+  failed_when: "'chain input' not in host_firewall_loaded.stdout"
+
+- name: Keep the change for the next boot
+  ansible.builtin.copy:
+    src: "{{ host_firewall_staged_file }}"
+    dest: "{{ host_firewall_ruleset_file }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0640"
+
+# Stopping the transient timer also removes its service unit.
+- name: Cancel the revert timer
+  ansible.builtin.systemd:
+    name: homelab-fw-revert.timer
+    state: stopped
+
+# A reload drops the ban set; fail2ban puts the active bans back when it restarts.
+- name: Let fail2ban re-add its bans
+  ansible.builtin.systemd:
+    name: fail2ban.service
+    state: restarted
+  failed_when: false
+  when: host_firewall_profile.fail2ban | default(false)

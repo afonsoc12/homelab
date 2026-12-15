@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  author: homelab
+  description: Default-deny host firewall in its own nftables table
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy]
+    - name: Debian
+      versions: [bookworm, trixie]
+dependencies: []

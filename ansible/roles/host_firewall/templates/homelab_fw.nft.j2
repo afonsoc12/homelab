@@ -1,0 +1,133 @@
+{# Rendered per host. Addresses come from SOPS (host_firewall_addr); nothing here is hardcoded. #}
+{%- set trusted = [host_firewall_tailscale_iface] + (host_firewall_profile.trusted_ifaces | default([])) -%}
+{#- Wildcard names ("br-*") are matched by their own rule: older nft (Ubuntu 22.04) rejects them inside a set. -#}
+{%- set trusted_exact = trusted | reject('search', '[*]') | list -%}
+{%- set trusted_wild = trusted | select('search', '[*]') | list -%}
+{%- set lan4 = (host_firewall_addr.lan_cidrs | default([])) | reject('search', ':') | list -%}
+{%- set lan6 = (host_firewall_addr.lan_cidrs | default([])) | select('search', ':') | list -%}
+{%- set ssh4 = (host_firewall_addr.ssh_cidrs | default([])) | reject('search', ':') | list -%}
+{%- set geo = host_firewall_profile.geo | default(none) -%}
+#!{{ host_firewall_nft_bin }} -f
+# Managed by Ansible (role host_firewall) - do not edit by hand.
+# Own table only: nothing here touches the kube-proxy, kube-router, Tailscale or Docker tables.
+# The whole file is one transaction: the old table is replaced atomically.
+table inet {{ host_firewall_table }}
+delete table inet {{ host_firewall_table }}
+
+table inet {{ host_firewall_table }} {
+{% if geo %}
+  # PT/GB allow-list, refreshed by homelab-fw-geo-update (elements live in {{ host_firewall_state_dir }}/geo_allow4.nft).
+  set geo_allow4 {
+    type ipv4_addr
+    flags interval
+    auto-merge
+  }
+
+  # Bans from fail2ban (timeout per element).
+  set banned4 {
+    type ipv4_addr
+    flags timeout
+  }
+
+  # Before conntrack and before the NodePort DNAT: the relay port is DNAT'd and forwarded, so the
+  # input hook would never see it.
+  chain geo_prerouting {
+    type filter hook prerouting priority raw; policy accept;
+    iifname != "{{ host_firewall_public_iface }}" return
+    meta nfproto ipv6 tcp dport {{ geo.port }} counter drop
+    tcp dport {{ geo.port }} ip saddr @banned4 counter drop
+    tcp dport {{ geo.port }} ip saddr != @geo_allow4 counter drop
+  }
+
+{% endif %}
+  chain input {
+    type filter hook input priority filter; policy drop;
+
+    ct state invalid counter drop
+    ct state { established, related } accept
+    iifname "lo" accept
+    iifname { {% for i in trusted_exact %}"{{ i }}"{{ ", " if not loop.last }}{% endfor %} } accept
+{% for i in trusted_wild %}
+    iifname "{{ i }}" accept
+{% endfor %}
+
+    # ICMP: only the types that keep PMTU discovery, ND and ping working.
+    meta l4proto icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+    meta l4proto icmp icmp type echo-request limit rate 20/second burst 50 packets accept
+    meta l4proto ipv6-icmp icmpv6 type echo-request limit rate 20/second burst 50 packets accept
+    meta l4proto ipv6-icmp icmpv6 type echo-request drop
+    meta l4proto ipv6-icmp accept
+
+    # DHCP (replies from the server, and a client's broadcast to a DHCP server running here).
+    udp sport 67 udp dport 68 accept
+    ip saddr 0.0.0.0 udp sport 68 udp dport 67 accept
+
+    # Tailscale direct connections.
+    udp dport {{ host_firewall_tailscale_port | default(41641) }} accept
+
+{% if lan4 %}
+    # The local network: every port (Home Assistant, ESPHome, AdGuard, mDNS, SSDP, BFD, SSH ...).
+    ip saddr { {{ lan4 | join(", ") }} } accept
+{% endif %}
+{% if host_firewall_profile.lan6 | default(false) %}
+    ip6 saddr { fe80::/10, fc00::/7{% for c in lan6 + (host_firewall_lan6_detected | default([])) %}, {{ c }}{% endfor %} } accept
+{% endif %}
+{% if host_firewall_profile.ssh_open_until_cutover | default(false) and not host_firewall_ssh_cutover %}
+    # SSH cutover not done yet: the OCI security list still blocks 22 from the internet, and this keeps the
+    # existing path open until the Bastion session has been proven (see the runbook).
+    tcp dport 22 accept
+{% endif %}
+{% if ssh4 %}
+    # SSH only from these networks (on the outside interface), for hosts with no local network.
+    iifname "{{ host_firewall_public_iface }}" ip saddr { {{ ssh4 | join(", ") }} } tcp dport 22 accept
+{% endif %}
+{% for p in host_firewall_profile.public_ports | default([]) %}
+    {{ p.proto }} dport {{ p.port }} accept
+{% endfor %}
+
+    limit rate 6/minute burst 10 packets log prefix "{{ host_firewall_table }} drop: " level info
+    counter drop
+  }
+
+  chain forward {
+{% if host_firewall_profile.forward_mode | default('dnat_guard') == 'strict' %}
+    # Strict: only pods, Tailscale and the published relay port may be forwarded.
+    type filter hook forward priority filter; policy drop;
+
+    ct state invalid counter drop
+    ct state { established, related } accept
+    iifname { {% for i in trusted_exact %}"{{ i }}"{{ ", " if not loop.last }}{% endfor %} } accept
+{% for i in trusted_wild %}
+    iifname "{{ i }}" accept
+{% endfor %}
+{% for x in host_firewall_profile.forward_exceptions | default([]) %}
+    meta l4proto {{ x.proto }} ct original proto-dst {{ x.port }} accept
+{% endfor %}
+    counter drop
+{% else %}
+    # Everything is forwarded as before, except connections that were DNAT'd (published container
+    # ports, Kubernetes LoadBalancer/NodePort traffic) from a source that is not local or trusted.
+    type filter hook forward priority filter; policy accept;
+
+    ct state { established, related } accept
+    ct status dnat iifname { {% for i in trusted_exact %}"{{ i }}"{{ ", " if not loop.last }}{% endfor %} } accept
+{% for i in trusted_wild %}
+    ct status dnat iifname "{{ i }}" accept
+{% endfor %}
+{% if lan4 %}
+    ct status dnat ip saddr { {{ lan4 | join(", ") }} } accept
+{% endif %}
+{% if host_firewall_profile.lan6 | default(false) %}
+    ct status dnat ip6 saddr { fe80::/10, fc00::/7{% for c in lan6 + (host_firewall_lan6_detected | default([])) %}, {{ c }}{% endfor %} } accept
+{% endif %}
+{% for x in host_firewall_profile.forward_exceptions | default([]) %}
+    ct status dnat meta l4proto {{ x.proto }} ct original proto-dst {{ x.port }} accept
+{% endfor %}
+    ct status dnat counter drop
+{% endif %}
+  }
+}
+{% if geo %}
+
+include "{{ host_firewall_state_dir }}/geo_allow4.nft"
+{% endif %}

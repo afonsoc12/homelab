@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the homelab firewall country allow-list
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-fw-geo-update
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true

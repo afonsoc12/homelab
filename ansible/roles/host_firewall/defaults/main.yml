@@ -1,0 +1,43 @@
+---
+# Per-host behaviour comes from `host_firewall_profiles` (inventory/group_vars/host_firewall.yml, no addresses)
+# and the addresses from `host_firewall_addresses` (inventory/group_vars/host_firewall.sops.yml, encrypted).
+host_firewall_profile: "{{ host_firewall_profiles[inventory_hostname] }}"
+host_firewall_addr: "{{ host_firewall_addresses[inventory_hostname] }}"
+
+host_firewall_table: homelab_fw
+host_firewall_conf_dir: /etc/homelab-fw
+host_firewall_ruleset_file: "{{ host_firewall_conf_dir }}/homelab_fw.nft"
+host_firewall_staged_file: "{{ host_firewall_state_dir }}/desired.nft"
+host_firewall_state_dir: /var/lib/homelab-fw
+host_firewall_nft_bin: /usr/sbin/nft
+
+# Tailscale always counts as trusted (interface and CGNAT range).
+host_firewall_tailscale_iface: tailscale0
+host_firewall_tailscale_cidr: 100.64.0.0/10
+
+# Seconds the transient timer waits before restoring the previous ruleset (or removing ours).
+# A profile can raise it with `revert_seconds`.
+host_firewall_revert_seconds: 180
+
+# Public relay port protected by the geo allow-list and the ban set (profile `geo`).
+host_firewall_geo_countries: [gb, pt]
+host_firewall_geo_min_per_country: 200
+host_firewall_geo_min_total: 2000
+host_firewall_geo_url: "https://www.ipdeny.com/ipblocks/data/aggregated/{country}-aggregated.zone"
+
+host_firewall_tailscale_port: 41641
+# Set to true (e.g. in a container test) to skip the SSH-source anti-lockout check.
+host_firewall_skip_lockout_check: false
+# The interface the default route uses: where public traffic arrives.
+host_firewall_public_iface: "{{ ansible_facts['default_ipv4']['interface'] | default('') }}"
+
+# k3s default pod and service networks.
+host_firewall_pod_cidrs: [10.42.0.0/16, 10.43.0.0/16]
+
+# Plex relay (k3s-oci-m3): the pod writes its access log here for fail2ban; uid of `nginx` in the image.
+host_firewall_relay_log_dir: /var/log/plex-relay
+host_firewall_relay_uid: 101
+
+# OCI SSH cutover (profile `ssh_open_until_cutover`). Off until a Bastion port-forwarding session to
+# the node's SSH has been created and tested; then run with `-e host_firewall_ssh_cutover=true`.
+host_firewall_ssh_cutover: false

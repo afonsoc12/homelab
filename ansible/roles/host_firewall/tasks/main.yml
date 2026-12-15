@@ -1,0 +1,203 @@
+---
+# Default-deny inbound firewall in its own nftables table (`inet homelab_fw`).
+#   1. validate inputs and refuse to lock the current session out
+#   2. install nftables, render the ruleset
+#   3. load it with a transient revert timer, prove a fresh connection works, then keep it
+#   4. host extras (OCI: geo list, ban set, fail2ban, UFW/iptables-persistent clean-up)
+- name: Validate firewall inputs
+  ansible.builtin.assert:
+    that:
+      - host_firewall_profiles[inventory_hostname] is defined
+      - host_firewall_addresses[inventory_hostname] is defined
+      - host_firewall_profile.geo is not defined or host_firewall_public_iface | length > 0
+    fail_msg: >-
+      {{ inventory_hostname }} needs an entry in host_firewall_profiles (group_vars/host_firewall.yml) and host_firewall_addresses
+      (group_vars/host_firewall.sops.yml), and a default IPv4 interface when the geo list is used.
+    quiet: true
+  tags: [firewall]
+
+- name: Read the address this Ansible session comes from
+  ansible.builtin.command: sh -c 'echo "${SSH_CONNECTION}"'
+  become: false
+  register: host_firewall_ssh_connection
+  changed_when: false
+  check_mode: false
+  when: not host_firewall_skip_lockout_check
+  tags: [firewall]
+
+- name: Refuse to continue unless that source stays allowed
+  ansible.builtin.command:
+    argv: >-
+      {{ ['python3', '-c', host_firewall_lockout_script, host_firewall_ssh_connection.stdout.split()[0]] + host_firewall_lockout_networks }}
+  vars:
+    host_firewall_lockout_script: |
+      import ipaddress, sys
+      client = ipaddress.ip_address(sys.argv[1])
+      sys.exit(0 if any(client in ipaddress.ip_network(n, strict=False) for n in sys.argv[2:]) else 1)
+    host_firewall_lockout_networks: >-
+      {{ (host_firewall_addr.lan_cidrs | default([])) + (host_firewall_addr.ssh_cidrs | default([]))
+         + [host_firewall_tailscale_cidr, 'fd7a:115c:a1e0::/48', '127.0.0.0/8', '::1/128']
+         + (['fe80::/10', 'fc00::/7'] if host_firewall_profile.lan6 | default(false) else []) }}
+  register: host_firewall_lockout
+  changed_when: false
+  failed_when: host_firewall_lockout.rc != 0
+  check_mode: false
+  when: not host_firewall_skip_lockout_check
+  tags: [firewall]
+
+# Hosts that must only ever be managed over Tailscale (the offsite node, the cloud node): the session
+# itself has to arrive on a Tailscale address, so the run never depends on a local path that is about to
+# be closed.
+- name: Refuse to continue unless this session arrives over Tailscale
+  ansible.builtin.command:
+    argv: "{{ ['python3', '-c', host_firewall_session_script, host_firewall_ssh_connection.stdout.split()[2], host_firewall_tailscale_cidr] }}"
+  vars:
+    host_firewall_session_script: |
+      import ipaddress, sys
+      sys.exit(0 if ipaddress.ip_address(sys.argv[1]) in ipaddress.ip_network(sys.argv[2]) else 1)
+  register: host_firewall_tailscale_session
+  changed_when: false
+  failed_when: host_firewall_tailscale_session.rc != 0
+  check_mode: false
+  when:
+    - not host_firewall_skip_lockout_check
+    - host_firewall_profile.require_tailscale_session | default(false)
+  tags: [firewall]
+
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [firewall]
+
+# The distribution's nftables.service loads /etc/nftables.conf, which starts with `flush ruleset` and
+# would delete the kube-proxy, kube-router, Tailscale and Docker tables. Never let it run.
+- name: Keep the stock nftables service off
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: false
+    masked: false
+  when: not ansible_check_mode
+  tags: [firewall]
+
+- name: Create the firewall directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - "{{ host_firewall_conf_dir }}"
+    - "{{ host_firewall_state_dir }}"
+  tags: [firewall]
+
+- name: Find the on-link IPv6 prefix of the default interface
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - "import ipaddress,sys; print(ipaddress.ip_interface(sys.argv[1] + '/' + sys.argv[2]).network)"
+      - "{{ ansible_facts['default_ipv6']['address'] }}"
+      - "{{ ansible_facts['default_ipv6']['prefix'] }}"
+  register: host_firewall_lan6_prefix
+  changed_when: false
+  check_mode: false
+  when:
+    - host_firewall_profile.lan6 | default(false)
+    - ansible_facts['default_ipv6'] | default({}) | length > 0
+  tags: [firewall]
+
+- name: Remember the IPv6 prefix for the ruleset
+  ansible.builtin.set_fact:
+    host_firewall_lan6_detected: "{{ [host_firewall_lan6_prefix.stdout] }}"
+  when: host_firewall_lan6_prefix.stdout is defined
+  tags: [firewall]
+
+- name: Geo allow-list and ban set tooling
+  ansible.builtin.include_tasks: geo.yml
+  when: host_firewall_profile.geo is defined
+  tags: [firewall]
+
+- name: Install the revert script
+  ansible.builtin.template:
+    src: homelab-fw-revert.sh.j2
+    dest: /usr/local/sbin/homelab-fw-revert
+    owner: root
+    group: root
+    mode: "0750"
+  tags: [firewall]
+
+# The ruleset is rendered to a staging file and only promoted to the file the boot unit loads once the
+# change is confirmed, so a change that was rolled back is never loaded at the next boot.
+- name: Render the ruleset
+  ansible.builtin.template:
+    src: homelab_fw.nft.j2
+    dest: "{{ host_firewall_staged_file }}"
+    owner: root
+    group: root
+    mode: "0640"
+    validate: "{{ host_firewall_nft_bin + ' -c -f %s' if not ansible_check_mode else omit }}"
+  tags: [firewall]
+
+- name: Compare the staged ruleset with the confirmed one
+  ansible.builtin.command: "cmp -s {{ host_firewall_staged_file }} {{ host_firewall_ruleset_file }}"
+  register: host_firewall_drift
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: [firewall]
+
+- name: Probe the live table
+  ansible.builtin.command: "{{ host_firewall_nft_bin }} list table inet {{ host_firewall_table }}"
+  register: host_firewall_probe
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: [firewall]
+
+- name: Load the ruleset behind a revert timer
+  ansible.builtin.include_tasks: apply.yml
+  when: (host_firewall_drift.rc != 0 or host_firewall_probe.rc != 0) and not ansible_check_mode
+  tags: [firewall]
+
+- name: Install the persistent unit
+  ansible.builtin.template:
+    src: homelab-fw.service.j2
+    dest: /etc/systemd/system/homelab-fw.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+  tags: [firewall]
+
+- name: Flush handlers so the unit is known to systemd
+  ansible.builtin.meta: flush_handlers
+  tags: [firewall]
+
+- name: Enable the persistent unit
+  ansible.builtin.systemd:
+    name: homelab-fw.service
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+  tags: [firewall]
+
+# UFW is not used any more (the ruleset above is the only host firewall). Removed everywhere it is
+# installed, after the new rules are loaded and confirmed. The k3s.orchestration `prereq` role only
+# touches UFW while it is running, so it skips itself once the package is gone.
+- name: Remove UFW
+  ansible.builtin.include_tasks: ufw.yml
+  tags: [firewall]
+
+- name: OCI node clean-up (saved iptables rules)
+  ansible.builtin.include_tasks: oci.yml
+  when: host_firewall_profile.oci_cleanup | default(false)
+  tags: [firewall]
+
+- name: Run fail2ban for the Plex relay
+  ansible.builtin.include_tasks: fail2ban.yml
+  when: host_firewall_profile.fail2ban | default(false)
+  tags: [firewall]
