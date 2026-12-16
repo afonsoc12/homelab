@@ -42,6 +42,17 @@ Bare-metal load balancer. Assigns external IPs to `LoadBalancer` services using 
 
 Distributed block storage for Kubernetes. Provides persistent volumes backed by cluster nodes, with built-in replication and snapshots.
 
+The Longhorn chart creates no StorageClass. The classes and backup jobs live in `longhorn-resources` ([values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/longhorn-system/longhorn-resources/values.sops.yaml)). There are no snapshot jobs, only backups to Backblaze B2. Every class keeps its volume when the claim is deleted, except `longhorn-ephemeral`.
+
+| Class | Replicas | Backup | Use |
+|-------|----------|--------|-----|
+| `longhorn-daily` | 3 | daily 04:00, keep 7 | Data that changes often and matters |
+| `longhorn-weekly` (default) | 3 | Saturday 21:30, keep 4 | Everything else |
+| `longhorn-no-backup` | 1 | none | Rebuildable data (Prometheus, Coder homes, model cache). Replica stays on the pod's node |
+| `longhorn-ephemeral` | 1 | none | Throwaway. Volume is deleted with the claim |
+
+Parameters not listed in the classes are Longhorn defaults (v1 data engine, ext4, replica locality off). The access mode (RWO or RWX) is set on the PVC, not the class. A bound PVC cannot change class: to move one, reattach its volume to a new PVC (see the `longhorn-pvc-reattach` skill).
+
 [:octicons-book-16: Documentation](https://longhorn.io/docs/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/longhorn-system/longhorn/values.sops.yaml)
 
 ---
