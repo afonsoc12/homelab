@@ -107,6 +107,8 @@ affinity: {}
 backup:
   # Size of the backup volume. Defaults to the first volumeClaimTemplates size.
   # storage: 10Gi
+  # Storage class of the backup volume. Defaults to the first volumeClaimTemplates class.
+  # storageClass: storagecls
   enabled: false
   image:
     repository: ghcr.io/nfrastack/db-backup
