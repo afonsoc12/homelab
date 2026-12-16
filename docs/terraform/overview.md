@@ -143,7 +143,9 @@ deployed by ArgoCD; this module only owns the templates, so workspaces are creat
 Manages the tailnet DNS configuration (split DNS for the internal app names), the access policy and the device tags with the
 [Tailscale provider](https://registry.terraform.io/providers/tailscale/tailscale/latest/docs) and an OAuth client.
 The policy is default deny: servers are tagged by role, the owner's own devices reach everything, and each server role
-reaches only what it needs. Tailscale checks the policy's `tests` on every save. Other tailnet settings are not managed here yet.
+reaches only what it needs; the policy is keyed on tags, so renaming a device or changing its address changes nothing. Tailscale checks the policy's `tests` on every save. Other tailnet settings are not managed here yet.
+
+New servers join through Ansible with an OAuth client created here (`enrol_client_secret`). The client can only create keys for the server tags, so a server is tagged as it joins. The tag per host is set in the inventory (`tailscale_tags`), and the secret goes into the Ansible secrets as `tailscale_authkey`.
 
 | File | Purpose |
 |------|---------|
