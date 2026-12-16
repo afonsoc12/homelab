@@ -48,7 +48,7 @@ variable "owners" {
 }
 
 # Multi-repository mode: a comma-separated list of owner/repo. When set, the workspace clones all of them into
-# ~/work, and the owner and repo parameters are not asked for.
+# ~/git/<label>, and the owner and repo parameters are not asked for.
 # The name Claude's apps show for a multi-repository workspace's Remote Control environment (default: the workspace name).
 variable "rc_name" {
   type      = string
@@ -170,11 +170,16 @@ locals {
   multi        = var.repos != ""
   repos_list   = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]
   repo_name    = local.multi ? "" : data.coder_parameter.repo[0].value
-  # Where the editor and Claude Code start: the single repository, or ~/work with every repository inside it.
+  # Where the editor and Claude Code start: the single repository, or the folder with every repository inside it.
   # In multi mode the repositories sit inside a folder named after the label (Claude's apps show the folder's name).
   label_slug = lower(replace(trimspace(nonsensitive(var.rc_name)), " ", "-"))
-  root_dir   = local.multi && local.label_slug != "" ? "/home/coder/${local.label_slug}" : "/home/coder/work"
-  workdir    = local.multi ? local.root_dir : "/home/coder/work/${local.repo_name}"
+  # Everything lives in ~/git/<owner>/<repo>: the GitHub owner for a single repository, the label (without hyphens) for a
+  # set of repositories.
+  owner_dir = local.multi ? (local.label_slug != "" ? replace(local.label_slug, "-", "") : lower(data.coder_workspace.me.name)) : data.coder_parameter.owner[0].value
+  root_dir  = "/home/coder/git/${local.owner_dir}"
+  workdir   = local.multi ? local.root_dir : "${local.root_dir}/${local.repo_name}"
+  # Earlier layouts, moved into place at start.
+  old_roots = join(" ", compact(["/home/coder/work", local.multi && local.label_slug != "" ? "/home/coder/${local.label_slug}" : ""]))
   # The name Claude's apps show for this workspace's Remote Control environment.
   rc_name = local.multi ? (local.label_slug != "" ? local.label_slug : lower(data.coder_workspace.me.name)) : local.repo_name
   # The pod is coder-<workspace>-<generated suffix>. The volume keeps its original name, which includes the
@@ -197,10 +202,11 @@ resource "coder_agent" "main" {
   dir  = "/home/coder"
 
   env = {
-    REPOS   = join(" ", local.repos_list)
-    ROOT    = local.root_dir
-    WORKDIR = local.workdir
-    RC_NAME = local.rc_name
+    REPOS     = join(" ", local.repos_list)
+    ROOT      = local.root_dir
+    OLD_ROOTS = local.old_roots
+    WORKDIR   = local.workdir
+    RC_NAME   = local.rc_name
     # Sessions Remote Control starts on its own are named after the label, not the hostname.
     CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX = local.multi ? local.rc_name : null
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
@@ -220,7 +226,7 @@ resource "coder_agent" "main" {
     # Files created here must not be group-writable: git gtr refuses to use Git config files that are.
     umask 022
     export PATH="$HOME/.local/bin:$PATH"
-    mkdir -p "$HOME/.local/bin" "$HOME/work" "$ROOT"
+    mkdir -p "$HOME/.local/bin" "$ROOT"
 
     grep -q '# coder workspace' ~/.bashrc 2>/dev/null || cat >> ~/.bashrc <<'RC'
     # coder workspace
@@ -311,12 +317,32 @@ resource "coder_agent" "main" {
     curl -fsSL --retry 3 https://api.github.com/meta | grep -oE '"ssh-[^"]+"' | tr -d '"' | sed 's/^/github.com /' \
       > "$HOME/.ssh/known_hosts.new" && [ -s "$HOME/.ssh/known_hosts.new" ] \
       && mv "$HOME/.ssh/known_hosts.new" "$HOME/.ssh/known_hosts" || echo "could not fetch GitHub's host keys"
+    # One-time move from the earlier layouts into ~/git/<owner>, keeping worktrees and Claude's session history.
+    for OLD in $OLD_ROOTS; do
+      [ -d "$OLD" ] || continue
+      rm -rf "$OLD/.review"
+      for ITEM in "$OLD"/*/; do
+        ITEM="$${ITEM%/}"
+        [ -d "$ITEM" ] || continue
+        B="$${ITEM##*/}"
+        [ -e "$ROOT/$B" ] && continue
+        mv "$ITEM" "$ROOT/$B"
+        OLDKEY=$(printf '%s' "$ITEM" | tr '/.' '--')
+        NEWKEY=$(printf '%s' "$ROOT/$B" | tr '/.' '--')
+        for P in "$HOME/.claude/projects/$OLDKEY"*; do
+          [ -e "$P" ] || continue
+          mv "$P" "$HOME/.claude/projects/$NEWKEY$${P#"$HOME/.claude/projects/$OLDKEY"}"
+        done
+      done
+      rmdir "$OLD" 2>/dev/null || true
+    done
     DIRS=""
     for REPO in $REPOS; do
       NAME="$${REPO##*/}"
       [ -d "$ROOT/$NAME/.git" ] || git clone -q "git@github.com:$REPO.git" "$ROOT/$NAME" \
         || echo "clone of $REPO failed: add this workspace's SSH key to GitHub"
       [ -d "$ROOT/$NAME/.git" ] && git -C "$ROOT/$NAME" remote set-url origin "git@github.com:$REPO.git"
+      [ -d "$ROOT/$NAME/.git" ] && { git -C "$ROOT/$NAME" worktree repair $(ls -d "$ROOT/$NAME-worktrees"/*/ 2>/dev/null) >/dev/null 2>&1; git -C "$ROOT/$NAME" worktree prune; }
       DIRS="$DIRS $ROOT/$NAME $ROOT/$NAME/.git $ROOT/$NAME/.git/config"
     done
 
@@ -338,7 +364,7 @@ resource "coder_agent" "main" {
     ${var.cluster_access ? local.cluster_note : ""}
     - The age key for SOPS is at `$SOPS_AGE_KEY_FILE` and is mounted read-only. If it is missing, tell the user: its
       Kubernetes secret is copied into this namespace by a bootstrap step.
-    - If more than one repository is checked out under `~/work`, they are all part of your context: they are separate Git
+    - Repositories live in `~/git/<owner>/<repo>`. If more than one is checked out side by side, they are all part of your context: they are separate Git
       repositories side by side, so run Git commands inside the one you mean and use `review-diff` from inside it.
     - The user reads code in code-server (VS Code in the browser) rather than on this machine. Its base link is in
       `$CODE_SERVER_URL`. Give links, not paths: `$CODE_SERVER_URL?folder=<absolute directory>` opens a folder.
@@ -362,7 +388,7 @@ resource "coder_agent" "main" {
     if(d.permissions&&d.permissions.deny){const deny=new Set(d.permissions.deny);for(const r of process.argv.slice(1))deny.delete(r);if(deny.size)d.permissions.deny=[...deny];else delete d.permissions.deny;if(!Object.keys(d.permissions).length)delete d.permissions;}
     fs.writeFileSync(p+".tmp",JSON.stringify(d,null,2));fs.renameSync(p+".tmp",p);' 'Bash(gh:*)' 'Bash(git push --force:*)' 'Bash(git push -f:*)' 'Bash(git push --force-with-lease:*)' || true
 
-    chmod go-w "$HOME/.gitconfig" "$HOME/.config" "$HOME/.config/git" "$HOME/work" "$ROOT" $DIRS 2>/dev/null || true
+    chmod go-w "$HOME/.gitconfig" "$HOME/.config" "$HOME/.config/git" "$HOME/git" "$ROOT" $DIRS 2>/dev/null || true
 
     # Claude Code asks to trust a folder, and "Enable Remote Control?", interactively. Nobody can answer in a background
     # process, so pre-accept both: the folders, and the one-time Remote Control question (remoteDialogSeen).
