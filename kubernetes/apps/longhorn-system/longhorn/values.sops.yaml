@@ -19,7 +19,7 @@ defaultSettings:
 ingress:
     enabled: false
     ingressClassName: contour
-    host: ENC[AES256_GCM,data:sFCNKE82Fo39jktOUbGQvtCIF/IPM4FHDED7WA==,iv:jBZoMerYhfWy9dLdjrN1KVYEnI5tdTYDA9A1o/Tm1Ls=,tag:PhJRF7tEgA80V/4gObR3Vg==,type:str]
+    host: ENC[AES256_GCM,data:ux9kntfUiRa9vipt3S6FUB4oCDql1maaDQGYDQ==,iv:jddT8QxSlYFBBCqht8JbBYVeR5JEjxrumUWI+rT15Zg=,tag:vC5jCimvLX9WKdYj5PbYpg==,type:str]
     tls: true
     tlsSecret: local-wildcard-cert
     path: /
@@ -89,19 +89,27 @@ extraObjects:
         task: backup
         retain: 7
         concurrency: 4
+    - apiVersion: v1
+      kind: Secret
+      metadata:
+        name: longhorn-backblaze-secret
+      stringData:
+        AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:R0edOUSvjFMiENZc7NzWLGkK1IwK0F20Sw==,iv:lMlG3ZWdCcr0uSSkcZzQMzN8+Jhk8vlxUiJ+i1d7+dA=,tag:llTF7ZW3vAqjm/VIY81Icg==,type:str]
+        AWS_ENDPOINTS: ENC[AES256_GCM,data:n9d88VNRt0eHQr9Bb89n5ILziyGKaTVMqrLGYByBsp8Xfc+GSXrvO78=,iv:CqP5FkLvgUopHKU9+nwJBKWtMlj4DryKmRUqYEqznH8=,tag:8PaOx4RBKi8EdM/4A+CGqw==,type:str]
+        AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:aCObj1xm6Ra5V5w1EVa4o+2a6dvDba+a4fvRdZbapQ==,iv:/zo2K+/MR2mUZt7y9whiTrMB72GFuqf+eisTjnmkwas=,tag:cM3lvixReKTn8yt6RVFzyA==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2aEorL1lPNld0U1JlMlZr
-            cnJrZmhPV1hvRDZBVFJlVzdGWWJqbjFQQkFFCjZCc1JnK0s4RXNUdmM2OTVvY0Rz
-            TGVCVGJDUGVRdW4yNG0wQ1oyczNXbzQKLS0tIDB5YzVyd1FyRUJFcXFjeUx2NmtS
-            ZHhPdUZDN3dWZDFTclJWRjRoV1FRcXcKsiR/uMq0v3mzaJFiD9Y61sHgOHHH7Pi6
-            0tI6Gc5m30CX4hbzEjrFk8x7UDBsi2ZGSK5QeLNeGkaoA129l9SlOg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCU01nKzg1WXNWMHFKeDl4
+            N3VxZ3NzVFVsTCtpZlU0NDQ3TTNtalRReEJVCjJodGJRVExSendMVGsrSUpMVkV5
+            STBpSlJQaWJSVkJqRTNlSDk2eWk2YzAKLS0tIFhBV1lyZVBJTi9jeE5mSVJBaDhN
+            OXdTSm95V3VhZy84VHJhaFNxS1gzWW8Kq0sulEb03hW/rorZmdAUXGbVLd6/kDyc
+            ZmcDK9zqkB2egxy0cnRcErs8S1PjMKiMdzofe6+WE7+iRJH/7UDkrw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(host)$
-    lastmodified: "2026-12-16T01:19:24Z"
-    mac: ENC[AES256_GCM,data:89L+6rC2GQgmztJPd9Du5RnnyO4qw4GiEoBC7kKPDp6W32Q8zEaq4tv1VgsNUaRHYAy8Dzg9oINdYSi6+LbFulicCIniJmpnh5KEaPhDqBD/MclcbL5QqSrmiAJnBAWHQ/fg7/8sDFjwCwRGniqOSA4HG8uoAQlJ+2r9k0vOlok=,iv:Kn9JLCZ56qzon66yBj4rrfad6W6RfpcB/2N5dwzJ050=,tag:q42afByRa0DuV8XJupU8PA==,type:str]
+    encrypted_regex: ^(host|stringData)$
+    lastmodified: "2026-12-16T01:31:38Z"
+    mac: ENC[AES256_GCM,data:jSS7hO7fxRQjdGgBnYSZ21F5K4jkJ5M9RxzCA7iXJpYLQpH9lFE4m6/LFApF1eUvAWwmvIwXO14W7gG3Sk9dsrGLDBIrDM099+tu4kIEh2TzDj43WrEJj7tjBJe/MYYUoiKiaUf3zPg4HS/RxRY6KJG0sWvQne+Ona+aDDoKZDg=,iv:LAM28/wIo4X3d1UPqXVmOX+O2OtQ5u2rUa5XZdfq4lM=,tag:5F3tUwPmrtTMyAatfSkk+Q==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

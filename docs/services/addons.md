@@ -42,7 +42,7 @@ Bare-metal load balancer. Assigns external IPs to `LoadBalancer` services using 
 
 Distributed block storage for Kubernetes. Provides persistent volumes backed by cluster nodes, with built-in replication and snapshots.
 
-The chart creates no StorageClass. The classes and the backup jobs are defined in the app's `extraObjects` ([values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/longhorn-system/longhorn/values.sops.yaml)). Only the Backblaze backup secret stays in `longhorn-resources`, because the Longhorn app's values are not decrypted by ArgoCD. There are no snapshot jobs, only backups to Backblaze B2. Every class keeps its volume when the claim is deleted, except `longhorn-ephemeral`.
+The chart creates no StorageClass. The classes, the backup jobs and the Backblaze backup secret are all defined in the app's `extraObjects` ([values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/longhorn-system/longhorn/values.sops.yaml)). There are no snapshot jobs, only backups to Backblaze B2. Every class keeps its volume when the claim is deleted, except `longhorn-ephemeral`.
 
 | Class | Replicas | Backup | Use |
 |-------|----------|--------|-----|
