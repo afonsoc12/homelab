@@ -21,6 +21,8 @@
 #   SSH_PRIVATE_KEY  matching private key [SSH_PUBLIC_KEY without .pub]
 #   SESSION_TTL      seconds the session lives, max 10800 [3600]
 #   LOCAL_PORT       local end of the tunnel [2222]
+#   BASTION_SETTLE   seconds to wait after the session turns ACTIVE; the bastion host accepts the key a
+#                    little later, and connecting sooner fails with "Permission denied (publickey)" [30]
 set -euo pipefail
 export SUPPRESS_LABEL_WARNING=True
 
@@ -75,6 +77,8 @@ print(res[0]["identifier"] if res else data["id"])')"
     sleep 2
   done
   [ "${state:-}" = "ACTIVE" ] || die "session is $state, not ACTIVE"
+  echo "Session is ACTIVE; waiting ${BASTION_SETTLE:-30}s for the bastion to accept the key..." >&2
+  sleep "${BASTION_SETTLE:-30}"
 }
 
 open_tunnel() {
