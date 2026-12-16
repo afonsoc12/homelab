@@ -481,11 +481,17 @@ resource "kubernetes_persistent_volume_claim_v1" "home" {
   wait_until_bound = false
   spec {
     access_modes = ["ReadWriteOnce"]
-    # One replica on the pod's own node: the default class replicates every write across the sites.
-    storage_class_name = "longhorn-workspace"
+    # Kept after deletion, no backups, one replica on the pod's own node (the default class replicates every write
+    # across the sites).
+    storage_class_name = "longhorn-no-backup"
     resources {
       requests = { storage = "${data.coder_parameter.disk.value}Gi" }
     }
+  }
+
+  # A claim's class cannot change in place. Existing workspaces keep the class their volume was made with.
+  lifecycle {
+    ignore_changes = [spec[0].storage_class_name]
   }
 }
 
