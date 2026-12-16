@@ -35,9 +35,6 @@ resources:
       kind: StorageClass
       metadata:
         name: longhorn-workspace
-        annotations:
-          # A StorageClass cannot change its reclaim policy in place; recreate it (volumes are not affected).
-          argocd.argoproj.io/sync-options: Force=true,Replace=true
       allowVolumeExpansion: true
       provisioner: driver.longhorn.io
       reclaimPolicy: Retain
