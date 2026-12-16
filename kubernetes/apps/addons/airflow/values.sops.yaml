@@ -86,7 +86,7 @@ configmap:
         AIRFLOW__FAB__PROXY_FIX_X_PORT: "0"
         AIRFLOW__FAB__PROXY_FIX_X_PREFIX: "0"
 pvc:
-    storageClassName: longhorn
+    storageClassName: longhorn-weekly
     accessModes:
         - ReadWriteOnce
     resources:
@@ -177,7 +177,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-11-13T23:12:56Z"
-    mac: ENC[AES256_GCM,data:xB7hqMQ6I9x40EaxTZyjicgezHB/oJFDp3efiaGth23T9l6vFR57r2nn/sBQvdTied0VlSHlDd0BbHICJX5YbEzX26zpv8N/wvcHTb+CPAuS7vtay8aFzw2BJ48yurLkTt/dR3FaNnOJUnovq61cW/2Y7ZdRIzi1DdioX17M4ME=,iv:E8MU2SFLIiic5826pyg53ASdpqE0qOIwZDvwGqwE8QM=,tag:C6MJkz44uI7E0ZQvaBPWPQ==,type:str]
+    lastmodified: "2026-12-16T11:27:47Z"
+    mac: ENC[AES256_GCM,data:CTaO03gIBWefU5eowILB9dx+ZKLKzWbxi75cVzJnHd+UWIlhc8ATY/Hjq891IWNGx4DhYBbnu/XilLYU+0gBB6Sz1QxOFqZjcYjN9voooSk78FU5UGfVGVjDh2nSV36SciAPtd6xI6nkj0K22D2+o8i/tGT/pe/6Th63NZ+kafY=,iv:QlpZ4n0kWqHe1wZsjj2S2r+UHWkrA89W/Ihn7I2i4MU=,tag:MjUCur4kROoWtcH17wAQ7Q==,type:str]
     mac_only_encrypted: true
-    version: 3.13.2
+    version: 3.13.3

@@ -42,7 +42,7 @@ volumes:
       sizeLimit: 10Gi
 
 pvc:
-  storageClassName: longhorn-persistent
+  storageClassName: longhorn-daily
   accessModes:
     - ReadWriteOnce
   resources:

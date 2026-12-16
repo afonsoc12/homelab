@@ -49,7 +49,7 @@ volumeClaimTemplates:
     - name: data
       accessModes:
         - ReadWriteOnce
-      storageClass: longhorn-persistent
+      storageClass: longhorn-daily
       storage: 10Gi
 livenessProbe:
     tcpSocket:
@@ -168,7 +168,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-12-16T11:06:54Z"
-    mac: ENC[AES256_GCM,data:8glABf4+Ie43vdpX+I2qiwPt1kFeSCSJJWqgxMzupZGSrVm2ha+Ybj+eQ083TcvgSoa6iv1sXlQE1+cmDB+1sDo01saQkcoobwKFvHzpCKZP1FDD0dmXvfa79yMT8K+IrOrrQFnB8RwXM3omPAW979UhWWK0Z1xg8gr/F6FP1KI=,iv:xW9J9nOsCKNr2TbUCLLqO/lZ9iPPJS95IQBK30KzKQk=,tag:nwsRphpsQTNGnqJl6ARp1Q==,type:str]
+    lastmodified: "2026-12-16T11:27:48Z"
+    mac: ENC[AES256_GCM,data:p+6+Do9RPUVCsPmnn4STkCFfO628bUQ0nv4HIiekup6QUGdYVM0zd/n6xwCRnaRZVkjh6QfnjY0L2+uHg42iBg5Zjr2OstCY9E/5SSTIwWcMw1rGv2bIYsvHI/EaZMQfWdPcAus/XtCsCr/jZFLv+ouFVZWRuDjfhLBD5Uo9Ir0=,iv:lgUSSkbDN+Thsb1WHaTRWmD5I0WLY/QU3ZBOPUw5fbk=,tag:AstDM26g/5hNvIpwXJMS5Q==,type:str]
     mac_only_encrypted: true
-    version: 3.13.2
+    version: 3.13.3

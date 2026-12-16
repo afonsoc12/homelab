@@ -45,7 +45,7 @@ volumes:
       hostPath:
         path: /lib/modules
 pvc:
-    storageClassName: longhorn-persistent
+    storageClassName: longhorn-weekly
     accessModes:
         - ReadWriteOnce
     resources:
@@ -149,7 +149,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-07T00:34:49Z"
-    mac: ENC[AES256_GCM,data:3jilkNLl8CHebkrXbVN80gTu0CZmF06DiytpRixiUMRGuiOBI4WQc9ELr54/VS3/Nm2+4qaMAyCYfN1xytOmOZ9VNj6OsW/2U4j4QT/7U7cuYuT+kR3mEG1StuFjYWR4Rd9TP6xnX+p5t3hsjGOvxk9eW8LnhVo0/eH+ugEXgWI=,iv:jfRUWhubC1+8UiUGHzy7b1/DqgZoKItucBnd+ZtOCNw=,tag:eJM5gTWfodC3woRztZ4W2Q==,type:str]
+    lastmodified: "2026-12-16T11:27:46Z"
+    mac: ENC[AES256_GCM,data:mqPRI8Wwqal64ApdC5pgiTGqoiZrWoizHnJeYu4lZ2RssgWkMYtPMWp1jHawgRc5YC8EP9A5+5TvXaXOz+WTW578T17Up+FsR6g+QGESUu4ForbPYJBWp9tpJqi9sUNE9IN4gW0FsJuzrLOg/1B1lmsLYduPrMkc67k6geFf2bA=,iv:pu3jYVqQCyuYPSNjQuuM692FO9w1AK3281juKjeKib4=,tag:mTnIRbgnLWTVA+Gaczzqkw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

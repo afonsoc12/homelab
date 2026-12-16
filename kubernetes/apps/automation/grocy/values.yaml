@@ -53,7 +53,7 @@ volumes:
           path: 10-logs-to-stdout
 
 pvc:
-  storageClassName: longhorn-persistent
+  storageClassName: longhorn-daily
   accessModes:
     - ReadWriteOnce
   resources:
