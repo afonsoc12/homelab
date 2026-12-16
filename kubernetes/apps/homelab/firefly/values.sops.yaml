@@ -191,7 +191,7 @@ startupProbe:
         port: 8080
     initialDelaySeconds: 60
     periodSeconds: 10
-    failureThreshold: 60
+    failureThreshold: 180
     timeoutSeconds: 5
 sops:
     age:
@@ -205,7 +205,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-16T11:27:43Z"
-    mac: ENC[AES256_GCM,data:X8MoU5pFpGUYk3zDFfEhTME0I1XZa7Nui5xblAHoaGRAa7aOEN1oqEbMFzmzIMsGFdErMICoTMMVF0wwMm7mILX7hm0qmLH+3+GKOkJ0Zagh2b6GNQxuwP4Yj5SfVI7mikzDLXj2BND9LshDqc59jSu/1lNejbXI+S3v1oYpoEk=,iv:z734jrTDILK4ZI3ENJsqxTEizHieyJQ/DBKD1BMDvR4=,tag:9LSZ3lNJ/ynTQVYvREiFCg==,type:str]
+    lastmodified: "2026-12-16T16:09:42Z"
+    mac: ENC[AES256_GCM,data:Q4Kr227bJz8ii2+q7r6y/k+D+B7Nizm2Twrnz0N/LmL5VoYBCe6BrjdsfubLrLzod0PALS9klT+XY032TchOCAm+epaE5LnTYgnLEi6Bf66SKMu5lIaQM/v0F16OkCB0Fe89dP8MPRzTKMEFiT+6EUSezjj5QKSUfJKUl8qa/bU=,iv:tZXg0Td2cP/oBEH1nPqF0Hwd/AUb3oTehYAVX+GDn/o=,tag:Jn+6yxA9I0Mu6gIyCGonug==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
