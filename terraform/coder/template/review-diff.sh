@@ -5,12 +5,12 @@
 #                                 (default: origin/<default branch>)
 #   review-diff --clean           remove all review copies
 #
-# It makes a throwaway checkout of the branch under ~/work/.review whose HEAD sits at the merge base, so the
+# It makes a throwaway checkout of the branch under ~/.review whose HEAD sits at the merge base, so the
 # branch's changes appear under "Staged Changes" in the Source Control view (click a file for its diff, or open
 # all changes at once). Nothing is pushed and your branch is untouched.
 set -euo pipefail
 
-review_root="$HOME/work/.review"
+review_root="$HOME/.review"
 
 if [ "${1:-}" = "--clean" ]; then
   if [ -d "$review_root" ]; then
