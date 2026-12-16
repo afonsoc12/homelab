@@ -140,14 +140,16 @@ deployed by ArgoCD; this module only owns the templates, so workspaces are creat
 
 ### `tailscale`
 
-Manages the tailnet DNS configuration (split DNS for the internal app names) with the
+Manages the tailnet DNS configuration (split DNS for the internal app names), the access policy and the device tags with the
 [Tailscale provider](https://registry.terraform.io/providers/tailscale/tailscale/latest/docs) and an OAuth client.
-The access policy and other tailnet settings are not managed here yet.
+The policy is default deny: servers are tagged by role, the owner's own devices reach everything, and each server role
+reaches only what it needs. Tailscale checks the policy's `tests` on every save. Other tailnet settings are not managed here yet.
 
 | File | Purpose |
 |------|---------|
 | `dns.tf` | MagicDNS and split DNS |
-| `secrets.sops.yaml` | Encrypted: tailnet name, OAuth client credentials, domain and DNS server device names |
+| `acl.tf` | Access policy, SSH rules, policy tests and device tags |
+| `secrets.sops.yaml` | Encrypted: tailnet name, OAuth client credentials, domain, device names per role and the advertised LAN routes |
 
 ### `pagerduty` and `healthchecks`
 
