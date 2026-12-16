@@ -1,3 +1,3 @@
 ---
 # Tag given to the host when it joins the tailnet (see terraform/tailscale/acl.tf).
-tailscale_tags: ["tag:backend"]
+tailscale_tags: ["tag:iot"]

@@ -142,15 +142,18 @@ deployed by ArgoCD; this module only owns the templates, so workspaces are creat
 
 Manages the tailnet DNS configuration (split DNS for the internal app names), the access policy and the device tags with the
 [Tailscale provider](https://registry.terraform.io/providers/tailscale/tailscale/latest/docs) and an OAuth client.
-The policy is default deny: servers are tagged by role, the owner's own devices reach everything, and each server role
-reaches only what it needs; the policy is keyed on tags, so renaming a device or changing its address changes nothing. Tailscale checks the policy's `tests` on every save. Other tailnet settings are not managed here yet.
+The policy is default deny: servers are tagged by role (cluster, DNS, IoT, NAS), the owner's account reaches everything, and each
+server role reaches only what it needs. It is keyed on tags and login accounts, so renaming a device or changing its address
+changes nothing. Tailnet settings, contacts, key expiry and approved routes are managed too, and the client Terraform signs in
+with is imported and protected from destruction. Tailscale checks the policy's `tests` on every save. Users, device names and addresses, and device approval (off) have no provider resource.
 
 New servers join through Ansible with an OAuth client created here (`enrol_client_secret`). The client can only create keys for the server tags, so a server is tagged as it joins. The tag per host is set in the inventory (`tailscale_tags`), and the secret goes into the Ansible secrets as `tailscale_authkey`.
 
 | File | Purpose |
 |------|---------|
 | `dns.tf` | MagicDNS and split DNS |
-| `acl.tf` | Access policy, SSH rules, policy tests and device tags |
+| `acl.tf` | Access policy, SSH rules, policy tests, device tags and the enrolment client |
+| `settings.tf` | Tailnet settings, contacts, key expiry, approved routes and the Terraform client |
 | `secrets.sops.yaml` | Encrypted: tailnet name, OAuth client credentials, domain, device names per role and the advertised LAN routes |
 
 ### `pagerduty` and `healthchecks`
