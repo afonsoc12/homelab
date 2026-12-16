@@ -33,6 +33,9 @@ securityContext:
   seccompProfile:
     type: RuntimeDefault
 
+# nginx never talks to the Kubernetes API: do not mount a service account token.
+automountServiceAccountToken: false
+
 # Skip the image entrypoint (it edits /etc/nginx and needs root); config is fully mounted.
 command: ["nginx", "-g", "daemon off;"]
 
@@ -59,7 +62,10 @@ configmap:
     nginx.conf: |
       worker_processes 2;
       pid /tmp/nginx.pid;
-      error_log /dev/stderr warn;
+      # Error lines quote the full request URI, query string included, so a token would reach Loki.
+      # Only crit and above is logged; every refused or failed request is still in the access log
+      # (no query string) with its status code (429, 503, ...).
+      error_log /dev/stderr crit;
 
       events {
           worker_connections 1024;
@@ -70,6 +76,8 @@ configmap:
           default_type application/octet-stream;
 
           server_tokens off;
+          # Drop a connection instead of waiting on a client that stopped answering.
+          reset_timedout_connection on;
 
           # Everything nginx would write goes to the /tmp emptyDir (root fs is read-only).
           client_body_temp_path /tmp/client_temp;
@@ -84,6 +92,35 @@ configmap:
           log_format relay '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent "$http_user_agent"';
           access_log /dev/stdout relay;
           access_log syslog:server=unix:/run/systemd/journal/dev-log,tag=plex_relay,nohostname relay;
+
+          # Edge token check. Plex answers 401 to anything but a few public paths without a token;
+          # refuse those here so scanners never reach Plex, and let fail2ban count the 401s.
+          # Public: the landing page, /identity (probe), the web app's static files, the favicon.
+          # CORS preflights (OPTIONS) carry no token by design. A token is accepted in the header
+          # or the query string ($arg_ variables cannot match a dashed name, hence the regex on $args).
+          map $http_x_plex_token $has_header_token {
+              ''      0;
+              default 1;
+          }
+          map $args $has_query_token {
+              default 0;
+              "~*(?:^|&)x-plex-token=[^&]" 1;
+          }
+          map $uri $public_path {
+              default       0;
+              /             1;
+              /identity     1;
+              /favicon.ico  1;
+              ~^/web(/|$)   1;
+          }
+          map $request_method $is_preflight {
+              OPTIONS 1;
+              default 0;
+          }
+          map "$is_preflight$public_path$has_header_token$has_query_token" $deny_no_token {
+              0000    1;
+              default 0;
+          }
 
           map $http_upgrade $connection_upgrade {
               default upgrade;
@@ -135,12 +172,16 @@ configmap:
           add_header X-Content-Type-Options nosniff always;
           add_header X-Frame-Options SAMEORIGIN always;
           add_header Referrer-Policy no-referrer always;
+          add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
 
           # The country allow-list is enforced on the host (nftables, before NAT), so a client
           # outside PT/GB never reaches this pod.
           # Plex uses these methods only.
           if ($request_method !~ ^(GET|HEAD|POST|PUT|DELETE|OPTIONS)$) {
               return 405;
+          }
+          if ($deny_no_token) {
+              return 401;
           }
 
           # Timeouts. send_timeout is the gap between two writes to a client: a paused player
@@ -183,6 +224,8 @@ configmap:
           proxy_set_header X-Real-IP         $remote_addr;
           proxy_set_header X-Forwarded-For   $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header X-Forwarded-Host  "";
+          proxy_set_header Forwarded         "";
           proxy_set_header Upgrade           $http_upgrade;
           proxy_set_header Connection        $connection_upgrade;
           proxy_set_header Accept-Encoding   "";
