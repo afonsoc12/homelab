@@ -24,6 +24,21 @@ nginx pod running on the OCI node that SSL-proxies port 32400 from the internet 
 
 [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/plex-relay/values.yaml)
 
+**TLS is encrypted on both hops**
+
+| Hop | Certificate | Who manages it |
+|---|---|---|
+| Client → relay | `plex.<domain>` (Let's Encrypt) | cert-manager (`plex` Certificate in `addons`, reflected into `ingress` as `plex-cert`), terminated by nginx |
+| Relay → Plex | `*.<id>.plex.direct` (Let's Encrypt, issued to the Plex server) | Plex renews it itself; nginx verifies it against the system CA bundle |
+
+`plex_direct_id` (global secret in `kubernetes/apps/values.sops.yaml`) is the `<id>` hash in that second certificate. nginx connects to Plex by IP but checks the certificate against `relay.<id>.plex.direct`. Read it from the Plex host with `openssl s_client -connect <hoarder>:32400 </dev/null | openssl x509 -noout -ext subjectAltName`.
+
+The relay also refuses any request without an `X-Plex-Token` (header or query) except `/`, `/identity`, `/web` and CORS preflights, so scanners never reach Plex and their 401s feed fail2ban.
+
+!!! warning "Plex server settings the relay depends on (Settings → Network)"
+    - **Secure connections: Required**, so Plex never answers over plain HTTP.
+    - **List of IP addresses and networks that are allowed without auth: empty.** Plex sees every relay request as coming from the relay's Tailscale address; if that range is listed here, the token check is skipped for everyone who passes the geo allow-list.
+
 !!! bug "Real client IP not propagated to Tautulli"
     The relay correctly sets `X-Real-IP` and `X-Forwarded-For` headers, but Tautulli still shows the Tailscale IP of `k3s-oci-m3` because it reads IPs from Plex's sessions API — Plex reports the relay IP, not the original client.
 
