@@ -106,7 +106,7 @@ affinity:
                 topologyKey: kubernetes.io/hostname
 resources:
     limits:
-        cpu: 50m
+        cpu: 500m
         memory: 512Mi
     requests:
         cpu: 25m
@@ -145,7 +145,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-16T11:27:43Z"
-    mac: ENC[AES256_GCM,data:jE6TRQah1j+rqcWsOrB8Sao2+OGuwFmpt148rJZuzGMQWTzX9U42NoWwXb61TbQdgr40rVWvNs4vb+4plNnRQ4IfV5up5kZGJ1Ts6C6HQsZSayWEGFkybvFm9rsul3/O7AjNPkOHnGXu0RHWOfVuSNMDCqXVoXEpYlXGV1l1imM=,iv:Td0dY4WWnFiquA8yzS+m/tpBlUDx4i+2DRm83D3bafw=,tag:4WGngjPPDle8c0kWxqpp7Q==,type:str]
+    lastmodified: "2026-12-16T15:11:34Z"
+    mac: ENC[AES256_GCM,data:Epwqx2Tdw3ib6kgK4tMMY4BT7LHlGIfNbXNPHs0h+XNO1OFx3DLEkmgsXfb6vvi5a2zWgeT3FWUvg9WXpB7Rhls8m+FAKSLWO4P5BKlkVD0BIVLVp1uFmoktguBLXiXe1xRcRqJu74ZvGOT0lsHBo8lQCoV6OCuw3C/MKfSaUnY=,iv:d2uu/FiJ/tB8irL5TuyaFAMvAM12dId1SfWq5fba0Cc=,tag:KgDDIIchLhU2h9s16CLxhg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
