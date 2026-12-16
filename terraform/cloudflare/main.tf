@@ -51,7 +51,8 @@ locals {
   mailjet_records = [for record in [
     { name = local.mailjet.ownership_name, value = local.mailjet.ownership_value },
     { name = local.mailjet.dkim_name, value = local.mailjet.dkim_value },
-    { name = data.sops_file.secrets.data["zones.0.domain"], value = local.mailjet.spf_value },
+    # Mailjet recommends "?all" (neutral). Soft-fail anything else, so mail that pretends to be the domain is marked.
+    { name = data.sops_file.secrets.data["zones.0.domain"], value = replace(local.mailjet.spf_value, "?all", "~all") },
     ] : {
     name    = record.name
     type    = "TXT"
