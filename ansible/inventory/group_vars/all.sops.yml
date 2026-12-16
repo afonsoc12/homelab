@@ -1,12 +1,12 @@
 # ==================================================
 # Connection defaults (all hosts)
 # ==================================================
-ansible_user: ENC[AES256_GCM,data:9FisGriv,iv:bbLPjZA9X63UVHHmPL36EHQu3+7n7E6A0if4XuwmFA0=,tag:0WEKY7CmnJSvJKciNOoN3Q==,type:str]
-ansible_ssh_private_key_file: ENC[AES256_GCM,data:KkoBnrFBrnKqTg9lXvGK/AQSMg==,iv:rDSRTxCcCVCq62l20W+PFudH9o3EnbkyQkU37nvc0a0=,tag:3gZCDIs5sdTrp+PRQI5bmg==,type:str]
+ansible_user: ENC[AES256_GCM,data:2qUZWcXt,iv:lHcK7AK7BaA5CXx2IkfrvqtIEDTiGDQDBeznOvqSUPk=,tag:6C6tCxJ6erFobQ3aXEJf5g==,type:str]
+ansible_ssh_private_key_file: ENC[AES256_GCM,data:D1jGuzf49nUmLGlbMKeaq7iqZA==,iv:fPQms3xz9kvAjQ1nOC/zIxRnuI0u/7JjSyErDMzCbRU=,tag:OBwzFwhRkSIzIt+WTS8hBw==,type:str]
 # ==================================================
 # Role: tailscale
 # ==================================================
-tailscale_authkey: ENC[AES256_GCM,data:GG1tW0EXk86nWg/jX6hXIb0hP5zHStHj/8mkk60x3DYfruj6LY4slHbxhX/v/ua64nHi7vbsw5VKUYpqCN8=,iv:VyI1gGdTnrmvxsfWOAGztpklgzTbe6P7KUNwd5dRir8=,tag:49afwdcUZOSXC0kejGiYyg==,type:str]
+tailscale_authkey: ENC[AES256_GCM,data:5MkBTvLTS1Y31QBKXk8zCoO7QVJYzFIWjKZ/cQJIFG/AgoRvOgd5UF5BeDzKWxyWfbnzdscrsvzA6BBCfNRgSw==,iv:uGUJzWxiXtif0KYxE3p2xNi+X9NkNzZQfrTsSWUP5cU=,tag:t9p1KeozEK3TTIGOsvimHg==,type:str]
 tailscale_version: 1.106.6
 tailscale_args: --ssh
 # ==================================================
@@ -28,15 +28,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTWHRteG1UQ0hPdWNIcW4v
-            eURtNFV6alB6RDIwQlVQMW9UNkdwNDhvZW04ClVreTlDNlJDQVNqdmFQaHJRQk5R
-            WkUrK08wYk1DbUc0V3VmSVNmOTBTTm8KLS0tIHBtRldMa29JcmYvUE5IdlhCVFkx
-            cEdhdlJkSDV3aDlKekxaek8vdXplT2cKtvvc1DEtX59edPNMZZVI5yGnILZrCF+3
-            4TSaL0uTztTgXS3GGQcUTCxRXjSAMq8cD4LTbGoabOkRLe3CDcwozw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHVHJROE43MU5VNm1zdVN6
+            OHcrZXYvdDJSTnJPdjVxcnpOdkxuWGkvK3hFCmRyak1GUzRZVFFiZy9sUjRobzE1
+            SVNITXByQTVWbmdWN1VPTlRvUThSTFUKLS0tIExZVFJXd1Q4ZER0V1pNVFFJL1BW
+            dUNabElUQy8ySTRNMnErUmRKTC9peTAKLUbNKuLkGjFmE4IJ3fGXbuUmKZsjiyi2
+            7YpdAX36UJgTuspn7zfHHNnz5v1A1RX1jThUoCJN1BuW3vl8QkzyFA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-12-15T22:41:13Z"
-    mac: ENC[AES256_GCM,data:CUYH26Upls9hqVPYUn7MNF5460g4KpJPtp9B+Mhu2EMt/ADg0B5vgqaq7luVFCKjjCnv4mqLbtUiHHDfdyxl1ZU50g2z/X10xBKbAWFG+qnhqsKfuZ2WoCgkfR2qtRC6FYmi7Fl0cgxuhMrV4phgxzFa7WYc0K1vTG31cdoC1so=,iv:7dbEaHjsbK+uqqankDyH7LVoWGd3Iiyj3ce1khsvkYY=,tag:PMAmaqc15tOlsF9DIv+WOg==,type:str]
+    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file|host_firewall_addresses|host_firewall_tailscale_cidr|host_firewall_tailscale_cidr6|host_firewall_pod_cidrs)$
+    lastmodified: "2026-12-16T01:20:54Z"
+    mac: ENC[AES256_GCM,data:Hx8+5o0gAD5v6epPVm1KSxiatvtPg3GFLzUCIdeRHGRDgUxbp76ulYrWDuwtJjfaSsOc+8BEPp5GxqwR5W+WFsqZXqEJm9MFtztopfxB/G+Ie7301vXF7BXHMRwKU1h+2fhYlFZCq0R16tnozQx7y9gIyiYJLoKivhPq4E2hiYU=,iv:6A3QwWwBTLxNBu/93lHm63puFinzBqHCQS0BM4Q2VnY=,tag:iGVrKG3lJjoEYqcMnqDE5Q==,type:str]
     mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3
