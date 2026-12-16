@@ -10,78 +10,6 @@ secrets:
         AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:mbHEqw906e89Ll7zAlDYyQd2HEdThdX3Qw==,iv:t70nYBaiq2R4KbWHSAvvVrztK2ueNmih76igxArQTqU=,tag:7xuScTf9iZP46RCtZQ9fJQ==,type:str]
         AWS_ENDPOINTS: ENC[AES256_GCM,data:YIWNPbjE/0FhfNxZd3aoDUdfRLSVwUtUQJG0y4yHQJc0a95yJh3Ji3A=,iv:3uFkimG2LjwxJt0HDvKDGqsdhRUh3ah367NF6w4gQjU=,tag:c2zUd8sqXkXBpsTBX0sqaQ==,type:str]
         AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:6vlzbEzQA0y3YdQ4xmtm4ALJwRKD8kuq2qy/XnycIg==,iv:IDJGqvZgNT1YEZq64ATsElrkFjtyntoH66NxfmYzZH4=,tag:luwqvEYMxDToFj7CzO7CPw==,type:str]
-resources:
-    # StorageClasses: retained by default, no snapshots, backups are either daily or weekly.
-    # Parameters left out are Longhorn defaults (v1 engine, ext4, 2880 min stale replica timeout, locality disabled).
-    # The Longhorn chart creates no StorageClass (persistence.createStorageClass: false), they all live here.
-    - apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: longhorn-daily
-      allowVolumeExpansion: true
-      provisioner: driver.longhorn.io
-      reclaimPolicy: Retain
-      parameters:
-        numberOfReplicas: "3"
-        recurringJobSelector: '[ { "name":"daily-backup", "isGroup":false } ]'
-    - apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: longhorn-weekly
-        annotations:
-            storageclass.kubernetes.io/is-default-class: "true"
-      allowVolumeExpansion: true
-      provisioner: driver.longhorn.io
-      reclaimPolicy: Retain
-      parameters:
-        numberOfReplicas: "3"
-        recurringJobSelector: '[ { "name":"weekly-backup", "isGroup":false } ]'
-    # One replica, kept on the node the pod runs on (best-effort moves it if the pod is scheduled elsewhere). With
-    # three replicas spread over the sites, every synchronous write waits on the WAN, which made Coder workspaces
-    # very slow. For data that is rebuildable or not worth backing up (Prometheus, Coder homes, model cache).
-    # The volume is kept when its claim is deleted (Retain): deleting a workspace must not lose uncommitted work.
-    # Reattach it to a recreated workspace with the longhorn-pvc-reattach skill, and delete leftover volumes by hand.
-    - apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: longhorn-no-backup
-      allowVolumeExpansion: true
-      provisioner: driver.longhorn.io
-      reclaimPolicy: Retain
-      volumeBindingMode: WaitForFirstConsumer
-      parameters:
-        numberOfReplicas: "1"
-        dataLocality: best-effort
-    # Throwaway: one replica, no backups, volume deleted together with its claim.
-    - apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: longhorn-ephemeral
-      allowVolumeExpansion: true
-      provisioner: driver.longhorn.io
-      reclaimPolicy: Delete
-      volumeBindingMode: WaitForFirstConsumer
-      parameters:
-        numberOfReplicas: "1"
-        dataLocality: best-effort
-    - apiVersion: longhorn.io/v1beta2
-      kind: RecurringJob
-      metadata:
-        name: weekly-backup
-      spec:
-        cron: 30 21 * * 6
-        task: backup
-        retain: 4
-        concurrency: 4
-    - apiVersion: longhorn.io/v1beta2
-      kind: RecurringJob
-      metadata:
-        name: daily-backup
-      spec:
-        cron: 0 4 * * *
-        task: backup
-        retain: 7
-        concurrency: 4
 sops:
     age:
         - enc: |
@@ -94,7 +22,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-12-16T01:11:36Z"
-    mac: ENC[AES256_GCM,data:XSXNH9d6CZy4p/DJ0mXgjMXIR8AM6OKyuwotzkFIjsS8NXdTqU2ft4DgJ24CxkI2I0Vpkx8QFn0XMiartWrlfHxexvdlQjzktaVdX2+KMoqWqxl6/BJj4qF4tnsARP3bFhQTYIQmf73kyk+g3TrE+hnIN2mX3I4uSvfsYVeeG68=,iv:rbhpzj3aHyzsuF8kOQ5NSLIQk0iZgsY/p/S/siAK8pA=,tag:12rBNOyZYBbaqLF0fMHDlw==,type:str]
+    lastmodified: "2026-12-16T01:19:17Z"
+    mac: ENC[AES256_GCM,data:L2sDdskyKVvgtfVdpvpf+6M0Z2GaYUNbKlBiwpWHnksvJkPhSkQDdEGVv9gH9i2UX6HsImPTmPnetQK3hTa/KPQoE4v0I14OMLKVKBe7c7eZ5r5UtECW7VjVv4Ia6Cu+4drwem05rPyvuQMBwOOxiNrMb0hyfORi1D/yw6sgUb0=,iv:ptbCTlMUkAaM6bXsFMIaaOipOWFBLk6lT+cTX7qSW+s=,tag:PPFq/klS4fQSQZsddWd1gA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
