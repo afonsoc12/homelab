@@ -1,13 +1,3 @@
-resource "authentik_stage_authenticator_duo" "mfa_duo_setup" {
-  admin_integration_key = ""
-  api_hostname          = data.sops_file.secrets.data["value_022"]
-  client_id             = data.sops_file.secrets.data["value_023"]
-  client_secret         = data.sops_file.secrets.data["value_024"]
-  configure_flow        = authentik_flow.mfa_duo_setup.uuid
-  friendly_name         = "Duo Mobile (push notifications)"
-  name                  = "Homelab - MFA Duo Setup"
-}
-
 resource "authentik_stage_authenticator_static" "mfa_static_setup" {
   configure_flow = authentik_flow.mfa_static_setup.uuid
   friendly_name  = "Static tokens"
@@ -24,15 +14,14 @@ resource "authentik_stage_authenticator_totp" "mfa_totp_setup" {
 }
 
 resource "authentik_stage_authenticator_validate" "login_mfa_validation" {
-  # MFA is mandatory: users without a device must enroll a passkey, TOTP or Duo.
+  # MFA is mandatory: users without a device must enroll a passkey or TOTP.
   # Static recovery codes are not accepted at sign-in; they only work in the
   # recovery and sensitive-action flows (see existing_mfa).
   configuration_stages = [
     authentik_stage_authenticator_webauthn.mfa_webauthn_setup.id,
     authentik_stage_authenticator_totp.mfa_totp_setup.id,
-    authentik_stage_authenticator_duo.mfa_duo_setup.id,
   ]
-  device_classes                = ["webauthn", "totp", "duo"]
+  device_classes                = ["webauthn", "totp"]
   email_otp_throttling_factor   = 0
   last_auth_threshold           = "seconds=0"
   name                          = "Homelab - Login MFA Validation"
