@@ -14,6 +14,9 @@ upgradeCheck:
     enabled: false
 defaultSettings:
     systemManagedCSIComponentsResourceLimits: '{"csi-attacher":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"csi-provisioner":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"csi-resizer":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"csi-snapshotter":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"node-driver-registrar":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"10m","memory":"16Mi"},"limits":{"cpu":"50m","memory":"64Mi"}}}'
+    defaultReplicaCount: '{"v1":"3","v2":"3"}'
+    defaultLonghornStaticStorageClass: longhorn-weekly
+    orphanResourceAutoDeletion: replica-data
 ingress:
     enabled: false
     ingressClassName: contour
@@ -22,6 +25,9 @@ ingress:
     tlsSecret: local-wildcard-cert
     path: /
     annotations: {}
+persistence:
+    # StorageClasses are managed in longhorn-resources, the chart creates none.
+    createStorageClass: false
 sops:
     age:
         - enc: |
@@ -34,7 +40,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(host)$
-    lastmodified: "2026-11-05T21:52:41Z"
-    mac: ENC[AES256_GCM,data:8dT0NFfdOJm+yjw79xQM3s9Ia9aCxhAqk+KD8tec+z8WQKUUnz1CthFuLLpJUgzts+smL8iHJZhl7LIjWUQ9UimG7j8jr0wIEuF+l77xg/39NDkySivnebGHBXjcQI2nRlJlo9dEtsxyh4fxlPvvLU+GfUtbWHkJD1PN8mKBrkc=,iv:4514piQXJMPpGQSc8lVSVrbvskT/B7nT/STuuAWZRMQ=,tag:R5FaEq7yeZlaukqHooQlug==,type:str]
+    lastmodified: "2026-12-16T01:11:57Z"
+    mac: ENC[AES256_GCM,data:wdEXlpm3tMSn2bu6BXs4hvMol+3uJJF8omz2aSV3R1kMVC7KgabVxP6PVVj/5ylFN6Ji3eeXDnZNzxcFh1oIboEYeQ/UVNuYQtIZL5sRS6WfiO0gmsOmwsSXIsI7R3Bv1uODD+bGU8mTC62jwxllP54ogsbWDeSX2X+K+SamAcM=,iv:K+IEVQdJE4N4aB+1Chz9xyslmLHB5tHpTzsu35KZG3Q=,tag:2Dfv/DH3s9cjBOXXUrF2Ew==,type:str]
     mac_only_encrypted: true
-    version: 3.13.2
+    version: 3.13.3
