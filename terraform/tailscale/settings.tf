@@ -49,11 +49,12 @@ resource "tailscale_device_subnet_routes" "exit" {
   routes    = ["0.0.0.0/0", "::/0"]
 }
 
-# The client Terraform itself signs in with. It cannot be recreated by Terraform without locking Terraform out, so it is
-# imported and protected; its secret is not readable.
+# The client Terraform itself signs in with. Only the scopes this module needs, so a leaked secret cannot do more than
+# manage these resources. It is protected from destruction because replacing it would lock Terraform out.
 resource "tailscale_oauth_client" "terraform" {
   description = "terraform"
-  scopes      = ["all"]
+  scopes      = ["policy_file", "dns", "devices:core", "devices:routes", "auth_keys", "oauth_keys", "feature_settings", "account_settings"]
+  tags        = local.acl_tags
 
   lifecycle {
     prevent_destroy = true

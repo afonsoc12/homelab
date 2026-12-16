@@ -145,7 +145,7 @@ Manages the tailnet DNS configuration (split DNS for the internal app names), th
 The policy is default deny: servers are tagged by role (cluster, DNS, IoT, NAS), the owner's account reaches everything, and each
 server role reaches only what it needs. It is keyed on tags and login accounts, so renaming a device or changing its address
 changes nothing. Tailnet settings, contacts, key expiry and approved routes are managed too, and the client Terraform signs in
-with is imported and protected from destruction. Tailscale checks the policy's `tests` on every save. Users, device names and addresses, and invitations have no provider resource. New devices need approval; a server enrolled by Ansible is approved in the admin console.
+with has only the scopes this module needs and is protected from destruction. Tailscale checks the policy's `tests` on every save. Users, device names and addresses, and invitations have no provider resource. New devices need approval; a server enrolled by Ansible is approved in the admin console.
 
 New servers join through Ansible with an OAuth client created here (`enrol_client_secret`). The client can only create keys for the server tags, so a server is tagged as it joins. The tag per host is set in the inventory (`tailscale_tags`), and the secret goes into the Ansible secrets as `tailscale_authkey`.
 
