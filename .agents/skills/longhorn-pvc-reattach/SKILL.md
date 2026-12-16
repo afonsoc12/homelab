@@ -72,7 +72,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn-persistent
+  storageClassName: <class>   # longhorn-daily, longhorn-weekly or longhorn-no-backup
   volumeName: <old-pv>
   resources:
     requests:
