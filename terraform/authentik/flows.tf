@@ -11,6 +11,19 @@ resource "authentik_flow" "login" {
   title              = "Log in with Authentik"
 }
 
+resource "authentik_flow" "mfa_duo_setup" {
+  authentication     = "require_authenticated"
+  background         = "/static/dist/assets/images/flow_background.jpg"
+  compatibility_mode = false
+  denied_action      = "message_continue"
+  designation        = "stage_configuration"
+  layout             = "stacked"
+  name               = "Homelab - MFA Duo Setup"
+  policy_engine_mode = "any"
+  slug               = "homelab-mfa-duo-setup"
+  title              = "Setup Duo Push Notifications"
+}
+
 resource "authentik_flow" "mfa_static_setup" {
   authentication     = "require_authenticated"
   background         = "/static/dist/assets/images/flow_background.jpg"

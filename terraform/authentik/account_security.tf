@@ -100,7 +100,7 @@ resource "authentik_policy_binding" "signin_email_destination" {
 
 resource "authentik_stage_authenticator_validate" "existing_mfa" {
   name                         = "Homelab - Verify Existing MFA"
-  device_classes               = ["static", "totp", "webauthn"]
+  device_classes               = ["static", "totp", "webauthn", "duo"]
   configuration_stages         = []
   not_configured_action        = "deny"
   last_auth_threshold          = "seconds=0"
@@ -120,6 +120,7 @@ resource "authentik_flow_stage_binding" "sensitive_action_mfa" {
     codes    = { flow = authentik_flow.mfa_static_setup.uuid, order = -10 }
     totp     = { flow = authentik_flow.mfa_totp_setup.uuid, order = -10 }
     webauthn = { flow = authentik_flow.mfa_webauthn_setup.uuid, order = -10 }
+    duo      = { flow = authentik_flow.mfa_duo_setup.uuid, order = -10 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_authenticator_validate.existing_mfa.id

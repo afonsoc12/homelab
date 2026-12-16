@@ -1,3 +1,13 @@
+resource "authentik_flow_stage_binding" "mfa_duo_setup" {
+  evaluate_on_plan        = false
+  invalid_response_action = "retry"
+  order                   = 10
+  policy_engine_mode      = "any"
+  re_evaluate_policies    = true
+  stage                   = authentik_stage_authenticator_duo.mfa_duo_setup.id
+  target                  = authentik_flow.mfa_duo_setup.uuid
+}
+
 resource "authentik_flow_stage_binding" "login_identification" {
   evaluate_on_plan        = false
   invalid_response_action = "retry"
