@@ -1,0 +1,72 @@
+// Tailnet access policy, managed by Terraform (terraform/tailscale/acl.tf). Edit it there, not here.
+// Default deny: only what a rule below names is allowed, and there is no catch-all rule.
+{
+	// Static groups of users. The owner's account has full access.
+	"groups": {
+		"group:owner": ${owner},
+
+		// Another user with narrower access: a separate login, which can share a device with the owner.
+		// Add the login name here and enable the matching rule under "acls".
+		// "group:other": ["<login name>"],
+	},
+
+	// Tags, and who may apply them. Servers get their tag when they enrol.
+	"tagOwners": {
+		"tag:k3s-cluster": ["autogroup:admin"], // the cluster nodes (home, offsite and public-facing)
+		"tag:dns":         ["autogroup:admin"], // the DNS server (every DNS protocol, and later its metrics)
+		"tag:iot":         ["autogroup:admin"], // the LED controller
+		"tag:nas":         ["autogroup:admin"], // the storage and media hosts
+	},
+
+	// A node that advertises itself as an exit node can be used straight away; nothing forces anyone to use it.
+	"autoApprovers": {
+		"exitNode": ["tag:k3s-cluster"],
+	},
+
+	// Access control lists.
+	"acls": [
+		// The owner: everything, including every exit node.
+		{"action": "accept", "src": ["group:owner"], "dst": ["*:*", "autogroup:internet:*"]},
+
+		// Cluster nodes: each other, the DNS server (every port, for later metrics), the IoT and NAS hosts
+		// (every port: ingress, metrics).
+		{"action": "accept", "src": ["tag:k3s-cluster"], "dst": ["tag:k3s-cluster:*", "tag:dns:*", "tag:iot:*", "tag:nas:*"]},
+
+		// Cluster nodes: the LAN addresses the home node advertises.
+		{"action": "accept", "src": ["tag:k3s-cluster"], "dst": ${routes}},
+
+		// DNS, IoT and NAS hosts: DNS only, on the DNS server and on the fallback resolvers on the nodes.
+		{"action": "accept", "src": ["tag:dns", "tag:iot", "tag:nas"], "dst": ${dns_ports}},
+		{"action": "accept", "src": ["tag:dns", "tag:iot", "tag:nas"], "dst": ["tag:k3s-cluster:53"]},
+
+		// Narrower access for another user: the web ports of the advertised LAN addresses (apps and portal), DNS, and the
+		// file sharing and media ports of the NAS hosts. Enable together with "group:other" above.
+		// {
+		//   "action": "accept",
+		//   "src":    ["group:other"],
+		//   "dst": [
+		//     "<advertised LAN address>:80", "<advertised LAN address>:443",
+		//     "tag:dns:53", "tag:dns:443", "tag:dns:853", "tag:k3s-cluster:53",
+		//     "tag:nas:80", "tag:nas:139", "tag:nas:443", "tag:nas:445", "tag:nas:32400",
+		//   ],
+		// },
+	],
+
+	// Tailscale SSH.
+	"ssh": [
+		// Anyone may SSH to their own devices.
+		{"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self"], "users": ["autogroup:nonroot", "root"]},
+
+		// The owner may SSH to every tagged server.
+		{"action": "accept", "src": ["group:owner"], "dst": ${tags}, "users": ["autogroup:nonroot", "root"]},
+	],
+
+	// Access tests, checked every time the policy is saved.
+	"tests": [
+		{"src": "tag:k3s-cluster", "accept": ["tag:k3s-cluster:6443", "tag:k3s-cluster:10250", "tag:dns:53", "tag:dns:853", "tag:dns:9100", "tag:iot:8090", "tag:nas:32400", "tag:nas:9100"]},
+		{"src": "tag:dns", "accept": ["tag:k3s-cluster:53", "tag:dns:53"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:nas:22", "tag:iot:22"]},
+		{"src": "tag:iot", "accept": ["tag:k3s-cluster:53", "tag:dns:53", "tag:dns:853"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:22", "tag:dns:9100", "tag:nas:22"]},
+		{"src": "tag:nas", "accept": ["tag:k3s-cluster:53", "tag:dns:53", "tag:dns:853"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:22", "tag:dns:9100", "tag:iot:22"]},
+		{"src": ${owner_one}, "accept": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:3000", "tag:nas:445", "tag:iot:8090"]},
+	],
+}

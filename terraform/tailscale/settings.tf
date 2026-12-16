@@ -57,6 +57,5 @@ resource "tailscale_oauth_client" "terraform" {
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [key]
   }
 }
