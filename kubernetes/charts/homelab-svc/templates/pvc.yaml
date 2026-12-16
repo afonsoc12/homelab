@@ -10,7 +10,7 @@ spec:
   accessModes:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  storageClassName: {{ .Values.pvc.storageClassName | default "longhorn-persistent" }}
+  storageClassName: {{ .Values.pvc.storageClassName | default "longhorn-weekly" }}
   {{- with .Values.pvc.resources }}
   resources:
     {{- toYaml . | nindent 4 }}

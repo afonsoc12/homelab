@@ -78,15 +78,7 @@ Probes hosts over TCP. Scrape targets labelled `on_demand: "true"` are often pow
 
 ## Prometheus storage
 
-Prometheus data churns constantly, so recurring snapshots grow far beyond the volume size. Its PVC is labelled as the Longhorn recurring job source with a group that no job belongs to, which overrides the jobs set by the `longhorn-persistent` StorageClass.
-
-The operator does not relabel a PVC that already exists. Label it once by hand:
-
-```bash
-kubectl -n monitoring label pvc <prometheus-pvc> \
-  recurring-job.longhorn.io/source=enabled \
-  recurring-job-group.longhorn.io/no-snapshot=enabled
-```
+Prometheus data churns constantly and can be rebuilt, so its volume uses the `longhorn-no-backup` class: one replica, no backup jobs. Backups of data that churns this much would grow far beyond the volume size.
 
 ---
 

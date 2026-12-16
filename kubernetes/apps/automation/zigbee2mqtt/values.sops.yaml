@@ -46,7 +46,7 @@ volumes:
       hostPath:
         path: /dev/serial/by-id/usb-Silicon_Labs_Sonoff_Zigbee_3.0_USB_Dongle_Plus_0001-if00-port0
 pvc:
-    storageClassName: longhorn-persistent
+    storageClassName: longhorn-daily
     accessModes:
         - ReadWriteOnce
     resources:
@@ -130,7 +130,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-08-17T23:18:51Z"
-    mac: ENC[AES256_GCM,data:uJ1CEZAVOGg0Y348lhDDsFT7iKgt7mujQsIA8F/uaZNbx54oVqiafOoXDi8eL/uF84o4jur6n03FpaxQbBP88t8op+MiHRwdEI7ECzisoE5vyGzG7R5jXJbpYW9LA8XYrc+27jX+lxvUx1hT88vstZojwhZ3p+hgJHA4LbH3bcA=,iv:63HxIlaMm/MurV+TIbBQ5t0R9NZvE1d9Rv31+G3tpHw=,tag:4tQ+wckXIKLvO7tHlKvWAw==,type:str]
+    lastmodified: "2026-12-16T11:27:42Z"
+    mac: ENC[AES256_GCM,data:tOXib5T0x2K21/OHJ+wFWVOKfmeMFOPNJggpQt7VBL1oGC4+v1+QyBf6ve+rQaGMzfvm/mixGBZnf4gc9qyzbEyMiR9ZyqurO2tthO5hbQGqvgANyTCoitXN6/Kvhw32fuX8d04jOTD1+65JMj5laWhueiXPcQjBk4HjNvfDo8M=,iv:NfHbdxq3f4GV+ZvugZk7d1KZNGm2tAyw4jkCAQ/hYXM=,tag:sZ+oB+266retAbJAmZ9AeQ==,type:str]
     mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3

@@ -177,6 +177,7 @@ volumes:
       sizeLimit: 256Mi
 
 pvc:
+  storageClassName: longhorn-no-backup
   accessModes:
     - ReadWriteOnce
   resources:
