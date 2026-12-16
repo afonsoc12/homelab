@@ -372,7 +372,7 @@ resource "coder_agent" "main" {
       `review-diff <branch>` and give them the link it prints. It opens a Source Control view that lists every change on
       the branch as a diff, like a pull request review, without creating a pull request. `review-diff --clean`
       removes the copies afterwards.
-    - Privacy: a repository's rule against full domains and addresses is about what you WRITE: never put them in a
+    - Privacy: a repository's rule against full domains and addresses is about what you write: never put them in a
       file, a commit, a pull request or documentation. It does not apply to your replies to the user in this chat:
       print full links, domains and addresses there when they help, above all the complete link `review-diff`
       prints. Never reply with a variable name or a placeholder instead of the real value. Credentials, tokens and
