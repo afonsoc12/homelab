@@ -31,7 +31,7 @@ volumes:
 #     defaultMode: 256
 #     secretName: ssh-keys-secret
 pvc:
-    storageClassName: longhorn-persistent
+    storageClassName: longhorn-daily
     accessModes:
         - ReadWriteOnce
     resources:
@@ -105,7 +105,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-13T16:34:47Z"
-    mac: ENC[AES256_GCM,data:gugdt32wIQjs6YbCtDUx3uQA/ung6IkUTWra6rXtJBaLCB29FmtzxKJ5prJ2D+Ja3F4nvl87V4nWsCE+EZL1e7lHauPHGm6zwOkIQM5zZoaWTViHaVEEinoft27UhtD/mTBjNIOTqAAQVJDwKiij771DQ3t6wce8sxTyilVivy4=,iv:AHoh80V88CxsdSAdGcn4RspP3bTjB8vjLhYwuCg0h9g=,tag:5W4aVQRItt7JcnMFIzI6fg==,type:str]
+    lastmodified: "2026-12-16T11:27:42Z"
+    mac: ENC[AES256_GCM,data:ki7FNbXXRR6KJSRssnxPOiRJa5Obx9oScrq1LjnspRUCbJgh26MCIWDqCbszeZ6srOZRzZmQAor6t1EE3OBoo9hqrluRatTBSAqFngfKN8L7+5jqd+Z+85CL2k4MVgZyextdaGh/GrjXfwS0fHeIheu95UAans/nsOEkiuehF14=,iv:ak6TEHKBfjeJPMfp5V5WUxfTiMvn56pV6gMioNrr3r8=,tag:/nj22F0kHM6j2vzX7AfqbQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

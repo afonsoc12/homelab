@@ -18,7 +18,7 @@ ingress:
 persistence:
     type: pvc
     enabled: true
-    storageClassName: longhorn-persistent
+    storageClassName: longhorn-daily
     accessModes:
         - ReadWriteOnce
     size: 1Gi
@@ -133,7 +133,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(hosts|hostnames|envRenderSecret|role_attribute_path)$
-    lastmodified: "2026-12-12T01:16:53Z"
-    mac: ENC[AES256_GCM,data:blkqBdsumDHboCXq5e/gJtIpxd6Up8byNbMx1VOg93QAUwK2QEtduvn1cd2yTm9Ora3+8ASOEO7xxZc1QmtMUY3Qj+Z8Sm4CWhcreDdlzfOFFsAoYm9eqTBPcFAmpXcQgaHEvEDVXarWD0mE8EVRgBpMb2PjSbCzNkYVaDkWJAc=,iv:HAYSLIXxwW6joRa1DKh9OXUlimtzUj+ItNl5Mgu8gl8=,tag:sNVQd7wSLcVF2353BFgB0w==,type:str]
+    lastmodified: "2026-12-16T11:27:44Z"
+    mac: ENC[AES256_GCM,data:C6FkzfwuneJqf4evN8+WXwYLj8hKWyZhCR8sqk5o5CjgHmS/bvD4rAXOMx+K9E16jF5TcHINdLzzi6s4sVh1A7uujGQ3oRHuzn4U98btf2DczBr8+7xPwFADig/jm3dM1miI++haNV16/7ek3dbGEZUMA7Sy5ltffTXTag/xdJo=,iv:BY6zCRnvA6qCrfvXjiWKFe3nUWwMsCM/5Nw5MJ2lX3I=,tag:80WkUPvg2tC6SMlakEvCTg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

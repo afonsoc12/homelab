@@ -31,7 +31,7 @@ volumes:
   - name: data
     mountPvc: "yes"
 pvc:
-  storageClassName: longhorn-persistent
+  storageClassName: longhorn-daily
   accessModes:
     - ReadWriteOnce
   resources:
