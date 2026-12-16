@@ -1,0 +1,5 @@
+---
+# Servers join with the enrolment OAuth client (terraform/tailscale/acl.tf). Without these two lines the role would join
+# them as ephemeral devices, which Tailscale deletes after a short time offline. A new server waits for approval.
+tailscale_oauth_ephemeral: false
+tailscale_oauth_preauthorized: false

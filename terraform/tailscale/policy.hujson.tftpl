@@ -57,8 +57,10 @@
 		// Anyone may SSH to their own devices.
 		{"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self"], "users": ["autogroup:nonroot", "root"]},
 
-		// The owner may SSH to every tagged server.
-		{"action": "accept", "src": ["group:owner"], "dst": ${tags}, "users": ["autogroup:nonroot", "root"]},
+		// The owner may SSH to every tagged server as a normal user, and as root after confirming again (a re-check every
+		// few hours). Automation signs in as a normal user.
+		{"action": "accept", "src": ["group:owner"], "dst": ${tags}, "users": ["autogroup:nonroot"]},
+		{"action": "check", "src": ["group:owner"], "dst": ${tags}, "users": ["root"]},
 	],
 
 	// Access tests, checked every time the policy is saved.
