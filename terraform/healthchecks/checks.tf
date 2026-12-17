@@ -30,3 +30,59 @@ resource "healthchecksio_check" "k3s_cluster" {
     }
   }
 }
+
+# Backup checks. Each one expects a ping every day (or week) and goes down when it
+# is missing, or as soon as the job reports a failure. They notify Discord and
+# email only, not PagerDuty.
+locals {
+  backup_channels = sort([for kind in ["discord", "email"] : data.healthchecksio_channel.this[kind].id])
+
+  backup_checks = {
+    # kubernetes/apps/databases/*: the backup CronJob pings /start, then its exit code.
+    "postgres-backup" = {
+      desc     = "Daily PostgreSQL dump (databases/postgres-backup)"
+      schedule = "0 3 * * *"
+      grace    = 86400 # 1 day
+    }
+    "mariadb-backup" = {
+      desc     = "Daily MariaDB dump (databases/mariadb-backup)"
+      schedule = "0 3 * * *"
+      grace    = 86400 # 1 day
+    }
+
+    # kubernetes/apps/longhorn-system/longhorn-backup-healthcheck: Longhorn cannot ping,
+    # so a CronJob checks its backups after each recurring job should have finished.
+    "longhorn-daily-backup" = {
+      desc     = "Longhorn daily-backup recurring job (checked 07:00, job runs 04:00)"
+      schedule = "0 7 * * *"
+      grace    = 86400 # 1 day
+    }
+    "longhorn-weekly-backup" = {
+      desc     = "Longhorn weekly-backup recurring job (checked Sunday 00:30, job runs Saturday 21:30)"
+      schedule = "30 0 * * 0"
+      grace    = 28800 # 8 hours
+    }
+  }
+}
+
+resource "healthchecksio_check" "backup" {
+  for_each = local.backup_checks
+
+  name     = each.key
+  slug     = each.key
+  desc     = each.value.desc
+  schedule = each.value.schedule
+  timezone = "UTC"
+  grace    = each.value.grace
+  channels = local.backup_channels
+
+  lifecycle {
+    prevent_destroy = true
+
+    # The provider returns an empty ID, not an error, for a missing channel
+    precondition {
+      condition     = alltrue([for kind in ["discord", "email"] : try(length(data.healthchecksio_channel.this[kind].id) > 0, false)])
+      error_message = "A Discord or email channel is missing in Healthchecks.io."
+    }
+  }
+}

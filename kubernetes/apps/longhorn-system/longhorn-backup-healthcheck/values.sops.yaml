@@ -1,0 +1,224 @@
+# --------------------
+# Longhorn backup healthchecks
+#   - Longhorn runs its recurring jobs itself and cannot ping, so these jobs read the
+#     Backup resources it leaves behind and report to Healthchecks.io.
+#   - Chart: adhoc-resources
+# --------------------
+labels: {}
+secrets:
+    - name: longhorn-backup-healthcheck
+      stringData:
+        HC_PING_KEY: ENC[AES256_GCM,data:PbJ5cPlWF2GhoI9IKZi7KyU1VfonnA==,iv:p87llgon6bgxJb7Y5QtycFR39VKDbeFym/KFpDH3V00=,tag:tPDiwZO68lhOFJBXn5qKJA==,type:str]
+resources:
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: longhorn-backup-healthcheck
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: longhorn-backup-healthcheck
+      rules:
+        - apiGroups:
+            - longhorn.io
+          resources:
+            - volumes
+            - backups
+          verbs:
+            - get
+            - list
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: longhorn-backup-healthcheck
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: Role
+        name: longhorn-backup-healthcheck
+      subjects:
+        - kind: ServiceAccount
+          name: longhorn-backup-healthcheck
+          namespace: longhorn-system
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: longhorn-backup-healthcheck
+      data:
+        check.sh: |
+            #!/bin/bash
+            # Checks that every volume with the Longhorn recurring job $JOB has a completed
+            # backup newer than $MAX_AGE_HOURS, and reports to Healthchecks.io:
+            #   /start before, then the exit code after, with the failing volumes as the body.
+            # Longhorn runs its own jobs, so it cannot ping. This reads the Backup resources it leaves behind.
+            set -u
+
+            NS=longhorn-system
+            HC_URL="${HC_BASE:-https://hc-ping.com}/${HC_PING_KEY}/${HC_SLUG}"
+
+            # A failed ping must never hide the result itself.
+            ping_hc() {
+              printf '%s' "$2" | head -c 90000 | curl -fsS -m 15 --retry 3 --retry-delay 2 \
+                -o /dev/null --data-binary @- "${HC_URL}$1" \
+                || echo "WARN: Healthchecks.io ping '$1' failed (ignored)" >&2
+            }
+
+            fail() {
+              echo "FAIL: $1" >&2
+              ping_hc /1 "$1"
+              exit 1
+            }
+
+            ping_hc /start "checking recurring job ${JOB}"
+
+            volumes=$(kubectl -n "${NS}" get volumes.longhorn.io -l "recurring-job.longhorn.io/${JOB}=enabled" -o json) \
+              || fail "cannot list Longhorn volumes: kubectl failed"
+            backups=$(kubectl -n "${NS}" get backups.longhorn.io -o json) \
+              || fail "cannot list Longhorn backups: kubectl failed"
+
+            now=$(date +%s)
+            problems=$(jq -r --argjson now "${now}" --argjson max "${MAX_AGE_HOURS}" --arg job "${JOB}" --argjson backups "${backups}" '
+              .items[] | .metadata.name as $vol
+              | ([ $backups.items[]
+                   | select(.status.volumeName == $vol and ((.status.labels // {}).RecurringJob) == $job)
+                   | { state: (.status.state // "unknown"),
+                       at: ((.status.snapshotCreatedAt // .metadata.creationTimestamp) | fromdateiso8601),
+                       err: (.status.error // "") } ]
+                 | sort_by(.at) | last) as $b
+              | (.status.kubernetesStatus // {}) as $k
+              | ("\($k.namespace // "?")/\($k.pvcName // $vol)") as $name
+              | if $b == null then "\($name): no backup from \($job) exists"
+                elif $b.state != "Completed" then "\($name): latest backup is \($b.state) \($b.err)"
+                elif ($now - $b.at) > ($max * 3600) then "\($name): latest backup is \((($now - $b.at) / 3600) | floor)h old, limit \($max)h"
+                else empty end' <<<"${volumes}") || fail "cannot evaluate the Longhorn backups: jq failed"
+
+            total=$(jq '.items | length' <<<"${volumes}")
+            [ "${total}" -gt 0 ] || fail "no Longhorn volume has the recurring job ${JOB}"
+
+            if [ -n "${problems}" ]; then
+              count=$(printf '%s\n' "${problems}" | wc -l | tr -d ' ')
+              echo "${problems}" >&2
+              ping_hc /1 "${count} of ${total} volumes failed ${JOB}:
+            ${problems}"
+              exit 1
+            fi
+
+            echo "OK: ${total} volumes have a completed ${JOB} newer than ${MAX_AGE_HOURS}h"
+            ping_hc "" "${total} volumes have a completed ${JOB} newer than ${MAX_AGE_HOURS}h"
+    - apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: longhorn-backup-healthcheck-daily-backup
+      spec:
+        schedule: 0 7 * * *
+        concurrencyPolicy: Forbid
+        successfulJobsHistoryLimit: 1
+        failedJobsHistoryLimit: 3
+        jobTemplate:
+            spec:
+                backoffLimit: 0
+                activeDeadlineSeconds: 600
+                template:
+                    spec:
+                        restartPolicy: Never
+                        serviceAccountName: longhorn-backup-healthcheck
+                        containers:
+                            - name: check
+                              image: docker.io/alpine/k8s:1.37.3
+                              command:
+                                - /bin/bash
+                                - /scripts/check.sh
+                              env:
+                                - name: JOB
+                                  value: daily-backup
+                                - name: MAX_AGE_HOURS
+                                  value: "6"
+                                - name: HC_SLUG
+                                  value: longhorn-daily-backup
+                                - name: HC_PING_KEY
+                                  valueFrom:
+                                    secretKeyRef:
+                                        name: longhorn-backup-healthcheck
+                                        key: HC_PING_KEY
+                              resources:
+                                requests:
+                                    cpu: 10m
+                                    memory: 64Mi
+                                limits:
+                                    cpu: 200m
+                                    memory: 128Mi
+                              volumeMounts:
+                                - name: scripts
+                                  mountPath: /scripts
+                                  readOnly: true
+                        volumes:
+                            - name: scripts
+                              configMap:
+                                name: longhorn-backup-healthcheck
+                                defaultMode: 365
+    - apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: longhorn-backup-healthcheck-weekly-backup
+      spec:
+        schedule: 30 0 * * 0
+        concurrencyPolicy: Forbid
+        successfulJobsHistoryLimit: 1
+        failedJobsHistoryLimit: 3
+        jobTemplate:
+            spec:
+                backoffLimit: 0
+                activeDeadlineSeconds: 600
+                template:
+                    spec:
+                        restartPolicy: Never
+                        serviceAccountName: longhorn-backup-healthcheck
+                        containers:
+                            - name: check
+                              image: docker.io/alpine/k8s:1.37.3
+                              command:
+                                - /bin/bash
+                                - /scripts/check.sh
+                              env:
+                                - name: JOB
+                                  value: weekly-backup
+                                - name: MAX_AGE_HOURS
+                                  value: "6"
+                                - name: HC_SLUG
+                                  value: longhorn-weekly-backup
+                                - name: HC_PING_KEY
+                                  valueFrom:
+                                    secretKeyRef:
+                                        name: longhorn-backup-healthcheck
+                                        key: HC_PING_KEY
+                              resources:
+                                requests:
+                                    cpu: 10m
+                                    memory: 64Mi
+                                limits:
+                                    cpu: 200m
+                                    memory: 128Mi
+                              volumeMounts:
+                                - name: scripts
+                                  mountPath: /scripts
+                                  readOnly: true
+                        volumes:
+                            - name: scripts
+                              configMap:
+                                name: longhorn-backup-healthcheck
+                                defaultMode: 365
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUM2FhWUI5N0tBWE5TelIr
+            ODM2RUVFbkl0YkJ2amhWOEZCZVlVbVkxY0E4Cmk5c3FRVmN1R081ZERIL0p2RzVX
+            cjUvZjltd2I2U0dVTG9Jd1d6Z2VBaHMKLS0tIGU0dDMzWmdQdVkrZXJKdW1uSlkr
+            OTVPdXFmNndrUjNDa0hvdTNneHVVbncKjUQDcbjWIXbGUg8jN6gLTFdGDUNWBjbS
+            84kyyFLypgCYlXxt/vTPzdyvvtTXTD8hqivoVTxw+hIb5O7yHaz2mA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-17T00:37:39Z"
+    mac: ENC[AES256_GCM,data:iwg7XlQmnp9K8abERGb8N2VYpzgsShTSc61wzrKPgUZE1lAMIM7eJTPlfx7V6Ipv45HIc4udrFJHvmOVu1GOm3z9sMHUyCfrxp0MQt2PYCt1LVTil2e//4t9mY198eJs2Ni96DRtRAdNZ6F69VwMXfPzIuVuCfRkSjrGJwFpXnc=,iv:NWtuxHgFVkZufoA3VY1+wLPpWlr5YqO+vOr3QoFtCHY=,tag:+5x/QTCh3ZgFHEmuuXHXqw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

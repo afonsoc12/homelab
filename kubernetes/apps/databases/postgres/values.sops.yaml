@@ -34,6 +34,7 @@ service:
         metallb.universe.tf/allow-shared-ip: db-svc
 secret:
     stringData:
+        HC_PING_KEY: ENC[AES256_GCM,data:xT11vk9HIb0XRzX1OOhY2p9GCTpv2A==,iv:bAcGS53octwrPLuQuQer7tAAO7Vapr7l+diIHBFWwBk=,tag:J2GtNiEbVdniPYvY5YF7EQ==,type:str]
         PGPASSWORD: ENC[AES256_GCM,data:idrcbRkmeqzNCrlS6jGW0TNLjJ4=,iv:2P/JncawA+A8TfuXYBI28hLACjlvejjJnP2monIBgu4=,tag:FbYD1jBRb75E3pxm6jHjwA==,type:str]
         POSTGRES_PASSWORD: ENC[AES256_GCM,data:ba29bZu3fKzn35GX8Yj9BS4f5Ss=,iv:GG57bPhA/KE5nG/VX5eEtfI5rfqOgTFVTI6Qfe7tpqg=,tag:Ie/a/xjSPyK5VyM78bz19Q==,type:str]
 volumeMounts:
@@ -94,6 +95,10 @@ tolerations: []
 affinity: {}
 backup:
     enabled: true
+    # Pings Healthchecks.io (/start, then exit code + error lines)
+    healthcheck:
+        enabled: true
+        slug: postgres-backup
     schedule: 0 3 * * *
     rootPasswordKey: POSTGRES_PASSWORD
     concurrencyPolicy: Forbid
@@ -129,7 +134,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-12-16T11:27:49Z"
-    mac: ENC[AES256_GCM,data:kdL5big/Dg4c8wMVVn216tfvMO9etwvVe/006l+P1zRF7wguQOOTmvJ/h5mvy2x9IBsQvIwrFQ49gqAiDpwHKZiPPQI5c/glL06YdFpPMh4CzpkLkpZGULtUspgUhaOPPxhu3yuMtJm0OI08WfdeTpoURBliT+jeN9Ky4issagU=,iv:MA3T99p69uHvndrQ/51JYZQJ6704Irly/hsMN6bz1qA=,tag:TRKhHwRgdsFpjiHqylmLQA==,type:str]
+    lastmodified: "2026-12-17T00:36:07Z"
+    mac: ENC[AES256_GCM,data:Nx6rNOW8+tfvtEiDQrBCXNhCU0fSdb7hqune7EfFWIKDwYYBXCkhJACrjKkci1qXPU2nn0ZYA4GRaliNHDXMYAIIYQrotCD8U8yfKJZxOsEwk2iiMse9TX0xb0dOFO4i2lNmJ6Bbr5ygJK9qABwZvJcwm/wahQXFYj0gmdXbhYk=,iv:KB6vPQ0khxJ91qo3A8uNyVisl92E8JWdoW95F3C+FYc=,tag:M0/whYCMVJA4bOW6X5zY4w==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

@@ -37,6 +37,7 @@ service:
         metallb.universe.tf/allow-shared-ip: db-svc
 secret:
     stringData:
+        HC_PING_KEY: ENC[AES256_GCM,data:rJWIY++MTwNpLzvNgv3SWfakA8BRZw==,iv:py1yCwHEN+xvcnMMyhfrb/HK62xbh1XMiqYTx6pG75o=,tag:aI3hxGuLaDipB0lKRIOV/A==,type:str]
         MYSQL_ROOT_PASSWORD: ENC[AES256_GCM,data:E1JB0960ta03h2n/HsUzoVfhvSw=,iv:GZgpXZp4PSuNHl3gLf130Jg502mfD/Bz43erkkQVJmI=,tag:DUq6o95iDx83LCuQkWSzGg==,type:str]
         MYSQLD_EXPORTER_PASSWORD: ENC[AES256_GCM,data:NqgOY2dfObO56vk84e9NMmfSmEQ=,iv:BqffRKHvATymvlIfp1+fPy+dauFRCJBXZybjVDt0JKg=,tag:j6M0m3z0RyrqmHpvBznVcw==,type:str]
 configmap: {}
@@ -125,6 +126,10 @@ extraContainers:
             memory: 16Mi
 backup:
     enabled: true
+    # Pings Healthchecks.io (/start, then exit code + error lines)
+    healthcheck:
+        enabled: true
+        slug: mariadb-backup
     schedule: 0 3 * * *
     rootPasswordKey: MYSQL_ROOT_PASSWORD
     concurrencyPolicy: Forbid
@@ -168,7 +173,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|loadBalancerIP)$
-    lastmodified: "2026-12-16T11:27:48Z"
-    mac: ENC[AES256_GCM,data:p+6+Do9RPUVCsPmnn4STkCFfO628bUQ0nv4HIiekup6QUGdYVM0zd/n6xwCRnaRZVkjh6QfnjY0L2+uHg42iBg5Zjr2OstCY9E/5SSTIwWcMw1rGv2bIYsvHI/EaZMQfWdPcAus/XtCsCr/jZFLv+ouFVZWRuDjfhLBD5Uo9Ir0=,iv:lgUSSkbDN+Thsb1WHaTRWmD5I0WLY/QU3ZBOPUw5fbk=,tag:AstDM26g/5hNvIpwXJMS5Q==,type:str]
+    lastmodified: "2026-12-17T00:36:07Z"
+    mac: ENC[AES256_GCM,data:5wYVNGSphrX/gpqoAgGYrHZua5FQrMUHoe3FGHetCcZttFrXYg5mBFmNp/XSlb9wGCDVeeocQszylcE3XVdky4F5n7JOxAN6mHUldwUJmNi4cEE+GHosRk/pPhgn44JVy4vn9idGrCkgPexXU1tqFJsebVJws5fJcOPt8Uw1U3Y=,iv:sHWeqPmKxfWYdAJVIsI4MGTqXr5Ij5upxpOFk49kcd4=,tag:0kGMCMlyiHnxR2Nw9Ts6ig==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
