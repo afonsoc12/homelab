@@ -102,6 +102,18 @@ Exports UniFi controller metrics (clients, traffic, device health) to Prometheus
 
 ---
 
+## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/healthchecks.png" class="svc-icon"> Database Backup Healthchecks
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>databases</code></em>
+
+The PostgreSQL and MariaDB backup jobs ping [healthchecks.io](https://healthchecks.io) with `/start` before and their exit code after, with the error lines as the message when they fail. Missing or failed pings notify Discord and email only (checks are in `terraform/healthchecks`).
+
+| Check | Expected | Grace |
+|-------|----------|-------|
+| `postgres-backup`, `mariadb-backup` | daily 03:00 UTC | 2 hours |
+
+---
+
 ## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/healthchecks.png" class="svc-icon"> Cluster Heartbeat
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>

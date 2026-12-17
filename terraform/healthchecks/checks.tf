@@ -30,3 +30,48 @@ resource "healthchecksio_check" "k3s_cluster" {
     }
   }
 }
+
+# Database backup checks. Each one expects a daily ping and goes down when it
+# is missing, or as soon as the job reports a failure. Grace is counted from the NEXT
+# expected ping, not the last one, so it is kept short: a missed daily run alerts
+# about a day after the last good one, not two. They notify Discord and
+# email only, not PagerDuty.
+locals {
+  backup_channels = sort([for kind in ["discord", "email"] : data.healthchecksio_channel.this[kind].id])
+
+  backup_checks = {
+    # kubernetes/apps/databases/*: the backup CronJob pings /start, then its exit code.
+    "postgres-backup" = {
+      desc     = "Daily PostgreSQL dump (databases/postgres-backup)"
+      schedule = "0 3 * * *"
+      grace    = 7200 # 2 hours
+    }
+    "mariadb-backup" = {
+      desc     = "Daily MariaDB dump (databases/mariadb-backup)"
+      schedule = "0 3 * * *"
+      grace    = 7200 # 2 hours
+    }
+  }
+}
+
+resource "healthchecksio_check" "backup" {
+  for_each = local.backup_checks
+
+  name     = each.key
+  slug     = each.key
+  desc     = each.value.desc
+  schedule = each.value.schedule
+  timezone = "UTC"
+  grace    = each.value.grace
+  channels = local.backup_channels
+
+  lifecycle {
+    prevent_destroy = true
+
+    # The provider returns an empty ID, not an error, for a missing channel
+    precondition {
+      condition     = alltrue([for kind in ["discord", "email"] : try(length(data.healthchecksio_channel.this[kind].id) > 0, false)])
+      error_message = "A Discord or email channel is missing in Healthchecks.io."
+    }
+  }
+}

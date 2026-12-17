@@ -30,6 +30,12 @@ spec:
             - name: db-backup
               image: {{ required "Must specify image repository" .image.repository }}{{ if .image.digest }}@{{ .image.digest }}{{ else }}:{{ required "Must specify image tag or digest" .image.tag }}{{ end }}
               imagePullPolicy: {{ .image.pullPolicy }}
+              {{- if and .healthcheck .healthcheck.enabled }}
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  {{- $.Files.Get "files/backup-healthcheck.sh" | nindent 18 }}
+              {{- else }}
               {{- with .command }}
               command:
                 {{- toYaml . | nindent 16 }}
@@ -38,9 +44,19 @@ spec:
               args:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
+              {{- end }}
               env:
               - name: TZ
                 value: {{ $.Values.tz }}
+              {{- if and .healthcheck .healthcheck.enabled }}
+              - name: HC_SLUG
+                value: {{ required "backup.healthcheck.slug is required" .healthcheck.slug | quote }}
+              - name: HC_PING_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: {{ include "database-svc.fullname" $ }}
+                    key: {{ .healthcheck.pingKeyKey | default "HC_PING_KEY" }}
+              {{- end }}
               - name: SETUP_TYPE
                 value: MANUAL
               - name: MODE

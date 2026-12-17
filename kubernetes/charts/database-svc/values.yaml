@@ -114,6 +114,12 @@ backup:
     repository: ghcr.io/nfrastack/db-backup
     tag: 5.2.0
   args: ["backup-now"]
+  # Pings Healthchecks.io: /start, then the exit code with the error lines as body.
+  # The ping key is read from the app secret under `pingKeyKey`.
+  healthcheck:
+    enabled: false
+    # slug: postgres-backup
+    # pingKeyKey: HC_PING_KEY
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
   prometheusRule:
