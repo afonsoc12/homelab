@@ -32,7 +32,9 @@ resource "healthchecksio_check" "k3s_cluster" {
 }
 
 # Backup checks. Each one expects a ping every day (or week) and goes down when it
-# is missing, or as soon as the job reports a failure. They notify Discord and
+# is missing, or as soon as the job reports a failure. Grace is counted from the NEXT
+# expected ping, not the last one, so it is kept short: a missed daily run alerts
+# about a day after the last good one, not two. They notify Discord and
 # email only, not PagerDuty.
 locals {
   backup_channels = sort([for kind in ["discord", "email"] : data.healthchecksio_channel.this[kind].id])
@@ -42,12 +44,12 @@ locals {
     "postgres-backup" = {
       desc     = "Daily PostgreSQL dump (databases/postgres-backup)"
       schedule = "0 3 * * *"
-      grace    = 86400 # 1 day
+      grace    = 7200 # 2 hours
     }
     "mariadb-backup" = {
       desc     = "Daily MariaDB dump (databases/mariadb-backup)"
       schedule = "0 3 * * *"
-      grace    = 86400 # 1 day
+      grace    = 7200 # 2 hours
     }
 
     # kubernetes/apps/longhorn-system/longhorn-backup-healthcheck: Longhorn cannot ping,
@@ -55,7 +57,7 @@ locals {
     "longhorn-daily-backup" = {
       desc     = "Longhorn daily-backup recurring job (checked 07:00, job runs 04:00)"
       schedule = "0 7 * * *"
-      grace    = 86400 # 1 day
+      grace    = 7200 # 2 hours
     }
     "longhorn-weekly-backup" = {
       desc     = "Longhorn weekly-backup recurring job (checked Sunday 00:30, job runs Saturday 21:30)"

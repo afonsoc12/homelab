@@ -110,8 +110,8 @@ The PostgreSQL and MariaDB backup jobs ping [healthchecks.io](https://healthchec
 
 | Check | Expected | Grace |
 |-------|----------|-------|
-| `postgres-backup`, `mariadb-backup` | daily 03:00 UTC | 1 day |
-| `longhorn-daily-backup` | daily 07:00 UTC | 1 day |
+| `postgres-backup`, `mariadb-backup` | daily 03:00 UTC | 2 hours |
+| `longhorn-daily-backup` | daily 07:00 UTC | 2 hours |
 | `longhorn-weekly-backup` | Sunday 00:30 UTC | 8 hours |
 
 ---
