@@ -281,7 +281,7 @@ resource "coder_agent" "main" {
 
     # git gtr (git worktree runner): a shell tool, installed from its pinned tag into ~/.local.
     # renovate: datasource=github-tags depName=coderabbitai/git-worktree-runner
-    GTR_VERSION=v3.1.0
+    GTR_VERSION=v3.3.1
     if ! command -v git-gtr >/dev/null 2>&1; then
       rm -rf "$HOME/.local/share/git-worktree-runner"
       git clone -q --depth 1 --branch "$GTR_VERSION" https://github.com/coderabbitai/git-worktree-runner.git \
