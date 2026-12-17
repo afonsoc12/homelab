@@ -31,7 +31,7 @@ resource "healthchecksio_check" "k3s_cluster" {
   }
 }
 
-# Backup checks. Each one expects a ping every day (or week) and goes down when it
+# Database backup checks. Each one expects a daily ping and goes down when it
 # is missing, or as soon as the job reports a failure. Grace is counted from the NEXT
 # expected ping, not the last one, so it is kept short: a missed daily run alerts
 # about a day after the last good one, not two. They notify Discord and
@@ -50,19 +50,6 @@ locals {
       desc     = "Daily MariaDB dump (databases/mariadb-backup)"
       schedule = "0 3 * * *"
       grace    = 7200 # 2 hours
-    }
-
-    # kubernetes/apps/longhorn-system/longhorn-backup-healthcheck: Longhorn cannot ping,
-    # so a CronJob checks its backups after each recurring job should have finished.
-    "longhorn-daily-backup" = {
-      desc     = "Longhorn daily-backup recurring job (checked 07:00, job runs 04:00)"
-      schedule = "0 7 * * *"
-      grace    = 7200 # 2 hours
-    }
-    "longhorn-weekly-backup" = {
-      desc     = "Longhorn weekly-backup recurring job (checked Sunday 00:30, job runs Saturday 21:30)"
-      schedule = "30 0 * * 0"
-      grace    = 28800 # 8 hours
     }
   }
 }
