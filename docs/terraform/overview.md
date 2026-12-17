@@ -149,6 +149,8 @@ with has only the scopes this module needs and is protected from destruction. Ta
 
 New servers join through Ansible with an OAuth client created here (`enrol_client_secret`). The client can only create keys for the server tags, so a server is tagged as it joins. The tag per host is set in the inventory (`tailscale_tags`), and the secret goes into the Ansible secrets as `tailscale_authkey`.
 
+The internal app names resolve to the ingress (Envoy) LAN address, which the first cluster node advertises over Tailscale. The second node (the exit node) advertises that same address, so the apps stay reachable over the VPN when the first node is off: the second node runs an Envoy pod, and kube-proxy sends the traffic to it. The address is kept in the secrets (`acl_ingress_routes`) and approved for the second node in `settings.tf`; the node advertises it from `ansible/inventory/host_vars/<node>.sops.yml`. Apply Terraform first (approves the route), then run the Ansible `tailscale` tag on that node. Check with `tailscale status --json`: both nodes list the address in `PrimaryRoutes` or `AllowedIPs`.
+
 | File | Purpose |
 |------|---------|
 | `dns.tf` | MagicDNS and split DNS |

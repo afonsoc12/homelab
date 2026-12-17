@@ -38,7 +38,8 @@ resource "tailscale_device_key" "this" {
 }
 
 # Subnet routes the nodes advertise (approved here instead of in the admin console). The first node advertises the LAN
-# addresses (kept in the secrets); the second is an exit node.
+# addresses (kept in the secrets); the second is an exit node, and also advertises the ingress address (kept in the
+# secrets), so the apps stay reachable over the VPN when the first node is off.
 resource "tailscale_device_subnet_routes" "lan" {
   device_id = local.acl_tag_for["k3s-cluster-0"].id
   routes    = local.acl_routes
@@ -46,7 +47,7 @@ resource "tailscale_device_subnet_routes" "lan" {
 
 resource "tailscale_device_subnet_routes" "exit" {
   device_id = local.acl_tag_for["k3s-cluster-1"].id
-  routes    = ["0.0.0.0/0", "::/0"]
+  routes    = concat(["0.0.0.0/0", "::/0"], local.acl_ingress_routes)
 }
 
 # The client Terraform itself signs in with. Only the scopes this module needs, so a leaked secret cannot do more than
