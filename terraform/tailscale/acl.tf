@@ -18,13 +18,14 @@
 #
 # The other user (a separate login, which can share a device with the owner) has narrower access.
 locals {
-  acl_ids       = jsondecode(data.sops_file.secrets.data["acl_device_ids"])
-  acl_routes    = jsondecode(data.sops_file.secrets.data["acl_subnet_routes"])
-  acl_owner     = jsondecode(data.sops_file.secrets.data["acl_owner_users"])
-  acl_other     = jsondecode(data.sops_file.secrets.data["acl_other_users"]) # login name of the other user
-  acl_roles     = ["k3s-cluster", "dns", "iot", "nas"]
-  acl_tags      = [for r in local.acl_roles : "tag:${r}"]
-  acl_dns_ports = ["53", "443", "853", "5443"] # plain DNS, DoH, DoT/DoQ, DNSCrypt
+  acl_ids            = jsondecode(data.sops_file.secrets.data["acl_device_ids"])
+  acl_routes         = jsondecode(data.sops_file.secrets.data["acl_subnet_routes"])
+  acl_ingress_routes = jsondecode(data.sops_file.secrets.data["acl_ingress_routes"]) # the ingress address, also advertised by the second node
+  acl_owner          = jsondecode(data.sops_file.secrets.data["acl_owner_users"])
+  acl_other          = jsondecode(data.sops_file.secrets.data["acl_other_users"]) # login name of the other user
+  acl_roles          = ["k3s-cluster", "dns", "iot", "nas"]
+  acl_tags           = [for r in local.acl_roles : "tag:${r}"]
+  acl_dns_ports      = ["53", "443", "853", "5443"] # plain DNS, DoH, DoT/DoQ, DNSCrypt
 
   acl_tag_for = merge([for r in local.acl_roles : { for i, id in local.acl_ids[r] : "${r}-${i}" => { id = id, tag = "tag:${r}" } }]...)
 }
