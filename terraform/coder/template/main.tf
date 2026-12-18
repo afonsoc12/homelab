@@ -574,7 +574,7 @@ resource "kubernetes_deployment_v1" "workspace" {
           # a Git config path is group-writable, so hand the directory to the workspace user. Runs as root with
           # every capability dropped except CHOWN and FOWNER.
           name              = "home-owner"
-          image             = "codercom/code-server:4.150.0"
+          image             = "codercom/code-server:4.151.0"
           image_pull_policy = "IfNotPresent"
           command           = ["/bin/sh", "-c", "chmod 0755 /home/coder && chown 1000:1000 /home/coder"]
           resources {
@@ -604,7 +604,7 @@ resource "kubernetes_deployment_v1" "workspace" {
         }
         init_container {
           name              = "claude-policy"
-          image             = "codercom/code-server:4.150.0"
+          image             = "codercom/code-server:4.151.0"
           image_pull_policy = "IfNotPresent"
           command           = ["/bin/sh", "-c", "printf '%s' \"$POLICY\" > /policy/managed-settings.json && printf '%s' \"$GATE\" > /policy/github-gate.js && chmod 0444 /policy/*"]
           env {
@@ -638,7 +638,7 @@ resource "kubernetes_deployment_v1" "workspace" {
         }
         container {
           name              = "workspace"
-          image             = "codercom/code-server:4.150.0"
+          image             = "codercom/code-server:4.151.0"
           image_pull_policy = "IfNotPresent"
           # The bootstrap script is generated for amd64; fetch the agent binary that matches the node instead.
           command = ["/bin/bash", "-c", join("", [
