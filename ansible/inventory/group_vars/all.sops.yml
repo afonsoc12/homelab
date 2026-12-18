@@ -7,7 +7,7 @@ ansible_ssh_private_key_file: ENC[AES256_GCM,data:D1jGuzf49nUmLGlbMKeaq7iqZA==,i
 # Role: tailscale
 # ==================================================
 tailscale_authkey: ENC[AES256_GCM,data:5MkBTvLTS1Y31QBKXk8zCoO7QVJYzFIWjKZ/cQJIFG/AgoRvOgd5UF5BeDzKWxyWfbnzdscrsvzA6BBCfNRgSw==,iv:uGUJzWxiXtif0KYxE3p2xNi+X9NkNzZQfrTsSWUP5cU=,tag:t9p1KeozEK3TTIGOsvimHg==,type:str]
-tailscale_version: 1.106.6
+tailscale_version: 1.106.7
 tailscale_args: --ssh
 # ==================================================
 # Role: maintenance
