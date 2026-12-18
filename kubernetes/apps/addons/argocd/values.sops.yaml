@@ -339,7 +339,7 @@ repoServer:
     # -- Init containers to add to the repo server pods
     initContainers:
         - name: download-tools
-          image: docker.io/alpine:3.25.0
+          image: docker.io/alpine:3.25.1
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -350,7 +350,7 @@ repoServer:
             - name: HELM3_VERSION
               value: 3.22.2
             - name: KUBECTL_VERSION
-              value: 1.37.4
+              value: 1.38.0
             - name: VALS_VERSION
               value: 0.53.0
             - name: SOPS_VERSION
