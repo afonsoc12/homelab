@@ -82,15 +82,18 @@ spec:
           - name: config
             configMap:
               name: {{ include "database-svc.fullname" $ }}-cron
+          # Prefer the database's node, but never wait for it: the job reaches the database through its Service, so any node works.
           affinity:
             podAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                - topologyKey: kubernetes.io/hostname
-                  labelSelector:
-                    matchExpressions:
-                      - key: app.kubernetes.io/instance
-                        operator: In
-                        values:
-                        - {{ include "database-svc.fullname" $ }}
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    topologyKey: kubernetes.io/hostname
+                    labelSelector:
+                      matchExpressions:
+                        - key: app.kubernetes.io/instance
+                          operator: In
+                          values:
+                            - {{ include "database-svc.fullname" $ }}
 {{- end }}
 {{- end -}}
