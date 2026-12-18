@@ -44,7 +44,7 @@ contour:
         default: false
     resources:
         requests:
-            cpu: 50m
+            cpu: 15m
             memory: 64Mi
         limits:
             cpu: 300m

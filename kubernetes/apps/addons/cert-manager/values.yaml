@@ -28,7 +28,7 @@ enableCertificateOwnerRef: true
 # Resource requests/limits for the cert-manager controller
 resources:
   requests:
-    cpu: 10m
+    cpu: 5m
     memory: 32Mi
   limits:
     cpu: 50m
@@ -36,15 +36,15 @@ resources:
 webhook:
   resources:
     requests:
-      cpu: 10m
-      memory: 32Mi
+      cpu: 5m
+      memory: 24Mi
     limits:
       cpu: 50m
       memory: 192Mi
 cainjector:
   resources:
     requests:
-      cpu: 10m
+      cpu: 5m
       memory: 32Mi
     limits:
       cpu: 50m

@@ -65,8 +65,8 @@ startupProbe:
     failureThreshold: 30
 resources:
     requests:
-        cpu: 25m
-        memory: 64Mi
+        cpu: 5m
+        memory: 24Mi
     limits:
         cpu: 500m
         memory: 256Mi

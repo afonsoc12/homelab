@@ -182,7 +182,7 @@ controller:
     # -- Resource limits and requests for the application controller pods
     resources:
         requests:
-            cpu: 250m
+            cpu: 70m
             memory: 256Mi
         limits:
             cpu: 2
@@ -243,7 +243,7 @@ server:
     # -- Resource limits and requests for the server pods
     resources:
         requests:
-            cpu: 50m
+            cpu: 5m
             memory: 64Mi
         limits:
             cpu: 500m
@@ -279,8 +279,8 @@ repoServer:
     # -- Resource limits and requests for the repo server pods
     resources:
         requests:
-            cpu: 250m
-            memory: 256Mi
+            cpu: 10m
+            memory: 160Mi
         limits:
             cpu: 2
             memory: 2Gi
@@ -404,8 +404,8 @@ applicationSet:
     # -- Resource limits and requests for the application set controller pods
     resources:
         requests:
-            cpu: 50m
-            memory: 64Mi
+            cpu: 5m
+            memory: 48Mi
         limits:
             cpu: 500m
             memory: 256Mi
@@ -424,8 +424,8 @@ notifications:
     # -- Resource limits and requests for the notifications controller pods
     resources:
         requests:
-            cpu: 50m
-            memory: 64Mi
+            cpu: 15m
+            memory: 40Mi
         limits:
             cpu: 500m
             memory: 256Mi

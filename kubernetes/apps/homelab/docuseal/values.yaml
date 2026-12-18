@@ -61,8 +61,8 @@ resources:
     cpu: 1000m
     memory: 512Mi
   requests:
-    cpu: 100m
-    memory: 192Mi
+    cpu: 50m
+    memory: 184Mi
 
 livenessProbe:
   httpGet:

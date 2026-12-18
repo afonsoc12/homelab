@@ -26,8 +26,8 @@ additionalContainers:
         - --chromium-allow-list=file:///tmp/.*
       resources:
         requests:
-            cpu: 10m
-            memory: 128Mi
+            cpu: 5m
+            memory: 16Mi
         limits:
             cpu: 500m
             memory: 512Mi
@@ -39,8 +39,8 @@ additionalContainers:
           protocol: TCP
       resources:
         requests:
-            cpu: 10m
-            memory: 256Mi
+            cpu: 5m
+            memory: 216Mi
         limits:
             cpu: 500m
             memory: 1Gi
@@ -131,7 +131,7 @@ resources:
         cpu: 1000m
         memory: 1Gi
     requests:
-        cpu: 100m
+        cpu: 5m
         memory: 512Mi
 livenessProbe:
     tcpSocket:

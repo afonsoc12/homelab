@@ -59,7 +59,7 @@ volumes:
               path: pwfile
 resources:
     requests:
-        cpu: 10m
+        cpu: 5m
         memory: 16Mi
     limits:
         cpu: 10m

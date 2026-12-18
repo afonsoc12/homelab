@@ -660,8 +660,8 @@ resource "kubernetes_deployment_v1" "workspace" {
           }
           resources {
             requests = {
-              cpu    = "250m"
-              memory = "1Gi"
+              cpu    = "15m"
+              memory = "464Mi"
             }
             limits = {
               cpu    = data.coder_parameter.cpu.value

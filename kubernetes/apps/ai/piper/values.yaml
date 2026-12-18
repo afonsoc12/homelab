@@ -38,8 +38,8 @@ resources:
     cpu: 50m
     memory: 512Mi
   requests:
-    cpu: 25m
-    memory: 256Mi
+    cpu: 5m
+    memory: 40Mi
 
 livenessProbe:
   tcpSocket:

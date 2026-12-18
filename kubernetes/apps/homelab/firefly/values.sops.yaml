@@ -169,8 +169,8 @@ resources:
         cpu: 1000m
         memory: 512Mi
     requests:
-        cpu: 200m
-        memory: 256Mi
+        cpu: 45m
+        memory: 120Mi
 livenessProbe:
     httpGet:
         path: /health

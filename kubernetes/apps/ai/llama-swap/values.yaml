@@ -207,8 +207,8 @@ ingress:
 # keeps k3s and etcd ahead of inference under contention; the limit still allows 3 cores when idle.
 resources:
   requests:
-    cpu: 250m
-    memory: 1536Mi
+    cpu: 5m
+    memory: 880Mi
   limits:
     cpu: "3"
     memory: 3Gi
