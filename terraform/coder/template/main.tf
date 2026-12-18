@@ -248,7 +248,7 @@ resource "coder_agent" "main" {
     # renovate: datasource=github-releases depName=helm/helm
     HELM_VERSION=v4.3.3
     # renovate: datasource=github-releases depName=astral-sh/uv
-    UV_VERSION=0.13.15
+    UV_VERSION=0.14.0
     case "$(uname -m)" in
       aarch64|arm64) GOARCH=arm64; UVARCH=aarch64 ;;
       *) GOARCH=amd64; UVARCH=x86_64 ;;
