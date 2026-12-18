@@ -242,7 +242,7 @@ resource "coder_agent" "main" {
     # Pinned tools for the architecture of the node this pod landed on, each verified against the checksum
     # its project publishes for exactly this version. Renovate bumps the versions.
     # renovate: datasource=github-releases depName=kubernetes/kubernetes
-    KUBECTL_VERSION=v1.37.4
+    KUBECTL_VERSION=v1.38.0
     # renovate: datasource=github-releases depName=getsops/sops
     SOPS_VERSION=v3.13.3
     # renovate: datasource=github-releases depName=helm/helm

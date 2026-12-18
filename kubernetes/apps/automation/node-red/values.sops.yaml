@@ -10,7 +10,7 @@ strategy:
     type: Recreate
 image:
     repository: docker.io/nodered/node-red
-    tag: 5.0.10
+    tag: 5.0.12
     pullPolicy: Always
 ports:
     - containerPort: 1880
