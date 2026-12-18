@@ -210,7 +210,7 @@ resource "coder_agent" "main" {
     # Sessions Remote Control starts on its own are named after the label, not the hostname.
     CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX = local.multi ? local.rc_name : null
     # renovate: datasource=npm depName=@anthropic-ai/claude-code
-    CLAUDE_VERSION      = "2.1.346"
+    CLAUDE_VERSION      = "2.1.352"
     DISABLE_AUTOUPDATER = "1"
     GIT_AUTHOR_NAME     = var.git_name
     GIT_COMMITTER_NAME  = var.git_name
