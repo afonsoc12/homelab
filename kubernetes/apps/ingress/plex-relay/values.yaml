@@ -320,8 +320,8 @@ volumes:
 
 resources:
   requests:
-    cpu: 10m
-    memory: 32Mi
+    cpu: 5m
+    memory: 16Mi
   limits:
     cpu: 200m
     memory: 96Mi

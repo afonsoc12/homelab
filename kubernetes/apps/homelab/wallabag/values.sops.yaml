@@ -96,8 +96,8 @@ resources:
         cpu: 500m
         memory: 384Mi
     requests:
-        cpu: 50m
-        memory: 192Mi
+        cpu: 5m
+        memory: 88Mi
 livenessProbe:
     httpGet:
         path: /api/version.json

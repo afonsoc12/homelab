@@ -76,7 +76,7 @@ resources:
         cpu: 1
         memory: 1Gi
     requests:
-        cpu: 50m
+        cpu: 5m
         memory: 128Mi
 podSecurityContext: {}
 # fsGroup: 2000

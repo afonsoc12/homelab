@@ -158,8 +158,8 @@ alloy:
       cpu: 50m
       memory: 512Mi
     requests:
-      cpu: 25m
-      memory: 256Mi
+      cpu: 20m
+      memory: 192Mi
 
 rbac:
   create: true
@@ -171,8 +171,8 @@ configReloader:
   enabled: true
   resources:
     requests:
-      cpu: "10m"
-      memory: "50Mi"
+      cpu: "5m"
+      memory: "16Mi"
     limits:
       cpu: "10m"
       memory: "50Mi"

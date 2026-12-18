@@ -431,7 +431,7 @@ alertmanager:
         externalUrl: ENC[AES256_GCM,data:ROGO0xx6+blhQQnOceg5WUzaL+JRPCBLR1pFp7xa4mnFt48orHJyhg==,iv:TqlKJmpJ2IMyCxx2Si63VlolpaX2HsHYnEXLfQScEZQ=,tag:diSd/Sk+sv0pgQyhrxfuxg==,type:str]
         resources:
             requests:
-                cpu: 10m
+                cpu: 5m
                 memory: 32Mi
             limits:
                 cpu: 50m
@@ -486,15 +486,15 @@ prometheus-node-exporter:
     resources:
         requests:
             cpu: 10m
-            memory: 32Mi
+            memory: 16Mi
         limits:
             cpu: 25m
             memory: 96Mi
 kube-state-metrics:
     resources:
         requests:
-            cpu: 10m
-            memory: 64Mi
+            cpu: 5m
+            memory: 40Mi
         limits:
             cpu: 50m
             memory: 192Mi
@@ -504,8 +504,8 @@ prometheusOperator:
     kubeletEndpointSliceEnabled: true
     resources:
         requests:
-            cpu: 10m
-            memory: 64Mi
+            cpu: 5m
+            memory: 40Mi
         limits:
             cpu: 50m
             memory: 192Mi
@@ -521,8 +521,8 @@ prometheusOperator:
     prometheusConfigReloader:
         resources:
             requests:
-                cpu: 10m
-                memory: 32Mi
+                cpu: 5m
+                memory: 16Mi
             limits:
                 cpu: 10m
                 memory: 32Mi
@@ -543,8 +543,8 @@ prometheus:
         logLevel: info
         resources:
             requests:
-                cpu: 150m
-                memory: 1536Mi
+                cpu: 115m
+                memory: 1528Mi
             limits:
                 cpu: 500m
                 memory: 2560Mi

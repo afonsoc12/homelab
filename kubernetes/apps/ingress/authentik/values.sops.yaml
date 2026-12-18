@@ -96,8 +96,8 @@ server:
                 - ENC[AES256_GCM,data:RCVxsENE90TkxnW4XIj5Z7c=,iv:hkQ2gLKSQ5Q7tXNUiDpdRtYmwdmNeLLqFMZvKkpvxXY=,tag:jJSvw3UWESTWh8rL5cF5Kw==,type:str]
     resources:
         requests:
-            cpu: 500m
-            memory: 512Mi
+            cpu: 50m
+            memory: 408Mi
         limits:
             cpu: "2"
             memory: 2Gi
@@ -125,8 +125,8 @@ worker:
     replicas: 1
     resources:
         requests:
-            cpu: 200m
-            memory: 512Mi
+            cpu: 25m
+            memory: 216Mi
         limits:
             cpu: "2"
             memory: 2Gi

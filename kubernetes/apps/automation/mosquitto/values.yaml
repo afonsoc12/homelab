@@ -3,7 +3,7 @@ resources:
     cpu: 25m
     memory: 32Mi
   requests:
-    cpu: 10m
+    cpu: 5m
     memory: 16Mi
 
 livenessProbe:

@@ -11,16 +11,16 @@ knownLastVersion: true
 replicaCount: 1
 resources:
     requests:
-        cpu: 100m
-        memory: 256Mi
+        cpu: 5m
+        memory: 16Mi
     limits:
         cpu: 1000m
         memory: 1Gi
 dind:
     resources:
         requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 5m
+            memory: 32Mi
         limits:
             cpu: 1000m
             memory: 1Gi

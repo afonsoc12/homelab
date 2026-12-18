@@ -53,8 +53,8 @@ ingress:
             - '{{ (first .Values.ingress.hosts).host }}'
 resources:
     requests:
-        cpu: 100m
-        memory: 256Mi
+        cpu: 25m
+        memory: 112Mi
     limits:
         cpu: 1000m
         memory: 1Gi

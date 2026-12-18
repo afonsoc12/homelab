@@ -72,8 +72,8 @@ startupProbe:
   periodSeconds: 5
 resources:
   requests:
-    cpu: 20m
-    memory: 256Mi
+    cpu: 5m
+    memory: 160Mi
   limits:
     cpu: 500m
     memory: 256Mi

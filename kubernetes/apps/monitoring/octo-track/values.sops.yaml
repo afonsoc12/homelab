@@ -59,7 +59,7 @@ resources:
         cpu: 25m
         memory: 128Mi
     requests:
-        cpu: 10m
+        cpu: 5m
         memory: 64Mi
 # Probes disabled: app silently crashes on startup (0.0.1 bug), port never opens
 livenessProbe: {}
