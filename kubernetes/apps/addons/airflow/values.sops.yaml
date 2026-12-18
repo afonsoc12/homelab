@@ -6,7 +6,7 @@
 # --------------------
 image:
     repository: ghcr.io/afonsoc12/airflow
-    tag: 3.4.1-b166
+    tag: 3.4.1-b244
     pullPolicy: Always
 serviceAccount:
     create: true
