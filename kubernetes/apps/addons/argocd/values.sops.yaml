@@ -346,7 +346,7 @@ repoServer:
             - -ec
           env:
             - name: HELM_SECRETS_VERSION
-              value: 4.7.11
+              value: 4.7.12
             - name: HELM3_VERSION
               value: 3.22.2
             - name: KUBECTL_VERSION
