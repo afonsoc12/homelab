@@ -62,8 +62,8 @@ variable "repos" {
   sensitive = true
 }
 
-# Whether the workspace may talk to the cluster. When true it runs as the read-only `workspace-ops` service account
-# (defined in the Coder values); when false no service account token is mounted at all.
+# Whether the workspace may talk to the cluster. When true it runs as the `workspace-ops` service account,
+# read-only except in the sandbox namespace (defined in the Coder values); when false no service account token is mounted at all.
 variable "cluster_access" {
   type    = bool
   default = false
@@ -166,6 +166,10 @@ locals {
       restart it, run `kubectl rollout restart`, and add labels or annotations to Deployments, StatefulSets and
       DaemonSets. You cannot read Secrets, exec into pods, scale, or change what a workload runs: the API server
       rejects it. Fix problems through Git and ArgoCD, not with `kubectl edit`.
+    - The `sandbox` namespace is the exception: there you can create, change, scale and delete workloads, Services,
+      Ingresses, volume claims, ConfigMaps and Secrets with `kubectl` or `helm`, to try things out. Pods that need host access
+      are rejected, and you still cannot exec into pods. Other apps may run there: change only what you
+      created, and remove it when done.
   NOTE
   multi        = var.repos != ""
   repos_list   = local.multi ? [for r in split(",", var.repos) : trimspace(r)] : ["${data.coder_parameter.owner[0].value}/${data.coder_parameter.repo[0].value}"]

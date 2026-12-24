@@ -12,7 +12,7 @@ locals {
     age_key_file = data.sops_file.secrets.data["age_key_file"]
     git_email    = data.sops_file.secrets.data["git_email"]
     git_name     = data.sops_file.secrets.data["git_name"]
-    # This one looks after the cluster, so it gets the read-only workspace-ops account; the other template gets none.
+    # This one looks after the cluster, so it gets the workspace-ops account (read-only outside the sandbox namespace); the other template gets none.
     cluster_access = "true"
   }
 

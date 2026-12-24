@@ -213,6 +213,103 @@ extraTemplates:
         - kind: ServiceAccount
           name: workspace-ops
           namespace: devops
+    # In the sandbox namespace, and only there, the workspace can deploy things: enough for kubectl and helm
+    # (helm keeps its releases in Secrets). It cannot exec into pods or manage service accounts, roles or quotas.
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: workspace-ops-sandbox
+        namespace: sandbox
+      rules:
+        - apiGroups:
+            - ""
+          resources:
+            - configmaps
+            - secrets
+            - services
+            - persistentvolumeclaims
+            - pods
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - daemonsets
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+        - apiGroups:
+            - apps
+          resources:
+            - deployments/scale
+            - statefulsets/scale
+          verbs:
+            - get
+            - update
+            - patch
+        - apiGroups:
+            - batch
+          resources:
+            - jobs
+            - cronjobs
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+            - networkpolicies
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: workspace-ops-sandbox
+        namespace: sandbox
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: Role
+        name: workspace-ops-sandbox
+      subjects:
+        - kind: ServiceAccount
+          name: workspace-ops
+          namespace: devops
+    # Whoever can create pods can otherwise take over the node (privileged, hostPath, host network), and with it
+    # the cluster. The baseline level rejects such pods in this namespace, whoever creates them.
+    # The namespace existed before this file: never delete it with the app.
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: sandbox
+        labels:
+            pod-security.kubernetes.io/enforce: baseline
+        annotations:
+            argocd.argoproj.io/sync-options: Prune=false,Delete=false
     - apiVersion: admissionregistration.k8s.io/v1
       kind: ValidatingAdmissionPolicy
       metadata:
@@ -234,6 +331,8 @@ extraTemplates:
         matchConditions:
             - name: only-workspace-ops
               expression: request.userInfo.username == 'system:serviceaccount:devops:workspace-ops'
+            - name: outside-sandbox
+              expression: request.namespace != 'sandbox'
         validations:
             - expression: object.spec.template.spec == oldObject.spec.template.spec
               message: workspace-ops may only change labels and annotations (this changes what the pods run)
