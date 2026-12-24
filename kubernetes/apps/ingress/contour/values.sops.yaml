@@ -4,6 +4,10 @@ configInline:
     disablePermitInsecure: false
     tls:
         fallback-certificate: {}
+    # HTTP/1.1 only. The apps share one wildcard certificate and address, so over HTTP/2 a browser reuses
+    # one app's connection for another; Envoy rejects that with 421 and the page does not load.
+    default-http-versions:
+        - HTTP/1.1
     accesslog-format: json
     json-fields:
         - '@timestamp'
