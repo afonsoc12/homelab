@@ -279,6 +279,10 @@ configmap:
                         description: Document Signing
                         icon: di:docuseal
                         url: https://sign.local.{{ .Values.domain }}
+                      - title: InvoiceShelf
+                        description: Freelance invoicing
+                        icon: sh:invoiceshelf
+                        url: https://invoices.local.{{ .Values.domain }}
                       - title: Wedding Site
                         description: Wedding Site
                         icon: https://mariana-afonso.local.{{ .Values.domain }}/wp-content/uploads/2023/12/logo.png

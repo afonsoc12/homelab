@@ -23,6 +23,12 @@ locals {
         kubernetes_disabled_components = concat(["ingress"], local.outpost_disabled_components)
       }
     }
+    freelance = {
+      providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "freelance"]
+      config = {
+        kubernetes_disabled_components = concat(["ingress"], local.outpost_disabled_components)
+      }
+    }
     homelab = {
       providers = concat([authentik_provider_proxy.firefly.id, authentik_provider_proxy.unifi.id], [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "homelab"])
       config = {

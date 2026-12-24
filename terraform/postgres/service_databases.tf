@@ -9,6 +9,7 @@ locals {
     "coder",
     "cookistash",
     "forgejo",
+    "invoiceshelf",
     "mealie",
     "octo_track",
     "paperless",
@@ -20,6 +21,7 @@ locals {
   fixed_passwords = {
     agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(data.sops_file.agentgateway.raw).secret.stringData["DATABASE_URL"])[0]
     sure         = yamldecode(data.sops_file.sure.raw).secret.stringData["POSTGRES_PASSWORD"]
+    invoiceshelf = yamldecode(data.sops_file.invoiceshelf.raw).secret.stringData["DB_PASSWORD"]
   }
 }
 
@@ -30,6 +32,11 @@ data "sops_file" "agentgateway" {
 
 data "sops_file" "sure" {
   source_file = "../../kubernetes/apps/homelab/sure/values.sops.yaml"
+  input_type  = "yaml"
+}
+
+data "sops_file" "invoiceshelf" {
+  source_file = "../../kubernetes/apps/freelance/invoiceshelf/values.sops.yaml"
   input_type  = "yaml"
 }
 

@@ -1,0 +1,150 @@
+# --------------------
+# InvoiceShelf
+#   - Repo:           https://github.com/InvoiceShelf/InvoiceShelf
+#   - Docs:           https://docs.invoiceshelf.com/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+    type: Recreate
+image:
+    repository: docker.io/invoiceshelf/invoiceshelf
+    tag: 2.4.9
+    pullPolicy: Always
+ports:
+    - containerPort: 8080
+      name: http
+      protocol: TCP
+      service: true
+# Uses ports from .ports section, if service is true
+service:
+    enabled: true
+# DB_PASSWORD: letters and digits only, because the image writes it to its .env with sed.
+# terraform/postgres sets the same password on the database user.
+secret:
+    mountEnv: true
+    stringData:
+        APP_KEY: ENC[AES256_GCM,data:dLCZ+uSGzJVR90akHHrV/pi/jVsMFocAReFEFDiCjgttFPiu830BA1A4vkrMrhXhqJBh,iv:NdpmD9xh+aMa5mE4wP1sjDnJkHAAEj4t3Xxrykv6MUw=,tag:4ErqfbalMgUz+zdgQ8OEng==,type:str]
+        DB_PASSWORD: ENC[AES256_GCM,data:R3w87gnUhDvFlJjI8azNw4fOm/Vw4jCF6SClSdocHc+kbP4RoslONocwJLsApgNjHj35M1W6begq7my0VzxhpA==,iv:w+1sO2YtqV+a3T6XIaI0LjSbPqlAnsdozqvPiFEc9LY=,tag:SQ5brbD6nWpkv6zOBVfgHw==,type:str]
+configmap:
+    mountEnv: true
+    data:
+        APP_NAME: InvoiceShelf
+        APP_ENV: production
+        APP_DEBUG: "false"
+        APP_URL: https://invoices.local.{{ .Values.domain }}
+        APP_TIMEZONE: '{{ .Values.tz }}'
+        DB_CONNECTION: pgsql
+        DB_HOST: postgres.databases
+        DB_PORT: "5432"
+        DB_DATABASE: invoiceshelf
+        DB_USERNAME: invoiceshelf
+        CACHE_STORE: file
+        SESSION_DRIVER: file
+        SESSION_LIFETIME: "240"
+        SESSION_DOMAIN: invoices.local.{{ .Values.domain }}
+        SESSION_SECURE_COOKIE: "true"
+        SANCTUM_STATEFUL_DOMAINS: invoices.local.{{ .Values.domain }}
+        TRUSTED_PROXIES: 10.42.0.0/16
+        # Laravel logs to a file by default
+        LOG_CHANNEL: stderr
+# Mail, company details, logo and most branding are stored in the database (setup wizard, UI or API).
+volumeMounts:
+    - mountPath: /var/www/html/storage
+      name: data
+    # Font cache of the PDF generator. The image ships this directory, but the volume above hides it.
+    - mountPath: /var/www/html/storage/fonts
+      name: fonts
+volumes:
+    - name: data
+      mountPvc: "yes"
+    - name: fonts
+      emptyDir: {}
+pvc:
+    storageClassName: longhorn-daily
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 1Gi
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: invoices.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+              # 2.x has no SSO, so the proxy is the only gate
+              service:
+                name: authentik-freelance-proxy
+                port: 9000
+podSecurityContext:
+    # www-data in the image
+    fsGroup: 82
+    fsGroupChangePolicy: OnRootMismatch
+affinity:
+    podAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              podAffinityTerm:
+                namespaceSelector: {}
+                labelSelector:
+                    matchExpressions:
+                        - key: app.kubernetes.io/instance
+                          operator: In
+                          values:
+                            - postgres
+                topologyKey: kubernetes.io/hostname
+resources:
+    limits:
+        cpu: 1000m
+        memory: 512Mi
+    requests:
+        cpu: 25m
+        memory: 160Mi
+livenessProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    periodSeconds: 30
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+# Runs database migrations before it starts serving
+startupProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 30
+    timeoutSeconds: 5
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByUGVHWTZUM1V6dnVSQnJw
+            VkJPNGliOHdNbE5VM1BwNDAvd254NDdoU1NzClozdkNKdXo4SUpjcXFHaHBKZ21G
+            c3Y1THByTlIxazFlL3YySmV1ZVJWY00KLS0tIHNsMHo1LzBxMkRhSjVGSFBaU1JK
+            UmNiRjI5UHRLVVBkRktmL3UyL0pBcGMKmzg9ebGQnQhxAorK7CSFOHiD+Ip729BR
+            6v2rColSlz7oa3PpoAxXfsFNqWHrGO51Vufi84vkFFy4NyBn28viVw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-26T11:47:58Z"
+    mac: ENC[AES256_GCM,data:vXruxWFNJvWnX3HirdVBVoXkKDI610rtVzDzpNh34VM+EazAcyWSX7ESUjOaErWaScEQSt45B65luDKK+nd4tw42JXE7pLgoPFR45e7y/oxo7pqvDM7/xENRv3UxlU/rk171+6BFChq6hLe7z9A/pJWu7iGyF3K0/rc2PDogeAo=,iv:ZkeyAkL+f3uP4ycOIkV0pdxNA5U94Fl5XAH0eMky4uo=,tag:lfMExQpfjZfVq19Fie/adg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
