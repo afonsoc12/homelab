@@ -17,6 +17,7 @@ locals {
       "oidc-wireguard"   = authentik_application.native_oidc["wireguard"].uuid
       "oidc-forgejo"     = authentik_application.native_oidc["forgejo"].uuid
       "oidc-coder"       = authentik_application.coder.uuid
+      "oidc-sure"        = authentik_application.sure.uuid
       "oidc-freshrss"    = authentik_application.native_oidc["freshrss"].uuid
       "oidc-airflow"     = authentik_application.airflow_oidc.uuid
       "uptime-kuma"      = authentik_application.uptime_kuma.uuid
@@ -85,7 +86,7 @@ resource "authentik_policy_binding" "media_access" {
 # Administrators are admitted everywhere. Most apps already have an admin binding;
 # Home Assistant relied on admins also being in the house group, so make it explicit.
 resource "authentik_policy_binding" "admin_access" {
-  for_each       = toset(["home_assistant", "oidc-bambuddy", "agentgateway_mcp", "agentgateway_ui"])
+  for_each       = toset(["home_assistant", "oidc-bambuddy", "oidc-sure", "agentgateway_mcp", "agentgateway_ui"])
   target         = local.access_apps[each.key]
   group          = authentik_group.access["g1"].id
   order          = 0

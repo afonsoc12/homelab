@@ -105,6 +105,11 @@ certificates:
       reflectNamespaces:
         - sandbox
         - ingress
+    - name: sure
+      dnsNames:
+        - sure.{{ .Values.domain }}
+      reflectNamespaces:
+        - homelab
     - name: spliit
       dnsNames:
         - split.{{ .Values.domain }}

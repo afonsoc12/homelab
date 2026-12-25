@@ -13,16 +13,23 @@ locals {
     "octo_track",
     "paperless",
     "spliit",
+    "sure",
   ])
 
   # Services whose password is already in their own encrypted values file
   fixed_passwords = {
     agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(data.sops_file.agentgateway.raw).secret.stringData["DATABASE_URL"])[0]
+    sure         = yamldecode(data.sops_file.sure.raw).secret.stringData["POSTGRES_PASSWORD"]
   }
 }
 
 data "sops_file" "agentgateway" {
   source_file = "../../kubernetes/apps/ai/agentgateway/values.sops.yaml"
+  input_type  = "yaml"
+}
+
+data "sops_file" "sure" {
+  source_file = "../../kubernetes/apps/homelab/sure/values.sops.yaml"
   input_type  = "yaml"
 }
 

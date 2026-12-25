@@ -10,7 +10,7 @@ regexes = [
 ]
 paths = [
   # Ignore the SOPS config itself
-  '''.sops.yaml''',
+  '''(^|/)\.sops\.yaml$''',
 ]
 
 [[rules]]
