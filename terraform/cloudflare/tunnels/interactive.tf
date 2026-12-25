@@ -26,6 +26,7 @@ locals {
     rss      = "FreshRSS"
     status   = "Uptime Kuma"
     wallabag = "Wallabag"
+    sure     = "Sure"
   }
 }
 

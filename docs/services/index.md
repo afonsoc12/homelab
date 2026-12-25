@@ -64,7 +64,7 @@ Media server, download automation, and music streaming.
 
 Self-hosted apps for personal, household, and financial use, plus books and NAS tools.
 
-→ [Productivity & Finance](homelab.md) — Mealie, Firefly III, FreshRSS, Glance, Wallabag, BentoPDF, ChangeDetection, Docuseal, Calibre Web, BookLore, Krusader, Scrutiny, Ghorg
+→ [Productivity & Finance](homelab.md) — Mealie, Firefly III, Sure, FreshRSS, Glance, Wallabag, BentoPDF, ChangeDetection, Docuseal, Calibre Web, BookLore, Krusader, Scrutiny, Ghorg
 
 ---
 

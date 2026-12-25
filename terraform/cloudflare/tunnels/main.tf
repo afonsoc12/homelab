@@ -202,6 +202,27 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
         }
       },
       {
+        hostname = "sure.${var.domain}"
+        service  = "https://contour-cloudflare-envoy"
+        origin_request = {
+          access = {
+            required  = true
+            team_name = var.access_team_name
+            aud_tag   = [cloudflare_zero_trust_access_application.interactive["sure"].aud]
+          }
+          connect_timeout          = 30
+          disable_chunked_encoding = false
+          http2_origin             = false
+          keep_alive_connections   = 100
+          keep_alive_timeout       = 90
+          no_happy_eyeballs        = false
+          no_tls_verify            = false
+          origin_server_name       = "sure.${var.domain}"
+          tcp_keep_alive           = 30
+          tls_timeout              = 10
+        }
+      },
+      {
         hostname = "sso.${var.domain}"
         service  = "https://contour-cloudflare-envoy"
         origin_request = {
@@ -238,7 +259,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s_cluster" {
 }
 
 locals {
-  k3s_cluster_subdomains = toset(["calibre", "firefly", "home", "rss", "seerr", "split", "sso", "status", "wallabag"])
+  k3s_cluster_subdomains = toset(["calibre", "firefly", "home", "rss", "seerr", "split", "sso", "status", "sure", "wallabag"])
 }
 
 # Spliit access follows the Authentik groups.

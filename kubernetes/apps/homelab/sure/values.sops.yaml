@@ -1,0 +1,170 @@
+# --------------------
+# Sure
+#   - Repo:           https://github.com/we-promise/sure
+#   - Docs:           https://sure.am/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+revisionHistoryLimit: 1
+strategy:
+    type: Recreate
+image:
+    repository: ghcr.io/we-promise/sure
+    tag: 2026.12.9
+    pullPolicy: IfNotPresent
+ports:
+    - containerPort: 3000
+      name: http
+      protocol: TCP
+      service: true
+service:
+    enabled: true
+podSecurityContext:
+    # the image runs as uid 1000 and writes uploads to the volume
+    fsGroup: 1000
+# Sidekiq worker, in the same pod so both share the uploads volume
+additionalContainers:
+    - name: worker
+      image: ghcr.io/we-promise/sure:2026.12.9
+      command:
+        - bundle
+        - exec
+        - sidekiq
+      env:
+        - name: TZ
+          value: '{{ .Values.tz }}'
+      envFrom:
+        - configMapRef:
+            name: sure
+        - secretRef:
+            name: sure
+      volumeMounts:
+        - name: storage
+          mountPath: /rails/storage
+      startupProbe:
+        exec:
+          command: ["sh", "-c", "grep -l sidekiq /proc/[0-9]*/cmdline"]
+        periodSeconds: 10
+        failureThreshold: 60
+      livenessProbe:
+        exec:
+            command:
+                - sh
+                - -c
+                - grep -l sidekiq /proc/[0-9]*/cmdline
+        initialDelaySeconds: 60
+        periodSeconds: 30
+      readinessProbe:
+        exec:
+            command:
+                - sh
+                - -c
+                - grep -l sidekiq /proc/[0-9]*/cmdline
+        periodSeconds: 30
+      resources:
+        requests:
+            cpu: 10m
+            memory: 384Mi
+        limits:
+            cpu: "1"
+            memory: 1Gi
+secret:
+    mountEnv: true
+    stringData:
+        SECRET_KEY_BASE: ENC[AES256_GCM,data:UujBhcqLNRiRSYms4vXqSBVAuRoQCPmKvoyKrb2bqBEAxkpw+XYwlOGt3GGpDTrEakq1qLO8DDZKEmOursmhej04niAzRKhnDMA8O+GjNh/G6bK1+dMcIrVF7tJk0xyRLl6ygvGLrMTwknpxAvm0kHuChufPDYBM0FpvdaRsff8=,iv:MRiQw0yl3vQMxiQlZw4TapvjjhhBW9ShFk38GjRQ9f0=,tag:9wnaXllxgAi09YKIEbYrQA==,type:str]
+        ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ENC[AES256_GCM,data:ntaNnPnJB+R3TWjbD/BWZt366sQNn2LhaKDEJ5g8EGzk07TKcBd0DaHfCcFXGQVuG2+cIoKnpjpegZS8S9ekoQ==,iv:KYkIN+IdNrFmJ+N4PG2kFRpH42R1YKt3rW3MlLBmhiw=,tag:ectNsVVhWrgfirqoXT05EQ==,type:str]
+        ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ENC[AES256_GCM,data:NbN6hvjPbUVTqlj5/0sa+YzHMrI58AKgCogF/WC1FN584PWAinfdR7Rw4E3NeT6wW5Ml1XeK7aYbArw8CQsNmA==,iv:57hDV+bfxkKWtUmqqp0NsoEV4szZw+2Jw8pyloSKWNA=,tag:nAe9bnx+etDrJUi3DGE7Sw==,type:str]
+        ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ENC[AES256_GCM,data:mXe1ckrpcIpV7/Kgqvgg5asx8nWEg7XLyS2Fn2pNnAf+19gJ8bUla6TUlved/5yPWvX6WUNLwP1GTqKgF6s9Vw==,iv:1paQsXvRzJ20+ZOZGg6EaydT3mz1hoFwOo8/msP379Y=,tag:l9TcVvQsS6NgAP4CAZU5aQ==,type:str]
+        POSTGRES_PASSWORD: ENC[AES256_GCM,data:iPtczUhdowqBONYYCvXOu6BwVjEf4nCzqP+tE+7LEKBpDqgeJERe5w==,iv:tP4ORUMgct01TLCF27RqMOUYAYkA9YHnniLeuEDw2LU=,tag:9QdYtOVD6336fNQa6Ah6Ww==,type:str]
+        OIDC_CLIENT_ID: ENC[AES256_GCM,data:OHhELg==,iv:1sAgabPHlXgTSOvtovT4hsaqJ9DWSGGkwmlr0PIjiMQ=,tag:ElorrZA2s1s3786+HctdeA==,type:str]
+        OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:eBhsyfylpxlxd1PwdkjDDTefe++x30RhqAjYRdzDH3bUN5NYI5M3rNlY2NfQqR926VonqJYQnSABEBW6wUVIxw==,iv:hh4N1M5ySL61xvY929EV74mPZ5lcuQMFGlmc0y1cpfw=,tag:GrBqqomFrL9PgJ/mZ+dq8A==,type:str]
+configmap:
+    mountEnv: true
+    data:
+        SELF_HOSTED: "true"
+        APP_DOMAIN: sure.{{ .Values.domain }}
+        RAILS_ASSUME_SSL: "true"
+        RAILS_FORCE_SSL: "false"
+        DB_HOST: postgres.databases
+        DB_PORT: "5432"
+        POSTGRES_DB: sure
+        POSTGRES_USER: sure
+        REDIS_URL: redis://redis.databases:6379/3
+        # Sign-in through Authentik only
+        OIDC_ISSUER: https://sso.{{ .Values.domain }}/application/o/sure/
+        OIDC_REDIRECT_URI: https://sure.{{ .Values.domain }}/auth/openid_connect/callback
+        OIDC_BUTTON_LABEL: Sign in with Authentik
+        AUTH_LOCAL_LOGIN_ENABLED: "false"
+        AUTH_PASSKEY_LOGIN_ENABLED: "false"
+        # no password sign-up; Authentik group bindings decide who gets an account
+        ONBOARDING_STATE: closed
+        AUTH_JIT_MODE: create_and_link
+volumeMounts:
+    - name: storage
+      mountPath: /rails/storage
+volumes:
+    - name: storage
+      mountPvc: true
+pvc:
+    storageClassName: longhorn-daily
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 500Mi
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+    tls:
+        - secretName: sure-cert
+          hosts:
+            - sure.{{ .Values.domain }}
+    hosts:
+        - host: sure.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+resources:
+    requests:
+        cpu: 10m
+        memory: 448Mi
+    limits:
+        cpu: "1"
+        memory: 1Gi
+startupProbe:
+    httpGet:
+        path: /up
+        port: 3000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    failureThreshold: 60
+livenessProbe:
+    httpGet:
+        path: /up
+        port: 3000
+    periodSeconds: 30
+    timeoutSeconds: 5
+readinessProbe:
+    httpGet:
+        path: /up
+        port: 3000
+    periodSeconds: 15
+    timeoutSeconds: 5
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHcVRHMTh0NXZ6M3BwemR6
+            RzZBVmN1dVYvM2JWWGpuNTQrM2VXM0F3UVFJCnM5RUwwQWpkNlhpU1djZWM1NzVO
+            TmRRVzFqQ0xxZWZMTGswRCtCWVZmT1kKLS0tIEVjaWp2WitrSENPUjFVNjE5bjRu
+            NnJNWHNyZmNZMVZZUTNNa3l5Vml1ajgKNxyM/iDpx9LBTHmc05ZvnHZnkG5OzNzG
+            hB48Rx9mxBZ2hhw1WB4h8qaO2aiiUFnFgIVUf816AomCimDERGmzXw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-25T16:46:46Z"
+    mac: ENC[AES256_GCM,data:t63DBDKcAizkctzDqN1VOq+U8kkye9z/CL8IObDt0mi88mJJMbtAsaGat2O5667xyPoviYbWJUPDQwitb5JXYuAFeophfUKDoL3QRhgCxMpGieFSQyKve4U3kUq6UkGLGy5ZlYl69Tmnk27bZLgmUQftj2TWz/EcKfNUim1U7DQ=,iv:Y6ep8YYNQXZGBf1Fh6M5Jw6z7C2GnDisc282w4ydWEU=,tag:wrZSV4mweqUOnT7gx/LQ0A==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
