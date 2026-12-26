@@ -1,0 +1,154 @@
+# --------------------
+# Vaultwarden
+#   - Repo:           https://github.com/dani-garcia/vaultwarden
+#   - Docs:           https://github.com/dani-garcia/vaultwarden/wiki
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+revisionHistoryLimit: 1
+strategy:
+    type: Recreate
+image:
+    repository: docker.io/vaultwarden/server
+    tag: 1.38.0
+    pullPolicy: IfNotPresent
+ports:
+    - containerPort: 8080
+      name: http
+      protocol: TCP
+      service: true
+service:
+    enabled: true
+podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+        type: RuntimeDefault
+securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+        drop:
+            - ALL
+secret:
+    mountEnv: true
+    stringData:
+        SSO_CLIENT_ID: ENC[AES256_GCM,data:YrGm81rOJ/sB5lfZJ+DOBKtNAw5EVuGgMztXA/NWVhV4YV6W0uGVyw==,iv:m5cHUWd8ic8zfy5t5t2zayHv1nh0V7gcALiPvRGz6Hc=,tag:JdQnFwRBUc/qXqNAv5S+UA==,type:str]
+        SSO_CLIENT_SECRET: ENC[AES256_GCM,data:j6b7ux65XAAsEtft3bHcy5KGGJFov84Mf+KxBVOYzvYViogEz+OI/IBac+pefJBmv9sL86UHSbmUxKjs59cFckFAPiWho+ZpiljLKUxk8Gv64QgYhejkw3FguW1vyF5OVcze24nMKk1lKQij08I1MARpWirIMDSpOhNY4p8ldnQ=,iv:srptvO6hxVy1qU/gimJEIrsF1M+p9RmgSDVnjIK0OGA=,tag:nRBSJKaY1/zfiQVQ8+lrBA==,type:str]
+configmap:
+    mountEnv: true
+    data:
+        DOMAIN: https://pass.local.{{ .Values.domain }}
+        ROCKET_PORT: "8080"
+        # Sign-in through Authentik only; the group bindings there decide who gets in.
+        # The trailing slash is part of Authentik's issuer.
+        SSO_ENABLED: "true"
+        SSO_ONLY: "true"
+        SSO_AUTHORITY: https://sso.{{ .Values.domain }}/application/o/vaultwarden/
+        SSO_SCOPES: email profile offline_access
+        SSO_PKCE: "true"
+        SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION: "false"
+        SIGNUPS_ALLOWED: "false"
+        # No ADMIN_TOKEN on purpose: that keeps the admin panel off
+        SHOW_PASSWORD_HINT: "false"
+        # Envoy sets this one; X-Real-IP would come straight from the client
+        IP_HEADER: X-Forwarded-For
+volumeMounts:
+    - name: data
+      mountPath: /data
+volumes:
+    - name: data
+      mountPvc: true
+pvc:
+    storageClassName: longhorn-daily
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 500Mi
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/websocket-routes: /notifications/hub,/notifications/anonymous-hub
+    tls:
+        - secretName: local-wildcard-cert
+          hosts:
+            - pass.local.{{ .Values.domain }}
+    hosts:
+        - host: pass.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+            - path: /notifications/hub
+              pathType: Prefix
+            - path: /notifications/anonymous-hub
+              pathType: Prefix
+extraResources:
+    # Only the LAN/VPN ingress may connect, not the Cloudflare one or other pods
+    - apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: vaultwarden
+      spec:
+        podSelector:
+            matchLabels:
+                app.kubernetes.io/instance: vaultwarden
+        policyTypes:
+            - Ingress
+        ingress:
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: ingress
+                  podSelector:
+                    matchLabels:
+                        app.kubernetes.io/instance: contour
+                        app.kubernetes.io/component: envoy
+              ports:
+                - port: 8080
+                  protocol: TCP
+resources:
+    requests:
+        cpu: 10m
+        memory: 64Mi
+    limits:
+        cpu: "1"
+        memory: 256Mi
+startupProbe:
+    httpGet:
+        path: /alive
+        port: 8080
+    periodSeconds: 5
+    failureThreshold: 30
+livenessProbe:
+    httpGet:
+        path: /alive
+        port: 8080
+    periodSeconds: 30
+    timeoutSeconds: 5
+readinessProbe:
+    httpGet:
+        path: /alive
+        port: 8080
+    periodSeconds: 15
+    timeoutSeconds: 5
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNam1oanFuaC9KeG5KVmhG
+            bjVpc2xlRDdiUWtRcDZzTVVxdHg4b3BJRzJvCmhZTktQeXFId0drQlpwWXVTN0ZH
+            dnM3bEpQTHZTN2dWeXZ5U1piUHNEMjQKLS0tIGR3S3ZCbjdOYUpuWXppL2NzR0hI
+            TWtYTzVoTW1OL1FFNUFidW83bkNEdlUKART3TWNyfiiwNMxZ1Eah3LVRMwK/6nUQ
+            kR/hEzU+sL6PAotxalKKP8ACxQIPAXNLIrODvasciX01TkX+KiIPkA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-26T17:52:51Z"
+    mac: ENC[AES256_GCM,data:AfcB9L5LuU+vQpoZkK+G2erZO5+7SUFpPAUdwHCrT7qdGpd7l0lsJ8oiZdPoGNv1NjhPylAnrzoBRdL84ETw2SHbigwWwljKDBtkFZjPgMt0XoRiTDWXzoaDxxrMsly2e1lI+x6marhKjx/MeD10z+rx0+TB7N3q5zVvldRxMBc=,iv:sA0qzJ9PK9ylICoEP4/khRSushZ/xIF9ND/xcPRdc2M=,tag:HmOOho3NsC8TwoFazj9eJw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

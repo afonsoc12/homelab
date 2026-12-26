@@ -246,6 +246,16 @@ Disk S.M.A.R.T. monitoring dashboard with historical metrics and alerts.
 
 ---
 
+### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vaultwarden.png" class="svc-icon"> Vaultwarden
+
+<em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/k3s.png" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
+
+Password manager compatible with the Bitwarden apps, reachable on the LAN and VPN only. Sign-in is through Authentik only; each person's master password decrypts their own vault. The admin panel is off.
+
+[:octicons-book-16: Documentation](https://github.com/dani-garcia/vaultwarden/wiki) &nbsp;·&nbsp; [:octicons-file-code-16: values](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/vaultwarden/values.sops.yaml)
+
+---
+
 ### <img src="https://cdn.simpleicons.org/git" class="svc-icon"> Ghorg
 
 <em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png" style="height:1em;vertical-align:middle;margin-right:4px"> hoarder · Docker</em>
