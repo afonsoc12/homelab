@@ -30,7 +30,7 @@ secret:
         DB_PASSWORD: ENC[AES256_GCM,data:R3w87gnUhDvFlJjI8azNw4fOm/Vw4jCF6SClSdocHc+kbP4RoslONocwJLsApgNjHj35M1W6begq7my0VzxhpA==,iv:w+1sO2YtqV+a3T6XIaI0LjSbPqlAnsdozqvPiFEc9LY=,tag:SQ5brbD6nWpkv6zOBVfgHw==,type:str]
         OIDC_CLIENT_ID: ENC[AES256_GCM,data:SiNI6g0C30mgbRZ+8x9cP88/qDxbwqJCJWWPE+skHwYnDwGhVTV2JQ==,iv:rm3625xPWvtT60MxDG8W0/8L0/T11HzEcaHgEbiq3bM=,tag:RdM1qUBi/im/z6hM5OAI8w==,type:str]
         OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:/PBM5q6cFobu0aS5JZBp4zHurOvmvhPIxKyifHw7M23seVSRslfzYgFX7uZF1mCkSf8Mgaz7Kji48sPtUwUHU9bthhsaqwDbzCpdmE8FQv1DOAe/57s=,iv:RJagBh0PBOvrhJw/qFFCxp2reaoIfrBUHOzob0LHZRc=,tag:z9WRcBVKOFqInlvtAb1bGw==,type:str]
-        INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:NqYKLLdZlh7+4aBYZxhJ/n8LnOjZgwi/kq/kdQ==,iv:EwshvpJyOMkylZD/Zvpt5mQTzcp5KptybAE+icunLhU=,tag:0HgFy8ZMoKd1VbwYdF5JAA==,type:str]
+        INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:iJ5LYSCPGc7NXuCns0syXLsioGvp3c3y5Zvz3u8VcQ==,iv:Pm0+ymRVOP3nwe30QXdhFfTDFv1RXh+5Ixg+rKOX6T0=,tag:aSrkAUiydgsYBdC324sztw==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -96,9 +96,33 @@ initContainers:
 volumeMounts:
     - mountPath: /var/www/html/storage
       name: data
+    # Refuses password sign-in and reset, see extraResources
+    - mountPath: /etc/nginx/server-opts.d/sso-only.conf
+      name: nginx-sso-only
+      subPath: sso-only.conf
+      readOnly: true
 volumes:
     - name: data
       mountPvc: "yes"
+    - name: nginx-sso-only
+      configMap:
+        name: invoiceshelf-nginx
+# The app cannot switch password sign-in off, so its web server refuses the password sign-in and reset
+# requests. Single sign-on and the customer portal use other paths.
+extraResources:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: invoiceshelf-nginx
+      data:
+        sso-only.conf: |
+            set $password_request "";
+            if ($uri ~* "^(/index\.php)?/(login|api/v1/auth/(login|password/email|reset/password))/*$") {
+                set $password_request $request_method;
+            }
+            if ($password_request = POST) {
+                return 403;
+            }
 pvc:
     storageClassName: longhorn-daily
     accessModes:
@@ -178,7 +202,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-26T12:22:01Z"
-    mac: ENC[AES256_GCM,data:t33CI3sGPQMWuMeILBE9vk7L860rBNn+lRQ0BazYZNJmM4cMTBEY/8uqylEpjjQR9ODfokJxLZ00KjhtWFk89mMFn4Gz65iORSM3iOD/GwEuf5OLrZsx1KTwq0BaS6xeD1iAGvH73PS70WDTTohv2J3f8bx6vYx/+5ok9pgWOJU=,iv:P9lqi1bYRCLHTjRDyaROX6LsmnYqqJypWpd40V3SlKM=,tag:hOqVhEtzC94wsVIu3DipeQ==,type:str]
+    lastmodified: "2026-12-26T19:49:58Z"
+    mac: ENC[AES256_GCM,data:VhbjiGex/lR7w7iR6X/o/EejpVH/b/a3zKFPWlxQbOeOYISl32140tUOZzWA4885MwQuA2quDrlPN1rDmy29IPQ8iOM4RCdrIs/HEGUFVRqYfB/2B+66TE6ClSKPlKhCNL+2xabiWchwzjYWEkmuAMXfpZvTx+bKEyOMyenWz9M=,iv:v5L25aXx8DS1lUPPOb6wZyaXpWqRNj48rQQKH0jO+KQ=,tag:HSHBPu9MfR1ZSND+gG65uQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
