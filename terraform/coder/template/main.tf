@@ -164,7 +164,10 @@ locals {
     - `kubectl` works against the cluster as a read-only service account: you can read almost everything in every
       namespace (pods, logs, events, deployments, ArgoCD applications, certificates, `kubectl top`), delete a pod to
       restart it, run `kubectl rollout restart`, and add labels or annotations to Deployments, StatefulSets and
-      DaemonSets. You cannot read Secrets, exec into pods, scale, or change what a workload runs: the API server
+      DaemonSets. In `addons` you can also start a plain sync of an ArgoCD application (no pruning, no overrides):
+      `kubectl -n addons patch app <name> --type merge -p '{"operation":{"initiatedBy":{"username":"workspace-ops"},"sync":{}}}'`
+      (copy its `spec.syncPolicy.syncOptions` into `sync.syncOptions` if it has any).
+      You cannot read Secrets, exec into pods, scale, or change what a workload runs: the API server
       rejects it. Fix problems through Git and ArgoCD, not with `kubectl edit`.
     - The `sandbox` namespace is the exception: there you can create, change, scale and delete workloads, Services,
       Ingresses, volume claims, ConfigMaps and Secrets with `kubectl` or `helm`, to try things out. Pods that need host access
