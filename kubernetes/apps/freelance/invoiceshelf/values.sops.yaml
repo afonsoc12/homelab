@@ -1,0 +1,184 @@
+# --------------------
+# InvoiceShelf
+#   - Repo:           https://github.com/InvoiceShelf/InvoiceShelf
+#   - Docs:           https://docs.invoiceshelf.com/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+replicas: 1
+revisionHistoryLimit: 0
+strategy:
+    type: Recreate
+image:
+    repository: docker.io/invoiceshelf/invoiceshelf
+    # Pre-release: 3.x is the first line with OIDC sign-in
+    tag: 3.0.0-alpha.18
+    pullPolicy: Always
+ports:
+    - containerPort: 8080
+      name: http
+      protocol: TCP
+      service: true
+# Uses ports from .ports section, if service is true
+service:
+    enabled: true
+# OIDC client credentials are shared with terraform/authentik. INSTALL_ADMIN_EMAIL must be the
+# owner's Authentik email: single sign-on links accounts by it and never creates them.
+secret:
+    mountEnv: true
+    stringData:
+        APP_KEY: ENC[AES256_GCM,data:dLCZ+uSGzJVR90akHHrV/pi/jVsMFocAReFEFDiCjgttFPiu830BA1A4vkrMrhXhqJBh,iv:NdpmD9xh+aMa5mE4wP1sjDnJkHAAEj4t3Xxrykv6MUw=,tag:4ErqfbalMgUz+zdgQ8OEng==,type:str]
+        DB_PASSWORD: ENC[AES256_GCM,data:R3w87gnUhDvFlJjI8azNw4fOm/Vw4jCF6SClSdocHc+kbP4RoslONocwJLsApgNjHj35M1W6begq7my0VzxhpA==,iv:w+1sO2YtqV+a3T6XIaI0LjSbPqlAnsdozqvPiFEc9LY=,tag:SQ5brbD6nWpkv6zOBVfgHw==,type:str]
+        OIDC_CLIENT_ID: ENC[AES256_GCM,data:SiNI6g0C30mgbRZ+8x9cP88/qDxbwqJCJWWPE+skHwYnDwGhVTV2JQ==,iv:rm3625xPWvtT60MxDG8W0/8L0/T11HzEcaHgEbiq3bM=,tag:RdM1qUBi/im/z6hM5OAI8w==,type:str]
+        OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:/PBM5q6cFobu0aS5JZBp4zHurOvmvhPIxKyifHw7M23seVSRslfzYgFX7uZF1mCkSf8Mgaz7Kji48sPtUwUHU9bthhsaqwDbzCpdmE8FQv1DOAe/57s=,iv:RJagBh0PBOvrhJw/qFFCxp2reaoIfrBUHOzob0LHZRc=,tag:z9WRcBVKOFqInlvtAb1bGw==,type:str]
+        INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:NqYKLLdZlh7+4aBYZxhJ/n8LnOjZgwi/kq/kdQ==,iv:EwshvpJyOMkylZD/Zvpt5mQTzcp5KptybAE+icunLhU=,tag:0HgFy8ZMoKd1VbwYdF5JAA==,type:str]
+configmap:
+    mountEnv: true
+    data:
+        APP_NAME: InvoiceShelf
+        APP_ENV: production
+        APP_DEBUG: "false"
+        APP_URL: https://invoices.local.{{ .Values.domain }}
+        APP_TIMEZONE: '{{ .Values.tz }}'
+        DB_CONNECTION: pgsql
+        DB_HOST: postgres.databases
+        DB_PORT: "5432"
+        DB_DATABASE: invoiceshelf
+        DB_USERNAME: invoiceshelf
+        CACHE_STORE: file
+        SESSION_DRIVER: file
+        SESSION_LIFETIME: "240"
+        SESSION_DOMAIN: invoices.local.{{ .Values.domain }}
+        SESSION_SECURE_COOKIE: "true"
+        SANCTUM_STATEFUL_DOMAINS: invoices.local.{{ .Values.domain }}
+        TRUSTED_PROXIES: 10.42.0.0/16
+        QUEUE_CONNECTION: sync
+        # Configuration comes from the environment only, no .env file
+        INVOICESHELF_DOTENV: "false"
+        CONTAINERIZED: "true"
+        OIDC_ISSUER: https://sso.{{ .Values.domain }}/application/o/invoiceshelf/
+        OIDC_REDIRECT_URI: https://invoices.local.{{ .Values.domain }}/auth/oidc/callback
+        # Used once, by the install init container
+        INSTALL_ADMIN_NAME: Administrator
+        INSTALL_COMPANY_NAME: My Company
+        INSTALL_CURRENCY: GBP
+        INSTALL_TIMEZONE: '{{ .Values.tz }}'
+        # Laravel logs to a file by default
+        LOG_CHANNEL: stderr
+# Installs without the web wizard, so no default administrator ever exists and nobody knows the
+# administrator's password: sign-in is through Authentik. Does nothing once installed.
+initContainers:
+    - name: install
+      image: docker.io/invoiceshelf/invoiceshelf:3.0.0-alpha.18
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          mkdir -p storage/app/public storage/app/templates/pdf storage/fonts storage/logs \
+            storage/framework/cache/data storage/framework/sessions storage/framework/views
+          php artisan invoiceshelf:install --admin-password-random
+      envFrom:
+        - configMapRef:
+            name: invoiceshelf
+        - secretRef:
+            name: invoiceshelf
+      volumeMounts:
+        - mountPath: /var/www/html/storage
+          name: data
+      resources:
+        limits:
+            cpu: 1000m
+            memory: 512Mi
+        requests:
+            cpu: 25m
+            memory: 160Mi
+# Mail, company details, logo and branding are stored in the database (UI or API).
+volumeMounts:
+    - mountPath: /var/www/html/storage
+      name: data
+volumes:
+    - name: data
+      mountPvc: "yes"
+pvc:
+    storageClassName: longhorn-daily
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: 1Gi
+ingress:
+    enabled: true
+    className: contour
+    annotations:
+        ingress.kubernetes.io/force-ssl-redirect: "true"
+        projectcontour.io/response-timeout: 60s
+    tls:
+        - secretName: local-wildcard-cert
+    hosts:
+        - host: invoices.local.{{ .Values.domain }}
+          paths:
+            - path: /
+              pathType: Prefix
+podSecurityContext:
+    # www-data in the image
+    fsGroup: 82
+    fsGroupChangePolicy: OnRootMismatch
+affinity:
+    podAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              podAffinityTerm:
+                namespaceSelector: {}
+                labelSelector:
+                    matchExpressions:
+                        - key: app.kubernetes.io/instance
+                          operator: In
+                          values:
+                            - postgres
+                topologyKey: kubernetes.io/hostname
+resources:
+    limits:
+        cpu: 1000m
+        memory: 512Mi
+    requests:
+        cpu: 25m
+        memory: 160Mi
+livenessProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    periodSeconds: 30
+    failureThreshold: 3
+    timeoutSeconds: 5
+readinessProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 5
+# Runs database migrations before it starts serving
+startupProbe:
+    httpGet:
+        path: /up
+        port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 30
+    timeoutSeconds: 5
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByUGVHWTZUM1V6dnVSQnJw
+            VkJPNGliOHdNbE5VM1BwNDAvd254NDdoU1NzClozdkNKdXo4SUpjcXFHaHBKZ21G
+            c3Y1THByTlIxazFlL3YySmV1ZVJWY00KLS0tIHNsMHo1LzBxMkRhSjVGSFBaU1JK
+            UmNiRjI5UHRLVVBkRktmL3UyL0pBcGMKmzg9ebGQnQhxAorK7CSFOHiD+Ip729BR
+            6v2rColSlz7oa3PpoAxXfsFNqWHrGO51Vufi84vkFFy4NyBn28viVw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2026-12-26T12:22:01Z"
+    mac: ENC[AES256_GCM,data:t33CI3sGPQMWuMeILBE9vk7L860rBNn+lRQ0BazYZNJmM4cMTBEY/8uqylEpjjQR9ODfokJxLZ00KjhtWFk89mMFn4Gz65iORSM3iOD/GwEuf5OLrZsx1KTwq0BaS6xeD1iAGvH73PS70WDTTohv2J3f8bx6vYx/+5ok9pgWOJU=,iv:P9lqi1bYRCLHTjRDyaROX6LsmnYqqJypWpd40V3SlKM=,tag:hOqVhEtzC94wsVIu3DipeQ==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

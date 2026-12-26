@@ -90,6 +90,7 @@ nav:
       - AI: services/ai.md
       - Media & Entertainment: services/media.md
       - Productivity & Finance: services/homelab.md
+      - Freelance: services/freelance.md
       - DevOps: services/devops.md
   - Kubernetes:
       - GitOps with ArgoCD: kubernetes/argocd.md

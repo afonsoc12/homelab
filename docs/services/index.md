@@ -68,6 +68,14 @@ Self-hosted apps for personal, household, and financial use, plus books and NAS 
 
 ---
 
+## Freelance
+
+Apps for running a freelance business.
+
+→ [Freelance](freelance.md) — InvoiceShelf
+
+---
+
 ## DevOps
 
 Self-hosted Git forge and CI/CD automation.

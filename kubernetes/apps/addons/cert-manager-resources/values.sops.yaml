@@ -50,6 +50,7 @@ certificates:
         - automation
         - databases
         - devops
+        - freelance
         - homelab
         - ingress
         - longhorn-system
