@@ -15,7 +15,7 @@ strategy:
 
 image:
   repository: ghcr.io/dgtlmoon/changedetection.io
-  tag: 0.71.4
+  tag: 0.71.5
   pullPolicy: Always
 
 #   restartPolicy:
@@ -32,7 +32,7 @@ ports:
 
 additionalContainers:
   - name: playwright
-    image: ghcr.io/browserless/chromium:v2.66.1
+    image: ghcr.io/browserless/chromium:v2.68.0
     resources:
       requests:
         cpu: 10m
