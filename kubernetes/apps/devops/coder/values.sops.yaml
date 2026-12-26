@@ -388,8 +388,21 @@ extraTemplates:
               message: workspace-ops may only change labels and annotations (this changes the spec)
             - expression: '(has(object.metadata.finalizers) ? object.metadata.finalizers : []) == (has(oldObject.metadata.finalizers) ? oldObject.metadata.finalizers : [])'
               message: workspace-ops may not change finalizers
-            - expression: has(object.operation) == has(oldObject.operation) && (!has(object.operation) || object.operation == oldObject.operation)
-              message: workspace-ops may not start or change a sync operation
+            # An operation stays as it is, or workspace-ops starts a plain sync of an Argo CD application: what
+            # Git holds, without pruning. An operation can otherwise carry its own manifests, revision or source,
+            # which would let the account deploy anything.
+            - expression: >-
+                (has(object.operation) == has(oldObject.operation) &&
+                (!has(object.operation) || object.operation == oldObject.operation)) ||
+                (request.resource.resource == 'applications' && request.namespace == 'addons' &&
+                !has(oldObject.operation) && has(object.operation) && has(object.operation.sync) &&
+                object.operation.all(k, k in ['sync', 'initiatedBy', 'retry', 'info']) &&
+                object.operation.sync.all(k, k in ['prune', 'dryRun', 'resources', 'syncOptions']) &&
+                (!has(object.operation.sync.prune) || object.operation.sync.prune == false) &&
+                (!has(object.operation.sync.syncOptions) ||
+                (has(object.spec.syncPolicy) && has(object.spec.syncPolicy.syncOptions) &&
+                object.operation.sync.syncOptions == object.spec.syncPolicy.syncOptions)))
+              message: workspace-ops may only start a sync of what Git holds, without pruning or overrides
     - apiVersion: v1
       kind: ConfigMap
       metadata:
