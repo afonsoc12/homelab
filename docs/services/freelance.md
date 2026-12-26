@@ -12,4 +12,6 @@ Apps for running a freelance business.
 
 Self-hosted invoicing. Creates estimates, invoices and recurring invoices, and tracks payments and expenses.
 
+Runs the 3.x pre-release, the first line with OIDC. Sign-in is through Authentik, for administrators only. It installs itself on first start, so there is no setup wizard and no default account. Company details are edited in the app.
+
 [:octicons-book-16: Documentation](https://docs.invoiceshelf.com/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/freelance/invoiceshelf/values.sops.yaml)

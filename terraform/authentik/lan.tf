@@ -93,15 +93,6 @@ locals {
       host      = "hyperion.local"
       upstream  = "http://hyperion-external-external-svc.homelab.svc.cluster.local:8090"
     }
-    # No SSO in 2.x, so the proxy is the only gate. 3.x has native OIDC: move it to
-    # native_oidc.tf once 3.0 is stable.
-    "invoiceshelf" = {
-      name      = "InvoiceShelf"
-      icon      = "https://cdn.jsdelivr.net/gh/selfhst/icons/png/invoiceshelf.png"
-      namespace = "freelance"
-      host      = "invoices.local"
-      upstream  = "http://invoiceshelf.freelance.svc.cluster.local:8080"
-    }
     "krusader" = {
       name      = "krusader"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/krusader.png"

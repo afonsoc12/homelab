@@ -183,7 +183,6 @@ additionalObjects:
             - authentik-addons-proxy
             - authentik-ai-proxy
             - authentik-automation-proxy
-            - authentik-freelance-proxy
             - authentik-homelab-proxy
             - authentik-longhorn-system-proxy
             - authentik-monitoring-proxy
@@ -199,7 +198,6 @@ additionalObjects:
             - authentik-addons-proxy
             - authentik-ai-proxy
             - authentik-automation-proxy
-            - authentik-freelance-proxy
             - authentik-homelab-proxy
             - authentik-longhorn-system-proxy
             - authentik-monitoring-proxy
@@ -231,19 +229,6 @@ additionalObjects:
       metadata:
         name: authentik-outposts-controller
         namespace: automation
-      roleRef:
-        apiGroup: rbac.authorization.k8s.io
-        kind: ClusterRole
-        name: authentik-outposts
-      subjects:
-        - kind: ServiceAccount
-          name: authentik
-          namespace: ingress
-    - apiVersion: rbac.authorization.k8s.io/v1
-      kind: RoleBinding
-      metadata:
-        name: authentik-outposts-controller
-        namespace: freelance
       roleRef:
         apiGroup: rbac.authorization.k8s.io
         kind: ClusterRole
