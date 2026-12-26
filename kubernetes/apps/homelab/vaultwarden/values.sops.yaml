@@ -37,6 +37,7 @@ secret:
     stringData:
         SSO_CLIENT_ID: ENC[AES256_GCM,data:YrGm81rOJ/sB5lfZJ+DOBKtNAw5EVuGgMztXA/NWVhV4YV6W0uGVyw==,iv:m5cHUWd8ic8zfy5t5t2zayHv1nh0V7gcALiPvRGz6Hc=,tag:JdQnFwRBUc/qXqNAv5S+UA==,type:str]
         SSO_CLIENT_SECRET: ENC[AES256_GCM,data:j6b7ux65XAAsEtft3bHcy5KGGJFov84Mf+KxBVOYzvYViogEz+OI/IBac+pefJBmv9sL86UHSbmUxKjs59cFckFAPiWho+ZpiljLKUxk8Gv64QgYhejkw3FguW1vyF5OVcze24nMKk1lKQij08I1MARpWirIMDSpOhNY4p8ldnQ=,iv:srptvO6hxVy1qU/gimJEIrsF1M+p9RmgSDVnjIK0OGA=,tag:nRBSJKaY1/zfiQVQ8+lrBA==,type:str]
+        DATABASE_URL: ENC[AES256_GCM,data:WAcH/I9D1uHhqxSbtT/WJo/jCtX0xhy1s7eCBSb2mSgWdjDiTgH3c8lFRyoIL14HHFlSxDmNW9pamaaZABFtOQtDLoTYlBEIAyFL+EfKj8Lp/5bHqcnJlg78TsHW0jsrnbaTe7MobsQRVXkuXEuAAs9Y3N5IhRQgcHcDfeI=,iv:Btb93PBRo/NaiQ8RIQq8pZkHJOcGyiW458rirCOwJGE=,tag:UHgWZaAJi3ymmlu2mA4YFg==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -148,7 +149,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-26T17:52:51Z"
-    mac: ENC[AES256_GCM,data:AfcB9L5LuU+vQpoZkK+G2erZO5+7SUFpPAUdwHCrT7qdGpd7l0lsJ8oiZdPoGNv1NjhPylAnrzoBRdL84ETw2SHbigwWwljKDBtkFZjPgMt0XoRiTDWXzoaDxxrMsly2e1lI+x6marhKjx/MeD10z+rx0+TB7N3q5zVvldRxMBc=,iv:sA0qzJ9PK9ylICoEP4/khRSushZ/xIF9ND/xcPRdc2M=,tag:HmOOho3NsC8TwoFazj9eJw==,type:str]
+    lastmodified: "2026-12-26T18:36:14Z"
+    mac: ENC[AES256_GCM,data:pftpEpsi80hcaCHr7NKRxOZzJkHLZjIYvkW0+3XbFZGWUDDQidqbJxnUhwrDXC5muZ6ObHcL9NwU2knfRG3ExbVjZw9ujuO1ZN2jq3GA3DPL/6jVZSCBUZyBDYlAMrHWrRM3qMNvahWVBtBXkhr+45CgAcaWIVtljnXSzjkLG2U=,iv:+MbF8XFhvpMeurO0RfaKBwadXFiWN1aWNw3QF9TsdXw=,tag:UngbVZGiK+PrIrg42EPKXw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

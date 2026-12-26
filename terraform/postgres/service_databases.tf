@@ -15,6 +15,7 @@ locals {
     "paperless",
     "spliit",
     "sure",
+    "vaultwarden",
   ])
 
   # Services whose password is already in their own encrypted values file
@@ -22,7 +23,13 @@ locals {
     agentgateway = regex("://[^:]+:([^@]+)@", yamldecode(data.sops_file.agentgateway.raw).secret.stringData["DATABASE_URL"])[0]
     sure         = yamldecode(data.sops_file.sure.raw).secret.stringData["POSTGRES_PASSWORD"]
     invoiceshelf = yamldecode(data.sops_file.invoiceshelf.raw).secret.stringData["DB_PASSWORD"]
+    vaultwarden  = regex("://[^:]+:([^@]+)@", yamldecode(data.sops_file.vaultwarden.raw).secret.stringData["DATABASE_URL"])[0]
   }
+}
+
+data "sops_file" "vaultwarden" {
+  source_file = "../../kubernetes/apps/homelab/vaultwarden/values.sops.yaml"
+  input_type  = "yaml"
 }
 
 data "sops_file" "agentgateway" {

@@ -250,7 +250,7 @@ Disk S.M.A.R.T. monitoring dashboard with historical metrics and alerts.
 
 <em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/k3s.png" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
 
-Password manager compatible with the Bitwarden apps, reachable on the LAN and VPN only. Sign-in is through Authentik only; each person's master password decrypts their own vault. The admin panel is off.
+Password manager compatible with the Bitwarden apps, reachable on the LAN and VPN only. Sign-in is through Authentik only; each person's master password decrypts their own vault. The admin panel is off. Data is in the shared Postgres; attachments and the signing key are on a volume.
 
 [:octicons-book-16: Documentation](https://github.com/dani-garcia/vaultwarden/wiki) &nbsp;·&nbsp; [:octicons-file-code-16: values](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/vaultwarden/values.sops.yaml)
 
