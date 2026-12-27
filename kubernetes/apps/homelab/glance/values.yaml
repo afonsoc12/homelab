@@ -275,6 +275,10 @@ configmap:
                         description: Personal finance
                         icon: di:sure
                         url: https://sure.{{ .Values.domain }}
+                      - title: Vaultwarden
+                        description: Password manager
+                        icon: di:vaultwarden
+                        url: https://pass.local.{{ .Values.domain }}
                       - title: DocuSeal
                         description: Document Signing
                         icon: di:docuseal
