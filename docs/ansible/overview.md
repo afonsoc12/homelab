@@ -166,6 +166,8 @@ For apps sharing the VPN namespace, use IPv4 loopback for upstream connections w
 
 Containers with `restart: "no"` are created stopped and omitted from autostart. Global container/network pruning is disabled so manual tools survive.
 
+Deleting a stack directory from the repo removes that stack from the host on the next run. Templates for apps that are not deployed are deleted, so every app on the host must come from this role.
+
 **Gotchas learned the hard way (full detail in the skill file):**
 
 - Containers need the `net.unraid.docker.managed=dockerman` label to show as *editable* in the GUI — the role injects it automatically into every service on unraid hosts, but a manually-run `docker compose up` outside Ansible won't have it.
