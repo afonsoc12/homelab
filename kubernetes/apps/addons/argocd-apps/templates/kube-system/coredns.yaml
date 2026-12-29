@@ -1,0 +1,40 @@
+# --------------------
+# CoreDNS (cluster DNS)
+#   - Docs: https://coredns.io/manual/toc/
+#   - Chart: https://coredns.github.io/helm (coredns)
+#   - Replaces the CoreDNS packaged with k3s, which is disabled in the k3s server
+#     config (`disable: coredns`) because k3s rewrites its manifest on every start.
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coredns
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://coredns.github.io/helm
+      targetRevision: '1.50.10'
+      chart: coredns
+      helm:
+        valueFiles:
+          - $values/kubernetes/apps/values.sops.yaml
+          - $values/kubernetes/apps/kube-system/coredns/values.yaml
+    - repoURL: git@github.com:afonsoc12/homelab.git
+      targetRevision: HEAD
+      ref: values
+
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: kube-system
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
