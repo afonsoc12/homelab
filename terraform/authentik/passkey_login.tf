@@ -115,7 +115,10 @@ resource "authentik_policy_expression" "local_password_proof_due" {
     if not current or not current.is_active:
         return True
     if not current.has_usable_password():
-        return False
+        # No password to prove: never skip the check. The password stage cannot
+        # succeed, so the sign-in is refused until the account has a password.
+        context["flow_plan"].context["homelab_local_password_due"] = current.pk
+        return True
     proof = parse_datetime(current.attributes.get("homelab_last_local_password_proof", ""))
     current_time = now()
     due = not proof or proof.tzinfo is None or proof > current_time or current_time - proof >= timedelta(days=30)

@@ -3,10 +3,13 @@
 # locked: an attacker who only knows a username must never be able to lock the
 # real owner out of their own account.
 #
-# Failures come from Authentik's own login-failed events for the account:
-#   - 3 wrong passwords/codes within 15 minutes: wait 5 minutes after the last
+# Failures come from Authentik's own login-failed events for the account,
+# counted since the last successful sign-in (or the admin reset below):
+#   - Every 3rd wrong password/code starts a wait counted from that failure:
+#     1 minute, then 5, 15 and 60 minutes (60 for every later round). So three
+#     attempts, the first included, before the first wait.
 #   - 2 wrong recovery codes: wait 1 hour after the last
-#   - 5 failures in 24 hours: HARD lock. The account records homelab_locked_at
+#   - 15 failures in 24 hours: HARD lock. The account records homelab_locked_at
 #     and stays locked, however much time passes, until an administrator unlocks it.
 # A wrong code restarts the sign-in, so this check runs before every new try.
 #
@@ -45,6 +48,10 @@ resource "authentik_policy_expression" "account_lockout" {
     if reset and reset.tzinfo is not None and reset > since:
         since = reset
 
+    last_ok = Event.objects.filter(user__pk=current.pk, action=EventAction.LOGIN).order_by("-created").first()
+    if last_ok and last_ok.created > since:
+        since = last_ok.created
+
     who = Q(context__username=current.username)
     if current.email:
         who |= Q(context__username=current.email)
@@ -66,15 +73,21 @@ resource "authentik_policy_expression" "account_lockout" {
     reset_at = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
     if locked_at and not (reset_at and reset_at > locked_at):
         return True
-    if len(events) >= 5:
+    if len(events) >= 15:
         current.attributes["homelab_locked_at"] = current_time.isoformat()
         current.save(update_fields=["attributes"])
         return True
     if len(recovery) >= 2 and current_time - recovery[0]["created"] < timedelta(hours=1):
         return True
-    recent = [e for e in others if e["created"] >= current_time - timedelta(minutes=15)]
-    if len(recent) >= 3 and current_time - recent[0]["created"] < timedelta(minutes=5):
-        return True
+    # Escalating wait: every 3rd failure starts a longer wait, counted from the
+    # last failure. 3 attempts (the first included), then 1 min, 5 min, 15 min, 1 h
+    # (and 1 h for every further round).
+    count = len(others)
+    if count and count % 3 == 0:
+        waits = [1, 5, 15, 60]
+        minutes = waits[min(count // 3, len(waits)) - 1]
+        if current_time - others[0]["created"] < timedelta(minutes=minutes):
+            return True
     return False
   PY
 }
