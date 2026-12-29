@@ -30,7 +30,9 @@ secret:
         DB_PASSWORD: ENC[AES256_GCM,data:R3w87gnUhDvFlJjI8azNw4fOm/Vw4jCF6SClSdocHc+kbP4RoslONocwJLsApgNjHj35M1W6begq7my0VzxhpA==,iv:w+1sO2YtqV+a3T6XIaI0LjSbPqlAnsdozqvPiFEc9LY=,tag:SQ5brbD6nWpkv6zOBVfgHw==,type:str]
         OIDC_CLIENT_ID: ENC[AES256_GCM,data:SiNI6g0C30mgbRZ+8x9cP88/qDxbwqJCJWWPE+skHwYnDwGhVTV2JQ==,iv:rm3625xPWvtT60MxDG8W0/8L0/T11HzEcaHgEbiq3bM=,tag:RdM1qUBi/im/z6hM5OAI8w==,type:str]
         OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:/PBM5q6cFobu0aS5JZBp4zHurOvmvhPIxKyifHw7M23seVSRslfzYgFX7uZF1mCkSf8Mgaz7Kji48sPtUwUHU9bthhsaqwDbzCpdmE8FQv1DOAe/57s=,iv:RJagBh0PBOvrhJw/qFFCxp2reaoIfrBUHOzob0LHZRc=,tag:z9WRcBVKOFqInlvtAb1bGw==,type:str]
-        INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:iJ5LYSCPGc7NXuCns0syXLsioGvp3c3y5Zvz3u8VcQ==,iv:Pm0+ymRVOP3nwe30QXdhFfTDFv1RXh+5Ixg+rKOX6T0=,tag:aSrkAUiydgsYBdC324sztw==,type:str]
+        INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:mgR4wr26akyTG0dQXtt/JPx1UyEJ,iv:PDvwSAM/mGUABC9iOVP5/1+WnL2VXDzk4f4iR3Pqzcc=,tag:erqsZ11NYoXtMNPyFcdmcQ==,type:str]
+        INSTALL_ADMIN_NAME: ENC[AES256_GCM,data:VbZBQYG8plIW,iv:gmjlgz0qjCePB1udgWDe1lDcfaRF99eH/stey2/4b3Y=,tag:D3QXEz5zl7IJ4Jjbwh8cTg==,type:str]
+        INSTALL_COMPANY_NAME: ENC[AES256_GCM,data:nlCd8QQJ7KCp,iv:+faH9UdGT/E9BmvW8MBrNd2Gl4wK0/VwVoZy0/j3NhM=,tag:sxm62/GVxNoCB+zAd/xwYw==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -58,8 +60,6 @@ configmap:
         OIDC_ISSUER: https://sso.{{ .Values.domain }}/application/o/invoiceshelf/
         OIDC_REDIRECT_URI: https://invoices.local.{{ .Values.domain }}/auth/oidc/callback
         # Used once, by the install init container
-        INSTALL_ADMIN_NAME: Administrator
-        INSTALL_COMPANY_NAME: My Company
         INSTALL_CURRENCY: GBP
         INSTALL_TIMEZONE: '{{ .Values.tz }}'
         # Laravel logs to a file by default
@@ -202,7 +202,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-26T19:49:58Z"
-    mac: ENC[AES256_GCM,data:VhbjiGex/lR7w7iR6X/o/EejpVH/b/a3zKFPWlxQbOeOYISl32140tUOZzWA4885MwQuA2quDrlPN1rDmy29IPQ8iOM4RCdrIs/HEGUFVRqYfB/2B+66TE6ClSKPlKhCNL+2xabiWchwzjYWEkmuAMXfpZvTx+bKEyOMyenWz9M=,iv:v5L25aXx8DS1lUPPOb6wZyaXpWqRNj48rQQKH0jO+KQ=,tag:HSHBPu9MfR1ZSND+gG65uQ==,type:str]
+    lastmodified: "2026-12-29T21:30:47Z"
+    mac: ENC[AES256_GCM,data:DmDNtbOPsxkPnL+TCxWMj61ION8Zle9Ryyv26wJHeNbx8KObo78hFUXQEXF+PX5vZgOnkrCuZ1m0jcSYECJzFcjrVQG41mF3TYlyhIxzB2/RhpFZiK8ylDTkl4jLJ0Ascp+I1+NlnCwDs/IhiUAnuo5IdihNKfVWiEkEsl6Yl4I=,iv:tYzFDUZdRDJ5l2dkJLvYWzB7LeH446l997uXX31PCjY=,tag:HtriCMDgenDd7W4zn/rHVg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

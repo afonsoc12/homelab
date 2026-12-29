@@ -56,6 +56,8 @@ configmap:
         SHOW_PASSWORD_HINT: "false"
         # Envoy sets this one; X-Real-IP would come straight from the client
         IP_HEADER: X-Forwarded-For
+        SSO_SIGNUPS_ALLOWED: "true"
+        SSO_SIGNUPS_MATCH_EMAIL: "false"
 volumeMounts:
     - name: data
       mountPath: /data
@@ -149,7 +151,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-26T18:36:14Z"
-    mac: ENC[AES256_GCM,data:pftpEpsi80hcaCHr7NKRxOZzJkHLZjIYvkW0+3XbFZGWUDDQidqbJxnUhwrDXC5muZ6ObHcL9NwU2knfRG3ExbVjZw9ujuO1ZN2jq3GA3DPL/6jVZSCBUZyBDYlAMrHWrRM3qMNvahWVBtBXkhr+45CgAcaWIVtljnXSzjkLG2U=,iv:+MbF8XFhvpMeurO0RfaKBwadXFiWN1aWNw3QF9TsdXw=,tag:UngbVZGiK+PrIrg42EPKXw==,type:str]
+    lastmodified: "2026-12-29T20:54:26Z"
+    mac: ENC[AES256_GCM,data:Hbg5RDaju2yC7VWBlQyiXMejcpWa5to/Gq/dbeqTbj6RcvdBitJwlxsh9u6YYNMr64QQZxHnvk2TkSiscLsia+c0ovDe2fKWTzTCRh/LBh31XtQnTeUXO2dueIkK4iNPqCE1mmlEq0SxsAN1gts5ab43kEF+B6HqGdls5CfK4sU=,iv:myqkR2l0m+i9t48W816nTSE81miG0OWTn1iN7ue0Fbk=,tag:UoQjovIMBvM0QsjjeJA8zA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

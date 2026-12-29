@@ -21,11 +21,13 @@ gitea:
             ENABLED: true
             DEFAULT_ACTIONS_URL: github
         oauth2_client:
-            ENABLE_AUTO_REGISTRATION: false
+            ENABLE_AUTO_REGISTRATION: true
             ACCOUNT_LINKING: login
         service:
-            # Authentik is the only way to sign in (admin account is linked).
-            ENABLE_PASSWORD_SIGNIN_FORM: false
+            ENABLE_INTERNAL_SIGNIN: false
+            ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+            DEFAULT_USER_IS_RESTRICTED: true
+            DEFAULT_ALLOW_CREATE_ORGANIZATION: false
     oauth:
         - name: authentik
           provider: openidConnect
@@ -70,7 +72,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl)$
-    lastmodified: "2026-11-13T23:13:40Z"
-    mac: ENC[AES256_GCM,data:w9rkZjFPbiXcIUzgistGX+xy1goGkKjpX7uQ9OvD2ZVAtJ/GjabRg5CJJzUH/yUJ/MCtKR7einEVHPbr1ICGCEoxPWWwK6JhzjNDu3g//ICzYdVex0cmO95+i/tv8Ip4vuoXPqwuF4LFjZTnY8ewUiW3ulZcSjRxEwNaZAtycp8=,iv:GLR/1pc7jrs6vQB5v0XSFgwE6cHiK7yH5P0QRhkYt9E=,tag:WVtEDw/zdI95az+RAmBL6w==,type:str]
+    lastmodified: "2026-12-29T20:54:47Z"
+    mac: ENC[AES256_GCM,data:GW22yuZVdK1iEMFTXGgOqPEZqxx434D+LxTUwgafg5I6V1TG8a3JxoLNZ85fu38qCsqa8cozn93j/YYCm/CN7OImgIGWP98QhnDLHFY+oAemS99XbLenRVavyFi0dE50niaILMNtpWb9ueZ+E3Cu+7FmlW3E95bQGZ7UE7VDuZc=,iv:QWJFxaHZFx+R+s1W+hokq8C9hvJi02RTF+e2B9im6xA=,tag:qLWpntmFcVm+Ovnfrf+7Fg==,type:str]
     mac_only_encrypted: true
     version: 3.13.2

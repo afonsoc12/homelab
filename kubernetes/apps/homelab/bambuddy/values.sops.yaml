@@ -37,9 +37,9 @@ configmap:
     data:
         LOG_TO_FILE: "false"
         # Sign in only through Authentik. Existing accounts are linked by verified email;
-        # nobody is created automatically and the login page goes straight to Authentik.
+        # Authentik-admitted users are created automatically in the read-only Viewers group, and the login page goes straight to Authentik.
         BAMBUDDY_OIDC_ENABLED: "true"
-        BAMBUDDY_OIDC_AUTO_CREATE_USERS: "false"
+        BAMBUDDY_OIDC_AUTO_CREATE_USERS: "true"
         BAMBUDDY_OIDC_AUTO_LINK_EXISTING: "true"
         BAMBUDDY_OIDC_REQUIRE_EMAIL_VERIFIED: "true"
         BAMBUDDY_OIDC_AUTOLOGIN: "true"

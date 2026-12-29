@@ -54,6 +54,8 @@ configmap:
         POSTGRES_DB: mealie
         OIDC_AUTH_ENABLED: "true"
         ALLOW_PASSWORD_LOGIN: "false"
+        OIDC_AUTO_REDIRECT: "true"
+        OIDC_SIGNUP_ENABLED: "true"
 volumeMounts:
     - mountPath: /app/data
       name: data
@@ -145,7 +147,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-16T15:11:34Z"
-    mac: ENC[AES256_GCM,data:Epwqx2Tdw3ib6kgK4tMMY4BT7LHlGIfNbXNPHs0h+XNO1OFx3DLEkmgsXfb6vvi5a2zWgeT3FWUvg9WXpB7Rhls8m+FAKSLWO4P5BKlkVD0BIVLVp1uFmoktguBLXiXe1xRcRqJu74ZvGOT0lsHBo8lQCoV6OCuw3C/MKfSaUnY=,iv:d2uu/FiJ/tB8irL5TuyaFAMvAM12dId1SfWq5fba0Cc=,tag:KgDDIIchLhU2h9s16CLxhg==,type:str]
+    lastmodified: "2026-12-29T18:01:58Z"
+    mac: ENC[AES256_GCM,data:t6DCVusj5Tpu423xHFiVecUKHrOApBW8xKDpCJ7VHsvpGkF2Zqoi63Obqadg7cXkJD+brIdRNQIY1ijeIAHiO3LUR7NpSPq/SqX6asYepkF1mvTgIk8hDLPXMEGmFuQo3PLBkw4E9Lx0EvOtbRiVcauL4a86aszTMbgOsnr9lbg=,iv:q+HkQX7UoZntQxjA6IQ6DbT1tfsLIt4GfJEUy4kXkdc=,tag:+gZul1dMTvEac2tuCVnrXA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
