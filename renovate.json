@@ -316,17 +316,17 @@
     },
     {
       "customType": "regex",
-      "description": "Update Tailscale version in Ansible group vars",
+      "description": "Update Tailscale version in Ansible group vars. The nodes install it from Tailscale's apt repo, which can lag the GitHub releases, so read the apt index (same version on every Ubuntu release and architecture).",
       "managerFilePatterns": [
         "/^ansible\\/inventory\\/group_vars\\/all\\.sops\\.ya?ml$/"
       ],
       "matchStrings": [
         "tailscale_version:\\s+(?<currentValue>[^\\n]+)"
       ],
-      "depNameTemplate": "tailscale/tailscale",
-      "datasourceTemplate": "github-releases",
-      "versioningTemplate": "semver-coerced",
-      "extractVersionTemplate": "^v?(?<version>.+)$"
+      "depNameTemplate": "tailscale",
+      "datasourceTemplate": "deb",
+      "registryUrlTemplate": "https://pkgs.tailscale.com/stable/ubuntu?suite=jammy&components=main&binaryArch=amd64",
+      "versioningTemplate": "deb"
     },
     {
       "customType": "regex",
