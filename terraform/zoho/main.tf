@@ -201,8 +201,8 @@ locals {
     }],
     [
       { name = "@", type = "TXT", content = "v=spf1 include:${local.spf_include} ~all", priority = null },
-      # Report only for now. Tighten to quarantine or reject once the mail passes SPF and DKIM.
-      { name = "_dmarc", type = "TXT", content = "v=DMARC1; p=none", priority = null },
+      # Mail that fails SPF and DKIM goes to spam. Zoho is the only sender of this domain, and its mail passes both.
+      { name = "_dmarc", type = "TXT", content = "v=DMARC1; p=quarantine; pct=100", priority = null },
     ],
     local.verification_code == "" ? [] : [
       { name = "@", type = "TXT", content = "zoho-verification=${local.verification_code}.zmverify.zoho.${local.region}", priority = null },

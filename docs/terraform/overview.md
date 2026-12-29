@@ -208,7 +208,7 @@ creates and verifies the DKIM key. It creates no DNS records, like `mailjet`: it
 
 | Output | Used for |
 |--------|----------|
-| `dns` | MX, SPF and DMARC, plus the verification and DKIM records once Zoho has issued them. |
+| `dns` | MX, SPF and DMARC (quarantine), plus the verification and DKIM records once Zoho has issued them. |
 
 `secrets.sops.yaml` holds the data centre (`region`), the domain, the Zoho organization ID (`zoid`) and the credentials of a
 Zoho API console Self Client (`client_id`, `client_secret` and a `refresh_token`, from exchanging a grant code with the
