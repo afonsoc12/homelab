@@ -112,7 +112,7 @@ backup:
   enabled: false
   image:
     repository: ghcr.io/nfrastack/db-backup
-    tag: 5.2.0
+    tag: 5.2.2
   args: ["backup-now"]
   # Pings Healthchecks.io: /start, then the exit code with the error lines as body.
   # The ping key is read from the app secret under `pingKeyKey`.
