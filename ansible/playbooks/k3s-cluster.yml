@@ -102,6 +102,23 @@
         regexp: "^  replicas: \\d+$"
       notify: Wait for CoreDNS replicas to reconcile
 
+    - name: Prefer spreading CoreDNS pods across nodes (soft pod anti-affinity)
+      ansible.builtin.blockinfile:
+        path: "{{ k3s_coredns_manifest }}"
+        insertbefore: "^      containers:$"
+        marker: "# {mark} ANSIBLE MANAGED: CoreDNS preferred anti-affinity"
+        block: |2
+                affinity:
+                  podAntiAffinity:
+                    preferredDuringSchedulingIgnoredDuringExecution:
+                      - weight: 100
+                        podAffinityTerm:
+                          labelSelector:
+                            matchLabels:
+                              k8s-app: kube-dns
+                          topologyKey: kubernetes.io/hostname
+      notify: Wait for CoreDNS anti-affinity to reconcile
+
     - name: Set kube-dns Service to node-local traffic policy
       ansible.builtin.lineinfile:
         path: "{{ k3s_coredns_manifest }}"
@@ -114,6 +131,16 @@
       ansible.builtin.command: kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml -n kube-system get deploy coredns -o jsonpath='{.spec.replicas}'
       register: k3s_coredns_replicas_live
       until: k3s_coredns_replicas_live.stdout == "3"
+      retries: 12
+      delay: 5
+      changed_when: false
+
+    - name: Wait for CoreDNS anti-affinity to reconcile
+      ansible.builtin.command: >-
+        kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml -n kube-system get deploy coredns
+        -o jsonpath='{.spec.template.spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight}'
+      register: k3s_coredns_affinity_live
+      until: k3s_coredns_affinity_live.stdout == "100"
       retries: 12
       delay: 5
       changed_when: false
