@@ -11,28 +11,30 @@ locals {
 
 resource "cloudflare_dns_record" "static" {
   for_each = nonsensitive({
-    for r in local.static : "${r.name}|${r.type}|${try(r.index, 0)}" => r
+    for r in local.static : "${r.name}|${r.type}|${coalesce(try(r.index, null), 0)}" => r
   })
 
-  zone_id = var.zone_id
-  name    = each.value.name
-  type    = each.value.type
-  content = each.value.content
-  proxied = each.value.proxied
-  ttl     = try(each.value.ttl, 1)
+  zone_id  = var.zone_id
+  name     = each.value.name
+  type     = each.value.type
+  content  = each.value.content
+  proxied  = each.value.proxied
+  ttl      = try(each.value.ttl, 1)
+  priority = try(each.value.priority, null)
 }
 
 resource "cloudflare_dns_record" "dynamic" {
   for_each = nonsensitive({
-    for r in local.dynamic : "${r.name}|${r.type}|${try(r.index, 0)}" => r
+    for r in local.dynamic : "${r.name}|${r.type}|${coalesce(try(r.index, null), 0)}" => r
   })
 
-  zone_id = var.zone_id
-  name    = each.value.name
-  type    = each.value.type
-  content = each.value.content
-  proxied = each.value.proxied
-  ttl     = try(each.value.ttl, 1)
+  zone_id  = var.zone_id
+  name     = each.value.name
+  type     = each.value.type
+  content  = each.value.content
+  proxied  = each.value.proxied
+  ttl      = try(each.value.ttl, 1)
+  priority = try(each.value.priority, null)
 
   lifecycle {
     ignore_changes = [content]
