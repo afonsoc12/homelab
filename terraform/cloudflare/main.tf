@@ -44,6 +44,26 @@ data "terraform_remote_state" "mailjet" {
   }
 }
 
+# Same for Zoho Mail: the zoho module works out the records, they are created here. Apply `zoho` first when they change.
+data "terraform_remote_state" "zoho" {
+  backend = "s3"
+  config = {
+    bucket                      = local.backend.bucket
+    key                         = "homelab/zoho"
+    region                      = local.backend.region
+    endpoints                   = { s3 = local.backend.endpoint }
+    access_key                  = local.backend.access_key
+    secret_key                  = local.backend.secret_key
+    encrypt                     = true
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    skip_metadata_api_check     = true
+    use_path_style              = true
+  }
+}
+
 locals {
   mailjet = nonsensitive(data.terraform_remote_state.mailjet.outputs.dns)
 
@@ -61,6 +81,21 @@ locals {
   }]
 }
 
+locals {
+  # The mailbox domain is the personal zone. TXT values are quoted and split as Cloudflare returns them (see above).
+  zoho_dns = nonsensitive(data.terraform_remote_state.zoho.outputs.dns)
+  zoho_records = [for i, record in local.zoho_dns : {
+    name = record.name
+    # Records of one name and type (the MX set, the apex TXTs) need their own index. Counted from 100 so that none can
+    # clash with an index in the zone's own records file.
+    index    = 100 + length([for earlier in slice(local.zoho_dns, 0, i) : earlier if earlier.name == record.name && earlier.type == record.type])
+    type     = record.type
+    proxied  = false
+    priority = record.priority
+    content  = record.type == "TXT" ? join(" ", [for piece in regexall(".{1,255}", record.content) : "\"${piece}\""]) : record.content
+  }]
+}
+
 module "dns_zone_homelab" {
   source        = "./dns"
   zone_id       = data.sops_file.secrets.data["zones.0.zone_id"]
@@ -69,9 +104,10 @@ module "dns_zone_homelab" {
 }
 
 module "dns_zone_personal" {
-  source       = "./dns"
-  zone_id      = data.sops_file.secrets.data["zones.1.zone_id"]
-  records_file = "${path.module}/dns/zone-personal.sops.yaml"
+  source        = "./dns"
+  zone_id       = data.sops_file.secrets.data["zones.1.zone_id"]
+  records_file  = "${path.module}/dns/zone-personal.sops.yaml"
+  extra_records = local.zoho_records
 }
 
 module "zone_homelab" {

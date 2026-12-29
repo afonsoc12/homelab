@@ -1,6 +1,6 @@
 # Terraform Overview
 
-Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, PagerDuty and Healthchecks.io alerting, and the Mailjet email account.
+Terraform manages Authentik identity configuration, Cloudflare DNS/tunnels, Oracle Cloud compute, AWS services, Backblaze B2 storage, AdGuard Home configuration, database user/grant management, PagerDuty and Healthchecks.io alerting, the Mailjet email account and the Zoho Mail mailbox domain.
 
 ## Modules
 
@@ -19,6 +19,7 @@ terraform/
 ├── pagerduty/     # PagerDuty service, escalation policy and integration
 ├── postgres/      # PostgreSQL databases, users, and grants
 ├── tailscale/     # Tailnet access policy, DNS and settings
+├── zoho/          # The DNS records Zoho Mail expects for the mailbox domain
 └── backblaze/     # B2 buckets and scoped application keys
 ```
 
@@ -197,6 +198,21 @@ publishes what other parts need as outputs. It creates no DNS records, and no ap
 The account allows two API keys. The primary one is for Terraform only (`secrets.sops.yaml`) and never goes into an app.
 The other, `emails`, is what every app sends with. Keys are created in Mailjet, not by Terraform, because no maintained
 provider can manage them. When a key or a DNS value changes, apply `mailjet` first, then `cloudflare`.
+
+### `zoho`
+
+Zoho Mail hosts the mailboxes of the personal domain. Zoho has no provider that can add a domain or read its codes, so
+this module only works out the records the domain needs and publishes them as an output. It creates no DNS records, like
+`mailjet`.
+
+| Output | Used for |
+|--------|----------|
+| `dns` | MX, SPF and DMARC, plus the verification and DKIM records once their values are set. The `cloudflare` module reads it and creates them in the personal zone. |
+
+`secrets.sops.yaml` holds the data centre (`region`) and the values the Zoho admin console shows for the domain. A record
+whose value is empty is left out, so a new domain is set up in steps: apply `zoho` then `cloudflare`, add the
+verification code, apply both again and verify the domain, then add the DKIM selector and key and apply both again.
+Always apply `zoho` first, then `cloudflare`.
 
 ## Backend
 
