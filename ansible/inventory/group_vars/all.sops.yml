@@ -7,8 +7,8 @@ ansible_ssh_private_key_file: ENC[AES256_GCM,data:j0o9idpmVYKRVFc9I09gjifRhw==,i
 # Role: tailscale
 # ==================================================
 tailscale_authkey: ENC[AES256_GCM,data:SIGfUJwQnEE6W2ZogZfUmtorNXvppYQMKttA/7t0luqDi7cPkCOTznzaNJBgl7nVvp6JpsWZX4w70omxX0S/6A==,iv:gdAFMtQm+0JHOsR/SMV68Vamwo4c/F5RfvZTVvb2ekg=,tag:vnQ5AkJwuyVVCz5yBv1xOA==,type:str]
-# Must be installable from Tailscale's apt repo. Renovate follows GitHub releases, which can be newer
-# than the repo; if a run fails with "no available installation candidate", pin the newest repo version.
+# Must be installable from Tailscale's apt repo. Renovate reads that repo's index (not GitHub releases,
+# which can be newer), so it only proposes versions the nodes can install.
 tailscale_version: 1.106.6
 tailscale_args: --ssh
 # ==================================================
