@@ -191,7 +191,9 @@ startupProbe:
         port: 8080
     initialDelaySeconds: 60
     periodSeconds: 10
-    failureThreshold: 180
+    # Firefly runs a long chain of database correction commands on every start (30+ minutes
+    # when the database is cold or busy). A shorter budget kills it mid-chain and it starts over.
+    failureThreshold: 540
     timeoutSeconds: 5
 sops:
     age:
