@@ -32,8 +32,8 @@ locals {
   domain = data.sops_file.secrets.data["domain"]
   zoid   = data.sops_file.secrets.data["zoid"]
 
-  # What the SPF record includes. The UK data centre sends through the EU one, and has no domain of its own for it.
-  spf_include   = lookup({ uk = "zohomail.eu" }, local.region, "zohomail.${local.region}")
+  # What the SPF record includes, as Zoho's admin console gives it. Elsewhere it follows the region.
+  spf_include   = lookup({ uk = "zohomailcloud.co.uk" }, local.region, "zohomail.${local.region}")
   dkim_selector = "zmail"
   api           = "/api/organization/${local.zoid}/domains"
   domain_path   = "${local.api}/${local.domain}"
