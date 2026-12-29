@@ -147,9 +147,9 @@
       "groupName": "argocd app definitions"
     },
     {
-      "description": "Keep the Authentik server chart (ArgoCD Application) and the proxy outpost image in one PR, majors included — an outpost must run the same version as the server or the admin dashboard flags it as outdated",
+      "description": "Keep the Authentik server chart (ArgoCD Application) and the proxy outpost image in the argocd app definitions group, majors included — an outpost must run the same version as the server or the admin dashboard flags it as outdated",
       "matchDepNames": ["authentik", "ghcr.io/goauthentik/proxy"],
-      "groupName": "authentik",
+      "groupName": "argocd app definitions",
       "separateMajorMinor": false
     },
     {
