@@ -3,11 +3,13 @@
 # locked: an attacker who only knows a username must never be able to lock the
 # real owner out of their own account.
 #
-# Failures come from Authentik's own login-failed events for the account:
-#   - 3 wrong passwords/codes within 15 minutes: wait 5 minutes after the last
-#   - 2 wrong recovery codes: wait 1 hour after the last
-#   - 5 failures in 24 hours: HARD lock. The account records homelab_locked_at
-#     and stays locked, however much time passes, until an administrator unlocks it.
+# Failures come from Authentik's own login-failed events for the account,
+# counted since the last successful sign-in (or the admin reset below):
+#   - 3 wrong passwords/authenticator codes: wait 1 minute after the last
+#   - 5 wrong passwords/authenticator codes in total: HARD lock
+#   - 2 wrong recovery codes: HARD lock
+# A hard lock records homelab_locked_at and holds, however much time passes,
+# until an administrator unlocks it.
 # A wrong code restarts the sign-in, so this check runs before every new try.
 #
 # Administrator unlock: set the user attribute homelab_lock_reset_at to the
@@ -45,6 +47,10 @@ resource "authentik_policy_expression" "account_lockout" {
     if reset and reset.tzinfo is not None and reset > since:
         since = reset
 
+    last_ok = Event.objects.filter(user__pk=current.pk, action=EventAction.LOGIN).order_by("-created").first()
+    if last_ok and last_ok.created > since:
+        since = last_ok.created
+
     who = Q(context__username=current.username)
     if current.email:
         who |= Q(context__username=current.email)
@@ -66,14 +72,14 @@ resource "authentik_policy_expression" "account_lockout" {
     reset_at = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
     if locked_at and not (reset_at and reset_at > locked_at):
         return True
-    if len(events) >= 5:
+    # 5 wrong passwords/authenticator codes in total, or 2 wrong recovery codes,
+    # hard-lock the account until an administrator unlocks it.
+    if len(others) >= 5 or len(recovery) >= 2:
         current.attributes["homelab_locked_at"] = current_time.isoformat()
         current.save(update_fields=["attributes"])
         return True
-    if len(recovery) >= 2 and current_time - recovery[0]["created"] < timedelta(hours=1):
-        return True
-    recent = [e for e in others if e["created"] >= current_time - timedelta(minutes=15)]
-    if len(recent) >= 3 and current_time - recent[0]["created"] < timedelta(minutes=5):
+    # Speed bump: after the 3rd wrong password/code, wait 1 minute from that failure.
+    if len(others) >= 3 and current_time - others[0]["created"] < timedelta(minutes=1):
         return True
     return False
   PY
@@ -88,7 +94,6 @@ resource "authentik_flow_stage_binding" "account_lockout" {
     codes    = { flow = authentik_flow.mfa_static_setup.uuid, order = -11 }
     totp     = { flow = authentik_flow.mfa_totp_setup.uuid, order = -11 }
     webauthn = { flow = authentik_flow.mfa_webauthn_setup.uuid, order = -11 }
-    duo      = { flow = authentik_flow.mfa_duo_setup.uuid, order = -11 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_deny.account_locked.id
