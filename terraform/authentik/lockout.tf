@@ -5,12 +5,11 @@
 #
 # Failures come from Authentik's own login-failed events for the account,
 # counted since the last successful sign-in (or the admin reset below):
-#   - Every 3rd wrong password/code starts a wait counted from that failure:
-#     1 minute, then 5, 15 and 60 minutes (60 for every later round). So three
-#     attempts, the first included, before the first wait.
-#   - 2 wrong recovery codes: wait 1 hour after the last
-#   - 15 failures in 24 hours: HARD lock. The account records homelab_locked_at
-#     and stays locked, however much time passes, until an administrator unlocks it.
+#   - 3 wrong passwords/authenticator codes: wait 1 minute after the last
+#   - 5 wrong passwords/authenticator codes in total: HARD lock
+#   - 2 wrong recovery codes: HARD lock
+# A hard lock records homelab_locked_at and holds, however much time passes,
+# until an administrator unlocks it.
 # A wrong code restarts the sign-in, so this check runs before every new try.
 #
 # Administrator unlock: set the user attribute homelab_lock_reset_at to the
@@ -73,21 +72,15 @@ resource "authentik_policy_expression" "account_lockout" {
     reset_at = parse_datetime(current.attributes.get("homelab_lock_reset_at", "") or "")
     if locked_at and not (reset_at and reset_at > locked_at):
         return True
-    if len(events) >= 15:
+    # 5 wrong passwords/authenticator codes in total, or 2 wrong recovery codes,
+    # hard-lock the account until an administrator unlocks it.
+    if len(others) >= 5 or len(recovery) >= 2:
         current.attributes["homelab_locked_at"] = current_time.isoformat()
         current.save(update_fields=["attributes"])
         return True
-    if len(recovery) >= 2 and current_time - recovery[0]["created"] < timedelta(hours=1):
+    # Speed bump: after the 3rd wrong password/code, wait 1 minute from that failure.
+    if len(others) >= 3 and current_time - others[0]["created"] < timedelta(minutes=1):
         return True
-    # Escalating wait: every 3rd failure starts a longer wait, counted from the
-    # last failure. 3 attempts (the first included), then 1 min, 5 min, 15 min, 1 h
-    # (and 1 h for every further round).
-    count = len(others)
-    if count and count % 3 == 0:
-        waits = [1, 5, 15, 60]
-        minutes = waits[min(count // 3, len(waits)) - 1]
-        if current_time - others[0]["created"] < timedelta(minutes=minutes):
-            return True
     return False
   PY
 }
