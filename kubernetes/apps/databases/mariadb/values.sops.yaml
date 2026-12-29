@@ -19,7 +19,13 @@ image:
     tag: 13.1.2
 #   pullPolicy: Always
 command: {}
-args: {}
+# Flush the InnoDB log once per second instead of on every commit. The data volume only
+# acknowledges a write after all three Longhorn replicas (one of them remote) have it, which made
+# every commit take ~60 ms and apps like Firefly take over 30 minutes to start. A crash can lose
+# at most the last second of commits; the data stays consistent.
+args:
+    - mariadbd
+    - --innodb-flush-log-at-trx-commit=2
 ports:
     - containerPort: 3306
       name: mysql
