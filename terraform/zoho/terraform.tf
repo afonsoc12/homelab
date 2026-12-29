@@ -18,5 +18,13 @@ terraform {
       source  = "carlpett/sops"
       version = "~> 1.1"
     }
+    http = {
+      source  = "hashicorp/http"
+      version = "~> 3.5"
+    }
+    restful = {
+      source  = "magodo/restful"
+      version = "0.26.0"
+    }
   }
 }

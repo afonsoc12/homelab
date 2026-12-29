@@ -201,18 +201,29 @@ provider can manage them. When a key or a DNS value changes, apply `mailjet` fir
 
 ### `zoho`
 
-Zoho Mail hosts the mailboxes of the personal domain. Zoho has no provider that can add a domain or read its codes, so
-this module only works out the records the domain needs and publishes them as an output. It creates no DNS records, like
-`mailjet`.
+Zoho Mail hosts the mailboxes of the personal domain. No Zoho Mail provider is fit to depend on, so the module talks to
+the [Zoho Mail API](https://www.zoho.com/mail/help/api/) with the `restful` provider: it adds the domain, verifies it and
+creates and verifies the DKIM key. It creates no DNS records, like `mailjet`: it publishes them as an output, and the
+`cloudflare` module reads that and creates them in the personal zone.
 
 | Output | Used for |
 |--------|----------|
-| `dns` | MX, SPF and DMARC, plus the verification and DKIM records once their values are set. The `cloudflare` module reads it and creates them in the personal zone. |
+| `dns` | MX, SPF and DMARC, plus the verification and DKIM records once Zoho has issued them. |
 
-`secrets.sops.yaml` holds the data centre (`region`) and the values the Zoho admin console shows for the domain. A record
-whose value is empty is left out, so a new domain is set up in steps: apply `zoho` then `cloudflare`, add the
-verification code, apply both again and verify the domain, then add the DKIM selector and key and apply both again.
-Always apply `zoho` first, then `cloudflare`.
+`secrets.sops.yaml` holds the data centre (`region`), the domain, the Zoho organization ID (`zoid`) and the credentials of a
+Zoho API console Self Client (`client_id`, `client_secret` and a `refresh_token`, from exchanging a grant code with the
+`ZohoMail.organization.domains.ALL` scope). The access token is fetched on each run.
+
+Zoho cannot verify what is not yet in DNS, so a domain is set up in stages, with `-var stage=N`. After each, apply
+`cloudflare` to publish the records:
+
+| Stage | `zoho` does |
+|-------|-------------|
+| 1 (default) | Adds the domain. Records: MX, SPF, DMARC, verification. |
+| 2 | Verifies the domain and creates the DKIM key. Adds the DKIM record. |
+| 3 | Verifies DKIM. |
+
+Always apply `zoho` first, then `cloudflare`. A check at the end of the run fails when Zoho has not verified yet.
 
 ## Backend
 
@@ -243,6 +254,7 @@ terraform init -backend-config=../.decrypted~backend.sops.tfbackend
 | `PagerDuty/pagerduty` | `~> 3.37` | PagerDuty user, service and escalation policy |
 | `kristofferahl/healthchecksio` | `~> 2.3` | Healthchecks.io checks |
 | `hashicorp/random` | `~> 3.0` | Random password generation |
+| `magodo/restful` | `0.26.0` | REST APIs without a provider (agentgateway, Zoho Mail) |
 
 ## Running Terraform
 
