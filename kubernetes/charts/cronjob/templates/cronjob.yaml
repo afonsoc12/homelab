@@ -15,9 +15,18 @@ spec:
   failedJobsHistoryLimit: {{ .failedJobsHistoryLimit }}
   successfulJobsHistoryLimit: {{ .successfulJobsHistoryLimit }}
   suspend: {{ .suspend }}
+  {{- with .startingDeadlineSeconds }}
+  startingDeadlineSeconds: {{ . }}
+  {{- end }}
   jobTemplate:
     spec:
       backoffLimit: {{ .backoffLimit | default 1 }}
+      {{- with .activeDeadlineSeconds }}
+      activeDeadlineSeconds: {{ . }}
+      {{- end }}
+      {{- with .ttlSecondsAfterFinished }}
+      ttlSecondsAfterFinished: {{ . }}
+      {{- end }}
       template:
         metadata:
           {{- with .podAnnotations }}

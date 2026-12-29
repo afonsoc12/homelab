@@ -22,7 +22,10 @@ cronjobs: []
 #   concurrencyPolicy:
 #   failedJobsHistoryLimit:
 #   successfulJobsHistoryLimit:
-#   backoffLimit: 6
+#   backoffLimit: 6   # 0 is treated as unset and becomes 1
+#   startingDeadlineSeconds:    # skip a run that could not start within this many seconds
+#   activeDeadlineSeconds:      # fail the whole Job after this long, whatever its pods are doing
+#   ttlSecondsAfterFinished:    # delete finished Jobs after this long
 #   suspend:
 #   image:
 #     # repository: example/sidecar
