@@ -1,18 +1,18 @@
-ansible_host: ENC[AES256_GCM,data:X9yeSAiOgpQuDA==,iv:DCLmBq5Fya0YrvA8AZ6yZJfm49x1Va/FSdgKQVGPt0E=,tag:HoAooNYmu0Fqlgioxo0X0Q==,type:str]
-ansible_ssh_private_key_file: ENC[AES256_GCM,data:nfrAbwOF/VGSx6vgqHJxBZJZYA==,iv:m0mDWjkLOpmA+rkJwsldvKjBjl7X09QD/POrAPOqJgM=,tag:VWB6npR1+ppqnjjw9cWUMA==,type:str]
+ansible_host: ENC[AES256_GCM,data:W7gbRBxr3bbAzg==,iv:9oIcjODVxKQ8fhtT2RNN9o7FcBHeF2ow6jxyPU3y02Q=,tag:Ht/YoxvYpnMaqH9CkR3PXw==,type:str]
+ansible_ssh_private_key_file: ENC[AES256_GCM,data:/tdSF/dDNc1aKMMdBe67GDInTQ==,iv:4Ba+gXPrNNzYzfHPVVkinjeo/iSjJna7FgMQn8BndYo=,tag:7Eg7LgFSAWxw3zdfUaWxkQ==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBGMndKU0FBRzNIR3FwWllD
-            cU5jM2pWa0NIZDJNUFRvOVpDckwyL0dGaXc0Clgzc01TRmxNcmZRSHdPQVE5Rkp1
-            SXdBWEMwWXhxMXN0UzdzSFNmaW1rM2sKLS0tIG1TaS9XL24rMTdUeWxLL2tTeHh3
-            cVlmSlZnQ1RrNzVZVDhtVWg3M1hLK2MKMbBfnVbauvySVHVVa62m+hCjELado/UQ
-            nTLxzMX6CL3OgVSwhbb+G2Ep0Gu1QJrXMg2IZ8GFUki523/xI6QqBQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNdGxqRVI4Z3pDdjZubnoz
+            VkJ3VmIxUGx4VGc3anJibVd4aEFQSmh3OFg0CmRzS3BlWDU4SXZFNFBUbUFuY0o0
+            WTJzZnBURHNZY0FmV0kzL2tBelkzM00KLS0tIFQyQ0xUU1ZEdUVRSW9HK2NudTJO
+            SWwxYStOYjl4NlRxS0FLRUFFSDRyU0EKqMAaeefftP3GRGm8CEEjx31o/Ij3Tu3u
+            vu+HuB+R55t1enQOVO0azLXIefzfNqRahOotTWSiyrbI9cexcrpFfA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-04-29T21:29:19Z"
-    mac: ENC[AES256_GCM,data:fk0rZfXmoxUrC3ceSAtaG3ZncDRXlBEAU9Tvfs4PNPqpW45NIf5dGt/Q4luuAWs5ZERsddKmRZc+DsMSMztwQTSEp5qf85+ZPcEclrjbAI8Sfsqs09IfcNa+qy8v5m4433s7mnTZfnOhsr4nVIGZ2DMpwdDzXompW0jJIc+bmLU=,iv:KUzhw2qGpdctwm6IbHsWDPsw5RzKZ9xUWMwUK1GdZxE=,tag:xWn/79z70s8PJg/n+H7N9Q==,type:str]
+    encrypted_regex: ^(ansible_host|ansible_ssh_private_key_file)$
+    lastmodified: "2026-12-29T00:48:15Z"
+    mac: ENC[AES256_GCM,data:FgOMe9yrJ/twOJIkU5iPFayA4vroloLT9f/C4ryIP18aAQ2ChBLdpheiFfMJgO7MK+AkhEg+o1aFxr/GmCK0K277aHLn+Dv7AkmPOZONSeUPLodnIac8cr588pD+K54NEqawjFU5QVfam5rtp4uCHXsbRdCvXzP+ATcTBVMrZ3c=,iv:C5VcylDYmUX4Zp07LZsrAKRc2vfYixs/eWQWcFKbo70=,tag:IARIaHE1iPaFJBUoB9JDKg==,type:str]
     mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3

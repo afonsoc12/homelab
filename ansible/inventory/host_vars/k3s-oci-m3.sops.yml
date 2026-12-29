@@ -1,5 +1,5 @@
-ansible_host: ENC[AES256_GCM,data:JR+SJA+LEvF62Ma8nPzc,iv:DGpXgf7XjilH3QuewuE+Jv1+cLUZy3ouo23sY+WSQDE=,tag:UCy0Ut4sFIpTFWOVeqLzAQ==,type:str]
-ansible_user: ENC[AES256_GCM,data:ZtRHbVIh,iv:/m3bjtaO59gh8fHYDz7Hu/ZdKE8mgDPhSLR/RxBJGfc=,tag:df3BD6KDkFrxYQttvKJC7Q==,type:str]
+ansible_host: ENC[AES256_GCM,data:mfLCCebolmFIiHRWsRaT,iv:TxslmMzQMT0pduRnOdA7mYd7sm39/h3VqrVptHa6H8w=,tag:19cCbNOWoao5VhEU5RxU4Q==,type:str]
+ansible_user: ENC[AES256_GCM,data:/obtY3kn,iv:B8e6LlC/SQ7ixlDD56ldBG80NWkKyf231P86L47lMRs=,tag:jZJ2QXTI7tOzUGqJHnvFBw==,type:str]
 # --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
 tailscale_args: --ssh --accept-routes
 maintenance_host_apt_packages:
@@ -9,15 +9,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAyWkhlODhBVTcxbUs4K2Ri
-            YzNiektZM012T2NjTHZ2cEhxbytXRWUvK2tBCnM0VUhRWEZXSm9JZDR6c3Q1aUZN
-            ZURLQ1cxQm1kK09zM1JnUGlKVFdyaG8KLS0tIGlUeTBKMkE1Y0ErQjZoUE81Z0g0
-            eTVZK05pdWswcmp4ZTFpOTBpaXNjMHMKigGbwswDPvTQ5hS5zY2l9pkP2H8uXID/
-            thEAozYY8TKmv/JKiyV6/C0dWYEFG7Ei4uOPWNT3dPc4T49p+YwBdw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRaW9lbTczUXhRK2JFYmFG
+            SU5wV3l1N1Y0Q2NDa2pwa2oyTnRkcGg3ZkdvCld1K3QxVU85L2VqZk85NzR5eDlT
+            MTA4MzJoTU5wZUEvNGt1d3N6eFdJTncKLS0tIHlSTTFHQlBEUWxCU1BwTk93Vm5B
+            YkJFMkdNdlFKdFdpWFlUZi9EQTczSEkKF+9q35GK86MbGx6+/5Fte0v+OPDbItBL
+            oEhkvW0o7nkYaFqYXwP/77rls/AMy0s989z1V9locpYfIz6SbRu37g==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-12-15T22:41:18Z"
-    mac: ENC[AES256_GCM,data:wdczosJbzS9q4A28LTT1aMIu9oHHGZupPisvM6NrCyy6D/rdaQoMOHO8+8EFKK9tqVhouArRUye8dS6x4uTFeWedSXzPs/7paquqkM5XFxExqTsXI7VLChq0KOBJMFQeTDaJ8oEsrqcPl/POLReKPSaVJkmdwQ4ubG2BYQXHLhs=,iv:xWO8ox95XSCs0lO4CP63rhy/DYDSiVuYwb3HzwvQvko=,tag:ZHzJLkWnkA8sTQJXLbC+Xw==,type:str]
+    encrypted_regex: ^(ansible_host|ansible_user)$
+    lastmodified: "2026-12-29T00:48:15Z"
+    mac: ENC[AES256_GCM,data:8BUr39+ldQ7Y/4IO5HYQI8t3HJT9QaOSEJFERZjVl+xjJS4wlTyAipgyZsmUj03pmzecXzPrrZDoqQU1h575YO5fht+QmTE5w1UHfojWY++izCA5XnsnETpX0ZArOl65Um86Rmhj2c9YLnEO3OhPf7uFzcrxpI88f4iIE+5Sqp8=,iv:mUtswGk35B63QiQif310txCmDUcepRlrqmCnqc+oPE0=,tag:8kvxT9xXoGEsa0CdjgHVyA==,type:str]
     mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3
