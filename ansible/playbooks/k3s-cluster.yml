@@ -97,9 +97,13 @@
     # without it, and a removed field reverts to the default of 1. The packaged manifest sets no replica
     # count, so scaling the Deployment in place is not undone by a restart (k3s-io/k3s#1606).
     # The Deployment's topology spread constraint keeps the replicas on different nodes.
+    # On a new cluster the Deployment appears a little after k3s starts, so wait for it.
     - name: Read the CoreDNS replica count
       ansible.builtin.command: kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml -n kube-system get deploy coredns -o jsonpath='{.spec.replicas}'
       register: k3s_coredns_replicas_live
+      until: k3s_coredns_replicas_live.rc == 0
+      retries: 30
+      delay: 10
       changed_when: false
 
     - name: Scale CoreDNS in place
