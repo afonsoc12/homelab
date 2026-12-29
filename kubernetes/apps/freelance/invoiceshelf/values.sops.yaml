@@ -31,6 +31,8 @@ secret:
         OIDC_CLIENT_ID: ENC[AES256_GCM,data:SiNI6g0C30mgbRZ+8x9cP88/qDxbwqJCJWWPE+skHwYnDwGhVTV2JQ==,iv:rm3625xPWvtT60MxDG8W0/8L0/T11HzEcaHgEbiq3bM=,tag:RdM1qUBi/im/z6hM5OAI8w==,type:str]
         OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:/PBM5q6cFobu0aS5JZBp4zHurOvmvhPIxKyifHw7M23seVSRslfzYgFX7uZF1mCkSf8Mgaz7Kji48sPtUwUHU9bthhsaqwDbzCpdmE8FQv1DOAe/57s=,iv:RJagBh0PBOvrhJw/qFFCxp2reaoIfrBUHOzob0LHZRc=,tag:z9WRcBVKOFqInlvtAb1bGw==,type:str]
         INSTALL_ADMIN_EMAIL: ENC[AES256_GCM,data:mgR4wr26akyTG0dQXtt/JPx1UyEJ,iv:PDvwSAM/mGUABC9iOVP5/1+WnL2VXDzk4f4iR3Pqzcc=,tag:erqsZ11NYoXtMNPyFcdmcQ==,type:str]
+        INSTALL_ADMIN_NAME: ENC[AES256_GCM,data:VbZBQYG8plIW,iv:gmjlgz0qjCePB1udgWDe1lDcfaRF99eH/stey2/4b3Y=,tag:D3QXEz5zl7IJ4Jjbwh8cTg==,type:str]
+        INSTALL_COMPANY_NAME: ENC[AES256_GCM,data:nlCd8QQJ7KCp,iv:+faH9UdGT/E9BmvW8MBrNd2Gl4wK0/VwVoZy0/j3NhM=,tag:sxm62/GVxNoCB+zAd/xwYw==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -58,8 +60,6 @@ configmap:
         OIDC_ISSUER: https://sso.{{ .Values.domain }}/application/o/invoiceshelf/
         OIDC_REDIRECT_URI: https://invoices.local.{{ .Values.domain }}/auth/oidc/callback
         # Used once, by the install init container
-        INSTALL_ADMIN_NAME: acosta
-        INSTALL_COMPANY_NAME: My Company
         INSTALL_CURRENCY: GBP
         INSTALL_TIMEZONE: '{{ .Values.tz }}'
         # Laravel logs to a file by default
@@ -202,7 +202,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-29T20:48:11Z"
-    mac: ENC[AES256_GCM,data:nQHErfNY4YerYeyKMUx8OmS/FBEYR+NPIed3rULKGDXBmuWUFrKE52AWZKJKPoM0owSj0rnhKePieXtHrcUviFU0ve38zoBBOkvoYd0OGzyOrLV86xN9dkhyN70MKyULgPhXhQ1xtqH6Bc8nXdThmxqi3E7WBdPfUHzePWXbPDo=,iv:pPjhnINMh+wHIuDna1z5AloC+N+NPshEtJlXPERmpOc=,tag:Kwfo6UXyq80vmTUjLlVslQ==,type:str]
+    lastmodified: "2026-12-29T21:30:47Z"
+    mac: ENC[AES256_GCM,data:DmDNtbOPsxkPnL+TCxWMj61ION8Zle9Ryyv26wJHeNbx8KObo78hFUXQEXF+PX5vZgOnkrCuZ1m0jcSYECJzFcjrVQG41mF3TYlyhIxzB2/RhpFZiK8ylDTkl4jLJ0Ascp+I1+NlnCwDs/IhiUAnuo5IdihNKfVWiEkEsl6Yl4I=,iv:tYzFDUZdRDJ5l2dkJLvYWzB7LeH446l997uXX31PCjY=,tag:HtriCMDgenDd7W4zn/rHVg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
