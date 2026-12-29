@@ -1,23 +1,23 @@
-ansible_host: ENC[AES256_GCM,data:pAakH7GXVgQpN+aP,iv:zZmH71pIMCzvCWkZ0IHgK5DLAaqaBM0WJ9M8R9bKp7o=,tag:wV5aSPgj9K3xYnJsaM/AqQ==,type:str]
+ansible_host: ENC[AES256_GCM,data:EZZ4L9MZ/f+qzeC2,iv:Wa85eo6xr1YfP5nllr6a8+A/hxNvz7/SybCqnWhSqzA=,tag:4qq022W06Lgnhppm5ULeyA==,type:str]
 # --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
 # Also advertises the ingress (Envoy) address, so the VPN still reaches the apps when k3s-m1 is off: k3s-m2 runs an Envoy
 # pod and kube-proxy sends the traffic to it. k3s-m1 advertises the same address; Tailscale fails over between them.
 tailscale_args: --ssh --advertise-exit-node --accept-routes --advertise-routes={{ tailscale_advertise_routes | join(',') }}
 tailscale_advertise_routes:
-    - ENC[AES256_GCM,data:KL6R4XIDtMCeGKFv0r4=,iv:wnHNkPSzxrt83dN2TbNF0XGPtCthktX1xNJrbnn/dLo=,tag:f/lG8daN3JQHSH4ov/epBw==,type:str]
+    - ENC[AES256_GCM,data:ILxMf7/Z4eumR9AuXa4=,iv:Sq9+1Y7UGctznXbuzmG3T/4Ru1mX0/7ldKTy0+QLF0s=,tag:oQHI1Ry4Ck+tFW1ZY+8lsg==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCMVZYZTErQk9sazZkcWtZ
-            dTg4cWZmRzM1b29XZ0VzRkdMVmkvVys1Wms4Ck5yNVRYT3RzVGZuV1Z0Vm9CZWxQ
-            WlJlVzFOeW1nN0d1ZXJtTVh1bUc4cVkKLS0tIFV2dTNVd1BXRFpGMHd0NVFsdSta
-            MUlUZE1MWGVRQVJpd0I3cm9mekFRcUEK1nEhxIyXKlHRZZzyEO89oAx8rz9Xzrqt
-            nkmX4Mll8ht4sW4luji+/srk/ovZLL+63FKhAcOtzqqrmntfksVC/g==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAxOUR1QkZsUGhFdkJ2eG1D
+            THY0Nm5UZjhIWXYvVEI1WnhwQk5vOWZVWFJvCmE2VEQ2SG00bW45YVloQ3ppQ3Qr
+            MGlQY0lxQStjZVVwdVFFUG1tdzJRNkkKLS0tIFlzbnB6azdrQnlRNFZwUUhZTE1a
+            bTZaaVM3MXhLNjk5U0JyNFFUemxUdFUK/r797PR3MfZWBNi4zHjp8udyPkl66XyM
+            rCp/ZjFkm5QaUoUZj+xwMMi/QeNEeIQBtmN0Im92Jsryfz3gnG/lyg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file|host_firewall_addresses|host_firewall_tailscale_cidr|host_firewall_tailscale_cidr6|host_firewall_pod_cidrs)$
-    lastmodified: "2026-12-17T11:18:47Z"
-    mac: ENC[AES256_GCM,data:t9X65GC7Dn+dyczJwuh2GBph4mlLmdNpVVN47V0rQWqhyj80TB8X3gLczoZtrvm5E2JVZ0YGsU3irSKJu3/HHeZK69fSd8l89vOy2WsMHRmZoh2Q06lGqeppSCOk7KZRuAF70q1JQrtzL1KuB++tYoUTaOLAF6NLZL7e/1+Exs8=,iv:l6iDlBD3DNQBXysxCj8IjYncACX9lKTaxjecDMaOsy0=,tag:WmkSbsJTLCfAgqnfBxLl2w==,type:str]
+    encrypted_regex: ^(ansible_host|tailscale_advertise_routes)$
+    lastmodified: "2026-12-29T00:48:15Z"
+    mac: ENC[AES256_GCM,data:8sYkifDaOttNZMXN2IBEILnw11LSgo+JN6OC5HAFj/3sioRE2FmTF2iMJDQBgazb0zgTQjx4rRP50qEu6DOn5qCn0juGOcjCYDRTDEfcX6yMuxEJgYqxweYwyegWY9WpTg8iZ/irbk5r12LNSSZGjS+T66Lk30hJSSXh4EjUD1s=,iv:ol8rDSqbHmHDuYCREoCvCaSJTRyDLAf+qupx20JK8yY=,tag:9HW/+ewgNXHJ6/NTSgUtCQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

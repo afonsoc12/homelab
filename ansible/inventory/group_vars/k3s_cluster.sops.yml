@@ -1,5 +1,5 @@
-token: ENC[AES256_GCM,data:+IQkCTI04hn6oicJs4jOco2U2BnAg9rNkIObQbTqhRS9PGCEQHW4NaL3GbyWWzbdr4G5GN6/EkNh/onDsXJYfxFGENoeAXmJurTIwUcBn1rR4nj2HJcisqU+6q15ifs4b0dEd8BRyEL627XD,iv:Czr4Vs89Zx7wFyNKnnM+qYwJQv+kKCqUphx8zgTRUCI=,tag:CbMe6XSE+EzcAzhfZmrnVQ==,type:str]
-api_endpoint: ENC[AES256_GCM,data:cd0/9AOQSM0jQUuMQ+yH/szZHdI6EAqpFjkJcp/FFvxJ80UfpQX0iUkmr0z6Ze4d++j+vruyd8Bzp1R6bLJtBBmeWrlzlFsQO/eNFK58mb7LUJ2Ioqdf6si3,iv:ITbD/GPkGnYwxOL3oRQBeYJtX9T0ayUs64cVKUcJD10=,tag:YuMN/4G6eN+F7me1Kdexbg==,type:str]
+token: ENC[AES256_GCM,data:bSjWsqgKV0xn9kJCukahmpwwWOfBn8EN4/a36oW42TUAte0854eT2o9/e3VKshIkN6uW5M26eUePscAauLQ+l30dCWrfj256hej3VQS943ce+rCnTdEIXUiEEt7QxJ/XBEqAGamonP4Wtsyl,iv:JN0nxX15UTbNK4Fmrg2f/sOwsL1MUnUmibeUhgYTPOg=,tag:gy6aLC26wTlLbGguH2wOqg==,type:str]
+api_endpoint: ENC[AES256_GCM,data:p+hRxCDqhRgsDcboL2Rp0hedm15R5cXIQz3qK+uJcAmZeQi4iLKIxl8fXikl4brq8X+GgHiMk7kdXSjMFHKj+aB0ZmHHMw84HkANvLX/802mjGoE6BabEDjC,iv:GFC9yNoaz/ofq1+YV34qo2g2jbhgap5TC917tsHR9eQ=,tag:LtFb1yZLSxA1RR9GP55cnw==,type:str]
 # ==================================================
 # Role: maintenance
 # ==================================================
@@ -31,15 +31,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnMitlaHNrUjZXNWJubEZh
-            Q0JBbFJOYjVoYTdmMGxOMnNzQzFmSXRsMjJjCi8vSEYvY29GUjNzWUFtVGVDV2tJ
-            WllKM2txVEJsOFpDd1ZEVGdvejZCbVkKLS0tIDQ4NFQ1eUFyY3ZsbUYzY1IvMHZZ
-            QXNUbStOTTJxL0ljYm1QSy9UZFI1S00Kg9S6be5lpZc7J9LMIwqlFT/YGS9kzW1f
-            H49CR1McNSHREf9HSYMxNmGRJa73V3t3Lne0W2UXyeossxIp1RwlUQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTTnlnTGlKeVJVZmF3NVlS
+            Y0JxSXFkVkJUYVp2Wnp3RlYxNlRJcUY1ckZjCnUyUWpGTWtXcHlHMGpLby9jQTBV
+            aGlOVkpkdGxWbWVFZ3ZBQ01XSVVzRkEKLS0tIFJxYnp3bCtDVENvamwvRFJNMDdz
+            REhQOTZhbm14UkVRaGtZMjZXb1l6MVkKNR8btnl7sLt+GxaHxS4Er9ycHfGunQyF
+            Cuc8VpGRHzVpQVYF7Pv3HvgtdPrwPxAQPvdrkcP5mIxfBKw0bPKm1Q==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-04-29T21:29:19Z"
-    mac: ENC[AES256_GCM,data:OgpHGxDBt3WY47I0QS7MSi5mKJp2wMvHXUMwYZwG1JQffopMYVW5PNZd4VHMg1aYakvHE3i6CPM2u2BqLPLA6ta2ueMwMKVz6vppeF16nm3kqKHXGOs6JoONVJL4wLeWqZO+L+6LU9+NtUYGtShk1xNxPZAI94T7F0Q9e65E1/Q=,iv:b2IwWQsutBQFzVVLoahVM6HCv1RkDcPPhqXekT7mtt4=,tag:l0gPHaNmbjdqhPzV/ivEnQ==,type:str]
+    encrypted_regex: ^(api_endpoint|token)$
+    lastmodified: "2026-12-29T00:48:14Z"
+    mac: ENC[AES256_GCM,data:gj1Be9RKpovIAxAgw5Kw4jCwYAgCuxUT/ZlqKBSMURRMLzxP0Uki3fh8YJQ+8uhH1OXxdbXflIiljxREd+/Cz7xgECBljzeeF0X0I10oaskP2RP40Glrj9dpd4WCfDGaOqin32DXnj/WsJwnHF9pqJzEhdHf+Zyg+dymuOEqraM=,iv:2N6nGejckzOxKemiw/J7ZycRmiAaMiZSPU6j+z6l39k=,tag:nkJIjVQv73sK5+zy90O0Ew==,type:str]
     mac_only_encrypted: true
-    version: 3.12.2
+    version: 3.13.3

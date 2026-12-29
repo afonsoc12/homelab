@@ -1,26 +1,26 @@
-ansible_host: ENC[AES256_GCM,data:i+cKK80ocoFwQRs=,iv:7KWjNrlwbgUEc+I53ge1RCjwoJ8gt8PiN5/AgehoLDc=,tag:LINr+hvFKMTuMe2jhczNnw==,type:str]
+ansible_host: ENC[AES256_GCM,data:8dk7feOxgp4/eJM=,iv:h7I/hBuYLXONwDEQuqq3q6TAEHvloyYxTjEQcXAA69Q=,tag:UeIWvrzD1VV7qACHxksHTQ==,type:str]
 tailscale_args: --ssh --advertise-routes={{ tailscale_advertise_routes | join(',') }}
 # Only the UniFi address is advertised to the mesh (not the whole LAN), as an encrypted list.
 tailscale_advertise_routes:
-    - ENC[AES256_GCM,data:KhlX814kvSG3NJSstL0=,iv:teIKxx9IV6RPVb8Om40n/nmMhoBzZpY1pTxFf5kQYfA=,tag:6xX6aA0hq+BKQ32ixlJW8Q==,type:str]
-    - ENC[AES256_GCM,data:YtrBLVHdFQfAf7N0OMs=,iv:cUsDra6JtrtDP2aRrcaVLPcy7PDJhlRbYwLo8MaGlAU=,tag:wAzJ5pHETtpSAY11vWByHA==,type:str]
-    - ENC[AES256_GCM,data:mK6MPS9KXzQKcsPI7Mo=,iv:S+N2hcfBbfH52PnqNI8r1uyi9F22JTZz2nyF+906sJw=,tag:YFKAUStevxZ5h6KIw67zsg==,type:str]
-    - ENC[AES256_GCM,data:ouHosIWEMFbwucA=,iv:24wCH6wqpgudj1LcSZMAo2/X2M5KCKTLK3E4ExSQnf4=,tag:jNeFwMtDgHOZb6GzDgpgrw==,type:str]
-    - ENC[AES256_GCM,data:MUcj0vBa+DSLFcOfbg==,iv:B+FOEtgWnYWYRO+QINK4RVAOwg4eAtAtEyCyVNFLfZI=,tag:w+c0HZNivhoor4uv3VMeIw==,type:str]
-    - ENC[AES256_GCM,data:4+a81N3SjqrUdqW+TFY=,iv:oRWocoLSWhM1NRiIP1GE0X/mA5bGo83K5i+4bZSrKkQ=,tag:F+Ycflvjc2f3MQU2NWIo7A==,type:str]
+    - ENC[AES256_GCM,data:3TYrQ63yxIfM6MpWzA0=,iv:2N2hRkLoxeDbgsJRe2XLQTefryTqZCwfCI1tk7hUKJI=,tag:xL0iwNSDYg2zOYA0zoziEw==,type:str]
+    - ENC[AES256_GCM,data:GKtbVREHlpGqKOiVi5Y=,iv:TaJJHpBSsiaa9Wh9pYjNOtnYkS2duc3g4DxpmHHl+y8=,tag:N6wJSgXeG/8SyMFqfjMfHw==,type:str]
+    - ENC[AES256_GCM,data:mlW4kSdjNDZ/rzofs9Y=,iv:vc0F9mT9BFAmH4wRwjeU3c62EX7DCml/Vuis8iMi3Cw=,tag:Q84URsZLLQmMoJm+PpfbpA==,type:str]
+    - ENC[AES256_GCM,data:CrA6d9zeX86/X4w=,iv:YtvGkf8oT3nVxO4gRmOeJLuALmraQ+ymfrAz8X6GPQE=,tag:D2EOiWF6MFF8kz5C6eMmUQ==,type:str]
+    - ENC[AES256_GCM,data:ChaHQGdKL3bDUmJtTA==,iv:koXCwyuvS5lRjWOHqUNdmTMeo+q+hLb+5el1I1oiebA=,tag:aR4Pr6909SwULVdAz7XxxQ==,type:str]
+    - ENC[AES256_GCM,data:HLf08GoZ35z/KS80JCc=,iv:Y8Vi//sCF4f+qcjE7msobWUuxLOzBbW0aosibmsQoq0=,tag:nmJUpd4/9FpEH3fAIHpN7Q==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqZGN2ZXpXNDlWSGRFZHBj
-            UWRNS0tqNlMyWXhSOFprdmdzWGprOHJzN0dZCnMxQnMzbzJMZk9jOWRabWpBYnFw
-            S1J2RU9uSXBOS3pzVkxtQ010a0lHWGMKLS0tIHZaa0krc3lpR2NiRmEvTW5NYkIr
-            TXphb1ErV25pcXczNFAwWkdkTTJ3cFUKBpiR2ZJQJanZZZjRWZK+trWyjWvrcifr
-            1lajNnJ53+v80g1kAWDc1Bv3L6Z0ZODH/Mj8RQVKLKn0ETgLl3Fa6Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1aFQybVpvWEJPcy9GM3dM
+            aU1URjJIVUd4by9yNE9rUWJPTE1saEtzcTFjCkJFcWlJeWZOY25IdjJYMWhZelhK
+            K3VRbjZ0WjI0V1FhUStXT1hmUnl1T0EKLS0tIGlENDM3TWxJZEZOUHdoNnR2VHBq
+            UUZESEJST1RXSnp0cFphSkRtR1ZFWE0Ke3QPJbHQEAv/aorfkqtlco4tQwObENyH
+            0O29/DqpEICkOkMaN3yuHEl6XvifyGajr+eKQulJ9JDgWzNHrg7MiQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(token|api_endpoint|tailscale_authkey|tailscale_advertise_routes|ansible_host|ansible_user|ansible_ssh_private_key_file)$
-    lastmodified: "2026-12-14T20:15:02Z"
-    mac: ENC[AES256_GCM,data:Lvs/2dHQCzh5IrvXKuMooIjzzGKcWTDgD0W3dVfPUOD/SnYZjUXI6LHZPZa+XO2sJIzp+1Oip+5HjtNUDq67lzlnAhrenuYJkfy8OkcSnKSMNWafSnAEMs6JES4e4d7k8aaauoNDRI4NLSjrbNcHjfVLqXQ94Ji9vX4vmXAltCI=,iv:XwWshWxgCmlGGLCqvIZfTwCujY3Of/FX5rzzyX5g62Y=,tag:UNhnKSlJ97rW9LnwulREpg==,type:str]
+    encrypted_regex: ^(ansible_host|tailscale_advertise_routes)$
+    lastmodified: "2026-12-29T00:48:15Z"
+    mac: ENC[AES256_GCM,data:2Y7IuDpJKPOjk5NYT7jCt89RnqqA0nYNmfjQmkvB38krFNS+GomBRfTlEoCX7Znd+31PjZeclXv1+E0oXAksRbVksNoQdfBrTbQs5yOb3TCcbz53jBg0zJ1X91ReQR7Rrn15BQxcrwn+FH9emTSCCAiNrgclAajwwYVUpYqY9Gk=,iv:kQNIU3+LR1WkIqgnSGiTClms+Me2ExpboabPQ0h7c2w=,tag:0oSWY/L2ePoaOImEOOE6EA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

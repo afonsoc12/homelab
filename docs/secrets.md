@@ -17,9 +17,10 @@ The `.sops.yaml` at the repo root defines which fields are encrypted per file pa
 | Path regex | Encrypted fields |
 |------------|-----------------|
 | `kubernetes/.*.y?ml` | `stringData`, `loadBalancerIP` |
-| `ansible/inventory/(group\|host)_vars/.*\.sops\.ya?ml` | `token`, `api_endpoint`, `tailscale_authkey`, `tailscale_advertise_routes`, `ansible_host`, `ansible_user`, `ansible_ssh_private_key_file` |
 | `terraform/cloudflare/dns/.*\.sops\.yaml` | `name`, `content` (DNS record names and IPs) |
 | Everything else | Full file encryption (fallback rule) |
+
+`.sops.yaml` only holds generic rules. Files that need only some keys encrypted (for example the ansible inventory `*.sops.yml` files) carry their own `encrypted_regex`, set with `--encrypted-regex` when the file is encrypted and stored in the file's `sops:` footer. Never add a per-file rule to `.sops.yaml`.
 
 Using `encrypted_regex` means only sensitive fields are encrypted — the rest of the file is readable YAML, which keeps diffs clean and reviewable.
 
