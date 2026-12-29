@@ -148,6 +148,8 @@
       ansible.builtin.command: helmfile apply -f "{{ helmfile_path }}" --interactive=false
       environment:
         SOPS_AGE_KEY_FILE: "{{ sops_age_key_file }}"
+        # Operator kubeconfig; path is encrypted in inventory/group_vars/all.sops.yml.
+        KUBECONFIG: "{{ kubeconfig | expanduser }}"
       register: helmfile_result
       changed_when: "'UPDATED RELEASES' in helmfile_result.stderr"
 

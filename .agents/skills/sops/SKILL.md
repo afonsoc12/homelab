@@ -7,9 +7,19 @@ description: Edit, create, or update SOPS-encrypted secret files in this homelab
 
 Encryption rules: `@.sops.yaml`
 
+## Policy: `.sops.yaml` is generic, per-file keys use `--encrypted-regex`
+
+The root `@.sops.yaml` only holds **generic** creation rules (path-wide defaults and the full-file fallback). It must **not** grow a per-file or per-key-set rule just to encrypt a particular file's keys.
+
+If a file has keys that must be encrypted while the rest stays readable, that file **always carries its own `--encrypted-regex`**, passed explicitly on every encrypt, listing exactly the key names that are secret in *that* file (e.g. `^(ansible_host|ansible_user)$`). The regex is stored in the file's own `sops:` footer; read it from there (`grep encrypted_regex <file>`) and reuse it on re-encrypts. Adding a new secret key to a file means extending that file's regex, not editing `.sops.yaml`.
+
+This applies to every encrypted file, including `ansible/inventory/{group,host}_vars/*.sops.yml` (each has its own regex, e.g. `all.sops.yml` encrypts only `ansible_user`, `ansible_ssh_private_key_file`, `tailscale_authkey`, `kubeconfig`).
+
+A file with no matching rule and no explicit regex falls through to the full-file fallback, which over-encrypts but never leaks. That is the safe failure mode; do not "fix" it by adding a broad rule.
+
 ## Non-encrypted fields need no decryption
 
-Kubernetes `.sops.yaml` files use per-file `encrypted_regex` settings (commonly `data`, `stringData`, and `loadBalancerIP`) plus `mac_only_encrypted: true` — everything else in the file (e.g. `resources:`, `image:`, `replicas:`) is plaintext YAML on disk. For edits confined to those plaintext fields, just `Read`/`Edit` the `.sops.yaml` file directly like any normal file — no `sops -d`/`sops --encrypt` round-trip needed. `mac_only_encrypted` means the MAC only covers the encrypted values, so editing plaintext fields in place doesn't invalidate it.
+Kubernetes `.sops.yaml` files and ansible inventory `*.sops.yml` files use per-file `encrypted_regex` settings (commonly `data`, `stringData`, and `loadBalancerIP`) plus `mac_only_encrypted: true` — everything else in the file (e.g. `resources:`, `image:`, `replicas:`) is plaintext YAML on disk. For edits confined to those plaintext fields, just `Read`/`Edit` the `.sops.yaml` file directly like any normal file — no `sops -d`/`sops --encrypt` round-trip needed. `mac_only_encrypted` means the MAC only covers the encrypted values, so editing plaintext fields in place doesn't invalidate it.
 
 Only fall back to decrypt/edit/re-encrypt when the change touches an actually-encrypted key.
 
@@ -25,7 +35,7 @@ TERM=xterm sops <file>.sops.yaml
 
 `sops --encrypt` on a fresh plaintext file only encrypts keys matched by a rule
 in root `@.sops.yaml`'s `creation_rules` (matched by path) — or by whatever you
-pass explicitly via `--encrypted-regex`. It does **not** know about any custom
+pass explicitly via `--encrypted-regex`. Per the policy above, always pass it explicitly. It does **not** know about any custom
 `encrypted_regex` baked into an existing encrypted file's own metadata footer;
 that footer is just a record of what was used last time, not something sops
 reads back on a fresh `--encrypt`. Several files in this repo (e.g.
