@@ -18,6 +18,10 @@ image:
     repository: docker.io/postgres
     tag: 18
 #   pullPolicy: Always
+# Bumping image.tag to the next major upgrades the data volume in place on the next start
+# (see `upgrade` in kubernetes/charts/database-svc/values.yaml). Snapshot the volume first.
+upgrade:
+    enabled: true
 command: {}
 args: {}
 ports:
