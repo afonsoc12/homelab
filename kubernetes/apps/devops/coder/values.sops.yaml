@@ -408,7 +408,7 @@ extraTemplates:
       metadata:
         name: coder-config
       data:
-        CODER_OIDC_ALLOW_SIGNUPS: "false"
+        CODER_OIDC_ALLOW_SIGNUPS: "true"
         CODER_OIDC_SIGN_IN_TEXT: Sign in with Authentik
         CODER_DISABLE_PASSWORD_AUTH: "true"
         CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE: "false"
