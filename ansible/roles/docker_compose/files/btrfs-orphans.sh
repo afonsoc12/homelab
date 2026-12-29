@@ -13,13 +13,19 @@ layerdb="$root/image/btrfs/layerdb"
 
 referenced=$(mktemp)
 trap 'rm -f "$referenced"' EXIT
-{
-  cat "$layerdb"/mounts/*/mount-id "$layerdb"/mounts/*/init-id 2>/dev/null || true
-  for f in "$layerdb"/sha256/*/cache-id; do cat "$f"; echo; done
-} | sed 's/-init$//' | grep -v '^$' | sort -u > "$referenced"
+# The id files have no trailing newline: read each one separately, never `cat a b`.
+for f in "$layerdb"/mounts/*/mount-id "$layerdb"/mounts/*/init-id "$layerdb"/sha256/*/cache-id; do
+  [ -f "$f" ] && { cat "$f"; echo; }
+done | sed 's/-init$//' | grep -v '^$' | sort -u > "$referenced"
 
-# Without references Docker's metadata is unreadable: never delete everything.
-[ -s "$referenced" ] || { echo "no layer references found, refusing" >&2; exit 1; }
+# Refuse unless every container's writable layer is referenced and still exists;
+# otherwise Docker's metadata is not what this script expects.
+containers=$(docker ps -aq | wc -l)
+mounts=$(find "$layerdb/mounts" -mindepth 1 -maxdepth 1 -type d | wc -l)
+[ "$containers" -eq "$mounts" ] || { echo "containers=$containers but layer mounts=$mounts, refusing" >&2; exit 1; }
+for f in "$layerdb"/mounts/*/mount-id; do
+  [ -d "$subvolumes/$(cat "$f")" ] || { echo "container layer $(cat "$f") missing, refusing" >&2; exit 1; }
+done
 
 deleted=0
 cutoff=$(( $(date +%s) - min_age * 60 ))
