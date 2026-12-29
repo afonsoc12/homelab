@@ -17,6 +17,7 @@ Deploys Docker Compose stacks on `rpi-4b` and Unraid. Stack sources live in `doc
 7. Creates tools with `restart: "no"` without starting them
 8. Prunes unused images, preserving images referenced by stopped containers
 9. On Unraid, writes native `my-<container>.xml` templates and an ordered autostart list; retires the legacy Compose boot script
+10. On Unraid, refreshes DockerMan update status so new image tags do not show "not available" until the weekly check
 
 **Stack layout:**
 
