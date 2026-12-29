@@ -34,6 +34,29 @@ service:
   loadBalancerIP:
   port:
 extraContainers: []
+
+# Automatic PostgreSQL major-version upgrade (official postgres image only).
+# An init container upgrades the data volume in place with pg_upgrade --link, one major at a time:
+# bumping `image.tag` from 18 to 19 upgrades 18 -> 19 on the next start, and does nothing once the data
+# is already on the target major (or the volume is new). The data volume must be mounted at
+# /var/lib/postgresql, the official image's layout since PostgreSQL 18.
+#
+# The init image is tianon/postgres-upgrade:<N-1>-to-<N>, derived from the major in `image.tag`, so it
+# needs `image.tag` to start with the major (19, 19.1, 19-alpine) and the tag pair must exist upstream.
+# Jumping two majors at once is refused. pg_upgrade --link cannot be rolled back once the new cluster
+# starts: snapshot the volume (and take a backup) before bumping a major.
+upgrade:
+  enabled: false
+  image:
+    repository: docker.io/tianon/postgres-upgrade
+    # tag: 18-to-19   # optional override; defaults to <major-1>-to-<major> from image.tag
+    pullPolicy: IfNotPresent
+  # Bootstrap superuser of the cluster (POSTGRES_USER of the main container).
+  superuser: postgres
+  # initdb options for the new cluster; must match how the old one was created. The data checksum
+  # setting is detected from the old cluster, and pg_upgrade --check fails if these are incompatible.
+  initdbArgs: --encoding=UTF8 --locale=en_US.utf8
+  resources: {}
 volumes: []
 # - name: config
 #   secret:
