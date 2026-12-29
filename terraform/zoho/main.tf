@@ -5,8 +5,8 @@
 # The API cannot verify what is not yet in DNS, so a domain is set up in stages (var.stage). After each one, apply
 # `cloudflare` to publish the records, then raise the stage and apply this module again:
 #   1. Add the domain. Outputs MX, SPF, DMARC and the verification record.
-#   2. Verify the domain, and create the DKIM key. Outputs the DKIM record as well.
-#   3. Verify DKIM.
+#   2. Verify the domain, enable mail hosting and create the DKIM key. Outputs the DKIM record as well.
+#   3. Verify DKIM, MX and SPF.
 # Always apply `zoho` first, then `cloudflare`.
 data "sops_file" "secrets" {
   source_file = "secrets.sops.yaml"
@@ -32,6 +32,8 @@ locals {
   domain = data.sops_file.secrets.data["domain"]
   zoid   = data.sops_file.secrets.data["zoid"]
 
+  # What the SPF record includes. The UK data centre sends through the EU one, and has no domain of its own for it.
+  spf_include   = lookup({ uk = "zohomail.eu" }, local.region, "zohomail.${local.region}")
   dkim_selector = "zmail"
   api           = "/api/organization/${local.zoid}/domains"
   domain_path   = "${local.api}/${local.domain}"
@@ -99,7 +101,7 @@ data "restful_resource" "domain" {
   allow_not_exist = true
   selector        = "data"
 
-  depends_on = [restful_resource.domain, restful_operation.verify_domain, restful_operation.dkim]
+  depends_on = [restful_resource.domain, restful_operation.verify_domain, restful_operation.enable_hosting, restful_operation.dkim]
 }
 
 # The same, read again once DKIM has been verified, for the checks at the end.
@@ -108,7 +110,7 @@ data "restful_resource" "final" {
   allow_not_exist = true
   selector        = "data"
 
-  depends_on = [data.restful_resource.domain, restful_operation.verify_dkim]
+  depends_on = [data.restful_resource.domain, restful_operation.verify_dkim, restful_operation.verify_mx, restful_operation.verify_spf]
 }
 
 resource "restful_operation" "verify_domain" {
@@ -119,6 +121,17 @@ resource "restful_operation" "verify_domain" {
   body   = { mode = "verifyDomainByTXT" }
 
   depends_on = [restful_resource.domain]
+}
+
+# Zoho hosts no mail for a domain until this is switched on, and refuses DKIM before then.
+resource "restful_operation" "enable_hosting" {
+  count = var.stage >= 2 ? 1 : 0
+
+  path   = local.domain_path
+  method = "PUT"
+  body   = { mode = "enableMailHosting" }
+
+  depends_on = [restful_operation.verify_domain]
 }
 
 resource "restful_operation" "dkim" {
@@ -133,7 +146,7 @@ resource "restful_operation" "dkim" {
     isDefault = true
   }
 
-  depends_on = [restful_operation.verify_domain]
+  depends_on = [restful_operation.enable_hosting]
 }
 
 resource "restful_operation" "verify_dkim" {
@@ -147,6 +160,27 @@ resource "restful_operation" "verify_dkim" {
   }
 
   depends_on = [restful_operation.dkim]
+}
+
+# Zoho checks the MX and SPF records only when asked. (The SPF mode is capitalised in its docs.)
+resource "restful_operation" "verify_mx" {
+  count = var.stage >= 3 ? 1 : 0
+
+  path   = local.domain_path
+  method = "PUT"
+  body   = { mode = "verifyMxRecord" }
+
+  depends_on = [restful_operation.enable_hosting]
+}
+
+resource "restful_operation" "verify_spf" {
+  count = var.stage >= 3 ? 1 : 0
+
+  path   = local.domain_path
+  method = "PUT"
+  body   = { mode = "VerifySpfRecord" }
+
+  depends_on = [restful_operation.enable_hosting]
 }
 
 locals {
@@ -166,7 +200,7 @@ locals {
       priority = [10, 20, 50][i]
     }],
     [
-      { name = "@", type = "TXT", content = "v=spf1 include:zoho.${local.region} ~all", priority = null },
+      { name = "@", type = "TXT", content = "v=spf1 include:${local.spf_include} ~all", priority = null },
       # Report only for now. Tighten to quarantine or reject once the mail passes SPF and DKIM.
       { name = "_dmarc", type = "TXT", content = "v=DMARC1; p=none", priority = null },
     ],

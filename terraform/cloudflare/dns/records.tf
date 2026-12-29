@@ -11,7 +11,7 @@ locals {
 
 resource "cloudflare_dns_record" "static" {
   for_each = nonsensitive({
-    for r in local.static : "${r.name}|${r.type}|${try(r.index, 0)}" => r
+    for r in local.static : "${r.name}|${r.type}|${coalesce(try(r.index, null), 0)}" => r
   })
 
   zone_id  = var.zone_id
@@ -25,7 +25,7 @@ resource "cloudflare_dns_record" "static" {
 
 resource "cloudflare_dns_record" "dynamic" {
   for_each = nonsensitive({
-    for r in local.dynamic : "${r.name}|${r.type}|${try(r.index, 0)}" => r
+    for r in local.dynamic : "${r.name}|${r.type}|${coalesce(try(r.index, null), 0)}" => r
   })
 
   zone_id  = var.zone_id

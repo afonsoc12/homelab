@@ -220,8 +220,8 @@ Zoho cannot verify what is not yet in DNS, so a domain is set up in stages, with
 | Stage | `zoho` does |
 |-------|-------------|
 | 1 (default) | Adds the domain. Records: MX, SPF, DMARC, verification. |
-| 2 | Verifies the domain and creates the DKIM key. Adds the DKIM record. |
-| 3 | Verifies DKIM. |
+| 2 | Verifies the domain, enables mail hosting and creates the DKIM key. Adds the DKIM record. |
+| 3 | Verifies DKIM, MX and SPF. |
 
 Always apply `zoho` first, then `cloudflare`. A check at the end of the run fails when Zoho has not verified yet.
 

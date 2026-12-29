@@ -85,7 +85,8 @@ locals {
   # The mailbox domain is the personal zone. TXT values are quoted and split as Cloudflare returns them (see above).
   zoho_dns = nonsensitive(data.terraform_remote_state.zoho.outputs.dns)
   zoho_records = [for i, record in local.zoho_dns : {
-    name = record.name
+    # Cloudflare wants the apex spelled out.
+    name = record.name == "@" ? data.sops_file.secrets.data["zones.1.domain"] : record.name
     # Records of one name and type (the MX set, the apex TXTs) need their own index. Counted from 100 so that none can
     # clash with an index in the zone's own records file.
     index    = 100 + length([for earlier in slice(local.zoho_dns, 0, i) : earlier if earlier.name == record.name && earlier.type == record.type])
