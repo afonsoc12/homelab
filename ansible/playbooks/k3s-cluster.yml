@@ -155,6 +155,31 @@
   tags: [never, upgrade]
   roles:
     - role: k3s.orchestration.k3s_upgrade
+  post_tasks:
+    # The role restarts k3s and returns without waiting. With serial: 1 the next master would be stopped
+    # while this one is still rejoining etcd, and two of three members down means no quorum. So hold here
+    # until this node runs the new version, is Ready and etcd answers, then let the member settle.
+    - name: Wait for this master to run the new version and be Ready
+      ansible.builtin.command: >-
+        kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml get node {{ inventory_hostname }}
+        -o jsonpath='{.status.nodeInfo.kubeletVersion} {.status.conditions[?(@.type=="Ready")].status}'
+      register: k3s_upgrade_node
+      until: k3s_upgrade_node.stdout == k3s_version ~ " True"
+      retries: 60
+      delay: 10
+      changed_when: false
+
+    - name: Wait for etcd to be healthy
+      ansible.builtin.command: kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml get --raw /readyz/etcd
+      register: k3s_upgrade_etcd
+      until: k3s_upgrade_etcd.stdout == "ok"
+      retries: 30
+      delay: 10
+      changed_when: false
+
+    - name: Let the etcd member settle before the next master
+      ansible.builtin.pause:
+        seconds: 60
 
 - name: Upgrade K3s nodes
   hosts: nodes
