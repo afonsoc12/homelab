@@ -206,6 +206,9 @@
     - "'unraid' in group_names"
     - docker_compose_unraid_legacy_boot.stat.exists
 
+- name: Remove leftovers of earlier deployments
+  ansible.builtin.include_tasks: cleanup.yml
+
 # DockerMan reads each container's Update column from unraid-update-status.json,
 # keyed by image:tag. Compose-recreated containers with a new tag have no entry
 # until Unraid's weekly check runs, so the GUI shows "not available" until then.
