@@ -8,17 +8,6 @@ locals {
   airflow_oidc        = local.airflow_oidc_values.secret.stringData
 }
 
-resource "authentik_property_mapping_provider_scope" "airflow_profile" {
-  name       = "Airflow Existing Account"
-  scope_name = "profile"
-  expression = <<-EOT
-    import json
-    accounts = json.loads(${jsonencode(data.sops_file.secrets.data["airflow.oidc_accounts"])})
-    username = accounts.get(str(request.user.pk), "")
-    return {"nickname": username, "preferred_username": username}
-  EOT
-}
-
 resource "authentik_provider_oauth2" "airflow_oidc" {
   name                       = "Airflow Native OIDC"
   authentication_flow        = authentik_flow.login_choice.uuid
@@ -42,7 +31,8 @@ resource "authentik_provider_oauth2" "airflow_oidc" {
   sub_mode    = "hashed_user_id"
   property_mappings = [
     authentik_property_mapping_provider_scope.oidc_openid.id,
-    authentik_property_mapping_provider_scope.airflow_profile.id,
+    authentik_property_mapping_provider_scope.oidc_profile.id,
+    authentik_property_mapping_provider_scope.oidc_email.id,
   ]
 }
 
