@@ -147,6 +147,12 @@
       "groupName": "argocd app definitions"
     },
     {
+      "description": "Keep the Authentik server chart (ArgoCD Application) and the proxy outpost image in the argocd app definitions group, majors included — an outpost must run the same version as the server or the admin dashboard flags it as outdated",
+      "matchDepNames": ["authentik", "ghcr.io/goauthentik/proxy"],
+      "groupName": "argocd app definitions",
+      "separateMajorMinor": false
+    },
+    {
       "description": "Group all Terraform provider updates, including majors — providers here are pinned to loose ranges on purpose, so a major bump is still low-risk enough to bundle with the rest",
       "matchManagers": ["terraform"],
       "groupName": "terraform providers"
@@ -321,6 +327,15 @@
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver-coerced",
       "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the Authentik proxy outpost image in Terraform (a plain string inside the outpost config, which no built-in manager reads)",
+      "managerFilePatterns": ["/^terraform\\/authentik\\/outposts\\.tf$/"],
+      "matchStrings": [
+        "container_image\\s*=\\s*\"(?<depName>ghcr\\.io/goauthentik/proxy):(?<currentValue>[^\"\\s]+)\""
+      ],
+      "datasourceTemplate": "docker"
     },
     {
       "customType": "regex",

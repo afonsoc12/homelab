@@ -100,7 +100,7 @@ resource "authentik_outpost" "lan" {
   config = jsonencode(merge({
     authentik_host          = data.sops_file.secrets.data["url"]
     authentik_host_insecure = false
-    container_image         = "ghcr.io/goauthentik/proxy:2026.8.5"
+    container_image         = "ghcr.io/goauthentik/proxy:2026.11.1"
     object_naming_template  = "authentik-${each.key}-proxy"
     kubernetes_namespace    = each.key
     kubernetes_replicas     = 1
