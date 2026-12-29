@@ -88,7 +88,6 @@ resource "authentik_flow_stage_binding" "account_lockout" {
     codes    = { flow = authentik_flow.mfa_static_setup.uuid, order = -11 }
     totp     = { flow = authentik_flow.mfa_totp_setup.uuid, order = -11 }
     webauthn = { flow = authentik_flow.mfa_webauthn_setup.uuid, order = -11 }
-    duo      = { flow = authentik_flow.mfa_duo_setup.uuid, order = -11 }
   }
   target                  = each.value.flow
   stage                   = authentik_stage_deny.account_locked.id

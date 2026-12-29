@@ -1,4 +1,4 @@
-# A discoverable passkey path. The password choice stays available while users enroll and test independent credentials.
+# A discoverable passkey path. A user-verified passkey is both factors, so no password or second step follows.
 resource "authentik_flow" "passkey_login" {
   name               = "Homelab - Passkey Sign In"
   slug               = "homelab-passkey-sign-in"
@@ -32,7 +32,7 @@ resource "authentik_flow_stage_binding" "passkey_login_validate" {
 }
 
 # Bind the proof to this browser session and account immediately after the
-# WebAuthn assertion. The later password/email steps must not reset its age.
+# WebAuthn assertion. The later email step must not reset its age.
 resource "authentik_policy_expression" "record_passkey_assertion" {
   name              = "Homelab - Record Passkey Assertion"
   execution_logging = false
@@ -77,7 +77,7 @@ resource "authentik_policy_binding" "record_passkey_assertion" {
 }
 
 # A valid assertion must resolve to an active persisted account before
-# verification email, a possible password check, or a session is issued.
+# verification email or a session is issued.
 resource "authentik_flow_stage_binding" "passkey_login_active" {
   target                  = authentik_flow.passkey_login.uuid
   stage                   = authentik_stage_deny.inactive_account.id
@@ -91,110 +91,6 @@ resource "authentik_flow_stage_binding" "passkey_login_active" {
 resource "authentik_policy_binding" "passkey_login_active" {
   target         = authentik_flow_stage_binding.passkey_login_active.id
   policy         = authentik_policy_expression.inactive_account.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
-# This stage is evaluated after the passkey assertion and email check. A
-# password-bearing account must prove its EXISTING password when the last
-# successful local-password proof is absent or at least 30 days old.
-resource "authentik_policy_expression" "local_password_proof_due" {
-  name              = "Homelab - Local Password Proof Due"
-  execution_logging = false
-  expression        = <<-PY
-    from datetime import timedelta
-    from django.utils.dateparse import parse_datetime
-    from django.utils.timezone import now
-
-    user = context.get("pending_user")
-    if not user or not user.pk:
-        return True
-    current = ak_user_by(pk=user.pk)
-    if not current or not current.is_active:
-        return True
-    if not current.has_usable_password():
-        return False
-    proof = parse_datetime(current.attributes.get("homelab_last_local_password_proof", ""))
-    current_time = now()
-    due = not proof or proof.tzinfo is None or proof > current_time or current_time - proof >= timedelta(days=30)
-    if due:
-        context["flow_plan"].context["homelab_local_password_due"] = current.pk
-    return due
-  PY
-}
-
-resource "authentik_flow_stage_binding" "local_password_proof" {
-  for_each = {
-    passkey = authentik_flow.passkey_login.uuid
-  }
-  target                  = each.value
-  stage                   = authentik_stage_password.login_password.id
-  order                   = 60
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "local_password_proof_due" {
-  for_each       = authentik_flow_stage_binding.local_password_proof
-  target         = each.value.id
-  policy         = authentik_policy_expression.local_password_proof_due.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
-# A Deny stage with a false result lets this expression persist the proof only
-# after the dedicated password stage has set the inbuilt backend in this plan.
-# Errors execute Deny. A second gate below rechecks the persisted timestamp.
-resource "authentik_policy_expression" "record_local_password_proof" {
-  name              = "Homelab - Record Local Password Proof"
-  execution_logging = false
-  expression        = <<-PY
-    from django.utils.timezone import now
-
-    user = context.get("pending_user")
-    plan = context["flow_plan"].context
-    if not user or not user.pk:
-        return True
-    current = ak_user_by(pk=user.pk)
-    if not current or not current.is_active:
-        return True
-    if not current.has_usable_password():
-        return False
-    if plan.get("homelab_local_password_due") != current.pk:
-        return False
-    if plan.get("user_backend") != "authentik.core.auth.InbuiltBackend":
-        return True
-    current.attributes["homelab_last_local_password_proof"] = now().isoformat()
-    current.save(update_fields=["attributes"])
-    return False
-  PY
-}
-
-resource "authentik_stage_deny" "local_password_proof_incomplete" {
-  name = "Homelab - Local Password Proof Incomplete"
-}
-
-resource "authentik_flow_stage_binding" "record_local_password_proof" {
-  for_each                = authentik_flow_stage_binding.local_password_proof
-  target                  = each.value.target
-  stage                   = authentik_stage_deny.local_password_proof_incomplete.id
-  order                   = 70
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "record_local_password_proof" {
-  for_each       = authentik_flow_stage_binding.record_local_password_proof
-  target         = each.value.id
-  policy         = authentik_policy_expression.record_local_password_proof.id
   order          = 0
   enabled        = true
   failure_result = true
@@ -241,30 +137,9 @@ resource "authentik_policy_binding" "passkey_assertion_stale" {
   timeout        = 0
 }
 
-resource "authentik_flow_stage_binding" "local_password_proof_incomplete" {
-  for_each                = authentik_flow_stage_binding.local_password_proof
-  target                  = each.value.target
-  stage                   = authentik_stage_deny.local_password_proof_incomplete.id
-  order                   = 90
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  policy_engine_mode      = "all"
-  invalid_response_action = "retry"
-}
-
-resource "authentik_policy_binding" "local_password_proof_incomplete" {
-  for_each       = authentik_flow_stage_binding.local_password_proof_incomplete
-  target         = each.value.id
-  policy         = authentik_policy_expression.local_password_proof_due.id
-  order          = 0
-  enabled        = true
-  failure_result = true
-  timeout        = 0
-}
-
 resource "authentik_flow_stage_binding" "passkey_login_session" {
   # The direct flow URL must not issue a session while Terraform is still
-  # creating its mandatory passkey, email and password-proof gates.
+  # creating its mandatory passkey and email gates.
   depends_on = [
     authentik_flow_stage_binding.passkey_login_validate,
     authentik_policy_binding.record_passkey_assertion,
@@ -272,10 +147,7 @@ resource "authentik_flow_stage_binding" "passkey_login_session" {
     authentik_policy_binding.signin_email_required["passkey"],
     authentik_policy_binding.signin_email_destination["passkey"],
     authentik_policy_binding.signin_email_complete["passkey"],
-    authentik_policy_binding.local_password_proof_due["passkey"],
-    authentik_policy_binding.record_local_password_proof["passkey"],
     authentik_policy_binding.passkey_assertion_stale,
-    authentik_policy_binding.local_password_proof_incomplete["passkey"],
   ]
   target                  = authentik_flow.passkey_login.uuid
   stage                   = authentik_stage_user_login.login_login.id
