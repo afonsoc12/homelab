@@ -200,7 +200,7 @@ services:
       - "/mnt/user/appdata/seerr:/app/config"
 
   plex:
-    image: ghcr.io/linuxserver/plex:1.43.6@sha256:61b02a5581f539c418fd3aea890852ca35609ca8f47dba84283586cc168a1292
+    image: ghcr.io/linuxserver/plex:1.43.6
     container_name: plex
     restart: unless-stopped
     network_mode: host
