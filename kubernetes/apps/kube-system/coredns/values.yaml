@@ -12,8 +12,8 @@ k8sAppLabelOverride: kube-dns
 isClusterService: true
 priorityClassName: system-cluster-critical
 
-# One replica per master.
-replicaCount: 3
+# Two replicas, spread across nodes by the anti-affinity below.
+replicaCount: 2
 
 service:
   name: kube-dns

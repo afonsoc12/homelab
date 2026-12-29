@@ -119,19 +119,3 @@ sudo systemctl start k3s
 
 !!! warning
     etcd snapshot restore is a destructive operation. All changes made after the snapshot was taken will be lost.
-
-## Notes
-
-!!! info "Cluster DNS is managed by ArgoCD, not k3s"
-    `coredns` is in the k3s `disable` list (k3s rewrites its packaged CoreDNS manifest on every start), and CoreDNS runs from the `coredns` ArgoCD app in `kube-system`. If cluster DNS is ever down, ArgoCD cannot fetch from git to repair it. Render the chart with the values in `kubernetes/apps/kube-system/coredns/values.yaml` and apply it by hand:
-    ```bash
-    helm template coredns coredns/coredns --version <chart version> -n kube-system \
-      -f kubernetes/apps/kube-system/coredns/values.yaml | kubectl apply --server-side -f -
-    ```
-
-!!! tip "Rolling out a k3s config change one master at a time"
-    The `Setup K3s masters` play has no `serial`, and the k3s role reads the first master's facts, so `--limit` on that play fails. To roll a config change through, write the config on one master at a time, then restart it with `--tags restart --limit <master>`. Check `etcd` is ok and every node is `Ready` before the next master, and do the etcd leader last.
-
-!!! warning "Patch and reboot masters only when Longhorn is healthy"
-    Rebooting a master takes its Longhorn replicas down. Wait until no volume is degraded and no replica is rebuilding before the next reboot. A volume left with a stale iSCSI session on its node cannot start its engine; a reboot of that node clears it.
-
