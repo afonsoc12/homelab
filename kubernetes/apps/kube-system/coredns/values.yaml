@@ -1,0 +1,63 @@
+# --------------------
+# CoreDNS (cluster DNS), replaces the k3s-packaged one (disabled in the k3s server config)
+#   - Repo:  https://github.com/coredns/helm
+#   - Chart Defaults: https://github.com/coredns/helm/blob/master/charts/coredns/values.yaml
+# The chart's default Corefile matches the one k3s ships (errors, health, ready, kubernetes,
+# prometheus, forward to /etc/resolv.conf, cache, loop, reload, loadbalance).
+# --------------------
+
+# Keep the names/labels/IP k3s configures kubelets and pods with.
+fullnameOverride: coredns
+k8sAppLabelOverride: kube-dns
+isClusterService: true
+priorityClassName: system-cluster-critical
+
+# Two replicas, spread across nodes by the anti-affinity below.
+replicaCount: 2
+
+service:
+  name: kube-dns
+  clusterIP: 10.43.0.10
+  # Prefer a CoreDNS pod on the caller's node, fall back to others. Unlike
+  # internalTrafficPolicy: Local this never leaves a node without DNS.
+  trafficDistribution: PreferSameNode
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 70Mi
+  limits:
+    memory: 170Mi
+
+nodeSelector:
+  kubernetes.io/os: linux
+
+# All nodes are control-plane nodes.
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Exists
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+# Soft spreading across nodes (preferred anti-affinity + non-blocking topology spread).
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels:
+              k8s-app: kube-dns
+          topologyKey: kubernetes.io/hostname
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        k8s-app: kube-dns
+
+podDisruptionBudget:
+  maxUnavailable: 1

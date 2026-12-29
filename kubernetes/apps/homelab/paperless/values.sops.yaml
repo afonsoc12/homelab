@@ -68,8 +68,8 @@ configmap:
         PAPERLESS_TIKA_ENDPOINT: http://localhost:9998
         PAPERLESS_CONSUMER_RECURSIVE: "true"
         PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
-        PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
-        PAPERLESS_SOCIAL_AUTO_SIGNUP: "false"
+        PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "true"
+        PAPERLESS_SOCIAL_AUTO_SIGNUP: "true"
         # Sign in only through Authentik: no password form, straight to single sign-on.
         PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
         PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
@@ -164,7 +164,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-16T11:27:45Z"
-    mac: ENC[AES256_GCM,data:9pAINdgF2U5aKhWfqG2/Gkds4UQ+vzutYyzo7vKnM3V4qnQZe9NFYgAG2FVNf4Muvv5VzbuVOWQmjoFLJjK1mArf2EY2k3LxQsS5w1vRxu8EIP11gOBGchfJZLpOB9o4GIxGj1ULIRroslXF5JS02Gsc5pZtYhCieEjDlPb663k=,iv:eeXQBN3121zTMaPs+xhidNElKBUy6HjHOtTTtSoBIt4=,tag:JVaKqmmRan7+rni7Ym29Xg==,type:str]
+    lastmodified: "2026-12-29T20:54:11Z"
+    mac: ENC[AES256_GCM,data:uNSxuP057jMZ1PBglcI2wZPYoXjEM+0Mtz5iQTw2+u/bFh4sNXjnEV9Q01tIYLCjmT3yJAHrhdwYMW7ePn1syOoLPbMHKu4ULpi2K5f2gV0HEvNV4uU3oy5VMcoFhNIzVV/KlQFRBJf5bSpLoekMvwuX0qtwos9trl7WIv47E/4=,iv:OO5lGlmYm/y0UlpbCFx3FORW6CYMaE6Q9Uezh0YtcdI=,tag:sNkH3Asy05fE1vrdU2ccSw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

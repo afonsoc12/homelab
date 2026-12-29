@@ -140,9 +140,10 @@ resource "authentik_stage_prompt" "source_enrollment_prompt" {
 }
 
 resource "authentik_stage_prompt" "user_settings" {
-  # Recovery addresses require administrator review until a dedicated address
-  # change flow verifies the new inbox before persisting it.
-  fields              = [authentik_stage_prompt_field.account_username.id, authentik_stage_prompt_field.account_name.id, authentik_stage_prompt_field.account_locale.id]
+  # Users may change their own address. It no longer matches
+  # email_verified_address, so the next sign-in sends a verification email to it,
+  # and opening this form already needs an existing passkey or authenticator code.
+  fields              = [authentik_stage_prompt_field.account_username.id, authentik_stage_prompt_field.account_name.id, authentik_stage_prompt_field.account_email.id, authentik_stage_prompt_field.account_locale.id]
   name                = "Homelab - User Settings"
   validation_policies = [authentik_policy_expression.account_authorization.id]
 }

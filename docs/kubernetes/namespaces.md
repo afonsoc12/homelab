@@ -12,6 +12,7 @@
 | `freelance` | Freelance business apps |
 | `homelab` | Self-hosted productivity and media apps |
 | `ingress` | External access layer |
+| `kube-system` | Cluster DNS (CoreDNS) |
 | `longhorn-system` | Distributed storage |
 | `monitoring` | Observability stack |
 | `sandbox` | Experimental apps (not production) |

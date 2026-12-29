@@ -1,3 +1,4 @@
 ---
 # Tag given to the node when it joins the tailnet (see terraform/tailscale/acl.tf).
-tailscale_tags: ["tag:k3s-cluster"]
+# The artis3n.tailscale role adds the "tag:" prefix itself, so do not include it here.
+tailscale_tags: ["k3s-cluster"]

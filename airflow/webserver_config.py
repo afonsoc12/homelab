@@ -6,7 +6,11 @@ from flask_appbuilder.const import AUTH_OAUTH
 
 ISSUER = os.environ["AIRFLOW_OIDC_ISSUER"]
 AUTH_TYPE = AUTH_OAUTH
-AUTH_USER_REGISTRATION = False
+# Authentik decides who may reach Airflow. A user it admits gets an account on
+# first sign-in with the Public role, which carries no permissions; an admin
+# grants more afterwards.
+AUTH_USER_REGISTRATION = True
+AUTH_USER_REGISTRATION_ROLE = "Public"
 AUTH_ROLES_SYNC_AT_LOGIN = False
 
 OAUTH_PROVIDERS = [

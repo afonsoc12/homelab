@@ -23,6 +23,7 @@ Logging: the app must write its logs to stdout/stderr only, never to files. Allo
    ```
    Follow the multi-source pattern in existing templates — upstream chart as source 1, this repo as `ref: values` source 2.
    `valueFiles` always includes the global `secrets://../../apps/values.sops.yaml`, plus exactly one per-app file (`../../apps/<namespace>/<app>/values.yaml` or `secrets://../../apps/<namespace>/<app>/values.sops.yaml`) — never both for the same app.
+   Version pinning: pin the chart with an exact `targetRevision` (Renovate bumps it) and let the chart's default image follow it. Don't also override `image.repository`/`image.tag` unless the chart's default image is unsuitable; if you must, pin an exact tag (never `latest`) and say why in a comment.
 
 3. Add a bookmark link to `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"` → Homelab page → the relevant bookmarks group). Use `icon: di:<slug>` (dashboard-icons, matches the slug used in `docs/services/*.md`) and the app's actual ingress host as `url`.
 
