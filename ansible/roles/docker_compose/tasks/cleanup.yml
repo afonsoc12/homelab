@@ -1,0 +1,83 @@
+---
+# Removes what earlier deployments left behind: stacks deleted from the repo
+# (including their decrypted .env), DockerMan templates of apps no longer
+# deployed and, on Unraid, image layers Docker leaked inside docker.img.
+
+- name: Find stack directories on host
+  ansible.builtin.find:
+    paths: "{{ docker_compose_base_dir }}"
+    file_type: directory
+  register: docker_compose_host_stacks
+
+- name: Find stacks removed from the repo
+  ansible.builtin.set_fact:
+    docker_compose_stale_stacks: >-
+      {{ docker_compose_host_stacks.files | map(attribute='path') | map('basename')
+         | difference(docker_compose_stacks.files | map(attribute='path') | map('basename')) | sort }}
+
+# Removing a stack from the repo removes its containers too, like ArgoCD pruning.
+- name: Remove containers of stacks removed from the repo
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_compose_base_dir }}/{{ item }}"
+    state: absent
+    remove_orphans: true
+  loop: "{{ docker_compose_stale_stacks }}"
+
+- name: Remove stack directories removed from the repo
+  ansible.builtin.file:
+    path: "{{ docker_compose_base_dir }}/{{ item }}"
+    state: absent
+  loop: "{{ docker_compose_stale_stacks }}"
+
+# Volume directories can share a name with an app's data directory: only delete empty ones.
+- name: Remove empty volume directories of stacks removed from the repo
+  ansible.builtin.command:
+    argv: [find, "{{ docker_compose_volumes_dir }}/{{ item }}", -maxdepth, "0", -type, d, -empty, -delete, -print]
+  register: docker_compose_stale_volume_dirs
+  changed_when: docker_compose_stale_volume_dirs.stdout | length > 0
+  failed_when: false
+  become: true
+  loop: "{{ docker_compose_stale_stacks }}"
+
+- name: Prune unused build cache and anonymous volumes
+  community.docker.docker_prune:
+    builder_cache: true
+    volumes: true
+
+- name: "Unraid | Find DockerMan templates"
+  ansible.builtin.find:
+    paths: "{{ docker_compose_unraid_templates_dir }}"
+    patterns: "*"
+  register: docker_compose_unraid_all_templates
+  when: "'unraid' in group_names"
+
+# Every app on the host is deployed by this role, so any other template (including
+# .bak copies) belongs to an app that no longer exists and may hold its old secrets.
+- name: "Unraid | Remove DockerMan templates of apps no longer deployed"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ docker_compose_unraid_all_templates.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when:
+    - "'unraid' in group_names"
+    - >-
+      (item.path | basename | lower)
+      not in (docker_compose_unraid_all_containers | map('regex_replace', '^', 'my-') | map('regex_replace', '$', '.xml') | map('lower') | list)
+
+- name: "Unraid | Read Docker storage driver"
+  ansible.builtin.command:
+    argv: [docker, info, --format, "{{ '{{' }}.Driver{{ '}}' }}"]
+  register: docker_compose_storage_driver
+  changed_when: false
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Delete image layers Docker leaked in docker.img"
+  ansible.builtin.script:
+    cmd: btrfs-orphans.sh /var/lib/docker {{ docker_compose_btrfs_orphan_min_age }}
+  register: docker_compose_btrfs_orphans
+  changed_when: docker_compose_btrfs_orphans.stdout is search('deleted=[1-9]')
+  when:
+    - "'unraid' in group_names"
+    - docker_compose_storage_driver.stdout == 'btrfs'
