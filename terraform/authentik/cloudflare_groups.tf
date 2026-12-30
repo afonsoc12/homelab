@@ -1,7 +1,7 @@
-# Cloudflare Access gets a simple "groups" claim with four labels:
-# admin, house, external, media. Which hostnames each label may reach is decided
+# Cloudflare Access gets a simple "groups" claim: admin, house, external, media, and
+# the fourth managed group under its own name (kept in secrets.sops.yaml). Which hostnames each label may reach is decided
 # in cloudflare/tunnels; Authentik's own application bindings (access.tf) decide
-# the rest. Membership of the four groups is managed by hand in the UI.
+# the rest. Membership of these groups is managed by hand.
 resource "authentik_property_mapping_provider_scope" "cloudflare_groups" {
   name        = "Homelab - Cloudflare App Groups"
   scope_name  = "groups"
@@ -12,6 +12,7 @@ resource "authentik_property_mapping_provider_scope" "cloudflare_groups" {
         "house": "${authentik_group.access["g2"].id}",
         "external": "${authentik_group.access["g3"].id}",
         "media": "${authentik_group.media.id}",
+        "${data.sops_file.secrets.data["group_4"]}": "${authentik_group.access["g4"].id}",
     }
     return {"groups": sorted(k for k, pk in labels.items() if ak_is_group_member(request.user, pk=pk))}
   PY

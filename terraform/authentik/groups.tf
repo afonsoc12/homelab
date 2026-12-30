@@ -1,7 +1,7 @@
 # Manage access rules here, but leave user membership to the Authentik UI.
 # The built-in superuser group is managed separately.
 resource "authentik_group" "access" {
-  for_each     = toset(["g1", "g2", "g3"])
+  for_each     = toset(["g1", "g2", "g3", "g4"])
   name         = data.sops_file.secrets.data["group_${substr(each.key, 1, 1)}"]
   is_superuser = false
   parents      = []
