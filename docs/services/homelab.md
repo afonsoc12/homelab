@@ -70,7 +70,7 @@ Self-hosted RSS aggregator. Consolidates feeds from blogs, news sites, and podca
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
 
-Personalised dashboard. Shows RSS feeds, weather, stocks, server stats, and other widgets in a single-page layout.
+Personalised dashboard: app launcher by category, open and merged Renovate updates, feeds and markets.
 
 [:octicons-book-16: Documentation](https://github.com/glanceapp/glance) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/glance/values.yaml)
 
@@ -140,16 +140,6 @@ Supports an additional access layer with [Cloudflare Access](https://developers.
 
 ---
 
-### <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/spliit.png" class="svc-icon"> Spliit
-
-<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
-
-Bill-splitting app for shared expenses among friends and groups. No login required to use a group.
-
-[:octicons-book-16: Documentation](https://spliit.app/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/spliit/values.sops.yaml)
-
----
-
 ### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/wordpress.png" class="svc-icon"> Wedding Site
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
@@ -169,16 +159,6 @@ Personal wedding website. Self-hosted static site for RSVP and event information
 Web interface for a Calibre e-book library. Browse, read, and download books from any browser or e-reader.
 
 [:octicons-book-16: Documentation](https://github.com/janeczku/calibre-web) &nbsp;·&nbsp; [:octicons-file-code-16: ingress](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/external-ingress/calibre-web/values.yaml)
-
----
-
-### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/calibre.png" class="svc-icon"> Calibre
-
-<em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png" style="height:1em;vertical-align:middle;margin-right:4px"> hoarder · Docker</em>
-
-Desktop e-book management server (library editing, format conversion). Manual/on-demand only — not set to auto-start, use alongside Calibre Web for browsing.
-
-[:octicons-book-16: Documentation](https://calibre-ebook.com/)
 
 ---
 
@@ -223,16 +203,6 @@ Docker management UI — container/image/volume inspection alongside the Unraid 
 Backup and snapshot tool. Creates encrypted, deduplicated backups to Backblaze B2 and local repositories. Manual/on-demand only — not set to auto-start.
 
 [:octicons-book-16: Documentation](https://kopia.io/docs/) &nbsp;·&nbsp; [:octicons-file-code-16: ingress](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/external-ingress/kopia/values.yaml)
-
----
-
-### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/krusader.png" class="svc-icon"> Krusader
-
-<em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png" style="height:1em;vertical-align:middle;margin-right:4px"> hoarder · Docker</em>
-
-Dual-pane file manager used for direct filesystem operations on the NAS.
-
-[:octicons-book-16: Documentation](https://krusader.org/) &nbsp;·&nbsp; [:octicons-file-code-16: ingress](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/external-ingress/krusader/values.yaml)
 
 ---
 

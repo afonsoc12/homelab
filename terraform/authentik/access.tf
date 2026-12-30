@@ -41,7 +41,7 @@ locals {
   # Infrastructure the house group is NOT admitted to.
   admin_only_apps = toset([
     "longhorn", "adguard", "oidc-airflow", "oidc-forgejo", "unifi", "argo_cd",
-    "tdarr", "n8n", "oidc-node-red", "hyperion", "krusader", "scrutiny",
+    "tdarr", "n8n", "oidc-node-red", "hyperion", "scrutiny",
     "prometheus", "alertmanager", "esphome", "zigbee2mqtt", "agentgateway_ui", "llama-swap", "oidc-coder", "oidc-invoiceshelf",
   ])
 

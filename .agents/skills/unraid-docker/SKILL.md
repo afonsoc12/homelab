@@ -161,8 +161,7 @@ in `main.yml` after the DockerMan render step — don't edit by hand:
 
 - **Autostart** (`/var/lib/docker/unraid-autostart`) — flat list of
   container names Unraid starts on boot. Derived from `restart != "no"`
-  across all stacks. Set `restart: "no"` for one-off tools (`kopia`,
-  `calibre`) to drop them out.
+  across all stacks. Set `restart: "no"` for one-off tools (`kopia`) to drop it out.
 - **Docker tab order** (`/boot/config/plugins/dockerMan/userprefs.cfg`) —
   numbered `N="name"` entries, cosmetic only. Existing order is preserved
   across runs; stale entries drop, new apps get appended at the end.

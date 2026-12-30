@@ -1,9 +1,14 @@
+locals {
+  # Authentik only accepts a path or URL here, so these are served from the repository.
+  brand_assets = "https://cdn.jsdelivr.net/gh/afonsoc12/homelab@master/terraform/authentik/brand"
+}
+
 resource "authentik_brand" "homelab" {
   domain           = data.sops_file.secrets.data["value_001"]
   default          = true
   branding_title   = "Homelab SSO"
-  branding_logo    = data.sops_file.secrets.data["value_038"]
-  branding_favicon = data.sops_file.secrets.data["value_039"]
+  branding_logo    = "${local.brand_assets}/personal.svg"
+  branding_favicon = "${local.brand_assets}/favicon.svg"
   attributes = jsonencode({
     settings = {
       locale = "en"
@@ -17,8 +22,13 @@ resource "authentik_brand" "homelab" {
   flow_recovery       = authentik_flow.recovery.uuid
   flow_user_settings  = authentik_flow.account_settings.uuid
 
-  # authentik is built on PatternFly; these selectors restyle the flow
-  # executor (login/recovery/etc.) shell without touching the admin UI.
-  # Reuse the documentation palette.
-  branding_custom_css = "${data.sops_file.secrets.data["value_037"]}\n${file("${path.module}/flow-contrast.css")}"
+  # authentik is built on PatternFly; the theme restyles the flow pages (login, recovery,
+  # client sign-in) without touching the admin UI. Images are inlined so nothing is external.
+  branding_custom_css = templatefile("${path.module}/theme.css.tftpl", {
+    personal  = filebase64("${path.module}/brand/personal.svg")
+    acsystems = filebase64("${path.module}/brand/acsystems.svg")
+    pattern   = filebase64("${path.module}/brand/pattern.svg")
+    font_sans = filebase64("${path.module}/brand/SpaceGrotesk-Variable.woff2")
+    font_mono = filebase64("${path.module}/brand/IBMPlexMono-Medium.woff2")
+  })
 }

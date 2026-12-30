@@ -93,13 +93,6 @@ locals {
       host      = "hyperion.local"
       upstream  = "http://hyperion-external-external-svc.homelab.svc.cluster.local:8090"
     }
-    "krusader" = {
-      name      = "krusader"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/krusader.png"
-      namespace = "homelab"
-      host      = "krusader.local"
-      upstream  = "http://krusader-external-external-svc.homelab.svc.cluster.local:8088"
-    }
     "lidarr" = {
       name      = "lidarr"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/lidarr.png"
@@ -198,13 +191,6 @@ locals {
       namespace = "homelab"
       host      = "sonarr.local"
       upstream  = "http://sonarr-external-external-svc.homelab.svc.cluster.local:8989"
-    }
-    "spliit" = {
-      name      = "Spliit"
-      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/spliit.png"
-      namespace = "homelab"
-      host      = "split"
-      upstream  = "http://spliit.homelab.svc.cluster.local:3000"
     }
     "tautulli" = {
       name      = "tautulli"

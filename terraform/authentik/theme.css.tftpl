@@ -1,17 +1,28 @@
-/* Homelab sign-in theme. Injected into the flow shell and its shadow roots, so
-   tokens are set on :root and :host. Dark only; no external assets or fonts. */
-:root,
-:host {
-  --hl-bg: #0b0f14;
-  --hl-surface: #111720;
-  --hl-surface-2: #151c26;
-  --hl-border: #2a3442;
-  --hl-border-strong: #4b5b70;
-  --hl-text: #e8edf3;
-  --hl-muted: #a3aebd;
-  --hl-accent: #38bdf8;
-  --hl-accent-hover: #7dd3fc;
-  --hl-on-accent: #06202e;
+/* Sign-in theme, from the brand identity (mint on ink, dark only). Injected into the flow
+   shell and its shadow roots. Tokens sit on :root only so they inherit into every shadow
+   root and can be overridden per flow. */
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  src: url("data:font/woff2;base64,${font_sans}") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  src: url("data:font/woff2;base64,${font_mono}") format("woff2");
+}
+
+:root {
+  --hl-bg: #0b0d12;
+  --hl-surface: #151922;
+  --hl-surface-2: #1a1f2a;
+  --hl-border: #2a303c;
+  --hl-border-strong: #4b5566;
+  --hl-text: #f7f8fa;
+  --hl-muted: #b4bccb;
+  --hl-accent: #2fe3b5;
+  --hl-accent-hover: #6ff0cd;
+  --hl-on-accent: #03130f;
   --hl-danger: #fca5a5;
   --hl-radius: 12px;
 
@@ -21,7 +32,7 @@
   --pf-global--Color--light-100: var(--hl-text);
   --pf-global--Color--light-200: var(--hl-muted);
   --pf-global--link--Color: var(--hl-accent-hover);
-  --pf-global--link--Color--hover: #bae6fd;
+  --pf-global--link--Color--hover: #a8f7e1;
   --pf-global--link--Color--visited: #c4b5fd;
   color: var(--hl-text);
   color-scheme: dark;
@@ -29,7 +40,24 @@
 
 body,
 .pf-c-login {
-  background: var(--hl-bg);
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --pf-global--FontFamily--sans-serif: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --pf-global--FontFamily--heading--sans-serif: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(rgb(11 13 18 / 80%), rgb(11 13 18 / 80%)), url("data:image/svg+xml;base64,${pattern}") var(--hl-bg) !important;
+}
+
+/* Brand lockup in place of the logo: personal by default, AC Systems on client flows. */
+:root { --hl-logo: url("data:image/svg+xml;base64,${personal}"); }
+ak-flow-executor[slug^="acsystems-"],
+:host([slug^="acsystems-"]) { --hl-logo: url("data:image/svg+xml;base64,${acsystems}"); }
+
+.branding-logo,
+.pf-c-brand {
+  content: var(--hl-logo);
+  height: auto !important;
+  max-height: none !important;
+  max-width: 260px !important;
+  width: 100% !important;
 }
 
 /* Card */
@@ -81,7 +109,7 @@ a:visited {
 
 a:hover,
 a:focus-visible {
-  color: #bae6fd;
+  color: #a8f7e1;
 }
 
 /* Fields: 16px stops iOS Safari zooming on focus; 48px is a comfortable target. */
@@ -89,7 +117,7 @@ a:focus-visible {
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
-  background: var(--hl-bg);
+  background-color: var(--hl-bg);
   border: 1px solid var(--hl-border);
   border-radius: 10px;
   color: var(--hl-text);
@@ -143,14 +171,17 @@ ak-stage-authenticator-validate.style-scope .authenticator-button {
   border: 1px solid var(--hl-border);
   border-radius: var(--hl-radius);
   color: var(--hl-text);
-  grid-template-columns: minmax(auto, 2rem) minmax(0, 1fr);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
   height: auto;
   text-align: left;
   white-space: normal;
 }
 
 .authenticator-button:hover {
-  background: #1a2330;
+  background: #202633;
   border-color: var(--hl-border-strong);
 }
 
@@ -182,7 +213,7 @@ ak-stage-authenticator-validate.style-scope .authenticator-button {
 /* Phones: full-bleed card, safe-area aware, no horizontal scroll */
 @media (max-width: 576px) {
   .pf-c-login__main {
-    border-inline: 0;
+    border-inline: 0 !important;
     border-radius: 0;
     box-shadow: none;
     max-width: 100%;
@@ -203,3 +234,22 @@ ak-stage-authenticator-validate.style-scope .authenticator-button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* authentik's dark theme loads after the brand CSS with higher specificity. */
+.pf-c-login__main,
+.pf-c-login__main-body,
+ak-flow-card::part(body) { background-color: var(--hl-surface) !important; }
+.pf-c-login__main { border: 1px solid var(--hl-border) !important; }
+.pf-c-login__main-header.pf-c-brand { padding: 28px 24px 4px !important; justify-content: center; }
+.pf-c-title,
+.pf-c-button,
+.pf-c-form__label-text,
+input,
+select { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif !important; }
+.pf-c-title { text-align: center; }
+.pf-c-button.pf-m-primary { background-color: var(--hl-accent) !important; color: var(--hl-on-accent) !important; }
+.pf-c-button.pf-m-primary:hover { background-color: var(--hl-accent-hover) !important; }
+.pf-c-button.pf-m-secondary,
+.pf-c-button.pf-m-link { color: var(--hl-accent-hover) !important; }
+.pf-c-button.pf-m-secondary::after { border-color: var(--hl-border-strong) !important; }
+.pf-c-radio input { accent-color: var(--hl-accent); min-height: 0; }

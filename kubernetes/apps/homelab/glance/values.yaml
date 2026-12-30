@@ -27,218 +27,152 @@ configmap:
     glance.yml: |
       server:
         port: 8080
+        assets-path: /app/assets
+      branding:
+        app-name: Homelab
+        logo-url: /assets/mark.svg
+        favicon-url: /assets/favicon.svg
+        hide-footer: true
+      theme:
+        background-color: 223 24 6
+        primary-color: 165 76 54
+        positive-color: 165 76 54
+        negative-color: 0 72 66
+        contrast-multiplier: 1.2
+        disable-picker: true
+        custom-css-file: /assets/theme.css
+      document:
+        head: |
+          <script>
+            document.addEventListener("DOMContentLoaded", () => {
+              const logo = document.querySelector(".header .logo");
+              if (!logo) return;
+              const link = document.createElement("a");
+              link.href = "/";
+              link.setAttribute("aria-label", "Home");
+              link.append(...logo.childNodes);
+              logo.append(link);
+              logo.removeAttribute("aria-hidden");
+            });
+          </script>
       pages:
         $include: home.yml
     home.yml: |
-      - name: Glance
+      - name: Home
+        width: wide
         columns:
           - size: small
             widgets:
-              - type: calendar
-                first-day-of-week: monday
-
-              - type: rss
-                limit: 10
-                collapse-after: 3
-                cache: 12h
-                feeds:
-                  - url: https://selfh.st/rss/
-                    title: selfh.st
-                    limit: 4
-                  - url: https://ciechanow.ski/atom.xml
-                  - url: https://www.joshwcomeau.com/rss.xml
-                    title: Josh Comeau
-                  - url: https://samwho.dev/rss.xml
-
-          - size: full
-            widgets:
-              - type: group
-                widgets:
-                  - type: hacker-news
-                  - type: lobsters
-
-              - type: videos
-                channels:
-                  - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
-                  - UCsBjURrPoezykLs9EqgamOA # Fireship
-                  - UCVD_yTne2yXMlc8-gumGLcQ # TechHut
-                  - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
-
-              - type: group
-                widgets:
-                  - type: reddit
-                    subreddit: homelab
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: selfhosted
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: ukpersonalfinance
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: fireuk
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: dataengineering
-                    show-thumbnails: true
-
-          - size: small
-            widgets:
+              - type: clock
+                hour-format: 24h
               - type: weather
                 location: Bristol, United Kingdom
                 units: metric
                 hour-format: 24h
-
-              - type: markets
-                markets:
-                  - symbol: SPY
-                    name: S&P 500
-                  - symbol: BTC-USD
-                    name: Bitcoin
-                  - symbol: NVDA
-                    name: NVIDIA
-                  - symbol: AAPL
-                    name: Apple
-                  - symbol: MSFT
-                    name: Microsoft
-
-              - type: releases
-                cache: 1d
-                repositories:
-                  - glanceapp/glance
-                  - immich-app/immich
-                  - homebridge/homebridge
-
-      - name: Markets
-        columns:
-          - size: small
-            widgets:
-              - type: markets
-                title: Crypto
-                markets:
-                  - symbol: BTC-GBP
-                    name: Bitcoin
-                  - symbol: ETH-GBP
-                    name: Ethereum
-                  - symbol: SOL-GBP
-                    name: Solana
-
-              - type: markets
-                title: ETFs
-                markets:
-                  - symbol: VWRP.L
-                    name: VWRP – All World Acc
-                  - symbol: VEUR.L
-                    name: VEUR – Europe Acc
-                  - symbol: VUKG.L
-                    name: VUKG – UK Acc
-                  - symbol: VUSA.L
-                    name: VUSA – S&P 500 Acc
-
-          - size: full
-            widgets:
-              - type: markets
-                title: Indexes
-                markets:
-                  - symbol: ^GSPC
-                    name: S&P 500
-                  - symbol: ^FTSE
-                    name: FTSE 100
-                  - symbol: ^NDX
-                    name: Nasdaq 100
-                  - symbol: ^GDAXI
-                    name: DAX
-                  - symbol: ^N225
-                    name: Nikkei 225
-
-          - size: small
-            widgets:
-              - type: markets
-                title: Stocks
-                markets:
-                  - symbol: AAPL
-                    name: Apple
-                  - symbol: NVDA
-                    name: NVIDIA
-                  - symbol: TSLA
-                    name: Tesla
-
-      - name: News
-        columns:
-          - size: small
-            widgets:
               - type: calendar
                 first-day-of-week: monday
-
-              - type: rss
-                limit: 10
-                collapse-after: 3
-                cache: 1h
-                feeds:
-                  - url: https://selfh.st/rss/
-                    title: selfh.st
-                    limit: 6
-
+              - type: releases
+                cache: 1d
+                collapse-after: 5
+                repositories:
+                  - glanceapp/glance
+                  - argoproj/argo-cd
+                  - k3s-io/k3s
+                  - longhorn/longhorn
+                  - goauthentik/authentik
+                  - home-assistant/core
           - size: full
             widgets:
-              - type: hacker-news
-
-              - type: group
-                widgets:
-                  - type: reddit
-                    subreddit: homelab
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: selfhosted
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: ukpersonalfinance
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: fireuk
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: dataengineering
-                    show-thumbnails: true
-
-          - size: small
-            widgets:
-              - type: rss
-                limit: 10
-                collapse-after: 3
-                cache: 2h
-                feeds:
-                  - url: https://www.theverge.com/rss/index.xml
-                    title: The Verge
-                  - url: https://feeds.arstechnica.com/arstechnica/index
-                    title: Ars Technica
-
-      - name: Homelab
-        columns:
-          - size: full
-            widgets:
+              - type: html
+                source: <p class="slogan"><span>//</span> Engineering ideas into reality</p>
+              - type: search
+                hide-header: true
+                search-engine: google
+                autofocus: true
+                bangs:
+                  - title: GitHub
+                    shortcut: "!gh"
+                    url: https://github.com/search?q={{`{{QUERY}}`}}
+                  - title: YouTube
+                    shortcut: "!yt"
+                    url: https://www.youtube.com/results?search_query={{`{{QUERY}}`}}
               - type: bookmarks
+                hide-header: true
                 groups:
-                  - title: Entertainment
+                  - title: Media
+                    color: 165 76 54
                     links:
+                      - title: Plex
+                        icon: di:plex
+                        url: https://plex.{{ .Values.domain }}
+                      - title: Seerr
+                        icon: di:seerr
+                        url: https://seerr.{{ .Values.domain }}
+                      - title: Navidrome
+                        icon: di:navidrome
+                        url: https://navidrome.local.{{ .Values.domain }}
                       - title: YouTube
-                        description: Video streaming
                         icon: di:youtube
                         url: https://youtube.com
                       - title: Netflix
-                        description: Video streaming
                         icon: di:netflix
                         url: https://netflix.com
-                  - title: Services
+                  - title: Read & Save
+                    color: 165 76 54
+                    links:
+                      - title: Calibre Web
+                        description: Ebooks library
+                        icon: di:calibre-web
+                        url: https://calibre.{{ .Values.domain }}
+                      - title: BookLore
+                        description: E-book library
+                        icon: di:bookstack
+                        url: https://booklore.local.{{ .Values.domain }}
+                      - title: FreshRSS
+                        description: RSS news aggregator
+                        icon: di:freshrss
+                        url: https://rss.{{ .Values.domain }}
+                      - title: Wallabag
+                        description: Link aggregator
+                        icon: di:wallabag
+                        url: https://wallabag.{{ .Values.domain }}
+                  - title: Money
+                    color: 165 76 54
                     links:
                       - title: FireflyIII
                         description: Expense management
                         icon: di:firefly
                         url: https://firefly.{{ .Values.domain }}
-                      - title: Spliit
-                        description: Bill splitting
-                        icon: sh:spliit
-                        url: https://split.{{ .Values.domain }}
+                      - title: Sure
+                        description: Personal finance
+                        icon: di:sure
+                        url: https://sure.{{ .Values.domain }}
+                      - title: InvoiceShelf
+                        description: Freelance invoicing
+                        icon: sh:invoiceshelf
+                        url: https://invoices.local.{{ .Values.domain }}
+                  - title: Documents
+                    color: 165 76 54
+                    links:
+                      - title: Paperless-ngx
+                        description: Document management
+                        icon: di:paperless-ngx
+                        url: https://paperless.local.{{ .Values.domain }}
+                      - title: DocuSeal
+                        description: Document Signing
+                        icon: di:docuseal
+                        url: https://sign.local.{{ .Values.domain }}
+                      - title: BentoPDF
+                        description: PDF tools
+                        icon: di:bentopdf
+                        url: https://pdf.local.{{ .Values.domain }}
+                      - title: Vaultwarden
+                        description: Password manager
+                        icon: di:vaultwarden
+                        url: https://pass.local.{{ .Values.domain }}
+                  - title: Household
+                    color: 165 76 54
+                    links:
                       - title: Mealie
                         description: Recipes management
                         icon: di:mealie
@@ -247,79 +181,28 @@ configmap:
                         description: Cookidoo recipe scraper
                         icon: https://raw.githubusercontent.com/afonsoc12/cookistash/master/cookistash/cookidoo/static/cookidoo/img/icon.png
                         url: https://cookistash.local.{{ .Values.domain }}
-                      - title: FreshRSS
-                        description: RSS news aggregator
-                        icon: di:freshrss
-                        url: https://rss.{{ .Values.domain }}
-                      - title: llama-swap
-                        description: Local AI models
-                        icon: https://llama-swap.ai/static/img/logo-192.png?v=30cd542b944b
-                        url: https://llm.local.{{ .Values.domain }}
-                      - title: OctoTrack
-                        description: Electricity usage dashboard
-                        icon: si:octopusdeploy
-                        url: https://electricity.local.{{ .Values.domain }}
-                      - title: Wallabag
-                        description: Link aggregator
-                        icon: di:wallabag
-                        url: https://wallabag.{{ .Values.domain }}
-                      - title: Change Detection
-                        description: Site stock monitor
-                        icon: di:changedetection
-                        url: https://changedetection.local.{{ .Values.domain }}
-                      - title: Tracktor
-                        description: Vehicle tracking management
-                        icon: https://raw.githubusercontent.com/javedh-dev/tracktor/main/static/logo.svg
-                        url: https://tracktor.local.{{ .Values.domain }}
-                      - title: Sure
-                        description: Personal finance
-                        icon: di:sure
-                        url: https://sure.{{ .Values.domain }}
-                      - title: Vaultwarden
-                        description: Password manager
-                        icon: di:vaultwarden
-                        url: https://pass.local.{{ .Values.domain }}
-                      - title: DocuSeal
-                        description: Document Signing
-                        icon: di:docuseal
-                        url: https://sign.local.{{ .Values.domain }}
-                      - title: InvoiceShelf
-                        description: Freelance invoicing
-                        icon: sh:invoiceshelf
-                        url: https://invoices.local.{{ .Values.domain }}
-                      - title: Wedding Site
-                        description: Wedding Site
-                        icon: https://mariana-afonso.local.{{ .Values.domain }}/wp-content/uploads/2023/12/logo.png
-                        url: https://mariana-afonso.local.{{ .Values.domain }}
-                      - title: Bambuddy
-                        description: Bambu printer management
-                        icon: si:bambulab
-                        url: https://bambu.local.{{ .Values.domain }}
-                      - title: Paperless-ngx
-                        description: Document management
-                        icon: di:paperless-ngx
-                        url: https://paperless.local.{{ .Values.domain }}
                       - title: Grocy
                         description: Household inventory
                         icon: di:grocy
                         url: https://grocy.local.{{ .Values.domain }}
-                      - title: n8n
-                        description: Workflow automation
-                        icon: di:n8n
-                        url: https://n8n.local.{{ .Values.domain }}
-                      - title: BentoPDF
-                        description: PDF tools
-                        icon: di:bentopdf
-                        url: https://pdf.local.{{ .Values.domain }}
+                      - title: OctoTrack
+                        description: Electricity usage dashboard
+                        icon: si:octopusdeploy
+                        url: https://electricity.local.{{ .Values.domain }}
+                      - title: Tracktor
+                        description: Vehicle tracking management
+                        icon: https://raw.githubusercontent.com/javedh-dev/tracktor/main/static/logo.svg
+                        url: https://tracktor.local.{{ .Values.domain }}
                       - title: Decide
                         description: Group decisions
                         icon: di:rallly
                         url: https://decide.local.{{ .Values.domain }}
-                      - title: Hoarder
-                        description: Saved links and notes
-                        icon: di:hoarder
-                        url: https://hoarder.{{ .Values.domain }}
-                  - title: Home Automation
+                      - title: Wedding Site
+                        description: Wedding Site
+                        icon: https://mariana-afonso.local.{{ .Values.domain }}/wp-content/uploads/2023/12/logo.png
+                        url: https://mariana-afonso.local.{{ .Values.domain }}
+                  - title: Smart home
+                    color: 165 76 54
                     links:
                       - title: Home Assistant
                         description: House brains
@@ -339,78 +222,49 @@ configmap:
                         url: https://esphome.local.{{ .Values.domain }}
                       - title: Hyperion
                         description: Ambient lighting
-                        icon: di:hyperion
+                        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/hyperion.png
                         url: https://hyperion.local.{{ .Values.domain }}
                       - title: WLED Kitchen
                         description: Kitchen lighting
-                        icon: di:wled
+                        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/wled.png
                         url: https://wled-kitchen.local.{{ .Values.domain }}
-                  - title: Media
-                    links:
-                      - title: Plex
-                        description: Plex media server
-                        icon: di:plex
-                        url: https://plex.{{ .Values.domain }}
-                      - title: Tautulli
-                        description: Plex monitoring
-                        icon: di:tautulli
-                        url: https://tautulli.local.{{ .Values.domain }}
-                      - title: Seerr
-                        description: Media requests
-                        icon: di:seerr
-                        url: https://seerr.{{ .Values.domain }}
-                      - title: Calibre
-                        description: Ebooks library
-                        icon: di:calibre-web
-                        url: https://calibre.{{ .Values.domain }}
-                      - title: Navidrome
-                        description: Music streaming
-                        icon: di:navidrome
-                        url: https://navidrome.local.{{ .Values.domain }}
-                      - title: BookLore
-                        description: E-book library
-                        icon: di:bookstack
-                        url: https://booklore.local.{{ .Values.domain }}
-                  - title: Media Management
+                      - title: Bambuddy
+                        description: Bambu printer management
+                        icon: si:bambulab
+                        url: https://bambu.local.{{ .Values.domain }}
+                  - title: Media management
+                    color: 196 86 52
                     links:
                       - title: Sonarr
-                        description: TV Shows management
                         icon: di:sonarr
                         url: https://sonarr.local.{{ .Values.domain }}
                       - title: Radarr
-                        description: Movies management
                         icon: di:radarr
                         url: https://radarr.local.{{ .Values.domain }}
                       - title: Radarr 4K
-                        description: 4K Movies management
                         icon: di:radarr
                         url: https://radarr-4k.local.{{ .Values.domain }}
-                      - title: Bazarr
-                        description: Subtitles management
-                        icon: di:bazarr
-                        url: https://bazarr.local.{{ .Values.domain }}
                       - title: Lidarr
-                        description: Music management
                         icon: di:lidarr
                         url: https://lidarr.local.{{ .Values.domain }}
-                      - title: qBittorrent
-                        description: Torrent downloader
-                        icon: di:qbittorrent
-                        url: https://qbit.local.{{ .Values.domain }}
+                      - title: Bazarr
+                        icon: di:bazarr
+                        url: https://bazarr.local.{{ .Values.domain }}
                       - title: Prowlarr
-                        description: Torrent indexer
                         icon: di:prowlarr
                         url: https://prowlarr.local.{{ .Values.domain }}
+                      - title: qBittorrent
+                        icon: di:qbittorrent
+                        url: https://qbit.local.{{ .Values.domain }}
                       - title: Tdarr
-                        description: Video transcoding
                         icon: di:tdarr
                         url: https://tdarr.local.{{ .Values.domain }}
-                  - title: Admin
+                      - title: Tautulli
+                        icon: di:tautulli
+                        url: https://tautulli.local.{{ .Values.domain }}
+                  - title: Dev & AI
+                    color: 196 86 52
                     links:
-                      - title: Authentik
-                        description: Identity management
-                        icon: di:authentik
-                        url: https://sso.{{ .Values.domain }}
                       - title: Forgejo
                         description: Git repositories
                         icon: di:forgejo
@@ -419,30 +273,48 @@ configmap:
                         description: Remote dev environments
                         icon: di:coder
                         url: https://coder.local.{{ .Values.domain }}
+                      - title: ArgoCD
+                        description: Deployments manager
+                        icon: di:argo-cd
+                        url: https://argocd.local.{{ .Values.domain }}
                       - title: Airflow
                         description: Workflow scheduling
                         icon: di:apache-airflow
                         url: https://airflow.local.{{ .Values.domain }}
-                      - title: WireGuard
-                        description: VPN management
-                        icon: di:wireguard
-                        url: https://wg.local.{{ .Values.domain }}
-                      - title: UniFi OS
-                        description: Controller Management
-                        icon: di:unifi
-                        url: https://unifi.local.{{ .Values.domain }}
-                      - title: UniFi Network
-                        description: Network controller
-                        icon: di:unifi-controller
-                        url: https://unifi.local.{{ .Values.domain }}/network
-                      - title: Uptime Kuma
-                        description: Status page
-                        icon: di:uptime-kuma
-                        url: https://status.{{ .Values.domain }}
+                      - title: n8n
+                        description: Workflow automation
+                        icon: di:n8n
+                        url: https://n8n.local.{{ .Values.domain }}
+                      - title: llama-swap
+                        description: Local AI models
+                        icon: https://llama-swap.ai/static/img/logo-192.png?v=30cd542b944b
+                        url: https://llm.local.{{ .Values.domain }}
+                      - title: agentgateway
+                        description: MCP and LLM gateway
+                        icon: di:agentgateway
+                        url: https://ai.local.{{ .Values.domain }}
+                  - title: Network & access
+                    color: 196 86 52
+                    links:
                       - title: AdGuard
                         description: DNS, DHCP and Adblocker
                         icon: di:adguard-home
                         url: https://adguard.local.{{ .Values.domain }}
+                      - title: UniFi Network
+                        description: Network controller
+                        icon: di:unifi
+                        url: https://unifi.local.{{ .Values.domain }}/network
+                      - title: WireGuard
+                        description: VPN management
+                        icon: di:wireguard
+                        url: https://wg.local.{{ .Values.domain }}
+                      - title: Authentik
+                        description: Identity management
+                        icon: di:authentik
+                        url: https://sso.{{ .Values.domain }}
+                  - title: Monitoring
+                    color: 196 86 52
+                    links:
                       - title: Grafana
                         description: Dashboards
                         icon: di:grafana
@@ -455,44 +327,363 @@ configmap:
                         description: Alerts manager
                         icon: di:alertmanager
                         url: https://alertmanager.local.{{ .Values.domain }}
+                      - title: Uptime Kuma
+                        description: Status page
+                        icon: di:uptime-kuma
+                        url: https://status.{{ .Values.domain }}
                       - title: ntfy
                         description: Notifications manager
                         icon: di:ntfy
                         url: https://ntfy.local.{{ .Values.domain }}
-                      - title: ArgoCD
-                        description: Deployments manager
-                        icon: di:argo-cd
-                        url: https://argocd.local.{{ .Values.domain }}
-                      - title: Kopia
-                        description: Off-site backups manager
-                        icon: di:kopia
-                        url: https://kopia.local.{{ .Values.domain }}
-                      - title: Longhorn
-                        description: Kubernetes distributed block storage
-                        icon: di:longhorn
-                        url: https://longhorn.local.{{ .Values.domain }}
-                      - title: MinIO
-                        description: S3 storage
-                        icon: di:minio
-                        url: https://minio.local.{{ .Values.domain }}
                       - title: Scrutiny
                         description: Disk SMART monitoring
                         icon: di:scrutiny
                         url: https://scrutiny.local.{{ .Values.domain }}
-                      - title: Krusader
-                        description: File manager
-                        icon: di:krusader
-                        url: https://krusader.local.{{ .Values.domain }}
+                      - title: Change Detection
+                        description: Site stock monitor
+                        icon: di:changedetection
+                        url: https://changedetection.local.{{ .Values.domain }}
+                  - title: Storage
+                    color: 196 86 52
+                    links:
+                      - title: Longhorn
+                        description: Kubernetes distributed block storage
+                        icon: di:longhorn
+                        url: https://longhorn.local.{{ .Values.domain }}
+                      - title: Kopia
+                        description: Off-site backups manager
+                        icon: di:kopia
+                        url: https://kopia.local.{{ .Values.domain }}
+                      - title: Hoarder
+                        description: NAS management
+                        icon: di:unraid
+                        url: https://hoarder.srv.{{ .Values.domain }}
+          - size: small
+            widgets:
+              - type: group
+                widgets:
+                  - type: custom-api
+                    title: Renovate
+                    cache: 15m
+                    url: https://api.github.com/repos/afonsoc12/homelab/pulls?state=open&per_page=50
+                    template: |
+                      {{`
+                        <ul class="list list-gap-14 collapsible-container" data-collapse-after="6">
+                        {{ $n := 0 }}
+                        {{ range .JSON.Array "" }}
+                        {{ if eq (.String "user.login") "renovate[bot]" }}
+                        {{ $n = add $n 1 }}
+                        <li>
+                          <a class="color-primary-if-not-visited" href="{{ .String "html_url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
+                          <ul class="list-horizontal-text">
+                            <li>#{{ .Int "number" }}</li>
+                            <li {{ .String "created_at" | parseRelativeTime "rfc3339" }}></li>
+                          </ul>
+                        </li>
+                        {{ end }}
+                        {{ end }}
+                        </ul>
+                        {{ if eq $n 0 }}<p>No pending updates</p>{{ end }}
+                      `}}
+                  - type: custom-api
+                    title: Updated
+                    cache: 15m
+                    url: https://api.github.com/repos/afonsoc12/homelab/pulls?state=closed&sort=updated&direction=desc&per_page=50
+                    template: |
+                      {{`
+                        <ul class="list list-gap-14 collapsible-container" data-collapse-after="6">
+                        {{ $n := 0 }}
+                        {{ range .JSON.Array "" }}
+                        {{ if and (eq (.String "user.login") "renovate[bot]") (ne (.String "merged_at") "") }}
+                        {{ $n = add $n 1 }}
+                        <li>
+                          <a class="color-primary-if-not-visited" href="{{ .String "html_url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
+                          <ul class="list-horizontal-text">
+                            <li>#{{ .Int "number" }}</li>
+                            <li {{ .String "merged_at" | parseRelativeTime "rfc3339" }}></li>
+                          </ul>
+                        </li>
+                        {{ end }}
+                        {{ end }}
+                        </ul>
+                        {{ if eq $n 0 }}<p>Nothing merged lately</p>{{ end }}
+                      `}}
+                  - type: custom-api
+                    title: PRs
+                    cache: 15m
+                    url: https://api.github.com/repos/afonsoc12/homelab/pulls?state=open&per_page=50
+                    template: |
+                      {{`
+                        <ul class="list list-gap-14 collapsible-container" data-collapse-after="6">
+                        {{ $n := 0 }}
+                        {{ range .JSON.Array "" }}
+                        {{ if not (eq (.String "user.login") "renovate[bot]") }}
+                        {{ $n = add $n 1 }}
+                        <li>
+                          <a class="color-primary-if-not-visited" href="{{ .String "html_url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
+                          <ul class="list-horizontal-text">
+                            <li>#{{ .Int "number" }}</li>
+                            <li {{ .String "created_at" | parseRelativeTime "rfc3339" }}></li>
+                          </ul>
+                        </li>
+                        {{ end }}
+                        {{ end }}
+                        </ul>
+                        {{ if eq $n 0 }}<p>No open PRs</p>{{ end }}
+                      `}}
 
+      - name: Feeds
+        width: wide
+        columns:
+          - size: small
+            widgets:
+              - type: rss
+                title: Blogs
+                limit: 12
+                collapse-after: 6
+                cache: 12h
+                feeds:
+                  - url: https://selfh.st/rss/
+                    title: selfh.st
+                    limit: 4
+                  - url: https://ciechanow.ski/atom.xml
+                  - url: https://www.joshwcomeau.com/rss.xml
+                    title: Josh Comeau
+                  - url: https://samwho.dev/rss.xml
+          - size: full
+            widgets:
+              - type: group
+                widgets:
+                  - type: hacker-news
+                  - type: lobsters
+              - type: videos
+                channels:
+                  - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
+                  - UCsBjURrPoezykLs9EqgamOA # Fireship
+                  - UCVD_yTne2yXMlc8-gumGLcQ # TechHut
+                  - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
+              - type: group
+                widgets:
+                  - type: reddit
+                    subreddit: homelab
+                    show-thumbnails: true
+                  - type: reddit
+                    subreddit: selfhosted
+                    show-thumbnails: true
+                  - type: reddit
+                    subreddit: dataengineering
+                    show-thumbnails: true
+                  - type: reddit
+                    subreddit: ukpersonalfinance
+                    show-thumbnails: true
+                  - type: reddit
+                    subreddit: fireuk
+                    show-thumbnails: true
+          - size: small
+            widgets:
+              - type: rss
+                title: Tech news
+                limit: 12
+                collapse-after: 6
+                cache: 1h
+                feeds:
+                  - url: https://www.theverge.com/rss/index.xml
+                    title: The Verge
+                  - url: https://feeds.arstechnica.com/arstechnica/index
+                    title: Ars Technica
+
+      - name: Markets
+        columns:
+          - size: small
+            widgets:
+              - type: markets
+                title: Crypto
+                markets:
+                  - symbol: BTC-GBP
+                    name: Bitcoin
+                  - symbol: ETH-GBP
+                    name: Ethereum
+                  - symbol: SOL-GBP
+                    name: Solana
+              - type: markets
+                title: ETFs
+                markets:
+                  - symbol: VWRP.L
+                    name: VWRP – All World Acc
+                  - symbol: VEUR.L
+                    name: VEUR – Europe Acc
+                  - symbol: VUKG.L
+                    name: VUKG – UK Acc
+                  - symbol: VUSA.L
+                    name: VUSA – S&P 500 Acc
+          - size: full
+            widgets:
+              - type: markets
+                title: Indexes
+                markets:
+                  - symbol: ^GSPC
+                    name: S&P 500
+                  - symbol: ^FTSE
+                    name: FTSE 100
+                  - symbol: ^NDX
+                    name: Nasdaq 100
+                  - symbol: ^GDAXI
+                    name: DAX
+                  - symbol: ^N225
+                    name: Nikkei 225
+              - type: markets
+                title: Stocks
+                markets:
+                  - symbol: AAPL
+                    name: Apple
+                  - symbol: MSFT
+                    name: Microsoft
+                  - symbol: NVDA
+                    name: NVIDIA
+                  - symbol: TSLA
+                    name: Tesla
+    theme.css: |
+      /* afonsoc12 identity, mint on ink */
+      @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;600;700&display=swap");
+
+      :root { --border-radius: 10px; }
+
+      body {
+        font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+        background-image:
+          linear-gradient(rgba(11, 13, 18, 0.7), rgba(11, 13, 18, 0.7)),
+          url("/assets/pattern.svg");
+      }
+
+      .widget-header, .bookmarks-group-title, .nav-item, .slogan, .clock-time {
+        font-family: "IBM Plex Mono", Menlo, monospace;
+      }
+
+      .widget-header h2, .nav-item {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      .widget-content:not(.widget-content-frameless), .widget-content-frame {
+        background: #151922;
+      }
+
+      .logo img { border-radius: 8px; }
+
+      .slogan {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        text-align: center;
+        color: #B4BCCB;
+      }
+
+      .slogan span { color: #2FE3B5; }
+
+      /* app launcher: one card per category, each app a clickable row */
+      .widget-type-bookmarks .widget-content {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .widget-type-bookmarks .dynamic-columns {
+        display: block;
+        columns: 210px;
+        column-gap: 14px;
+      }
+
+      .widget-type-bookmarks .bookmarks-group {
+        break-inside: avoid;
+        margin: 0 0 14px;
+        padding: 14px 10px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-top: 2px solid var(--bookmarks-group-color);
+        border-radius: var(--border-radius);
+        background: #151922;
+      }
+
+      .bookmarks-group-title {
+        padding: 0 6px 6px;
+        font-family: "IBM Plex Mono", Menlo, monospace;
+        font-size: 1.2rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .bookmarks-group li {
+        position: relative;
+        padding: 5px 6px;
+        border-radius: 8px;
+        transition: background 0.15s;
+      }
+
+      .bookmarks-group li:hover { background: rgba(47, 227, 181, 0.09); }
+
+      .bookmarks-group li > .flex { align-items: flex-start; }
+
+      /* rows without a description: centre the name on the icon */
+      .bookmarks-group li > .flex:only-child { align-items: center; }
+
+      .bookmarks-group .bookmarks-icon-container { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+
+      .bookmarks-group .bookmarks-icon { opacity: 1; }
+
+      .bookmarks-group .bookmarks-link::after { content: none; }
+
+      /* stretch the link over the whole row */
+      .bookmarks-group .bookmarks-link::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      .bookmarks-group li > .flex + div {
+        margin: -1.8rem 0 0;
+        padding-left: 40px;
+        overflow: hidden;
+        font-size: 1.15rem;
+        line-height: 1.8rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      /* no underlines: active tabs are shown by colour only */
+      a, a:hover, .bookmarks-link:hover { text-decoration: none !important; }
+
+      .nav-item, .nav-item.nav-item-current, .nav-item:hover,
+      .widget-group-title, .widget-group-title-current { border-bottom-color: transparent !important; }
+
+      .nav-item.nav-item-current, .widget-group-title-current { color: #2FE3B5 !important; }
+    mark.svg: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88"><g transform="translate(-6.00,-6.00) scale(1)"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="6" y1="94" x2="94" y2="6"><stop offset="0" stop-color="#00D4A0"/><stop offset="1" stop-color="#14B8F0"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="url(#g)"/><path d="M13.93 66 22.4 33.8H32.98L41.44 66H35.19L33.44 58.92H21.94L20.19 66ZM23.36 53.3H32.01L28.1 37.62H27.27Z M56.54 66.64Q50.56 66.64 47.07 63.31Q43.57 59.97 43.57 53.76V46.04Q43.57 39.83 47.07 36.49Q50.56 33.16 56.54 33.16Q62.48 33.16 65.72 36.4Q68.96 39.64 68.96 45.3V45.58H62.98V45.12Q62.98 42.26 61.39 40.42Q59.81 38.58 56.54 38.58Q53.32 38.58 51.48 40.56Q49.64 42.54 49.64 45.94V53.86Q49.64 57.21 51.48 59.22Q53.32 61.22 56.54 61.22Q59.81 61.22 61.39 59.35Q62.98 57.49 62.98 54.68V53.86H68.96V54.5Q68.96 60.16 65.72 63.4Q62.48 66.64 56.54 66.64Z" fill="#03130F"/><rect x="74.89" y="61" width="12" height="5" rx="1" fill="#03130F"/></g></svg>
+    favicon.svg: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><g transform="translate(0.16,0.16) scale(0.64)"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="6" y1="94" x2="94" y2="6"><stop offset="0" stop-color="#00D4A0"/><stop offset="1" stop-color="#14B8F0"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="url(#g)"/><path d="M13.93 66 22.4 33.8H32.98L41.44 66H35.19L33.44 58.92H21.94L20.19 66ZM23.36 53.3H32.01L28.1 37.62H27.27Z M56.54 66.64Q50.56 66.64 47.07 63.31Q43.57 59.97 43.57 53.76V46.04Q43.57 39.83 47.07 36.49Q50.56 33.16 56.54 33.16Q62.48 33.16 65.72 36.4Q68.96 39.64 68.96 45.3V45.58H62.98V45.12Q62.98 42.26 61.39 40.42Q59.81 38.58 56.54 38.58Q53.32 38.58 51.48 40.56Q49.64 42.54 49.64 45.94V53.86Q49.64 57.21 51.48 59.22Q53.32 61.22 56.54 61.22Q59.81 61.22 61.39 59.35Q62.98 57.49 62.98 54.68V53.86H68.96V54.5Q68.96 60.16 65.72 63.4Q62.48 66.64 56.54 66.64Z" fill="#03130F"/><rect x="74.89" y="61" width="12" height="5" rx="1" fill="#03130F"/></g></svg>
+    pattern.svg: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 168" width="168" height="168"><rect width="168" height="168" fill="#0B0D12"/><g opacity="0.3"><path d="M15.98 49.04 23.64 29.28H25.22L17.56 49.04Z M29.18 49.04 36.84 29.28H38.42L30.76 49.04Z" fill="#2FE3B5"/><path d="M92.38 36.76Q91.54 36.76 91.12 36.29Q90.7 35.82 90.7 35.12V33.86Q90.7 33.32 90.81 32.92Q90.92 32.52 91.08 32.2Q91.24 31.88 91.44 31.63Q91.64 31.38 91.82 31.16Q92.16 30.76 92.29 30.47Q92.42 30.18 92.42 29.86Q92.42 29.1 91.72 28.75Q91.02 28.4 89.66 28.4H88.1V27.16H89.66Q91.02 27.16 91.72 26.81Q92.42 26.46 92.42 25.7Q92.42 25.38 92.29 25.09Q92.16 24.8 91.82 24.4Q91.64 24.18 91.44 23.93Q91.24 23.68 91.08 23.37Q90.92 23.06 90.81 22.65Q90.7 22.24 90.7 21.7V20.44Q90.7 19.74 91.12 19.27Q91.54 18.8 92.38 18.8H95.9V20.04H92.08V21.58Q92.08 22.4 92.32 22.84Q92.56 23.28 92.88 23.7Q93.22 24.14 93.52 24.61Q93.82 25.08 93.82 25.72Q93.82 26.56 93.23 27.08Q92.64 27.6 91.62 27.74V27.82Q92.64 27.96 93.23 28.48Q93.82 29 93.82 29.84Q93.82 30.48 93.52 30.95Q93.22 31.42 92.88 31.86Q92.56 32.28 92.32 32.72Q92.08 33.16 92.08 33.98V35.52H95.9V36.76Z M115.62 18.8Q116.46 18.8 116.88 19.27Q117.3 19.74 117.3 20.44V21.7Q117.3 22.24 117.19 22.65Q117.08 23.06 116.92 23.37Q116.76 23.68 116.56 23.93Q116.36 24.18 116.18 24.4Q115.84 24.8 115.71 25.09Q115.58 25.38 115.58 25.7Q115.58 26.46 116.28 26.81Q116.98 27.16 118.34 27.16H119.9V28.4H118.34Q116.98 28.4 116.28 28.75Q115.58 29.1 115.58 29.86Q115.58 30.18 115.71 30.47Q115.84 30.76 116.18 31.16Q116.36 31.38 116.56 31.63Q116.76 31.88 116.92 32.2Q117.08 32.52 117.19 32.92Q117.3 33.32 117.3 33.86V35.12Q117.3 35.82 116.88 36.29Q116.46 36.76 115.62 36.76H112.1V35.52H115.92V33.98Q115.92 33.16 115.68 32.72Q115.44 32.28 115.12 31.86Q114.78 31.42 114.48 30.95Q114.18 30.48 114.18 29.84Q114.18 29 114.77 28.48Q115.36 27.96 116.38 27.82V27.74Q115.36 27.6 114.77 27.08Q114.18 26.56 114.18 25.72Q114.18 25.08 114.48 24.61Q114.78 24.14 115.12 23.7Q115.44 23.28 115.68 22.84Q115.92 22.4 115.92 21.58V20.04H112.1V18.8Z" fill="#14B8F0"/><path d="M23.7 116.02 30.8 112V111.84L23.7 107.82V106.12L32.3 111.1V112.7L23.7 117.68Z M35.2 121.38V119.9H44.8V121.38Z" fill="#14B8F0"/><path d="M93.7 120.7V119.1L102.3 114.12V115.78L95.2 119.8V119.96L102.3 123.98V125.68Z M105.8 128.76 112.76 110.8H114.2L107.24 128.76Z M117.7 124.02 124.8 120V119.84L117.7 115.82V114.12L126.3 119.1V120.7L117.7 125.68Z" fill="#2FE3B5"/><circle cx="150" cy="14" r="1.6" fill="#2FE3B5"/><circle cx="60" cy="86" r="1.6" fill="#2FE3B5"/><circle cx="148" cy="92" r="1.6" fill="#2FE3B5"/><circle cx="10" cy="150" r="1.6" fill="#2FE3B5"/></g></svg>
 
 volumeMounts:
   - mountPath: /app/config
     name: config
+  - mountPath: /app/assets
+    name: assets
 
 volumes:
   - name: config
     configMap:
       name: glance
+  - name: assets
+    configMap:
+      name: glance
+      items:
+        - key: theme.css
+          path: theme.css
+        - key: mark.svg
+          path: mark.svg
+        - key: favicon.svg
+          path: favicon.svg
+        - key: pattern.svg
+          path: pattern.svg
 
 ingress:
   enabled: true
