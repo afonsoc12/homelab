@@ -7,8 +7,8 @@ gitea:
         APP_NAME: Forgejo
         RUN_MODE: prod
         server:
-            DOMAIN: ENC[AES256_GCM,data:2vhCGpbVKpnJcVVWmcJeN3RW8omJw3I=,iv:pky1JhFG2el6+ZijnGt5HfE2C7lGY/uGbf4IckuVQb4=,tag:DecZ6KGU7IDB5aYfb+rtcA==,type:str]
-            ROOT_URL: ENC[AES256_GCM,data:T4z8IV0HSqrDsReOWvM1uuCBgqnh/TtPLFlzzJAmHjw=,iv:vTLWd9O83bbMDoLc6m8+6rK3eZfmWe9PvaMgl6xPHqI=,tag:Z+CMtvkrZDc/MpIiRUtpFg==,type:str]
+            DOMAIN: ENC[AES256_GCM,data:wgjbhd5QzWIeP149VauR9lxsgU6HJWo=,iv:rxQxepycYFdP5nyNcry/kGQNbjFK1l0SytRVPB6uDR8=,tag:mKzbnlvQiqV8bkALSU/p7Q==,type:str]
+            ROOT_URL: ENC[AES256_GCM,data:u22JUz7YSUCusei/it7GuQfNxKtn6EjF8kty9jf6l4M=,iv:RXSGgSAg0+vgdEiNEu8H1RhOf/K6kc7P3qFC5lW6jcE=,tag:PsYQ+JPLMGXvrC3u7jXutg==,type:str]
             SSH_PORT: 22
             SSH_LISTEN_PORT: 2222
         database:
@@ -16,7 +16,7 @@ gitea:
             HOST: postgres.databases.svc.cluster.local:5432
             NAME: forgejo
             USER: forgejo
-            PASSWD: ENC[AES256_GCM,data:48xmyVQUHpHAAW8xqGZfNd9UetU=,iv:Bumri4NTONEFdzGK7hztQBEy55kSQtPw36wObhH5WLc=,tag:a79uCQQbFCXO6iu8RPs4kA==,type:str]
+            PASSWD: ENC[AES256_GCM,data:1a+jf+Op6v9x94oKMjHyC6GU4z4=,iv:k30w/EcwfFo9OdIuplg55WLSYpClqEc7pikCOgL6INc=,tag:6cqZxQaOLuSOwOLAxxgtZA==,type:str]
         actions:
             ENABLED: true
             DEFAULT_ACTIONS_URL: github
@@ -31,9 +31,9 @@ gitea:
     oauth:
         - name: authentik
           provider: openidConnect
-          key: ENC[AES256_GCM,data:dRDohQYrAw==,iv:ZiYz4x3+Sue1iHxSFuPSb+TaoQiGzz86DFO8I2929ZY=,tag:nwEt8q/1Vk316pq8p27WAA==,type:str]
-          secret: ENC[AES256_GCM,data:a2nLNqK+XkxaGDNnwSKARGxTA8lB84X2bko9eBkwxpA2k+I8PNm6b7irz+RUObuEVHWkq/mXCKSgks594bN7WQ==,iv:ZsfH/CEFxnyV5TDWVHlV3DZFQiO0/wxXd6Jsodt4juQ=,tag:7hNY7+BSHQO0ANDYvi2NJw==,type:str]
-          autoDiscoverUrl: ENC[AES256_GCM,data:UBuDZ8NQsOeFv4va3SdCvQxr1g4Fr8cCv7OiXwAA/bFoKQ0+BF3kA4vNVxnzrdHqH5NiyPy2Gzpr3Z8FupvROMavTtIdlVQibvKuQwJzCZg=,iv:JkrMQAMzJ+CVPuMyQJcQmH9uCKGIizFur0HnnEF+QY8=,tag:+fkuj/ypWI/AVJAZQuxwYw==,type:str]
+          key: ENC[AES256_GCM,data:7FW3j3YIGg==,iv:CkIHotmTZnlXIpodbuGfa/KEShE9ggq0V2uOf9qTW9Q=,tag:eYhvgw6sttmEJfPNniF9jA==,type:str]
+          secret: ENC[AES256_GCM,data:H9QKYE0+6SG/oq9W3pZ1efvRbH3nhPlVx5UB3QQ8vZLcRfhfBNlOkywgB2W4GeQsfw4bCn95YvXxntyPdGdKEA==,iv:aAJf6RkmjixwtMnQ5+wmd6VdNg4FNX7OtnrG84gs8ws=,tag:0KfzxMIN3WudCFfddT9hSQ==,type:str]
+          autoDiscoverUrl: ENC[AES256_GCM,data:D19Qubj4tnCCOBciBzOw/dfMLFbDGeMjUBLrHmqOimZvGfryjzhu7eeBfY3nqGZYimRJDa/aVdwjBynpdzct6EriVWFphqTfKUtlKY7wDx0=,iv:NDdMRkwkQHz0bhDrdNFaeM36zMSh40+KGz9sur/qlCA=,tag:/CSZRvxS87je0mjxk5G5rw==,type:str]
           scopes: email profile
 persistence:
     enabled: true
@@ -44,7 +44,7 @@ ingress:
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
     hosts:
-        - host: ENC[AES256_GCM,data:Err5o3um0od9+3FNcTU0TFbnkzEs1qA=,iv:2tVn6iKRZubjsxXR//UDzp1wgFZIks27LkQdm/imsUY=,tag:ZN+LJPgqRjTtukY0x7kDZQ==,type:str]
+        - host: ENC[AES256_GCM,data:cEaP9ZYskmuH6D9hjuFnRZ2/bL0EoyU=,iv:mOwGQMivE8jWW1ut/dUdxbUlRC5tHCvKV0CcaNb9DtI=,tag:ZA2ZMTTNA24JUeM4nqz57g==,type:str]
           paths:
             - path: /
               pathType: Prefix
@@ -71,24 +71,24 @@ extraDeploy:
         namespace: devops
         annotations:
             reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ENC[AES256_GCM,data:9dLAEYgTd5NHvV8ZL3/TKUgIpRsNWaHkhI1PKvMvCnCtDDQusbdpdqqLjosCsPuRIVZBoZlAgthMsyZe58ftPc030F4fvXO7C60up3arGNd4CedYXa4I2wCNlUE=,iv:S4V18DtQXpvlHI1z4/CcURj5GmDh4MXtMz3TGIxGWOA=,tag:+4d3jzmZIEoOPdsef9r9Bg==,type:str]
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ENC[AES256_GCM,data:MlcIpUerCZPfvjcA4tX/yGsbSK+x/mvbDAQxO/kbMye8nVii0ETIJngI1iTjz5zrgUZDphr73swPNJ9wWIyKo8dlEb8DH/wT0qwhNJOZRbGSh7Hi65CBITWSl20=,iv:qRHLuK0xAhO0/3Z3JqhPATe/gjhlogs/F50YEyfaaCs=,tag:ORTDP26utSgGndNw1kUBLw==,type:str]
       stringData:
-        .dockerconfigjson: ENC[AES256_GCM,data:V1hXqqVtWc1nDwRklRtdV/ovzrYwq89c4KGU4ARzK317k6hlL5fp34jEnvUfhz7AFPGITIafTaL6GghaMh+1IN2B6gwUAqr3I59keZCKanM5SZrM0gchIJjeur9qc7RFe/ZcGR1t1EKMSQvccocjCVnsNGCE78p9,iv:TTUXAi6mCN1ERAag41yd1g3TGfHIHCMUbPnBxRXFap8=,tag:3YNe4+ir+/u4HvRVFyeOeA==,type:str]
+        .dockerconfigjson: ENC[AES256_GCM,data:MR1BdBnSQrjN3Zuibvmv7Acxf3Hc95SK6ErsguU5MZPhgwNVepoK8aaFwSxJLyebn1NsN7d8lnPV+OJHGPydv0fxTdMKYc4afC3RcXZ50tCSbUwuG78LGgRRd5i8PPvaRaz1h1SSzWih4rmkmXtTOESkyVvN2DmH,iv:M20lYX66WjJ+JgGrrYvNWR8sGaXNiq1Rhrcms15prhI=,tag:EIhuKCNWj1AZbwK6mKCnSw==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6VW9kMFUvVlJ2U1pZOFJJ
-            ZFlzQmM5YmxMZHkvWUFOSDluaWJMRURCVVJVCnRIOU1OQkJabVRsNmZzK1ZRVXBZ
-            OVNoTDhxemxRSDFRSUZCR05oVkh5RTgKLS0tIFR4OUw2azhyNHh1VE1VcjBZdVc2
-            ak5seXlWQ3k2MTF0d3MxNTk2VGZVeGcK+dwWE4TMbxKYczhiHxP0aRF+T2hsbD4f
-            mF1LoaYxQam6F+cbsfz7We2lMwMf177bz/z5YrT/H4H47e4/e0EA4w==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYbXZOamErOWlqb1NhTml6
+            S2lFU3ovZG1RYVNGZGNxS296SmRERDNPRnd3CkYzS2xXa1hjeXFKZlVtMlo4NzJJ
+            MUgvZW5vc3d2RzUySmFUaTVucTQ5a2cKLS0tIFUxSGgrVjk1ajFBam1sN09oY3Ar
+            aWpwSVBGV0M0d2JCbXBCS21PUjVreE0Kk2PuJ/8hajVXuQCtFyz2BPZT47A7Bgs1
+            uuJiReg9NK0LankPRgfj+kF/BTRfwdeq/3AE762fpCLI6ulF7+krhQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl|loadBalancerIP|stringData)$
-    lastmodified: "2026-12-30T16:22:39Z"
-    mac: ENC[AES256_GCM,data:TaN0uIld3wISOH0+P1kPlOCv2xIW4hMj6SGQ8rofzvkT+55VOiz4xZsDn24txaru8gD2sEGsQKeZZ6THTAIbCsbIlcrqcQxHyQBhNFTt4IPqVIs0SzpGrjZk4M/al6jXV2w98bg7/DVCdDZSAK0lS6+OMhjGqsD66KjCYfW/YaA=,iv:MpBoTKY3SBX1ja8Pm0/+rwuGL29fUUUFo4C5P7IM2u0=,tag:dfiTMsasxPj4GUyaqCABhA==,type:str]
+    encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl|loadBalancerIP|stringData|reflector\.v1\.k8s\.emberstack\.com/reflection-(allowed|auto)-namespaces)$
+    lastmodified: "2026-12-30T22:27:23Z"
+    mac: ENC[AES256_GCM,data:k2B8+f9n0dLSSENs6Q0NUYig6iHhyBtZ20ZjH3K/we2vN1QsMm9dC6SJ1ko0nntPuYCEQtW71p9p5iZAUVqSzdifOhEGeep5z0GKYhl+s0Y7d0x4UNKmn3ZEMbHasfIbwNMzz2Y3SluNGa9/xX2fbnZAuHVxIC9P3JgUZis23rc=,iv:Lgn3QvhFVTXWACtpWssV7l7ynxXslXC12W6RfN5ZKrI=,tag:V4QbO2qkqfzWAMAW5p3j3g==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

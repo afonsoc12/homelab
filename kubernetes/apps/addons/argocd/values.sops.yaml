@@ -19,7 +19,7 @@ crds:
 global:
     # -- Default domain used by all components
     ## Used for ingresses, certificates, SSO, notifications, etc.
-    domain: ENC[AES256_GCM,data:5drAw2Sbva+c12IBPGRyKtbrHPDYKga1W78=,iv:yfBwG3qGrHurcOvna17oS9Rdt8u+c0kICt3I1Z/+20M=,tag:1+JAYsjF3VGmYFMIxk1uOg==,type:str]
+    domain: ENC[AES256_GCM,data:EQBwQtxYe+nhJvqwcRxiYs78S3THX5aq1mg=,iv:F4LGR+2m1V2QDGtNsL9+TtL/qApsnM6DUWIsAV6l6tw=,tag:KrSFNKW/v7bQdRoDE72eTQ==,type:str]
     # -- Common labels for the all resources
     additionalLabels: {}
     # app: argo-cd
@@ -40,7 +40,7 @@ configs:
         create: true
         helm.valuesFileSchemes: secrets,secrets+age-import,secrets+age-import-kubernetes
         admin.enabled: "false"
-        oidc.config: ENC[AES256_GCM,data:0YC2+71F7fKZ4PYIvzydlMSpAPAo06p0oadoWkAierJ8e1OzUiKOC3oQTU4xSF6ro1G81J4shCUlWVV+KF8G5rz2/OJAutMCYMT6JZxwhNk6f6jmexRcgR63KV+l4lj+6MlXdoFu+8++xvOiAN12ykbQu/yiAUOGDHg8+RZ1oMmuA3DRtYINpHiH7UKZgP7ebC4JSHXltLMj2TQ7eNjnfrfT/cEFwd8Q3kygvMPjJraEmmRNSbXK/8XPv5QG7zsjcvCKaFT6YLZp8asQG6mTRMFbW5i+Up34agJdz9VXKlrJr+zJvd3XCVE=,iv:sDFsTCJHqtdzMn7xF8V2rxcDc9vT9a2De8dA6gWnH8U=,tag:1qStzhg7HzZm6tm/83/97Q==,type:str]
+        oidc.config: ENC[AES256_GCM,data:5q+uM5Re45OZVtkW31/dCfBIwZUxBiUzXFY9LAG/q88C/mzxSxVbeemHp2CuLgy+ZTCurcKW3m+mKygXVeOk5vUAZRT+ayHbu0ETW7TOUpkw8N2dPyd6qeNfG5lQ6V9G7DHwYmk1AWEwW1f0BtEP3UJe+fIM9nfUscKW0xLDnQAWPKaWRppGtcbUABpu7esqeEfk3kqsJABQJ4mHbyPIaPYwjKPBmoM5bmAt3MH6O6VCnlZHKsDLdLG7WfSbEHE4JUwNa37bSyRApZyy/kWDL1zCgi2rzj2VEYXCJxng2iikS5ETz72S8tE=,iv:aNLtbdHMqFbkKDiZMtokeC+cQt9x3G8fYCD2U2K5AQM=,tag:n94FIpp2nVe+fMzABvD5yg==,type:str]
         oidc.tls.insecure.skip.verify: "false"
         # Ignore metallb service changes
         resource.customizations.ignoreDifferences.Service: |
@@ -106,6 +106,7 @@ configs:
     params:
         # -- Create the argocd-cmd-params-cm configmap
         # If false, it is expected the configmap will be created by something else.
+        application.namespaces: ENC[AES256_GCM,data:5f8z8a175ben,iv:CnVGXt+WtcB1anHsxlPXwN/oyabgJPfg/lDfpHhqLdc=,tag:l94cJf0v3ncmlldJaHDVIA==,type:str]
         create: true
         ## Server properties
         # -- Run server without TLS
@@ -135,15 +136,15 @@ configs:
         #     command: ["/bin/sh", "-c"]
         #     args: ["cat *.yaml | yq"]
     secret:
-        createSecret: ENC[AES256_GCM,data:uviCBg==,iv:Iot6DYEZwqUg6CSSw5wxHeub2cAkDefhho22Xn9Zcf8=,tag:O6l0WZ7sDH3OGEdx5YHyxQ==,type:bool]
-        oidc.authentik.clientId: ENC[AES256_GCM,data:YQrBJmsFpJoZdsSQ1gUULnchJPqwIBCImHiVAmtesadxQGs2rtZhvg==,iv:BtzTJEFf2qmCOBXcgwMh0gJ9eWEZCkUgQ5+u54roWtg=,tag:gK/31MDBZH4GuTMR/HAOjQ==,type:str]
-        oidc.authentik.secret: ENC[AES256_GCM,data:xUeMhUmVwvmhU4a5VxNCDanaccZ9NxwJPAviiC+LXuSfOs/0bkvdhrdtyT1VbdEuAhAOJaDgmH7c7j+XJjZ3Bwx0iJDqONqWPQuyb4qG2vmiUW3t2ifhNoieuaSUiZi0XDpYdpY0xqStAk9Oyx/qJM/XqrN0+8u28ExBFnKqcms=,iv:D1wJFJuY39Y0HPogQBS3S1x4QaApadZl1Vk4FwJr+DM=,tag:qmrDUBp0+a6dbzyMCkc/hA==,type:str]
+        createSecret: ENC[AES256_GCM,data:x95/fg==,iv:spab+XXrGp5ckNZsUEXJr2nD6oCPRaqMIgqF86mw904=,tag:i6vM3gRsn/rU0ZR/X74Z5g==,type:bool]
+        oidc.authentik.clientId: ENC[AES256_GCM,data:tMpVXlQANslQ6uVyTSfYgaljKArjATH2lC+nKbJ/qg6lppg7fr9OyQ==,iv:db+mcwVH/FArcuOeODupRGnzTCwk1wja2vNiompaSLI=,tag:JyZ7E25kmRS0ay4L3KboZA==,type:str]
+        oidc.authentik.secret: ENC[AES256_GCM,data:/r7ru5WC3FRd+M4x7O4+lrUxHcX72+R2nLxcziV80OccarioKvKaJVvmPKDB2SER9Kc4ef6LL4azsuQ9vCxbcJ1B/SA9wtlI9vNEF6wgXICoEk9e19LAtQyHXXKGV2Tl1hzbsKXNgjGF3JVCF+sThPCagJGBy0c2Z4pSZjzqPNo=,iv:pqg3Eyum3bxBAJELr2vk/TldwE2PtpF3+qdTK+xN92I=,tag:rXTlbmnuk2F6o7VCeCjdaw==,type:str]
     rbac:
         # -- Create the argocd-rbac-cm configmap with ([Argo CD RBAC policy]) definitions.
         # If false, it is expected the configmap will be created by something else.
         # Argo CD will not work if there is no configmap created with the name above.
         create: true
-        policy.csv: ENC[AES256_GCM,data:sT+R7olCCrwmJhxLV/AglJKJPDI3dG/tx2WgOvnbC+2S/xFBguDQBbt+sE/JBL2MjnjvvnS5GJmTigShyb0HzXUNeBVbS3PTRfNG4hmXMZuVy612+JP7TUZPyh/sRkDfPFkC18YQ4fIhemPz0mWgSw==,iv:hbkQY6Xi7aPn3BKuO8kav3TVGGoYFnx97qreOketrHc=,tag:6kZFPxOK952jCI3eD4KHxQ==,type:str]
+        policy.csv: ENC[AES256_GCM,data:WaIK5QudExWHbZRNuOMsYsXsxdvRejga0fCIdEUu0lFZU4j1b5HQdixd8xoMbVsDGG3ciUlEw/r1qP2We7G9EjyAUK1tlYWQTAuBNj+1pGR2/x+JebrO+O1bltwG0h76VXy4p+bcz7udMaWBcBX8ww==,iv:/oJIbkn6CRSaMGomGkD4q1/+U0lKHvidb3ODjPnHjsQ=,tag:e8pcuVSPbfdTv/7SDIm3WA==,type:str]
 # -- Array of extra K8s manifests to deploy
 ## Note: Supports use of custom Helm templates
 extraObjects: []
@@ -393,8 +394,8 @@ repoServer:
           emptyDir: {}
         - name: homelab-sops-age
           secret:
-            secretName: ENC[AES256_GCM,data:cA45GRPLvpRHFIFC4Uha4g==,iv:eYE+n9c2yJw3ieKG1pBK710TGx8WdFWfS4sURdu0Nzs=,tag:1ZDNuwPgLqsGaEpPNX9uRQ==,type:str]
-            optional: ENC[AES256_GCM,data:BsUumg==,iv:C56F3QUldzDSlKPVTlmwzeEVZR0nKywQ7IQsMMiU/to=,tag:1BJQmRn1CVImKO1ZdCSTpQ==,type:bool]
+            secretName: ENC[AES256_GCM,data:TyA8AdlVTeW1KPZlY0vfJQ==,iv:3blORzGSvWmnwmH8GZnVcmglBZHfV4+KkBgOTPvW8SY=,tag:cvj/D+rXeHnL3UKbZTK8XA==,type:str]
+            optional: ENC[AES256_GCM,data:LYA30g==,iv:ty98xGM5B52CKaUVeelwpai+FIO+bWt1oqQdlmP92zI=,tag:p/vfsUS9ytRDW14uZyxXrA==,type:bool]
 ## ApplicationSet controller
 applicationSet:
     # -- Enable ApplicationSet controller
@@ -429,10 +430,10 @@ notifications:
         limits:
             cpu: 500m
             memory: 256Mi
-    argocdUrl: ENC[AES256_GCM,data:Dh0PoaCqCqBuV7aCpmOAwPctQ4o/sA7uuHEXSkzu1d47Sw==,iv:EAwVsoUgJiPAPcpeof9oqj78VDTq1+6Y/LPe43rAFZc=,tag:ZzcY1AegCvJRemHvZqSM0w==,type:str]
+    argocdUrl: ENC[AES256_GCM,data:AHXdkiBMCg07jEisCyIxGk9zQvS1UHhjw0nLmMk69OG0LQ==,iv:+2WdfMLkEe1NqyZ+Mx+jVAuwmTLI6mlbs4e0iKlIW3E=,tag:419qMbWTv6ZXw9qlHt8R7Q==,type:str]
     secret:
         items:
-            discord-webhook: ENC[AES256_GCM,data:wLmmJTV/cqAkEcFilMvJaqjbEik7FQpV8LcAY/Z+sIVPgBkqcpQnZ7ILYOjNAUR7e5+qZFDWjO3j4byKgYvRaCtxrZ6ue03mO0RRbSBq0eADOWobvGbHpOygVeXN+5PPjJiIBqgM++JJt0TMDCsVneiBf5YwO7+xfQ==,iv:3f04sX6xkSBbbwztam0pEQpoMVZTgb4hkK16NdF83B8=,tag:6fjqqgJuu9dRnPHrVwkHgQ==,type:str]
+            discord-webhook: ENC[AES256_GCM,data:y0jnSYZY0CtSjT0dmJgbG8ZgkA3rCwEeK8LHQqqN1lukHsC62Zr7uvx53rlPl0qN1drJrnYG5ZdNm2h7hgAupfzSScJTrytIba8XmMejw6oPjTE+limnYFpue2FvP6gZeL6QMOWnpP1QrSR9+Re93S9Rq80ilWqh0w==,iv:gBEvf+ndb7O7a2hzDUkOaHcJMnccOy/46qr/32oemjA=,tag:ot3jlpVQGE98N9GE0o9PRg==,type:str]
     notifiers:
         service.webhook.discord: |
             url: $discord-webhook
@@ -483,15 +484,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPd25tM0RFVjR2bW9CRkd4
-            VnVyYnloRVIwamtnWEFhdWhQc2t6aTlVeTFJCnQyTWk3SmNIeDRXWjRJeG82aFJD
-            QzN5WksyYWtLaUJMb3FBclRoNERpb00KLS0tIEJ1VTJiaVl2YWtENERlRzE3ZHJ6
-            cjQvcS9yblRsNksrSEFsMmMydFVjZlUK1m3Pxa+7LFjZqyPpLiEUkrKRxQgoel02
-            kTNjiwHbQGw4uaYJUObA5JQlFCZwKoUkhLIlNsMN9RngCucVj5J+yw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6THY2UHZvbi93TldDMVZp
+            ZUJVcDlabHF4dk1HRmEzeGVTWS9DZVJ5WFJ3Cm9MNXpoZWMwOHFpem9LQlhjTElz
+            L3JBYTJpS0pXRXJRbWk4K2VJb0pnK1UKLS0tIGlFTzZmbnBTeEttZklSU2h1Rklx
+            bk5KOTFZMDZWaGIrZWlLNmFOdkwvZ3MKY/8P2Qj02/tcSiOX6E+1mCIkXY4H15Gk
+            aD2OM0XzwXO4uxfLh9gRKO4QG8DRR+W+g1poXVYupFbs5BX5M1/u1w==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv)$
-    lastmodified: "2026-12-30T11:17:49Z"
-    mac: ENC[AES256_GCM,data:8nqgIHY3jmraaX2gBc5kheV1PJWjNQRVdKQNGWArg02er6dxu9PpemvFr1Hts8zYnkROyE48jolc6x5KLRwzZLAtryg4unR0Z3XxNfv24vqyJhN0ZkyDffgsT21lZrA5VZ8ZBSVBHoPWzezPG46DOOb24B9daMu5ondsKERO+Ho=,iv:yxYwLDzxu9Q7oWa4bucMf+pm0K13E4nJmTES/ZeHWg0=,tag:fD+T59KYut5dliNju7YbgQ==,type:str]
+    encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv|application\.namespaces)$
+    lastmodified: "2026-12-30T22:27:22Z"
+    mac: ENC[AES256_GCM,data:xMHLuteV/xWAphgQPm5FqTC41YFPfJWy4PKA2Aefott8K/D8BuykP4Mdld9ty6nQJLTANEhpRgmYWyjepDY16nDFpzPt84w7bPmDjaxLv/RT7VU0EYQrpEh/Z81c3+h3St7jeXfzlnmOE7FSWNuz4cg7tlHDSHGIoqZ/uwd8HdM=,iv:srsYW6iE8uyRWFtD+/k1PIRXokNHSpMMevep4VPW4vU=,tag:k725NjfyU8AqVw+DkvaEhQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
