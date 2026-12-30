@@ -117,6 +117,7 @@ configs:
         # server.basehref: /argocd
         # -- Used if Argo CD is running behind reverse proxy under subpath different from /
         # server.rootpath: /argocd
+        application.namespaces: argocd-client-*
     # ConfigMap for Config Management Plugins
     # Ref: https://argo-cd.readthedocs.io/en/stable/operator-manual/config-management-plugins/
     cmp:
@@ -491,7 +492,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv)$
-    lastmodified: "2026-12-30T11:17:49Z"
-    mac: ENC[AES256_GCM,data:8nqgIHY3jmraaX2gBc5kheV1PJWjNQRVdKQNGWArg02er6dxu9PpemvFr1Hts8zYnkROyE48jolc6x5KLRwzZLAtryg4unR0Z3XxNfv24vqyJhN0ZkyDffgsT21lZrA5VZ8ZBSVBHoPWzezPG46DOOb24B9daMu5ondsKERO+Ho=,iv:yxYwLDzxu9Q7oWa4bucMf+pm0K13E4nJmTES/ZeHWg0=,tag:fD+T59KYut5dliNju7YbgQ==,type:str]
+    lastmodified: "2026-12-30T22:03:55Z"
+    mac: ENC[AES256_GCM,data:bf1y4uPoUiWm0kGOHMkYMMAM42ZhtmIU5J0SLNmNnFNhnYoxOSwIN2fbhhNML8oX2plNww4tJbXiIHYmUY3YiUW1wD7ihT64XsSAh+r9+QL31fptLxhLb4yz57qrWBYtZQM3WmRlL7U8qIuMNRVluYX7AfxLipph/Ei8jSd3JT8=,iv:RcLSoqkfn7xRtNwWQRywm0c0Tb703OFkj5K4XRBh60E=,tag:yL3jwruKn6sDaoUdXnfZwA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
