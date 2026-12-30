@@ -46,6 +46,12 @@ ansible/inventory/
         └── vars.yml                   # Non-secret group variables
 ```
 
+### Kubeconfig
+
+`operator_kubeconfig` is the operator's own kubeconfig, used by the bootstrap Helmfile. The `k3s_server` role writes to
+`kubeconfig`, which is a separate file next to it: the role replaces that file with the node's kubeconfig, so it must never
+point at the operator's.
+
 ### Host Groups
 
 | Group | Members |

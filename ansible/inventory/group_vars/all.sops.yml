@@ -1,12 +1,12 @@
 # ==================================================
 # Connection defaults (all hosts)
 # ==================================================
-ansible_user: ENC[AES256_GCM,data:ojo/Wtfe,iv:lQkSWBKCwSWDU5GeMqOr1PKWL6iC8MnYGKK4qHDxKxE=,tag:DMezVRFA1Qx0Dk3KHrLCNw==,type:str]
-ansible_ssh_private_key_file: ENC[AES256_GCM,data:j0o9idpmVYKRVFc9I09gjifRhw==,iv:zTUqUmVrJh+8YUfzdQdvIaFkXFKdn0F8K4PPX3QJtTY=,tag:1uCEPY8hPBIzo4rm0BKZWA==,type:str]
+ansible_user: ENC[AES256_GCM,data:sGzC2fMr,iv:EOHUKG9G9XYTQ+tsHgjyH+XuhMB9R2GNXWgH5pqbKA8=,tag:zzN+EMtyN13RX4Q1K+HssQ==,type:str]
+ansible_ssh_private_key_file: ENC[AES256_GCM,data:CoPgf6/ZES+zrCvwEuPtDehzRg==,iv:kOvHSZjzH4ZvHJ+assJJrb0fXb0ENt6826ro5UZu3C4=,tag:tP85eVFFf7DDEm0l5qcHfw==,type:str]
 # ==================================================
 # Role: tailscale
 # ==================================================
-tailscale_authkey: ENC[AES256_GCM,data:SIGfUJwQnEE6W2ZogZfUmtorNXvppYQMKttA/7t0luqDi7cPkCOTznzaNJBgl7nVvp6JpsWZX4w70omxX0S/6A==,iv:gdAFMtQm+0JHOsR/SMV68Vamwo4c/F5RfvZTVvb2ekg=,tag:vnQ5AkJwuyVVCz5yBv1xOA==,type:str]
+tailscale_authkey: ENC[AES256_GCM,data:f9smFcheCfpGl3dREKdMTTh6NzSkr+aRHhpKaTiHjrohP1lrCXBC0MaYdBaI4/UR+AhKlSMNSjgrLrp3hzbG/w==,iv:mE+cPsTWTGfXOJ0w2e32i/SAlzALZxHMDloVhfanOfg=,tag:tyL/pVRRb4/SZY2rbXk9Wg==,type:str]
 # Must be installable from Tailscale's apt repo. Renovate reads that repo's index (not GitHub releases,
 # which can be newer), so it only proposes versions the nodes can install.
 tailscale_version: 1.106.6
@@ -26,20 +26,22 @@ maintenance_base_apt_packages:
     - rsync
     - nftables
 maintenance_base_pip_packages: []
-kubeconfig: ENC[AES256_GCM,data:WVDp5A0ajlGMgVP7CIldmAdIvQ==,iv:j6HndqW8cEMhLGO/XiIvZgBYgYnte3KS1vx/2/QRGdc=,tag:BfCPyajTfe4rmqJNRtH4+w==,type:str]
+operator_kubeconfig: ENC[AES256_GCM,data:xg+cafYyVfsFrZkHKqnOEC5YRA==,iv:P5RHwSIDO8GmoOD5YBUgqwhsRR3FztJBGqVm90XJMQg=,tag:L64L802h2xDzbvaWpW7u3g==,type:str]
+# The k3s_server role overwrites this file with the node's kubeconfig. Keep it apart from the operator's.
+kubeconfig: '{{ operator_kubeconfig }}.k3s-ansible'
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBkbjRoRWxiNUl2cW9ORmhQ
-            Y2F5NFZDcUh5OFRPM0IycTgrRmtGaXVGVFVnClpMV2dabStsVjJTbkdSZkxaMmFR
-            T2Z3RC9wSjNGTGx4a3Y3eTBjQTJWakUKLS0tIEc0bEU5dEljeENRdnBTRllackJH
-            eHVyaGhtWDlHU0s1cFhzeHVDLzEvRU0KQyZyJW23sGCdxGllXlcw5KdBuUKw9VAZ
-            qEESgcGLXep3tNQdJpyz2BMqLxH1B/MvBSiEX4H0itRDb4Y3j3h+XQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLbHByZkU2cHJZaDRMckJ1
+            UVBpOFlPd1pjWXVQTXdLZzFXTW1uL0pHY0JVCmdOM3BJM3k0OStubEpQcWVWbmda
+            QVFuckozcjQwbzRLa0R1cndFbTNpaXMKLS0tIG9NSGFadzlnQTI3ODgvcGJIVTFr
+            SzNOVnkxWXg1ZXYrMUlRUmVzR2U5TVUKPRsM+oo5LLzIbQEIWP1ZZs/qQm7AuV0e
+            zp/SWtFImgdCVGAV/EcDhth9LLYphsAnhcD/LWyH8RDguIz26HwcLw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(ansible_ssh_private_key_file|ansible_user|kubeconfig|tailscale_authkey)$
-    lastmodified: "2026-12-29T00:48:14Z"
-    mac: ENC[AES256_GCM,data:SSqpIRwvF+kNMec7Ztx7J5mtXTOTeawF5YlFKn2jkL2RszBOZ9rNmwiqa5A7dMWsSAdjcw9QYCDRWJIv5ePAP3JtilnFVkk/U7oiWetyH+a9Yj+lwlehJSfkI02DVjoFBqf0XCTTD06H9iCjoVGaTQhrEO5Atx0zN76FO4UrGcU=,iv:zzbtzI51jJ3U4Sfn1ToOdZ1MCUK+37TmLkAdXJzuFGQ=,tag:bwQLkNUHNWi2/M8UEPcuIA==,type:str]
+    encrypted_regex: ^(ansible_ssh_private_key_file|ansible_user|operator_kubeconfig|tailscale_authkey)$
+    lastmodified: "2026-12-30T22:28:58Z"
+    mac: ENC[AES256_GCM,data:Pvz66SO/d1CE0Ri7fco6wUqOFPwkh+gJka1cvLKgxmFMr0kv7T1W3tyDQskmkiWSQ8qGKyeT9zUNRfeVjhKxdUy2ZPyCUWVdw9VirEW5CcIRur/JhU3irY6CwC06AhuFm4uNC6X/1R1fDYh3hMs3uNF5PQeZJDyA9C5wENyPdaQ=,iv:4GJlVOF2PVn9Tcd5Kg9KYW4dtOkznwfMlVrHa0+STJY=,tag:VTBzgYuAgzCnALMtf2ECvw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
