@@ -60,6 +60,26 @@ resources:
     limits:
         cpu: 1000m
         memory: 1Gi
+secret:
+    registryPullDockerconfigjson: ENC[AES256_GCM,data:5BQErPjwuTMM2Bz1S1daz7TiYXa6zSIvaidFlXiJjvtsBHJr2fxdJUjgLPoDYnWFWA82aSY649y+F3WgAbDuMDn8d6H7f/qFiAhTNq65eN9r3sf/RYncBdtovHK52K1HNQhPeh3WZw8OOLC38i+9Ae+s16S07pevEFwNjLOpMvjp+kc3HVSouN3nBlTUXUpJ1eMgLrErnzvpdG/nhFJ8/Q==,iv:WlzR7mcqHGKC9WsZrpGuafv2kvs3xarpkQ+w/9LitTo=,tag:93XiFyeXdj1scIrM4sBnRg==,type:str]
+# Pull secret for this registry, mirrored by Reflector to the namespaces below; pods use it with
+# `imagePullSecrets: [{name: forgejo-registry-pull}]`. The token has `package: read` only and is under `secret`,
+# a key this file's encryption rule covers (it does not cover `stringData`).
+extraDeploy:
+    - |
+      apiVersion: v1
+      kind: Secret
+      type: kubernetes.io/dockerconfigjson
+      metadata:
+        name: forgejo-registry-pull
+        namespace: devops
+        annotations:
+          reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+          reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+          reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+          reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+      data:
+        .dockerconfigjson: {{ .Values.secret.registryPullDockerconfigjson }}
 sops:
     age:
         - enc: |
@@ -72,7 +92,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl)$
-    lastmodified: "2026-12-30T11:17:50Z"
-    mac: ENC[AES256_GCM,data:GR9pxwctkRUYu/GyidwH4eXb1X5NO+s7VYKfP2u9UTvwxEQWlH1qZrCesqoaGyDDoS+6J554nsmEEk1PhdIxfk7A+eRnuP2srWdU3J/LcOjpd9unfauRuVm7D7YeAYsJ7iUb0FjWc23xNqBpCSLi/K8m2UWY5nGXYG8TUWb/amA=,iv:JnveDiDyKA3qy3iD/bX/iYFneTU8oBYB93FRAlJ/4VQ=,tag:abiNQp+6j8LNctliCer8bw==,type:str]
+    lastmodified: "2026-12-30T16:01:10Z"
+    mac: ENC[AES256_GCM,data:hlUHE1myHK16SBIFRM55EBv3JjeoHGpencHwkWk++DFLM88poZH/tgSKC8GY+70LRdKjSQepbo8FyM3qdy7q6ORO+0HhZk5P6fgVdU/yPERWqtJDccYgYrlPhJGe+wOPWL9FclfXhKDTFSP6FQsVd5IUbiABCEJ3hWjKxOGforU=,iv:MvMQWf+evOzQlqyJAgMLAr/DPeqfVdrrkzydM3INhgE=,tag:KKqu7v8+D8y8EI3P9gkUWQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
