@@ -1,5 +1,5 @@
-# Account-owned API tokens for in-cluster automation, each limited to the
-# zones it works on (two while the previous homelab zone still exists). Values are Terraform outputs (sensitive); copy them into the
+# Account-owned API tokens for in-cluster automation, each limited to the one
+# zone it works on. Values are Terraform outputs (sensitive); copy them into the
 # matching SOPS files, never into Git in plaintext.
 data "cloudflare_account_api_token_permission_groups_list" "all" {
   account_id = data.sops_file.secrets.data["account_id"]
@@ -15,9 +15,7 @@ locals {
   perm_dns_write = local.perm_ids["DNS Write"] # Zone / DNS / Edit
   perm_zone_read = local.perm_ids["Zone Read"] # Zone / Zone / Read
 
-  token_zones = {
-    for i in [0, 2] : "com.cloudflare.api.account.zone.${data.sops_file.secrets.data["zones.${i}.zone_id"]}" => "*"
-  }
+  token_zone = "com.cloudflare.api.account.zone.${data.sops_file.secrets.data["zones.0.zone_id"]}"
 }
 
 # cert-manager: DNS-01 challenges.
@@ -31,8 +29,8 @@ resource "cloudflare_account_token" "cert_manager" {
       { id = local.perm_dns_write },
       { id = local.perm_zone_read },
     ]
-    # Dashboard: Zone Resources > Include > Specific zone > <each homelab zone>
-    resources = jsonencode(local.token_zones)
+    # Dashboard: Zone Resources > Include > Specific zone > <the .top zone>
+    resources = jsonencode({ (local.token_zone) = "*" })
   }]
 }
 
@@ -47,7 +45,7 @@ resource "cloudflare_account_token" "ddns" {
       { id = local.perm_dns_write },
       { id = local.perm_zone_read },
     ]
-    # Dashboard: Zone Resources > Include > Specific zone > <each homelab zone>
-    resources = jsonencode(local.token_zones)
+    # Dashboard: Zone Resources > Include > Specific zone > <the .top zone>
+    resources = jsonencode({ (local.token_zone) = "*" })
   }]
 }

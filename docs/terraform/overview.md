@@ -114,6 +114,10 @@ Manages MariaDB databases, users, and grants via the [`petoju/mysql`](https://re
 
 Add a new database by appending its name to `local.service_databases` in `service_databases.tf`.
 
+!!! warning "MariaDB 13 and the provider"
+    `petoju/mysql` crashes reading a database without a comment on MariaDB 13. After creating one, run
+    ``ALTER DATABASE `<name>` COMMENT 'Managed by Terraform'`` before the next plan.
+
 ### `postgres`
 
 Manages PostgreSQL databases, roles, and grants via the [`cyrilgdn/postgresql`](https://registry.terraform.io/providers/cyrilgdn/postgresql/latest) provider.
