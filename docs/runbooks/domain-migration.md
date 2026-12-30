@@ -29,8 +29,10 @@ Cloudflare module, which manages **both** zones during the move:
 
 2. **Vaultwarden.** WebAuthn second factors are bound to the hostname too. Keep a recovery code or another second
    factor, take an export, and note that every client needs the new server URL.
-3. **Accounts linked by issuer.** The OIDC issuer URL changes. Apps that store it with the user (Coder does) may
-   refuse the existing account until the link is reset. Check each app's row in the sign-in tracker.
+3. **Accounts linked by issuer.** The OIDC issuer URL changes, and apps that store it with the user refuse the
+   existing account. After the cutover, replace the old address in Vaultwarden (`sso_users.identifier`), Sure
+   (`oidc_identities.issuer`) and InvoiceShelf (`sso_identities.issuer`), then restart them. Bambuddy (`settings`)
+   and InvoiceShelf (`file_disks`) also store their own address.
 4. **Plain HTTP.** Check that nothing reaches an app over plain HTTP by name: every name must serve a valid certificate.
 5. **Open branches.** Other branches that edit the same encrypted files will conflict. SOPS files cannot be merged
    by hand: merge or finish them first, or redo their edit on top of this change.
@@ -46,12 +48,17 @@ Run Terraform from the branch being merged, reviewing each plan.
 2. `cloudflare`: creates the DNS records, zone settings, WAF rules and DNSSEC of the new zone, moves the tunnel and
    Access applications to it, and lets the cert-manager and DDNS tokens edit both zones. Mail records leave the
    previous zone.
-3. Merge. Wait for Argo CD to sync and for cert-manager to issue the certificates.
+3. Merge. Wait for Argo CD to sync and for cert-manager to issue the certificates. The Authentik proxy ingresses
+   keep the old names until step 5.
 4. `adguard` and `tailscale`: local DNS and split DNS. Names on the previous domain stop resolving locally.
 5. `authentik`: redirect URIs and brand. It connects to the new sign-in hostname, so steps 2 to 4 come first. SSO
    logins fail until it is applied.
 6. `postgres`, `mariadb`, `coder`, `agentgateway`, `aws`: endpoints and URLs.
 7. Ansible `unraid.yml` for the containers on the NAS.
+8. Restart the apps so they read the new secrets, including the Authentik proxy in `longhorn-system`.
+
+`mailjet` can fail with "A duplicate DNS already exists": apply it again. A full `aws` apply needs an Alexa session;
+`-target=module.home_assistant` updates only the Lambda.
 
 ## After
 
