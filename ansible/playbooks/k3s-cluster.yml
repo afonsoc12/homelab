@@ -78,8 +78,15 @@
 - name: Setup K3s masters
   hosts: masters
   become: true
-  gather_facts: false
+  # Facts are gathered here so this play can run on its own (--tags k3s_server), without the plays before it.
+  gather_facts: true
   any_errors_fatal: true
+  tags: [k3s_server]
+  # The k3s_server role restarts k3s whenever its files changed (and once on the first run after an older
+  # k3s-ansible). On an HA cluster that must happen one server at a time, or etcd loses quorum. The role then
+  # waits for each restarted server to be an etcd voter before the next one starts. Upstream defaults to all
+  # servers at once ("100%"); here the default is one. Override with -e k3s_server_serial=N.
+  serial: "{{ k3s_server_serial | default(1) }}"
   roles:
     - k3s.orchestration.k3s_server
 
@@ -127,6 +134,35 @@
   tags: [never, upgrade]
   roles:
     - role: k3s.orchestration.k3s_upgrade
+  post_tasks:
+    # k3s_upgrade restarts k3s and returns without waiting (upstream's upgrade.yml has the same gap, which is
+    # why its server play is serial). Hold here until this master runs the new version and is Ready, then
+    # until every etcd member is a voter: a restarted member rejoins as a learner and counts towards no quorum
+    # until it catches up, and "Ready" does not cover that. Same check as the k3s_server role.
+    - name: Wait for this master to run the new version and be Ready
+      ansible.builtin.command: >-
+        kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml get node {{ inventory_hostname }}
+        -o jsonpath='{.status.nodeInfo.kubeletVersion} {.status.conditions[?(@.type=="Ready")].status}'
+      register: k3s_upgrade_node
+      until: k3s_upgrade_node.stdout == k3s_version ~ " True"
+      retries: 60
+      delay: 10
+      changed_when: false
+
+    - name: Wait for every etcd member to be a voter
+      ansible.builtin.command:
+        cmd: >-
+          kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml --request-timeout=10s get nodes
+          -l "node-role.kubernetes.io/etcd=true"
+          -o=jsonpath='{range .items[*]}{.metadata.name}={.status.conditions[?(@.type=="EtcdIsVoter")].status}{"\n"}{end}'
+      register: k3s_upgrade_etcd_voters
+      until:
+        - k3s_upgrade_etcd_voters.rc == 0
+        - (k3s_upgrade_etcd_voters.stdout.split() | length) == (groups[server_group] | length)
+        - (k3s_upgrade_etcd_voters.stdout.split() | reject('search', '=True$') | list | length) == 0
+      retries: 30
+      delay: 10
+      changed_when: false
 
 - name: Upgrade K3s nodes
   hosts: nodes

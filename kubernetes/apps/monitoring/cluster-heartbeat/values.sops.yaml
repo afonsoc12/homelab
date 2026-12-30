@@ -10,10 +10,26 @@ secret:
 cronjobs:
     - name: cluster-heartbeat
       schedule: '* * * * *'
-      concurrencyPolicy: Forbid
+      # Replace, not Forbid: a pod stuck on a dead node keeps its Job "running", and Forbid then skips every
+      # later run, so the ping stops even though the other nodes are healthy.
+      concurrencyPolicy: Replace
       successfulJobsHistoryLimit: 1
       failedJobsHistoryLimit: 1
-      backoffLimit: 0
+      # A failed attempt (no ping got through) is retried in a new pod, which the scheduler places on a Ready node.
+      backoffLimit: 3
+      startingDeadlineSeconds: 55
+      activeDeadlineSeconds: 100
+      ttlSecondsAfterFinished: 300
+      # Evict a pod from an unreachable or not-ready node after 10s, not the default 300s.
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
       env:
         - name: NODE_NAME
           valueFrom:
@@ -29,7 +45,7 @@ cronjobs:
       args:
         - |
           sleep 2
-          curl -vfsS -4 \
+          curl -vfsS -4 --connect-timeout 5 --max-time 15 --retry 2 --retry-all-errors --retry-delay 1 \
           --data-raw=${NODE_NAME} \
           https://hc-ping.com/${PING_KEY}/k3s-cluster
       resources:
