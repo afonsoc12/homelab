@@ -2,7 +2,7 @@
 
 import os
 
-from airflow.providers.fab.www.security_manager import AirflowSecurityManagerV2
+from airflow.providers.fab.auth_manager.security_manager.override import FabAirflowSecurityManagerOverride
 from flask_appbuilder.const import AUTH_OAUTH
 
 ISSUER = os.environ["AIRFLOW_OIDC_ISSUER"]
@@ -15,13 +15,18 @@ AUTH_USER_REGISTRATION_ROLE = "Public"
 AUTH_ROLES_SYNC_AT_LOGIN = False
 
 
-class AuthentikSecurityManager(AirflowSecurityManagerV2):
+class AuthentikSecurityManager(FabAirflowSecurityManagerOverride):
     """Follow the standard OIDC claims.
 
     Flask-AppBuilder's built-in ``authentik`` mapping stores ``preferred_username``
     in the email field and never refreshes an existing user, so Airflow showed no
     email and kept stale names. Map the real claims and keep email and name in
     step with Authentik at every sign-in.
+
+    The FAB provider refuses to start unless this extends
+    ``FabAirflowSecurityManagerOverride`` (the older ``AirflowSecurityManagerV2``
+    is only its parent). The ID token's signature is checked against Authentik's
+    published keys by Flask-AppBuilder; never set ``verify_signature`` to False.
     """
 
     def oauth_user_info(self, provider, response=None):
