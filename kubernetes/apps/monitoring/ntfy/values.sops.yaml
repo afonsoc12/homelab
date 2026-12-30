@@ -18,7 +18,7 @@ strategy:
     type: Recreate
 image:
     repository: docker.io/binwiederhier/ntfy
-    tag: v2.40
+    tag: v2.41
     pullPolicy: Always
 #   restartPolicy:
 command: {}
