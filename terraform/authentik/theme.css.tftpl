@@ -46,10 +46,8 @@ body,
   background: linear-gradient(rgb(11 13 18 / 80%), rgb(11 13 18 / 80%)), url("data:image/svg+xml;base64,${pattern}") var(--hl-bg) !important;
 }
 
-/* Brand lockup in place of the logo: personal by default, AC Systems on client flows. */
-:root { --hl-logo: url("data:image/svg+xml;base64,${personal}"); }
-ak-flow-executor[slug^="acsystems-"],
-:host([slug^="acsystems-"]) { --hl-logo: url("data:image/svg+xml;base64,${acsystems}"); }
+/* Brand lockup in place of the logo. */
+:root { --hl-logo: url("data:image/svg+xml;base64,${acsystems}"); }
 
 .branding-logo,
 .pf-c-brand {

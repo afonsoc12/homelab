@@ -59,7 +59,7 @@ resource "authentik_stage_email" "recovery_email" {
   port                     = 25
   recovery_cache_timeout   = "minutes=30"
   recovery_max_attempts    = 3
-  subject                  = "Password Recovery authentik"
+  subject                  = "Reset your AC Systems password"
   template                 = "email/password_reset.html"
   timeout                  = 10
   token_expiry             = "minutes=15"

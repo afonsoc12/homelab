@@ -6,8 +6,8 @@ locals {
 resource "authentik_brand" "homelab" {
   domain           = data.sops_file.secrets.data["value_001"]
   default          = true
-  branding_title   = "Homelab SSO"
-  branding_logo    = "${local.brand_assets}/personal.svg"
+  branding_title   = "AC Systems"
+  branding_logo    = "${local.brand_assets}/acsystems.svg"
   branding_favicon = "${local.brand_assets}/favicon.svg"
   attributes = jsonencode({
     settings = {
@@ -25,7 +25,6 @@ resource "authentik_brand" "homelab" {
   # authentik is built on PatternFly; the theme restyles the flow pages (login, recovery,
   # client sign-in) without touching the admin UI. Images are inlined so nothing is external.
   branding_custom_css = templatefile("${path.module}/theme.css.tftpl", {
-    personal  = filebase64("${path.module}/brand/personal.svg")
     acsystems = filebase64("${path.module}/brand/acsystems.svg")
     pattern   = filebase64("${path.module}/brand/pattern.svg")
     font_sans = filebase64("${path.module}/brand/SpaceGrotesk-Variable.woff2")

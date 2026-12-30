@@ -2,7 +2,7 @@
 resource "authentik_flow" "passkey_login" {
   name               = "Homelab - Passkey Sign In"
   slug               = "homelab-passkey-sign-in"
-  title              = "Sign in with a passkey"
+  title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
   policy_engine_mode = "all"
