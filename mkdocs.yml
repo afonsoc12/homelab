@@ -113,3 +113,4 @@ nav:
       - Adding an LLM Model: runbooks/adding-llm-model.md
       - Coder: runbooks/coder.md
       - Migrating Ingress and SSO: runbooks/migrating-ingress-sso.md
+      - Moving to a New Domain: runbooks/domain-migration.md

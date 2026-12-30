@@ -40,7 +40,7 @@ secret:
         DB_DATABASE: ENC[AES256_GCM,data:1c20xPADXQ==,iv:t4BvswGQm+6APhv1KoimFbgKFRjeOdVIADnpOg4wkYQ=,tag:dC1gVE74fjFt1JqsMoT0og==,type:str]
         DB_USERNAME: ENC[AES256_GCM,data:QaCu2Ojftg==,iv:/ZbbAje4pD6bIiT7bXVxhZOzzCSmdex0V8j1DEMCPaA=,tag:NTeevOnx53iXhqizwjEeAg==,type:str]
         DB_PASSWORD: ENC[AES256_GCM,data:9CkaOcrLaKSezP9r6YjYb4rnFjk=,iv:HSqy246jukXgY53HXLoIim94SP/k2TeiTwOfFZe+byU=,tag:P+3MFPrB+pI8n9Tn3+pzzg==,type:str]
-        MAIL_FROM: ENC[AES256_GCM,data:srNK7MgfA+R2libapLDzb8pmGPyT,iv:CV1FlY4ZaXi9FeuGXUBBBT2UbzIcBO8UvDYquJ2omHY=,tag:v0kYH/og2zZR4MXoO40VEA==,type:str]
+        MAIL_FROM: ENC[AES256_GCM,data:kPXrbz3fDiOdBNN+kfN9/Z2BbuSC,iv:hxU+KBYyrAe8heEqHOlZ4eYrX32ADUWFIvZ6Y3EiqWc=,tag:iM9SwKMZJHCglvJSw6xMpQ==,type:str]
         MAIL_HOST: ENC[AES256_GCM,data:EkQvvhoT/zs2p3g9DX0CRO8=,iv:HA6jlUhBW1vLFXRG+i/t1asoL/MsQ5zAP0qCjIa0WWk=,tag:su/T3Cs/wCf4jtGb+/6otA==,type:str]
         MAIL_PORT: ENC[AES256_GCM,data:y9MZ,iv:WhE9ii/ixZtFpTA3+zyyRiJFGGJxgGXDyhLJfHblrT8=,tag:C3dANyjG0qDajJsvC395IQ==,type:str]
         MAIL_USERNAME: ENC[AES256_GCM,data:VFnRfbq4lp8xWNfGw+ImKElfZkRwqfLKLS2E5IYrZbI=,iv:RsGtXKALEabWiEbEdqVBimCOrLZyoSb6jAzcS/XIa8g=,tag:tVN4HmTh8fl2tG1xmA1MeQ==,type:str]
@@ -205,7 +205,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-16T16:09:42Z"
-    mac: ENC[AES256_GCM,data:Q4Kr227bJz8ii2+q7r6y/k+D+B7Nizm2Twrnz0N/LmL5VoYBCe6BrjdsfubLrLzod0PALS9klT+XY032TchOCAm+epaE5LnTYgnLEi6Bf66SKMu5lIaQM/v0F16OkCB0Fe89dP8MPRzTKMEFiT+6EUSezjj5QKSUfJKUl8qa/bU=,iv:tZXg0Td2cP/oBEH1nPqF0Hwd/AUb3oTehYAVX+GDn/o=,tag:Jn+6yxA9I0Mu6gIyCGonug==,type:str]
+    lastmodified: "2026-12-30T11:17:51Z"
+    mac: ENC[AES256_GCM,data:x5uGUV6Nnr6hkkbyj0fh18utDwn6Fmem9S5XoC02F3filLSstyqp/5vqTHart0HLPmi0e0UgRsy0n9Bq9vZaVGUjF5/CCaCgCUH8N1/uLsMURtp87PERNASS1xvyyf6+/ExDGo5fYzi6xSs28arE69pCaV0ONCKaqwXsM+WNbtA=,iv:9wa1y+nybVZcuNrNXZcHankXwX5pLwMps78LUxZ5Ku4=,tag:r/CCcJf3hnlVDvVr0kcQCQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

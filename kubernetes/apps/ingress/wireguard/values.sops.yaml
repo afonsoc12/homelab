@@ -117,7 +117,7 @@ secret:
         OAUTH_OIDC_NAME: ENC[AES256_GCM,data:eiZ939BeJYP9,iv:TP3E14a1sA7A0toyWZoqS/YwtkpEfMhRxJxWrPXz5uc=,tag:hvhxld/EjjV9Ke91uHk7QA==,type:str]
         OAUTH_OIDC_CLIENT_ID: ENC[AES256_GCM,data:ytXRP6y1BMGX,iv:zhLmBvXTLjSrs2c/OOYyB+1QJVGcZiAbNIQ/r8yh3t0=,tag:d6dmhJuiAQvc2n/cCHD7Ow==,type:str]
         OAUTH_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:ou3/mXjR3OBywrSWIz1iusN2i+zOpMoChblXyU4GTNO7iseBTr41QFvN/UIsGKY+Fc8DSfv6FxkKLaFrZOh7iQ==,iv:l/GcMyifkfTOvIr2953gxHQqc9VICh6MimM56uXKkNw=,tag:nkZGxD3x+nw18iOKqRzAAw==,type:str]
-        OAUTH_OIDC_SERVER: ENC[AES256_GCM,data:sPgdb3YFGrVRyscmyJ6uq+8JsmGh3k/1Z0nGYNTRWHj2nxeQGuyC/+jdALL2UeTpuQU=,iv:9/6RnFT50jNjwGreVBec6dzw2rKH5PRig9WFCdzhCoA=,tag:eGcfMkCXOzhS6/RieMXGIg==,type:str]
+        OAUTH_OIDC_SERVER: ENC[AES256_GCM,data:y+5LmIlHDZ3eGyY93BnE+e5W9zFYQ4ts8SJiuYA290BGzGbFnkcVL8DpbfuG5JoKCmI=,iv:PNrCmdZmb82NfcwR46sFCcWBR2KSPeIzXuel44xKmvY=,tag:rFQIpUXuuZxgLyxnjuzBjg==,type:str]
 # Only the VPN port is published on the LAN, on the same single-address pool.
 extraResources:
     - apiVersion: v1
@@ -149,7 +149,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-16T11:27:46Z"
-    mac: ENC[AES256_GCM,data:mqPRI8Wwqal64ApdC5pgiTGqoiZrWoizHnJeYu4lZ2RssgWkMYtPMWp1jHawgRc5YC8EP9A5+5TvXaXOz+WTW578T17Up+FsR6g+QGESUu4ForbPYJBWp9tpJqi9sUNE9IN4gW0FsJuzrLOg/1B1lmsLYduPrMkc67k6geFf2bA=,iv:pu3jYVqQCyuYPSNjQuuM692FO9w1AK3281juKjeKib4=,tag:mTnIRbgnLWTVA+Gaczzqkw==,type:str]
+    lastmodified: "2026-12-30T11:17:53Z"
+    mac: ENC[AES256_GCM,data:LKJyxrjEkSW3Z0Im/QSyKElS7zTuJcLdgbzprtZQl/ydj8iIJGY86omduiRoN/tAFU09ygMezeATerp+lId9avqSjl1AcaHfkZz3ZaULKWIMDJmTjXXZwtwahdaqFiuj+JEW4Rl7G11wUKe5hsgtHlMPuiqgCLQd9h5slR8UMyg=,iv:l4vVkSXZ4o15HJ6ZZhQC4BNkxJr3yINjV2y9fDJYzWQ=,tag:ULszChndUbIxN1HtEKrcOw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

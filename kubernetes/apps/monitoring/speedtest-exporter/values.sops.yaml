@@ -100,7 +100,7 @@ prometheusRule:
               annotations:
                 summary: Speedtest download critical on `{{ $labels.hostname }}`
                 description: 'Download bandwidth has been below 50 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:MiQ9znoIvWoyGbiKsipjLoDthnoyGU8UyxsBGtzweeEsCF8mqyIwYnVttCLx+Bolp32MX2EgpBcZAL+j/Y/3fGy14WFntOVdT1CQLPT7Dn3JGYlTVg==,iv:seERgAiaIFK6xMnuMo41Gd2du4OxIkrE+m5Ob9suGIA=,tag:y232y++c0BQ9atU/zXr/8A==,type:str]
             - alert: SpeedtestDownloadLow
               expr: max by (hostname) (max_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[30m])) * 8 * 1e-6 < 400
               for: 0m
@@ -109,7 +109,7 @@ prometheusRule:
               annotations:
                 summary: Speedtest download low on `{{ $labels.hostname }}`
                 description: 'Download bandwidth has been below 400 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:kbDWhYgP1y1HD6EgRgZgzqkCFCrTFqoJkqlzw0SdC1/R4HgPZrww7hi/jmogB8Z6aEyazWWv8KdKXIWbOQnlwKUZmantS16DgbaVAfeAjgFFZ2pmqA==,iv:UZcdlnvsLfoT1MJ5acLQweSkOVaJsF0vVbPBwlBoJiI=,tag:Y/k4PHPbPVAzRX8cIgqEJg==,type:str]
             - alert: SpeedtestUploadCritical
               expr: max by (hostname) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[30m])) * 8 * 1e-6 < 50
               for: 0m
@@ -118,7 +118,7 @@ prometheusRule:
               annotations:
                 summary: Speedtest upload critical on `{{ $labels.hostname }}`
                 description: 'Upload bandwidth has been below 50 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:TIzqyBY2erqEBmb33N5uzTH+vTQtFAgktT8Y9McZXi64c+HfF80sqz5iADIZK9zjCQzWhlXTQzBf6FZHVK4+zlqO0VN1uQ1476t4IK3z47T+j2j7rw==,iv:CUMHwkQbjMxD4W/TiC00O7JcTqsAqP5j8ogLR8eUOJQ=,tag:mscEgJPbTFXNGyWdysuG1Q==,type:str]
             - alert: SpeedtestUploadLow
               expr: max by (hostname) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[30m])) * 8 * 1e-6 < 100
               for: 0m
@@ -127,7 +127,7 @@ prometheusRule:
               annotations:
                 summary: Speedtest upload low on `{{ $labels.hostname }}`
                 description: 'Upload bandwidth has been below 100 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:5fSOjFpAQQnnVYah2/0gInCGsZKG27T9PxoHY6HdSd1BGis6UegVOSUpT9lOaEL0wroDmMhrVDi+VXmdPg3711AV9Umb5hJYoj3jY6Lp4u89RdSR+w==,iv:t8S8TAE5DfKaToqRdYaF0Y/5TEcy6Qrdop5pZbqNolY=,tag:7IwXti6nPlfzPa34aNV0cQ==,type:str]
             - alert: SpeedtestLatencyHigh
               expr: max by (hostname) (max_over_time(speedtest_exec_ping_latency{hostname="k3s-m1"}[30m])) > 50
               for: 0m
@@ -136,7 +136,7 @@ prometheusRule:
               annotations:
                 summary: Speedtest latency high on `{{ $labels.hostname }}`
                 description: 'Latency has exceeded 50 ms for the last 30 minutes. Current value: {{ $value }} ms.'
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:ouHEI7vMVfXS9HrQeJYJFGHLstadSL/B+nPzR10eJej1ALm4ENjqbqkhLwAu4JDNEEtMPHuoAxqMFUWEVTwFLQWM2/kxMXMr8rV7Pz6JSh25FtJgBg==,iv:CtZWPdPjaOS76t5mZs9HYoRKHymVn2gCF908AmFWnB8=,tag:UUEEavE9vGPmEH0FozGDeQ==,type:str]
             - alert: SpeedtestNoRecentData
               expr: sum by (hostname) (changes(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[30m])) == 0
               for: 0m
@@ -145,7 +145,7 @@ prometheusRule:
               annotations:
                 summary: No recent speedtest results on `{{ $labels.hostname }}`
                 description: No new speedtest download result has been recorded in the last 30 minutes.
-                dashboard: ENC[AES256_GCM,data:8MWMChW53SV8nNdlS+tO7GijaJT7PlBTsk+PzO9fFdhI2PaqeX5JyZfsSCBmJkEuTvbfm/doxbmDbrO4cW8mmq/ef5JCi9swbeX+CYX4ciDqLsr7Fw==,iv:eyA96X/Q1K8L9bXpHlsshJZaJFCFMH45NDqrK2tVA3E=,tag:6jkMV/YnSiA84yqN2MmGsg==,type:str]
+                dashboard: ENC[AES256_GCM,data:xPU0DZu3UwAHTmX714HzNm6SE0zMMTmC/gHz4ccPqdHraKHehNQAZVAvXuq/2O7H1t/NeCS+1mkgC62EAykeOre/Grpqnk1J4njXT9tHeM8qeKEMJA==,iv:R5m7GMjLbr7taXCRl+05AapuUVahpAMoUnkqUSEE7Pw=,tag:7Wp9xZq0gXdX4E2Unu2tEw==,type:str]
 sops:
     age:
         - enc: |
@@ -158,7 +158,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(dashboard)$
-    lastmodified: "2026-08-21T23:50:57Z"
-    mac: ENC[AES256_GCM,data:WcSc/4cCMfl8GkYrJKEeEmSOHObfJTbOYmMXSLKWshYX4I0GWq4sXdQS3MOfj3DHldFbad927WWW3biGPtVTbssyUrtc4w6XBKqhkDGmqbhedNUG8Xc6ND9TE6P0F3lkahn1I0gogacf4umPMfM+pn56EjccDhWBR3BJt5bcuAI=,iv:0mWxODeqJ5bt0KTszoVqaxi5DojQiL5FDuSoujkBZmE=,tag:ZXZupvgWH0OwPawEoH6tsg==,type:str]
+    lastmodified: "2026-12-30T11:17:55Z"
+    mac: ENC[AES256_GCM,data:WIYmny7tJJ8LcZiH0ys6QKZx55QMdQQrdE/C7+BsXLxA/Uyzq8p/bHjXIziB/aIz39PLfNpIA1rOyMYwBxGzhDRYWGdl/LKebjUNKuN/Ck+UpILNbzvBBmcMTEYeU1xdYxyh0GDgfyG2E30xRf0nbkE7UK+I6rpuGgY4tXdWqI8=,iv:W+oafEMQYEqFJoKOtfsxO5DjDfQLCQAMKeDG2ZFRBoU=,tag:9kp8PoNjZZWek0c5DjLEUQ==,type:str]
     mac_only_encrypted: true
-    version: 3.13.2
+    version: 3.13.3

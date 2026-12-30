@@ -40,7 +40,7 @@ secret:
         OIDC_USER_GROUP: ENC[AES256_GCM,data:VvDHcQ==,iv:Uzhy0FsL3XXroO7QXhxdV1oSeAPHTJKGovGMoTpX5TE=,tag:3w/V35901tIIYwXHpQBWeg==,type:str]
         OIDC_CLIENT_ID: ENC[AES256_GCM,data:P3FVVOLbKdBIZZewCPxq0XIGg3lLplP6K+NF18BPU3zIKLCLH4eV0A==,iv:XfhbBkUDpUWevci0LKVS8Yd9cNwzObdCezw8HIPnIkQ=,tag:/90NG3t/TiGx/Lzb3MUIqA==,type:str]
         OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:Ym+jBcHJRwi0/ZcFvfMhsgwWchCAgm1r6F1GKZJs1A9aRq5emLu5ehjNk3+gLKYo0Y4nyrZJW+oBoP5zfufmMtyrGPP4VEocPGpNyDLItAWXLCgz37YV2AI7Esa4Lh5X9pQ48A6xpUWf8UthGk7K4mII/s/QQJjhde6eg7nO2MY=,iv:ragbnrTYsF0C/PQuhHRpAokSW+xoBGkauWbVltm4vV0=,tag:WJJTGOwsiw/yObVEFBnlIA==,type:str]
-        OIDC_CONFIGURATION_URL: ENC[AES256_GCM,data:EPrjKn3cw1b4oRmki5OiM+PD1QP4CFYw7xIKSIr+HHesiha6J6gfpWnk7ewZXOhrMaOXEQg3YX1NzVyBLEqUMePU1QcquCYUiHyp5vDC7Q==,iv:Xzn5OxpieL5LZ+PYMNU5kx+HvEKWKFgT6GtZWsHHVLQ=,tag:5QkKkG9CSBQXcqkU68KyMA==,type:str]
+        OIDC_CONFIGURATION_URL: ENC[AES256_GCM,data:i4uKOHubcnTGakGYr2j2qO5x7AU32Lo0ba9ggI0eld1goEd7+86LqbBI9lZ8eBazw42WvSSOB7J05bthMFslHHcBoJA/6AxjYrHRD8F8dA==,iv:SAXlZugEIP/CJCyOQKcY7FZ5Ai8SSyLwelWR/zYsI08=,tag:Aj3iLb4DS1fHKF2TANrvQQ==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -147,7 +147,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData)$
-    lastmodified: "2026-12-29T18:01:58Z"
-    mac: ENC[AES256_GCM,data:t6DCVusj5Tpu423xHFiVecUKHrOApBW8xKDpCJ7VHsvpGkF2Zqoi63Obqadg7cXkJD+brIdRNQIY1ijeIAHiO3LUR7NpSPq/SqX6asYepkF1mvTgIk8hDLPXMEGmFuQo3PLBkw4E9Lx0EvOtbRiVcauL4a86aszTMbgOsnr9lbg=,iv:q+HkQX7UoZntQxjA6IQ6DbT1tfsLIt4GfJEUy4kXkdc=,tag:+gZul1dMTvEac2tuCVnrXA==,type:str]
+    lastmodified: "2026-12-30T11:17:52Z"
+    mac: ENC[AES256_GCM,data:yJjXpx+AuT2yF7m9l12Hv7eT+RC8INAp7GIWqtsMOE8CNgjeTC5UFJSToREIXsupyJe+NAgVLi8Mx0ybKIrkfTkPcWPepfO/d68cc2raifPOX9LAIc08+1r2Ke6g3s8qDfVvpuCy2WPAxVBvos+QX1wBFGOkA5ejGNe5MLi+PCQ=,iv:kcCY5tHuOpr4clBlQaR8iwUqTnuntCAu1y+n4YK7+LE=,tag:hlVD+LXxkl0N3PpUCgMDDw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

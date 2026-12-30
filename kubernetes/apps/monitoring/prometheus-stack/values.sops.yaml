@@ -187,7 +187,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` is out of memory
                     description: Memory is at {{ $value | humanizePercentage }} (< 10% left)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:tpXe3ppBg9bKrC7cJ9CoUAng9y3O0fvEtlEfyyw7tVcfdXOznxnyEjmW4mKSu1oAVec+PGCoOYu9GbcDySx070W524oy7cwxqwH6KKFaHNFgEB3ekdjDsIFdRiIxQi3UGA==,iv:T1ZhvDi7hklTNMR2W394rKBwX42h/b2nI+yY1oGPLa4=,tag:Mt2ik/cHZbuMJt9kwMwsew==,type:str]
                 - alert: HostMemoryUnderMemoryPressure
                   expr: sum by (hostname) (rate(node_vmstat_pgmajfault[5m]) > 500)
                   for: 0m
@@ -196,7 +196,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` under memory pressure
                     description: Heavy memory pressure, rate of loading memory pages from disk is at {{ $value | humanize }} (pgmajfault > 500/s)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:iQkfGbqSSemJuynGoI952ZYaf4OkTgzLooFErWSR/HVJZZyVeGcmVUS6rIxtjKkBC0aFSrO3TBdFsF19qIy/gDzvcFr6MqGNvTlSy7QrkfZnZE3di4iVIbEeJur9u0RTCg==,iv:TVjBWj5OHJY1i4MUgy8aKC203p/HiiYDlglwqSq69T8=,tag:BXCVZpC68Vs1LwNB9E1o8g==,type:str]
                 - alert: HostUnusualNetworkThroughputIn
                   expr: sum by (hostname, device) (rate(node_network_receive_bytes_total[5m]) / node_network_speed_bytes) > .80
                   for: 0m
@@ -205,7 +205,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` unusual network Ingress throughput
                     description: Ingress bandwidth is high at {{ $value | humanizePercentage }} (>80%) on interface {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:C6CeBzLPHmKN9mo9XEYqK1XJ9Gz5ERrkIwAr/3rOT9ufh4zDRRLozGDXATQerRxI01/kAlnzMjgQ8m3wSCFKVJ8MUHPoY6bU4Sl7pMytX5alMe0dpBrh5Py1SKhSKCLqNA==,iv:+yLgukineKRLTZGqzxz9bmhTMbB5KzkxuzcYTKmif9U=,tag:Q1szKQMwUB9XRNmZlbTHfQ==,type:str]
                 - alert: HostUnusualNetworkThroughputOut
                   expr: (sum by (hostname, device) (rate(node_network_transmit_bytes_total[5m]) / node_network_speed_bytes)) > .80
                   for: 0m
@@ -214,7 +214,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` unusual network Egress throughput
                     description: Egress bandwidth is high at {{ $value | humanizePercentage }} (>80%) on interface {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:g/Jt1uzWPk2nGQqR0xjfUl9/dNAi20e26XyG53sO2ZCFcxtQOG70B/kVxQQuvXodxVLAXHoeC/LxG0673vEFvFNVkgeaMio+Z7EOuPKSyLixrXdshDNemThkfwKv/zJV7A==,iv:9aXLTCaIDwILu6e9cwQEmEzLb4wAYldntQn88tBMp+Q=,tag:CfV6zzXMHd6aB/jnCEafKw==,type:str]
                 - alert: HostUnusualDiskReadRate
                   expr: sum by (hostname, device) (rate(node_disk_io_time_seconds_total[5m])) > .80
                   for: 15m
@@ -223,7 +223,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     description: Host `{{ $labels.hostname }}` disk is too busy
                     summary: Disk read rate is at {{ $value | humanizePercentage }} (IO wait > 80%) on device {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:LzNS0LZOS4MgCNNPPwq0btPS5qdVRA4+IEEjh+GoNrmW90RJYqfTfUmRj4RrmEKql8uqtmjDJCHP+TwqhNHY/bBCeHwjoenegRlVFf+nCSEY+LMDXtsMYD7NNRh1qmsVww==,iv:dF4PY8qUKblVpXaKUV5NbqHLjBWqWJk/Wmi0vYSEsh8=,tag:tvZRYy2oqw4viX9YlPxwIg==,type:str]
                 - alert: HostOutOfDiskSpace
                   expr: sum by (hostname, mountpoint)(node_filesystem_avail_bytes{fstype!~"^(fuse.*|tmpfs|cifs|nfs)"} / node_filesystem_size_bytes < 0.15 and on (hostname, mountpoint) node_filesystem_readonly)
                   for: 2m
@@ -232,7 +232,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` out of disk space
                     description: Disk {{ $labels.mountpoint }} is almost full at {{ $value | humanizePercentage }} (< 15% left)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:/R2WeCI2N4q7TQCDKNj5yLi1L4lJznsnaAQLgAuqlAIsUpDSc2PyLELDL5+Qc2HajdoLOYl/P0zDg2qcD8cCrjTJ89TGZdDu6QcKZ8tsFSWNFfE8vnGANbjfLvQg1KVpng==,iv:UU84EBAogAWB3OJbgLpE8dcZB/yI2/y3G7wkwz+u7BU=,tag:VNl05w5h9RaHSU4r8XxlbA==,type:str]
                 - alert: HostFilesystemDeviceError
                   expr: sum by(hostname, device, mountpoint) (node_filesystem_device_error{fstype!~"^(fuse.*|tmpfs|cifs|nfs)", device!="none"}) > 0
                   for: 2m
@@ -241,7 +241,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` has filesystem device error
                     description: Error stat-ing device {{ $labels.device }}, {{ $labels.mountpoint }} filesystem
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:fFb2FId/gOhVLTMR0VHCxaTL+h4Q7dmcyMTMIaMX++Xf/qjzQapnNl15+LWhP3Sj7zAc79TmYVY+FRwcd/HjJXyM9q1YzRHGSec551vjYH12ASWSxjiJq4issbs7jmXIQg==,iv:KaJTggWXZd5NpP2HUHMWlEQRZ28vkHrIA4UwaSFu1QQ=,tag:iMa4z+hdJTMC8v2vcVJUng==,type:str]
                 - alert: HostHighCpuLoad
                   expr: sum by (hostname) (1 - (avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m])))) > .80
                   for: 10m
@@ -250,7 +250,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` high CPU load
                     description: CPU load is {{ $value | humanizePercentage }} (>80%)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:tN1DSOEL0zw5vdj4MFte3XVr9V2xgXzo/Qyw9qO8B9tkUiVofA5gpNvlR4GTcn0H+1div3xgTbgodEGmzBwl+/nMPw8lyRf7gXH5sHWFdazl2kXACpa5qpMDjxVQXE0OcA==,iv:5M/Kc+EJP3IOIGhhCc9DBTfmNeDTT752aGKgOLsAD/Y=,tag:T2/GHP66co67JtL0Ed53KQ==,type:str]
                 - alert: HostCpuStealNoisyNeighbor
                   expr: avg by (hostname) (rate(node_cpu_seconds_total{mode="steal"}[5m])) > .1
                   for: 0m
@@ -259,7 +259,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` CPU steal noisy neighbor
                     description: CPU steal is at {{ $value | humanizePercentage }} (>10%). A noisy neighbor is killing VM performances or a spot instance may be out of credit
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:6U8Oe4aCeW0+E/4WakIu2cn10gCfE53X23xLacbboz+PGADP0/faxcsOFVZWOFqGM2cNFvc6qP2wuqU48ip6BptFJRQtulcX/3/czqROog1bt4CQNCQ/f0rqYeWR/Pkt0g==,iv:E1K+8QhoAJ9JHo3X0eIEOXPu6szYysXDK2s7qpTmwio=,tag:FTwV0DFiz68TCnT1P2V3PQ==,type:str]
                 - alert: HostCpuHighIowait
                   expr: avg by (hostname) (rate(node_cpu_seconds_total{mode="iowait"}[5m])) > .10
                   for: 15m
@@ -268,7 +268,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` CPU high iowait
                     description: CPU iowait is at {{ $value | humanizePercentage }} (>10%). Your CPU is idling waiting for storage to respond.
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:1xLEcZbAsl55NQMiJFEEERKqRdh7rQlGeYK7YOKXFu2ozuflpvTigB/DAJO/3J/Fsg0AN/ksKuFq8PFHJwi4K2zSVF3p5Usr5F1lHZeIMVLsChPqDVmNXMzCz/Z+P6N0TQ==,iv:1X6MnW+cEjmyq9EGQGI9WprBoT/yCW0moPxro4/r/bE=,tag:83jIZPCYGtPQYUCVlPUaFg==,type:str]
                 - alert: HostContextSwitchingHigh
                   expr: (rate(node_context_switches_total[15m])/count without(mode,cpu) (node_cpu_seconds_total{mode="idle"})) / (rate(node_context_switches_total[1d])/count without(mode,cpu) (node_cpu_seconds_total{mode="idle"})) > 2
                   for: 2m
@@ -277,7 +277,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host {{ $labels.hostname }} context switching high
                     description: Context switching is high (twice the daily average during the last 15m)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:GqNIUj5byw2VMXSH/nJuOreH1w0eE9xdCOQqVW7K9R1kCMKwJ5xRQFnjcdhBIDPbJsiptN7a8b1GrYackbuzeb9psWM47IZQjlN8tkGZulq0I/8nKbtVo96GyaVsUaH+zA==,iv:fFmWTqjdrWdi+AziUJ/BJokYKCWEgps6WXD98+nORXQ=,tag:phQi/1AKsiNeU1V5sP3rVQ==,type:str]
                 - alert: HostSwapIsFillingUp
                   expr: sum by (hostname) (1 - (node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes)) > .80
                   for: 2m
@@ -286,7 +286,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` swap is filling up
                     description: Swap is filling up at {{ $value | humanizePercentage }} (>80%)
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:uZr/wGZebkw6pWjUOGNIDAQPSZJuEsFWa5wTlsio6oFsexfClYyBl6bIAtthIRcpgVa2esBpd68WySVKnUv2Gfzjg2+sBQ5HxN9mRLltI0dlZfXqEHPzy5BwL05XvbCvDg==,iv:C6hra399xWSJIyFgGoJcvHXa40W6iHQXKA1vtr4zkNw=,tag:WWuSbGnF0CJtcZfaKvMW5A==,type:str]
                 - alert: HostPhysicalComponentTooHot
                   expr: sum by (hostname, chip) (node_hwmon_temp_celsius > node_hwmon_temp_max_celsius)
                   for: 5m
@@ -295,7 +295,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` physical component too hot
                     description: Physical hardware chip {{ $labels.chip }} too hot
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:g7v30y8zl+iSePzcrXZwXhRw05mMLaDjSYjGKMT5JSVrz6URpw/jbXMmi9oitVMvIqLUjMDZJYBj/JcL5yF3i3qiynJnXxDMtPzGYpQsR3OZElOVNQwb2Xf+aaLixsj1Xg==,iv:tEGAtcIjuR0IWFERW5MvP2taV4s/xbqtcoLsGUoKa7g=,tag:gG4v+i0ydMNCLy+vXq8KPQ==,type:str]
                 - alert: HostNodeOvertemperatureAlarm
                   expr: sum by (hostname, chip) ((node_hwmon_temp_crit_alarm_celsius > 0) or (node_hwmon_temp_alarm > 0))
                   for: 0m
@@ -304,7 +304,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` node overtemperature alarm
                     description: Physical node temperature alarm triggered for chip {{ $labels.chip }}
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:WAfWLYFvNaJNMq1YAsPGdSYr712/FD+h0YE22PuhorLVztopMiGzm3AgXr9QLXA0Vc1MPvNxcO59/qUm9+qR2hOy/knk62v1yWo6WNqzEi5VJV7tlVTEDeFrC8HaR00OFQ==,iv:xN+6QR/22lihdT4MfS4WdjUb07uZhX4C9g94b3iG1Us=,tag:HbmTOLgJZnWOXqvfJ9VOdw==,type:str]
                 - alert: HostOomKillDetected
                   expr: sum by (hostname) (increase(node_vmstat_oom_kill[1m]) > 0)
                   for: 0m
@@ -313,7 +313,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` OOM kill detected
                     description: OOM kill detected
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:NlUHNWFEx3ED9fZOCbkwbSLUb+npoP4XHu7xc8QD5E1mbCq0f0/tPKPVd0C+zMEkg/FD2tGC23+/ciWH7xnzKGDqXvP10EvZxR+i/BC0Oxi0cNv1yjjl3QAGSTkLfjDJgA==,iv:tuVcN85NnYbSocsmvLjHT07sjpYOkh+5RYqbEh9ETHA=,tag:5OjRov9XxdXsI9ajZC7WfA==,type:str]
                 - alert: HostNetworkReceiveErrors
                   expr: sum by (hostname, device) (rate(node_network_receive_errs_total[2m]) / rate(node_network_receive_packets_total[2m])) > 0.01
                   for: 2m
@@ -322,7 +322,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` Network Receive Errors
                     description: Interface {{ $labels.device }} has encountered {{ $value | humanizePercentage }} (>1%) receive errors in the last 2 minutes
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:QPOIHwXURnLaDRiRag2BKzWGjhwe6yANs6ebh3Bt+Qwp2/MSEmPGkw5rb38UKfnW+1VaWwiRpxogB6PgRbPMnABQsBLGQ8eOLD6seS6zH49R0fW7rFY4ixTa6WxF7/+HdQ==,iv:XUBA4ErQSfOqbT9/0QQbHpYtjWo8azUHL0ETiyRyRis=,tag:oypIlC+EEcOSDkoJT2qwZg==,type:str]
                 - alert: HostNetworkTransmitErrors
                   expr: sum by (hostname, device) (rate(node_network_transmit_errs_total[2m]) / rate(node_network_transmit_packets_total[2m])) > 0.01
                   for: 2m
@@ -331,7 +331,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` Network Transmit Errors
                     description: Interface {{ $labels.device }} has encountered {{ $value | humanizePercentage }} (>1%) transmit errors in the last 2 minutes
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:kPO35+NrQzx0S4t/j4S8yp+dkN6OLQxsFrcxzsDx5Wn2TKGplFQQGMX1V0gL45BXcE3rnjaiEyxoL4cWIyXy4/gvXx6jKH3o1VdBstvqFflb9jMXHL63utGa1S0+K+J5oA==,iv:ZI1s0jhXlHetXVkwxvy5JZDgsru5q+p5uK18xpdBZZQ=,tag:JNQEhkY5Js7mCWLN1QyPqA==,type:str]
                 - alert: HostClockSkew
                   expr: ((node_timex_offset_seconds > 0.05 and deriv(node_timex_offset_seconds[5m]) >= 0) or (node_timex_offset_seconds < -0.05 and deriv(node_timex_offset_seconds[5m]) <= 0))
                   for: 10m
@@ -340,7 +340,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` clock skew
                     description: Clock skew detected. Clock is out of sync. Ensure NTP is configured correctly on this host.
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:2o/hp69d6HbwXs61z2173Za2u6QDkrkgFgfiTZNyIT+zaPowqyfHZvvqOVDBmfrgNEeSyD5vufIgMPWTU0Fdsqqbsp+i19d6XAlFFw1+8BBU2A8xXA8d0UMVbib8Vg7b8w==,iv:QoNWi0oQjkAbvIt/PFYa1WzywgGHIkna8WFh3IgY0tw=,tag:FkAqLazvLQ6GTIY4/WPvpA==,type:str]
                 - alert: HostClockNotSynchronising
                   expr: (min_over_time(node_timex_sync_status[1m]) == 0 and node_timex_maxerror_seconds >= 16)
                   for: 2m
@@ -349,7 +349,7 @@ additionalPrometheusRulesMap:
                   annotations:
                     summary: Host `{{ $labels.hostname }}` clock not synchronising
                     description: Clock not synchronising. Ensure NTP is configured on this host.
-                    dashboard: ENC[AES256_GCM,data:NcTf2CRhpbxDO0SiWLoEdY9cs5CDzRccc3F6FLK0IrmCoVcvxwgXc1zZDP1T1XUXihXhOVcupLEp04z+7P4UXg2EK8WJRV3/JawJMkgSwrltr2PR/zEStqEorVJWS8wyBw==,iv:fh1zDBydRQShFRb7csOlrpZvmeCMMry4eMI/5OY6Ph4=,tag:fzU9SBCAYg1wsutWyMoqEA==,type:str]
+                    dashboard: ENC[AES256_GCM,data:FfLtEv+h+RYTfaWhHuVaNHADhSfR4tVi50/Is+vUGr9Av+/d7BnAwkXMAdmfzjO2NXEURY2reO/mcJ9dvhBL2lxP97S44/nqnc8kdHnTbKzD0UZGe6AKT4xcQ4+k2xY0Mw==,iv:lPity22WTNSJmSfjuZByfrynrftcRfrOGeegsdakGGo=,tag:ya3hzsfZZgJtZE4hGbb3AQ==,type:str]
     control-plane:
         groups:
             - name: ControlPlane
@@ -478,7 +478,7 @@ alertmanager:
         ingressClassName: contour
         annotations: {}
         hosts:
-            - ENC[AES256_GCM,data:IkytsbUo2wYv1Z31mRg5MQJos1Nbm5m76N7Fg/Sm/Sg=,iv:CUeXgCT+iszNIdvkkJTJ3JM84/n7rGsztH73vC6+Bvc=,tag:gb9A+XaiAsPaUG1WsNy01Q==,type:str]
+            - ENC[AES256_GCM,data:6R4L0n9NBSVvSJwJpNd1lWueeELO6+cW4xpRuJrPSWY=,iv:gRUGANc3c0bxIvNgKOWJfC+Srm3wjmLPr+EToG6G14E=,tag:/jjUhaO//XQCAjCafOdw8w==,type:str]
         tls:
             - secretName: local-wildcard-cert
     serviceMonitor:
@@ -489,7 +489,7 @@ alertmanager:
         replicas: 1
         retention: 120h
         storage: {}
-        externalUrl: ENC[AES256_GCM,data:ROGO0xx6+blhQQnOceg5WUzaL+JRPCBLR1pFp7xa4mnFt48orHJyhg==,iv:TqlKJmpJ2IMyCxx2Si63VlolpaX2HsHYnEXLfQScEZQ=,tag:diSd/Sk+sv0pgQyhrxfuxg==,type:str]
+        externalUrl: ENC[AES256_GCM,data:3PnTk3B5WNeP+04E0ZzERalkZRShhQg9iMYjEvbE+RrD7ofotrs7LA==,iv:bqDbUa6mGmb3Wcrz6kIBIj4ZwbkTGVosmK0GqpOVwjk=,tag:5pjorBrt4ZqHtaasYRLX1w==,type:str]
         resources:
             requests:
                 cpu: 5m
@@ -594,7 +594,7 @@ prometheus:
         ingressClassName: contour
         annotations: {}
         hosts:
-            - ENC[AES256_GCM,data:pynjiq4aw2IQJd+AxgDKV45BeBZW3/ODtQ7v/NaY,iv:2Bgx8Ay5stq6LfiWBzFX2apTx1dF31WDMtYx+P3MIIU=,tag:Vy/Rk7gLIAkriIj+XD4A6A==,type:str]
+            - ENC[AES256_GCM,data:BIaLAfob8OnUSxoI3CD5gcnvvc3OGff9Rv1CSQCO,iv:kE6P54I1MdAMC55a1l4BartjWSx/zhJ5GLyLOtOwH7Q=,tag:WaYzWREjkpOL7hodYBSV3A==,type:str]
         tls:
             - secretName: local-wildcard-cert
     prometheusSpec:
@@ -651,7 +651,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard)$
-    lastmodified: "2026-12-16T11:28:22Z"
-    mac: ENC[AES256_GCM,data:Am2zjunj+mNOkAMEBp/2Vk9jaWXo0dIstLzVH9POideAdIcn1KxYQCL9gftpm7Bqojl8iD95E+l1QxTZQ0R2nbu+qhp+iAA+0oGOs5b22wNj4Hj6KFLy/y3a2LaipR5SHdS7i8k7OhyhYZYrt+vA6DOx0pZKuOW/Ykc1hA+WIWE=,iv:Ag5tQEHpt7ZqQZUB4xqsnck9bqBZc9ZNBLJnMlnlDsY=,tag:fXq3HNTYPa+cjiXOv1WGTg==,type:str]
+    lastmodified: "2026-12-30T14:09:55Z"
+    mac: ENC[AES256_GCM,data:W7o1RNjBfgRo6GUKDgRMV2HIUiaFojZmzHfCu8LogsAuSilrmZt9Iq8iTjkByiZAG8QwVX4VEFPTfe+eFbY747wM4xmJGb09at/m2B/e81lDZCXUho++o+ZDv5gs7Cy/Fs7lNmL5dtDVznF1nAtxU0fwWp31ZN/2upGkOxfOQBc=,iv:78mTRIoPNlyMbw9Om4ZlSOh/y0o9U5vKwemkZFGxnBE=,tag:2BdOAKh/5XXjrXm/00sAWQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

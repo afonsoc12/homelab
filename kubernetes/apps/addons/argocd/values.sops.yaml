@@ -19,7 +19,7 @@ crds:
 global:
     # -- Default domain used by all components
     ## Used for ingresses, certificates, SSO, notifications, etc.
-    domain: ENC[AES256_GCM,data:ZxG6YpGPIZv2tst5RRg0bcOa9QGG4ioBHSw=,iv:jWlIEcJmJwTRm584ET24CldM31qrudehJw4u+bACtl8=,tag:7ZLCBIRWtmwbGxONVFFjYA==,type:str]
+    domain: ENC[AES256_GCM,data:5drAw2Sbva+c12IBPGRyKtbrHPDYKga1W78=,iv:yfBwG3qGrHurcOvna17oS9Rdt8u+c0kICt3I1Z/+20M=,tag:1+JAYsjF3VGmYFMIxk1uOg==,type:str]
     # -- Common labels for the all resources
     additionalLabels: {}
     # app: argo-cd
@@ -40,7 +40,7 @@ configs:
         create: true
         helm.valuesFileSchemes: secrets,secrets+age-import,secrets+age-import-kubernetes
         admin.enabled: "false"
-        oidc.config: ENC[AES256_GCM,data:T25L4atbEPXw7M3piPvsWp9WvADTrxzbbvhkvfUhCLSjo0FPYQvACEwMgoZ2LIZqqajo9H02J9vIK2BT9NV5rxmEKKpJy8TfvpVXsvBAPyjg9Tiq3B2LE9LQyrLuA0jnV4KKsGExUrO3DGX/jazl0oydStwg+3EIjDHLiGlxOT5sy/p8iVLFUtpSPtIEHAug5XbBD4bJq00E0WbEK2L7jGRUPJRhVxA99DD0XWnB2zvk4HJQnHinVm2M/CRJUTWr7rZt7GHq1tXlt6kS1yFeZhsegHaf6lSThIUklLW3nRWmvafvIlhboEY=,iv:y/aRs+kuDuKbzLeqf7uZjjmjAdKd9BzAqcz/ifJ92d0=,tag:u59rkc2y6zPros7Q+7HFtA==,type:str]
+        oidc.config: ENC[AES256_GCM,data:0YC2+71F7fKZ4PYIvzydlMSpAPAo06p0oadoWkAierJ8e1OzUiKOC3oQTU4xSF6ro1G81J4shCUlWVV+KF8G5rz2/OJAutMCYMT6JZxwhNk6f6jmexRcgR63KV+l4lj+6MlXdoFu+8++xvOiAN12ykbQu/yiAUOGDHg8+RZ1oMmuA3DRtYINpHiH7UKZgP7ebC4JSHXltLMj2TQ7eNjnfrfT/cEFwd8Q3kygvMPjJraEmmRNSbXK/8XPv5QG7zsjcvCKaFT6YLZp8asQG6mTRMFbW5i+Up34agJdz9VXKlrJr+zJvd3XCVE=,iv:sDFsTCJHqtdzMn7xF8V2rxcDc9vT9a2De8dA6gWnH8U=,tag:1qStzhg7HzZm6tm/83/97Q==,type:str]
         oidc.tls.insecure.skip.verify: "false"
         # Ignore metallb service changes
         resource.customizations.ignoreDifferences.Service: |
@@ -429,7 +429,7 @@ notifications:
         limits:
             cpu: 500m
             memory: 256Mi
-    argocdUrl: ENC[AES256_GCM,data:QD3zXQWy/CHDnDLmZ3IyPprIOg06jEIGTfLJ9xyRwkCnZg==,iv:pcHNnu2oN+zMLmIK9qLaCSet+2GSqD/siBsXEuc47rU=,tag:pF0ziGvOfA5k7uu/e2/ANw==,type:str]
+    argocdUrl: ENC[AES256_GCM,data:Dh0PoaCqCqBuV7aCpmOAwPctQ4o/sA7uuHEXSkzu1d47Sw==,iv:EAwVsoUgJiPAPcpeof9oqj78VDTq1+6Y/LPe43rAFZc=,tag:ZzcY1AegCvJRemHvZqSM0w==,type:str]
     secret:
         items:
             discord-webhook: ENC[AES256_GCM,data:wLmmJTV/cqAkEcFilMvJaqjbEik7FQpV8LcAY/Z+sIVPgBkqcpQnZ7ILYOjNAUR7e5+qZFDWjO3j4byKgYvRaCtxrZ6ue03mO0RRbSBq0eADOWobvGbHpOygVeXN+5PPjJiIBqgM++JJt0TMDCsVneiBf5YwO7+xfQ==,iv:3f04sX6xkSBbbwztam0pEQpoMVZTgb4hkK16NdF83B8=,tag:6fjqqgJuu9dRnPHrVwkHgQ==,type:str]
@@ -491,7 +491,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|secret|domain|argocdUrl|oidc\.config|loadBalancerIP|policy\.csv)$
-    lastmodified: "2026-12-12T22:34:12Z"
-    mac: ENC[AES256_GCM,data:Z9qRsRRAY4pSPHCTbbQrBGnoPPlog6Zw3/hTNRxX6xmXlEslnmcZtP55kXHKsRIA+jWWf57z+Qx7sqknFkF0YB1TqXEvE9UhMAEWSlHcKOi7Aa2STlBs2KO1iQihbOWoivH2x+x40vwoIhqtBsT7mOZ6iNg0A8vTnPDrFj5l4fM=,iv:scamFN7fzX2y33AU8imiwhY2HSuJuW2GtIuxM1Cuy2c=,tag:jAYI2C4IAuYt/HQKZJBDPg==,type:str]
+    lastmodified: "2026-12-30T11:17:49Z"
+    mac: ENC[AES256_GCM,data:8nqgIHY3jmraaX2gBc5kheV1PJWjNQRVdKQNGWArg02er6dxu9PpemvFr1Hts8zYnkROyE48jolc6x5KLRwzZLAtryg4unR0Z3XxNfv24vqyJhN0ZkyDffgsT21lZrA5VZ8ZBSVBHoPWzezPG46DOOb24B9daMu5ondsKERO+Ho=,iv:yxYwLDzxu9Q7oWa4bucMf+pm0K13E4nJmTES/ZeHWg0=,tag:fD+T59KYut5dliNju7YbgQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

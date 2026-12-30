@@ -21,7 +21,7 @@ defaultSettings:
 ingress:
     enabled: false
     ingressClassName: contour
-    host: ENC[AES256_GCM,data:ux9kntfUiRa9vipt3S6FUB4oCDql1maaDQGYDQ==,iv:jddT8QxSlYFBBCqht8JbBYVeR5JEjxrumUWI+rT15Zg=,tag:vC5jCimvLX9WKdYj5PbYpg==,type:str]
+    host: ENC[AES256_GCM,data:4GTXFY+k0JTc5K0FJ5TiSRGEGv/TkGYIO3fSwA==,iv:9vOWrXsOGqoVFdSiGhkTGq/zOb1zNZ+Q0IS+XsQ7yY8=,tag:jDP3LxvarfVNmTVC6C34Dg==,type:str]
     tls: true
     tlsSecret: local-wildcard-cert
     path: /
@@ -111,7 +111,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(host|stringData)$
-    lastmodified: "2026-12-16T01:31:38Z"
-    mac: ENC[AES256_GCM,data:jSS7hO7fxRQjdGgBnYSZ21F5K4jkJ5M9RxzCA7iXJpYLQpH9lFE4m6/LFApF1eUvAWwmvIwXO14W7gG3Sk9dsrGLDBIrDM099+tu4kIEh2TzDj43WrEJj7tjBJe/MYYUoiKiaUf3zPg4HS/RxRY6KJG0sWvQne+Ona+aDDoKZDg=,iv:LAM28/wIo4X3d1UPqXVmOX+O2OtQ5u2rUa5XZdfq4lM=,tag:5F3tUwPmrtTMyAatfSkk+Q==,type:str]
+    lastmodified: "2026-12-30T11:17:53Z"
+    mac: ENC[AES256_GCM,data:nidoQj2YAcXuIQLZIeFkKnw3XtkIZu9g6GKZHare/OeE6BROFbxmu+N1tCcxCsmL+oSfobt4/QfunfRmaqdpe2R9fxACMi4u3HArHr+3FvWQKDcpErT8xaJv6zBms9vkNXdBUyUn4u0ry3zzKV4T5B+2psHXhSZ8AMjTPu+SlOg=,iv:LRMR+geDt7M5mNfbiBk9q99SOQPJu411zgm4MxTMpTU=,tag:tNkYqXEmv1QzhHNWQnBVyA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
