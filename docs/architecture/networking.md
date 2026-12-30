@@ -26,9 +26,10 @@ All public-facing services are routed through Cloudflare. The Terraform `cloudfl
 
 ### Zones
 
-Two Cloudflare zones are managed:
+Three Cloudflare zones are managed while the homelab [moves domain](../runbooks/domain-migration.md):
 
-- **homelab zone** — self-hosted services, geo-restricted, bot blocking enabled
+- **homelab zone** — self-hosted services, geo-restricted, bot blocking enabled, DNSSEC
+- **previous homelab zone** — same settings, kept until decommissioned
 - **personal zone** — personal site/domain, no geo restriction
 
 ## Internal Ingress

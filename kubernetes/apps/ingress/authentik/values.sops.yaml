@@ -21,7 +21,7 @@ authentik:
         password: ENC[AES256_GCM,data:b7wpZecHtnc/sJ5yLhdEEF5QztBzk0aqHEfyZntY5GE=,iv:vnz/beysJ/DWL6jKZ7AgpV9aZUJ2iaR3iJivffc169g=,tag:I9DBTF7H8NueTFGSlQga3Q==,type:str]
         use_tls: true
         timeout: 10
-        from: ENC[AES256_GCM,data:0051uqELo3IpVSs5NO9m8Qw=,iv:ufmdw3t5rf97C8czppj+RmhcOaaAbNBTLLXh8kA5qgg=,tag:Bui4MyDjSbejyWFlSXPpYA==,type:str]
+        from: ENC[AES256_GCM,data:WWraKypsraM4J/e3kAI97VU=,iv:/Eh+0ElEmqug/DlKQlq4WqWHHtIgOLHQPXf4oqkJVcc=,tag:kIcunp1mARQ9yaAswbCLJw==,type:str]
     error_reporting:
         enabled: false
         send_pii: false
@@ -86,14 +86,14 @@ server:
             projectcontour.io/response-timeout: 60s
         ingressClassName: contour
         hosts:
-            - ENC[AES256_GCM,data:as6cTI/QNa8ROaWskR4qdX8=,iv:Z3pmu5cR1PwgbFwMI3Iw2449SMEgSagmPdoVAnzK9Yo=,tag:/bhiMfJGssECAwdtNpK3aQ==,type:str]
+            - ENC[AES256_GCM,data:bFSSY8EICNwPAWLPt8GsljM=,iv:n0Z0Q0jUAfNaVmw/rymoizIsw3ErD9hfm25L97IOMWo=,tag:cTr3mId1W71SnDgNtwvTPA==,type:str]
         paths:
             - /
         pathType: Prefix
         tls:
             - secretName: sso-cert
               hosts:
-                - ENC[AES256_GCM,data:RCVxsENE90TkxnW4XIj5Z7c=,iv:hkQ2gLKSQ5Q7tXNUiDpdRtYmwdmNeLLqFMZvKkpvxXY=,tag:jJSvw3UWESTWh8rL5cF5Kw==,type:str]
+                - ENC[AES256_GCM,data:32DxgjuqrF2/Z//5StTh8qM=,iv:TCJibnlER9NhHpkN9jDd0sdvUELk2ICXV22aBJ4WwPQ=,tag:FvhelvYLZIMJIQR4nkbBSQ==,type:str]
     resources:
         requests:
             cpu: 50m
@@ -377,7 +377,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|password|secret_key|username|host|hosts|user|from)$
-    lastmodified: "2026-12-11T22:22:16Z"
-    mac: ENC[AES256_GCM,data:WyXGFtTyj1NY68SjVdPhCDhU28Afy4KIMSa3xHCOSd6gyEcQbX4kfVdHoh9LA4aSWU8XdR+IdiY8ApGxxISy+WVbL0x39oxLSvokFgsiRG7r4gA+Hem31a7xDgYIHDP026lvd6zFI7A94nZE2+kwPw1hWV7pK4PR1FNThVoCQVI=,iv:hmsRoRZdncT2FQ6h2wtH0bMAFEkUpxe1RiKGEzGfY7E=,tag:SEoxa7Sac/vnqxKJ0D2hQg==,type:str]
+    lastmodified: "2026-12-30T11:17:53Z"
+    mac: ENC[AES256_GCM,data:ou7e8SrQwzLixZBAOSTq4ywmckjpR6bYS0eYgdjok3bcXJSwifG9uH2uPl/kEt7eLSj375OODDDs3rFs122M27tPjWB+lLsUmXTID9foUmrHuFrVO2M+QXY6hIFfjSQhjlGzXNNqVv5oMfBkMkILjHJ+msrT9HcpPtudLvYG2dU=,iv:ALVYOQ4SlA3kzM8SXnrWiTtmYiEknYSjtWXRlRLThqw=,tag:l28guIP99WCzr+13ZiSOAg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

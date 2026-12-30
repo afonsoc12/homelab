@@ -7,7 +7,7 @@
 secret:
     stringData:
         CF_APITOKEN: ENC[AES256_GCM,data:fupcVau5HPSWTGVbsdnFHmlrikqpYr7i/iEg3pGLwNtaIaUSX8Uaue6i1N4iLGVtvXItyPI=,iv:/yeP2TsDOoRzZRgopDT38G0T45go33M0jGMKZIptRag=,tag:nH94vmK9JymaI1Q8P5e2tg==,type:str]
-        CF_ZONES: ENC[AES256_GCM,data:Im3ICTio+rR1hyRBPM9M/pNtNQIutTDB4iZ+/dIrsEw=,iv:m5R0o7FBJdX32eg2fFm0dymhv34I4wEOHbHUsTTAF9g=,tag:T8G9fcXD5jCm1mygdnye+g==,type:str]
+        CF_ZONES: ENC[AES256_GCM,data:b8ROIkgGsJ8WVaviDyVcjnHBL9jmOJlZhisFYaDGUXw=,iv:FS/OmKilY+vCReZZszTsJ/FOqOCtER0HF38mv9WJPX8=,tag:BZmBZVYtOPkxkh9Xqeq1jg==,type:str]
 configmap:
     data:
         CF_HOSTS: ENC[AES256_GCM,data:jEWpFPLGXtnClw9Gr5cpH107vXyHPSZZsxU=,iv:qC+CFIIFUArhwEVLqaSPNua0vBtCqW/eo1I4IMY3lsM=,tag:MG8SVubXfz1Dfo6ad+BBjA==,type:str]
@@ -48,7 +48,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|secret|loadBalancerIP)$
-    lastmodified: "2026-12-07T15:46:35Z"
-    mac: ENC[AES256_GCM,data:9LSC3hoHRuRnUjQdJ+iklue7w5RyWRR40ydFQdh/6BExOJSxiTsjnOoPsoXc+M89rdUyKh8QBde/J/n2BFItUYcKtV+32bWAJpSW3lqO8VYFcyRUS7tY/BmkLAgxDITYUzrCKVrxzPbrn5SSSJsZJliHaLXOqEcYiYTtKRd2hBA=,iv:+efoBN089U0HIWGoRnOEQxLr6vMhkAZEiiiqhWx3hUE=,tag:DMDcR+QXvPH35GRTuFTx8Q==,type:str]
+    lastmodified: "2026-12-30T14:09:54Z"
+    mac: ENC[AES256_GCM,data:IoJOAP2oJkAqfjg/st149MK9QiM6XlCTa8jEQRDOw90FRDRDyOZxBpZkfqxH60w7c4bmzaliOo0F/7VWqMgpatv/8UWIWGMw4Hz36OO/JMdYPbmBtDStS/2Icmydm+ycOyXE4Wdqr2UU4M5lfm2mSHsybyhGg5PPExGfLmRwahU=,iv:wNXwGvjD2ZDCFXJ2SdCrbTZxlJQRSflylGbYF9bPltU=,tag:wSSOldvjBaPjoCGDm+IScQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

@@ -52,7 +52,7 @@ secret:
         PAPERLESS_DBUSER: ENC[AES256_GCM,data:DFWydHKEXFc4,iv:XjpzI4HP3HC34xllqeg8lYcM1PRRik/tldS8cn9Gqbo=,tag:2wCQHsyno0VpuGyrZ1wrLA==,type:str]
         PAPERLESS_DBPASS: ENC[AES256_GCM,data:oh6J/tYiDw/11jTa3kl+0Jt2wpE=,iv:SRKNvPOTlFprZZyRaWE8PlQAgRbMMkIaxhHzMWOhb7Q=,tag:5xmp3rYjdQSgmOkiAp9/Cw==,type:str]
         PAPERLESS_SECRET_KEY: ENC[AES256_GCM,data:pAGFdg8mMA116ZLQX53xiEZI2Kks5q2BG8iczwevtDo/qdbYUtRB4tVj2DbMWfuS6T+rddy/hNvQAY6Syx5KYQ==,iv:d7bAnig2FXaRst0Gyc0D4i+iBHluos6HEzXfxt+rq0w=,tag:Lrh+3ct6o7yKKI4jxKljIg==,type:str]
-        PAPERLESS_SOCIALACCOUNT_PROVIDERS: ENC[AES256_GCM,data:YPERhR0JvV7FzCXlHnX4ZoBi/ynmZEa4yDjG4pb0Cto/Y3klvNZG+GgB594HBwbsCB137NCUaIM9kp+mgzpF1rQdOqW2ASLFTPffT723rkjEYh+TAmqBUH9pzcsSsb+DA/NX4Rh9bayQEtsVHykIIl7p+BEkS/glIwDuCAWKIIQB90rVxyJnhyyLC6DJI26/33GYgmzCwGYwGwp6jlyWhbps5KmnJyeaOY95+Rgm6FR1XYgzRZ1CzdBeGKaWF2fhMt9bMkJ6pALN/TrkGf7ysHkXMSSe9cWvw3I3DYkLxbrZl9ygRO6jQv7Br3OcH0w3lycuooaWtp+iUoKpKSYuI23JLPGb0m5YO6FFhrBOTmpw1ExCUU9hJ4Lk+4uXyWZJn5w3bccrHms3lPMv5PlBMS+Xt9b1d4wmIVpya5D1pJ1i/vaFsPHSSfVCFrbzsUFnlxiXDzeW1HwvPiaEvto6/2kHm1PdwV07bhP8iA==,iv:EehADDWCdAN0UgsAbAfrOLQ5LPszZ5AYdbokFBAKz40=,tag:vtsDYpksWOQ9lE3adoQamw==,type:str]
+        PAPERLESS_SOCIALACCOUNT_PROVIDERS: ENC[AES256_GCM,data:1wBRZQwnLwy1zA/jb+JYNVT+2K2JzoQq+t+ScPM1zUHDOiJE0vHQOm1AsEl59IlTtRIIxFdpM+VQ4pKOjL+wX0nFYTMfXPe3ysKOvx882A6m1M1+ZgIMqmydWBm+n7/2pra1XyLpizGhBArmT2DNfHwkrI0Jij2N+/ZITzDehLKhYU0NdsX/SlzPtAje1weEeKJuMQXHWvh/BEI6GiQEyZwdtrH2UebzoOOXnYuZe47aGCrE6ZFZbmXAyplMQgn60yFzp5xcsqFirTtFE14gIs0guEAFZ+Y9RVsN/t2H/RvskuPNI1W86vf/9Y0E0iPENiQBh9RQvyHCG0lrLOSMPshaxdSGiWrEQfxSYQUo4REmh4qE7j++jVO6yr+fRzx4W9pQpHaXI9ZghAQZvLZkam5X9vydvdFEuDWcjXrO/H8qf7z6hmAxEEt2GuK99RNLdsdnVag7Vr0sXDEnO4iDrGA16a73gLZn7M3dpg==,iv:Pv/r28u29R7wdxakAgASiTgSIfds7mpPG76ozO5QieQ=,tag:BIofKyteahNW1iMaVuEGKA==,type:str]
 configmap:
     mountEnv: true
     data:
@@ -164,7 +164,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-29T20:54:11Z"
-    mac: ENC[AES256_GCM,data:uNSxuP057jMZ1PBglcI2wZPYoXjEM+0Mtz5iQTw2+u/bFh4sNXjnEV9Q01tIYLCjmT3yJAHrhdwYMW7ePn1syOoLPbMHKu4ULpi2K5f2gV0HEvNV4uU3oy5VMcoFhNIzVV/KlQFRBJf5bSpLoekMvwuX0qtwos9trl7WIv47E/4=,iv:OO5lGlmYm/y0UlpbCFx3FORW6CYMaE6Q9Uezh0YtcdI=,tag:sNkH3Asy05fE1vrdU2ccSw==,type:str]
+    lastmodified: "2026-12-30T14:09:54Z"
+    mac: ENC[AES256_GCM,data:BxGiOnQW3J3YONy0hyofqW8bNWshu4I98yDJd5JeqLLaXzionrZ//WYhy6z8zrkhKW3OYMtV0nf44MCtXgTuVtGoTQikRIXqygDlNdNTGAUddkAWwh8pUsv6mvcc2ewFeOMOJ4GPRSAuG/2yzF9nmteYr8cvx1Hc7mCAgNoQ0w4=,iv:CUVofKzqlSTfP7H6Y3qfBwxy/SLQJIs5C1uoOUmdj0Q=,tag:UWa2PRvbXpLejYW7vdqhlg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

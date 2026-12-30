@@ -10,11 +10,11 @@ ingress:
     path: /
     pathType: Prefix
     hosts:
-        - ENC[AES256_GCM,data:WRSHbTGpPB4mVa4u/p8FLkN2WBtRzMexxoNU,iv:Ml+lloNRdy7H7YtFInxRDHgCvlz6dwSi3JaQJTEtgJU=,tag:NI66op7wNDcLPglLWDcXsQ==,type:str]
+        - ENC[AES256_GCM,data:8IE3ligBQfIx3lSt4aKxpFSTQ13D9Jqdz/l/,iv:1OIcewNdnbI/KGU3bING2d10/QrJ2FLyM86WFnb5ouc=,tag:RQNXf6/xDGAagOtdPG7drw==,type:str]
     tls:
         - secretName: local-wildcard-cert
           hosts:
-            - ENC[AES256_GCM,data:ueh4kBOqUBYG3QDKK8dUDBAUa4a2CNsosmD0,iv:Bs41l2vUeOkrHLZF+tjGy/zlwwYHxhS3K0gadCened8=,tag:AlS7fjQComThgWHSjYw/yA==,type:str]
+            - ENC[AES256_GCM,data:TNGd5qe7AdPZQ8REVR/JgbUUwpD6PcItOtcZ,iv:tVA+sUrB1uPb2tUs9onD4calUEGae4tQCBqUPXAko+Q=,tag:DIRq5bHJUOUiDeToRQSCoQ==,type:str]
 persistence:
     type: pvc
     enabled: true
@@ -133,7 +133,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(hosts|hostnames|envRenderSecret|role_attribute_path)$
-    lastmodified: "2026-12-16T11:27:44Z"
-    mac: ENC[AES256_GCM,data:C6FkzfwuneJqf4evN8+WXwYLj8hKWyZhCR8sqk5o5CjgHmS/bvD4rAXOMx+K9E16jF5TcHINdLzzi6s4sVh1A7uujGQ3oRHuzn4U98btf2DczBr8+7xPwFADig/jm3dM1miI++haNV16/7ek3dbGEZUMA7Sy5ltffTXTag/xdJo=,iv:BY6zCRnvA6qCrfvXjiWKFe3nUWwMsCM/5Nw5MJ2lX3I=,tag:80WkUPvg2tC6SMlakEvCTg==,type:str]
+    lastmodified: "2026-12-30T11:17:54Z"
+    mac: ENC[AES256_GCM,data:MjDpo+EbItxLpxDTVIHwMmPo9jFChksDPspZpSLdHuvDPW3u3+aa3f8niK14JincU/MOP45KC86TT+jMrHQ44ZLAzrDUww4kvOO44+c77Hbul9swr65q53KA/sUIS+RSJfv3HFmK7MorJNZ8YGOoZa5fp3nnWN3pcP0lDUmgBng=,iv:4GU4NpPIX6aYNsgJko9Deo779SRkFl8bnVfSqQFE4Ts=,tag:XuYs0sOdC+PiJgrbkHSfHA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
