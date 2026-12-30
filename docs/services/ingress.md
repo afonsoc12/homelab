@@ -16,7 +16,7 @@ Security reference: [Authentik hardening](https://docs.goauthentik.io/security/s
 
 Invitation enrollment asks invitees to enter their own full name during sign-up.
 
-Clients of AC Systems have their own sign-in page (flow slugs starting `acsystems-`): a passkey, or a code emailed to them, with a 24-hour session and an optional passkey setup afterwards. It admits only the client group and refuses administrator and household accounts. To add a client, create the user with their email address and add it to that group.
+Clients of AC Systems have their own sign-in page (flow `acsystems-client-login`): a passkey, or a code emailed to them, with a 24-hour session and an optional passkey setup on an onboarding screen afterwards. It admits only the client group and refuses administrator and household accounts. To add a client, create the user with their email address and add it to that group.
 
 The sign-in theme and both brand lockups live in `terraform/authentik/theme.css.tftpl` and `terraform/authentik/brand/`.
 

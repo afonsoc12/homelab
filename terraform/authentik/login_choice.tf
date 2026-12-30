@@ -1,8 +1,8 @@
 # Native Authentik prompt and identification stages provide the login choice.
 # This flow only selects a provider; it never creates an authenticated session.
 locals {
-  login_choice_markup = <<-HTML
-    <style>
+  # Card buttons shared by the owner and client sign-in pages.
+  login_choice_style = <<-CSS
     .pf-c-form:has(#hl-login-options) > .pf-m-action { display: none !important; }
     #hl-login-options { display: grid; gap: 12px; width: 100%; margin: 0; }
     #hl-login-options .hl-lead { margin: 0 0 4px; color: #b4bccb; font-size: 15px; line-height: 1.5; }
@@ -27,6 +27,11 @@ locals {
     #hl-login-options .hl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 8px 0 0; font-size: 13px; color: #b4bccb; }
     #hl-login-options .hl-foot a { color: #6ff0cd; text-decoration: none; }
     @media (prefers-reduced-motion: reduce) { #hl-login-options .hl-method { transition: none; } }
+  CSS
+
+  login_choice_markup = <<-HTML
+    <style>
+    ${local.login_choice_style}
     </style>
     <div id="hl-login-options">
       <p class="hl-lead">Choose how to sign in. Two-factor authentication is always required.</p>
@@ -74,7 +79,7 @@ resource "authentik_stage_prompt_field" "login_choice" {
     markup = ${jsonencode(local.login_choice_markup)}
     authentik_url = "/if/flow/${authentik_flow.login.slug}/?" + query
     passkey_url = "/if/flow/${authentik_flow.passkey_login.slug}/?" + query
-    client_url = "/if/flow/${authentik_flow.client_sign_in.slug}/?" + query
+    client_url = "/if/flow/${authentik_flow.client_choice.slug}/?" + query
     return markup.replace("__AUTHENTIK_URL__", escape(authentik_url, quote=True)).replace("__PASSKEY_URL__", escape(passkey_url, quote=True)).replace("__CLIENT_URL__", escape(client_url, quote=True))
   PY
 }

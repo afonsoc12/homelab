@@ -8,10 +8,21 @@ locals {
   client_session = "hours=24"
 }
 
-resource "authentik_flow" "client_sign_in" {
+resource "authentik_flow" "client_choice" {
   name               = "AC Systems - Sign In"
-  slug               = "acsystems-sign-in"
-  title              = "AC Systems"
+  slug               = "acsystems-client-login"
+  title              = "Login"
+  designation        = "authentication"
+  authentication     = "require_unauthenticated"
+  policy_engine_mode = "all"
+  denied_action      = "message_continue"
+  layout             = "stacked"
+}
+
+resource "authentik_flow" "client_sign_in" {
+  name               = "AC Systems - Email Sign In"
+  slug               = "acsystems-email"
+  title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
   policy_engine_mode = "all"
@@ -22,7 +33,7 @@ resource "authentik_flow" "client_sign_in" {
 resource "authentik_flow" "client_passkey" {
   name               = "AC Systems - Passkey Sign In"
   slug               = "acsystems-passkey"
-  title              = "AC Systems"
+  title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
   policy_engine_mode = "all"
@@ -39,7 +50,6 @@ resource "authentik_stage_identification" "client" {
   show_source_labels        = false
   enable_remember_me        = false
   sources                   = []
-  passwordless_flow         = authentik_flow.client_passkey.uuid
 }
 
 # True means "refuse". Unknown addresses and non-clients get the same answer,
@@ -113,7 +123,25 @@ resource "authentik_stage_user_login" "client" {
   session_duration = local.client_session
 }
 
-# ----- Optional passkey, offered after signing in with a code -----
+# ----- Onboarding: an optional passkey, offered after signing in with a code -----
+
+resource "authentik_flow" "client_onboarding" {
+  name               = "AC Systems - Onboarding"
+  slug               = "acsystems-onboarding"
+  title              = "Onboarding"
+  designation        = "stage_configuration"
+  authentication     = "require_authenticated"
+  policy_engine_mode = "all"
+  denied_action      = "message_continue"
+  layout             = "stacked"
+}
+
+resource "authentik_stage_redirect" "client_onboarding" {
+  name         = "AC Systems - To Onboarding"
+  mode         = "flow"
+  target_flow  = authentik_flow.client_onboarding.uuid
+  keep_context = true
+}
 
 resource "authentik_policy_expression" "client_has_no_passkey" {
   name              = "AC Systems - No Passkey Yet"
@@ -178,8 +206,9 @@ locals {
     email_code     = { flow = "code", order = 30, stage = authentik_stage_authenticator_validate.client_code.id, policy = null }
     email_verified = { flow = "code", order = 35, stage = authentik_stage_deny.client_refused.id, policy = "email_verified" }
     email_session  = { flow = "code", order = 40, stage = authentik_stage_user_login.client.id, policy = null }
-    email_offer    = { flow = "code", order = 50, stage = authentik_stage_prompt.client_passkey_offer.id, policy = "has_no_passkey" }
-    email_passkey  = { flow = "code", order = 60, stage = authentik_stage_authenticator_webauthn.client_passkey.id, policy = "wants_passkey" }
+    email_onboard  = { flow = "code", order = 50, stage = authentik_stage_redirect.client_onboarding.id, policy = "has_no_passkey" }
+    setup_offer    = { flow = "onboarding", order = 10, stage = authentik_stage_prompt.client_passkey_offer.id, policy = null }
+    setup_passkey  = { flow = "onboarding", order = 20, stage = authentik_stage_authenticator_webauthn.client_passkey.id, policy = "wants_passkey" }
     key_validate   = { flow = "key", order = 10, stage = authentik_stage_authenticator_validate.client_passkey.id, policy = null }
     key_refuse     = { flow = "key", order = 20, stage = authentik_stage_deny.client_refused.id, policy = "refused" }
     key_session    = { flow = "key", order = 40, stage = authentik_stage_user_login.client.id, policy = null }
@@ -192,8 +221,9 @@ locals {
     wants_passkey  = authentik_policy_expression.client_wants_passkey.id
   }
   client_flows = {
-    code = authentik_flow.client_sign_in.uuid
-    key  = authentik_flow.client_passkey.uuid
+    code       = authentik_flow.client_sign_in.uuid
+    key        = authentik_flow.client_passkey.uuid
+    onboarding = authentik_flow.client_onboarding.uuid
   }
 }
 
@@ -215,7 +245,7 @@ resource "authentik_policy_binding" "client" {
   policy         = local.client_policies[each.value.policy]
   order          = 0
   enabled        = true
-  failure_result = !contains(["email_offer", "email_passkey"], each.key) # errors refuse; they never skip a gate
+  failure_result = !contains(["email_onboard", "setup_passkey"], each.key) # errors refuse; they never skip a gate
   timeout        = 0
 }
 
@@ -228,5 +258,73 @@ resource "authentik_flow_stage_binding" "client_session" {
   evaluate_on_plan        = false
   re_evaluate_policies    = true
   policy_engine_mode      = "all"
+  invalid_response_action = "retry"
+}
+
+# ----- Entry page -----
+
+locals {
+  client_choice_markup = <<-HTML
+    <style>
+    ${local.login_choice_style}
+    </style>
+    <div id="hl-login-options">
+      <a class="hl-method hl-primary" href="__PASSKEY_URL__">
+        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3m-3 3 3 3m-6-0 2 2"/></svg></span>
+        <span class="hl-text"><span class="hl-name">Sign in with a passkey</span><span class="hl-hint">Uses your device or security key.</span></span>
+      </a>
+      <div class="hl-divider" aria-hidden="true">or</div>
+      <a class="hl-method" href="__EMAIL_URL__">
+        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+        <span class="hl-text"><span class="hl-name">Email me a code</span><span class="hl-hint">Also for your first visit.</span></span>
+      </a>
+    </div>
+  HTML
+}
+
+resource "authentik_stage_prompt_field" "client_choice" {
+  name                     = "AC Systems - Login Methods"
+  field_key                = "login_methods"
+  label                    = "Sign-in methods"
+  type                     = "static"
+  order                    = 0
+  required                 = false
+  placeholder              = ""
+  placeholder_expression   = false
+  initial_value_expression = true
+  initial_value            = <<-PY
+    from html import escape
+    from urllib.parse import urlencode
+
+    query = urlencode(dict(http_request.session.get("authentik/flows/get", {}).items()))
+    markup = ${jsonencode(local.client_choice_markup)}
+    email_url = "/if/flow/${authentik_flow.client_sign_in.slug}/?" + query
+    passkey_url = "/if/flow/${authentik_flow.client_passkey.slug}/?" + query
+    return markup.replace("__EMAIL_URL__", escape(email_url, quote=True)).replace("__PASSKEY_URL__", escape(passkey_url, quote=True))
+  PY
+}
+
+resource "authentik_stage_prompt" "client_choice" {
+  name   = "AC Systems - Login Choice"
+  fields = [authentik_stage_prompt_field.client_choice.id]
+}
+
+# Submitting the chooser without authenticating must not complete the flow.
+resource "authentik_flow_stage_binding" "client_choice_deny" {
+  target                  = authentik_flow.client_choice.uuid
+  stage                   = authentik_stage_deny.client_refused.id
+  order                   = 100
+  evaluate_on_plan        = false
+  re_evaluate_policies    = true
+  invalid_response_action = "retry"
+}
+
+resource "authentik_flow_stage_binding" "client_choice" {
+  depends_on              = [authentik_flow_stage_binding.client_choice_deny, authentik_flow_stage_binding.client_session]
+  target                  = authentik_flow.client_choice.uuid
+  stage                   = authentik_stage_prompt.client_choice.id
+  order                   = 10
+  evaluate_on_plan        = false
+  re_evaluate_policies    = true
   invalid_response_action = "retry"
 }
