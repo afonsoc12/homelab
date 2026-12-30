@@ -26,6 +26,12 @@ server_config_yaml: |
       - servicelb
       - local-storage
       - coredns
+    # The three masters are at three sites (47-74 ms apart), but etcd's defaults assume a LAN
+    # (100 ms heartbeat, 1000 ms election timeout), so normal latency jitter keeps triggering
+    # leader elections. Heartbeat ~4x the typical round trip, election timeout 10x the heartbeat.
+    etcd-arg:
+      - heartbeat-interval=300
+      - election-timeout=3000
 extra_server_args: ""
 extra_agent_args: ""
 sops:
