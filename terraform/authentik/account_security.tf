@@ -5,7 +5,7 @@ resource "authentik_stage_email" "signin_verification" {
   use_global_settings      = true
   activate_user_on_success = false
   from_address             = data.sops_file.secrets.data["value_055"]
-  subject                  = "Confirm your AC Systems sign-in"
+  subject                  = "Confirm your ${local.org} sign-in"
   template                 = "email/account_confirmation.html"
   token_expiry             = "minutes=15"
   recovery_max_attempts    = 3

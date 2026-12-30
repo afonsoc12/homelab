@@ -1,4 +1,7 @@
 locals {
+  org      = data.sops_file.secrets.data["org_name"]
+  org_slug = data.sops_file.secrets.data["org_slug"]
+
   # Authentik only accepts a path or URL here, so these are served from the repository.
   brand_assets = "https://cdn.jsdelivr.net/gh/afonsoc12/homelab@master/terraform/authentik/brand"
 }
@@ -6,8 +9,8 @@ locals {
 resource "authentik_brand" "homelab" {
   domain           = data.sops_file.secrets.data["value_001"]
   default          = true
-  branding_title   = "AC Systems"
-  branding_logo    = "${local.brand_assets}/acsystems.svg"
+  branding_title   = local.org
+  branding_logo    = "${local.brand_assets}/favicon.svg" # the theme swaps in the full lockup
   branding_favicon = "${local.brand_assets}/favicon.svg"
   attributes = jsonencode({
     settings = {
@@ -25,7 +28,7 @@ resource "authentik_brand" "homelab" {
   # authentik is built on PatternFly; the theme restyles the flow pages (login, recovery,
   # client sign-in) without touching the admin UI. Images are inlined so nothing is external.
   branding_custom_css = templatefile("${path.module}/theme.css.tftpl", {
-    acsystems = filebase64("${path.module}/brand/acsystems.svg")
+    lockup    = base64encode(data.sops_file.secrets.data["brand_logo_svg"])
     pattern   = filebase64("${path.module}/brand/pattern.svg")
     font_sans = filebase64("${path.module}/brand/SpaceGrotesk-Variable.woff2")
     font_mono = filebase64("${path.module}/brand/IBMPlexMono-Medium.woff2")

@@ -1,11 +1,11 @@
-# Sign-in for AC Systems clients: a passkey, or a code sent to their email. No passwords.
+# Sign-in for clients: a passkey, or a code sent to their email. No passwords.
 # It is only for accounts whose sole group is the client group and that have no app granted to
 # them directly. Anyone with any other access is refused, so an emailed code can never stand in
 # for their stronger sign-in. The other way round, those client accounts are refused by the
 # normal password, passkey and recovery flows.
 #
 # To add a client: create the user with their email address in the Authentik UI and add it
-# to the client group. Flow slugs start with "acsystems-", which the theme uses for branding.
+# to the client group.
 locals {
   client_session = "hours=24"
 
@@ -21,8 +21,8 @@ locals {
 }
 
 resource "authentik_flow" "client_choice" {
-  name               = "AC Systems - Sign In"
-  slug               = "acsystems-client-login"
+  name               = "${local.org} - Sign In"
+  slug               = "${local.org_slug}-client-login"
   title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
@@ -32,8 +32,8 @@ resource "authentik_flow" "client_choice" {
 }
 
 resource "authentik_flow" "client_sign_in" {
-  name               = "AC Systems - Email Sign In"
-  slug               = "acsystems-email"
+  name               = "${local.org} - Email Sign In"
+  slug               = "${local.org_slug}-email"
   title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
@@ -43,8 +43,8 @@ resource "authentik_flow" "client_sign_in" {
 }
 
 resource "authentik_flow" "client_passkey" {
-  name               = "AC Systems - Passkey Sign In"
-  slug               = "acsystems-passkey"
+  name               = "${local.org} - Passkey Sign In"
+  slug               = "${local.org_slug}-passkey"
   title              = "Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
@@ -54,7 +54,7 @@ resource "authentik_flow" "client_passkey" {
 }
 
 resource "authentik_stage_identification" "client" {
-  name                      = "AC Systems - Email"
+  name                      = "${local.org} - Email"
   user_fields               = ["email"]
   case_insensitive_matching = true
   pretend_user_exists       = true
@@ -67,7 +67,7 @@ resource "authentik_stage_identification" "client" {
 # True means "refuse". Unknown addresses and non-clients get the same answer,
 # so the page does not reveal who has an account.
 resource "authentik_policy_expression" "client_refused" {
-  name              = "AC Systems - Not A Client"
+  name              = "${local.org} - Not A Client"
   execution_logging = false
   expression        = <<-PY
     from authentik.stages.authenticator_email.models import EmailDevice
@@ -85,22 +85,22 @@ resource "authentik_policy_expression" "client_refused" {
 }
 
 resource "authentik_stage_deny" "client_refused" {
-  name         = "AC Systems - Sign In Refused"
-  deny_message = "We could not sign you in. Check the email address, or contact AC Systems."
+  name         = "${local.org} - Sign In Refused"
+  deny_message = "We could not sign you in. Check the email address, or contact ${local.org}."
 }
 
 resource "authentik_stage_authenticator_email" "client_code_setup" {
-  name                = "AC Systems - Email Code Setup"
+  name                = "${local.org} - Email Code Setup"
   friendly_name       = "Email code"
   use_global_settings = true
-  subject             = "Your AC Systems sign-in code"
+  subject             = "Your ${local.org} sign-in code"
   template            = "email/email_otp.html"
   token_expiry        = "minutes=15"
   configure_flow      = null
 }
 
 resource "authentik_stage_authenticator_validate" "client_code" {
-  name                        = "AC Systems - Email Code"
+  name                        = "${local.org} - Email Code"
   device_classes              = ["email"]
   configuration_stages        = [authentik_stage_authenticator_email.client_code_setup.id]
   not_configured_action       = "configure"
@@ -110,7 +110,7 @@ resource "authentik_stage_authenticator_validate" "client_code" {
 
 # Receiving the code proves the mailbox; the authorisation flows require this record.
 resource "authentik_policy_expression" "client_email_verified" {
-  name              = "AC Systems - Record Verified Email"
+  name              = "${local.org} - Record Verified Email"
   execution_logging = false
   expression        = <<-PY
     user = context.get("pending_user")
@@ -125,15 +125,15 @@ resource "authentik_policy_expression" "client_email_verified" {
 }
 
 resource "authentik_stage_user_login" "client" {
-  name             = "AC Systems - Client Session"
+  name             = "${local.org} - Client Session"
   session_duration = local.client_session
 }
 
 # ----- Onboarding: an optional passkey, offered after signing in with a code -----
 
 resource "authentik_flow" "client_onboarding" {
-  name               = "AC Systems - Onboarding"
-  slug               = "acsystems-onboarding"
+  name               = "${local.org} - Onboarding"
+  slug               = "${local.org_slug}-onboarding"
   title              = "Onboarding"
   designation        = "stage_configuration"
   authentication     = "require_authenticated"
@@ -143,14 +143,14 @@ resource "authentik_flow" "client_onboarding" {
 }
 
 resource "authentik_stage_redirect" "client_onboarding" {
-  name         = "AC Systems - To Onboarding"
+  name         = "${local.org} - To Onboarding"
   mode         = "flow"
   target_flow  = authentik_flow.client_onboarding.uuid
   keep_context = true
 }
 
 resource "authentik_policy_expression" "client_has_no_passkey" {
-  name              = "AC Systems - No Passkey Yet"
+  name              = "${local.org} - No Passkey Yet"
   execution_logging = false
   expression        = <<-PY
     from authentik.stages.authenticator_webauthn.models import WebAuthnDevice
@@ -161,7 +161,7 @@ resource "authentik_policy_expression" "client_has_no_passkey" {
 }
 
 resource "authentik_stage_prompt_field" "client_passkey_offer" {
-  name                     = "AC Systems - Passkey Offer"
+  name                     = "${local.org} - Passkey Offer"
   field_key                = "passkey_choice"
   label                    = "Add a passkey to sign in faster next time?"
   type                     = "radio-button-group"
@@ -174,12 +174,12 @@ resource "authentik_stage_prompt_field" "client_passkey_offer" {
 }
 
 resource "authentik_stage_prompt" "client_passkey_offer" {
-  name   = "AC Systems - Passkey Offer"
+  name   = "${local.org} - Passkey Offer"
   fields = [authentik_stage_prompt_field.client_passkey_offer.id]
 }
 
 resource "authentik_policy_expression" "client_wants_passkey" {
-  name              = "AC Systems - Wants Passkey"
+  name              = "${local.org} - Wants Passkey"
   execution_logging = false
   expression        = <<-PY
     data = context["flow_plan"].context.get("prompt_data", {})
@@ -188,14 +188,14 @@ resource "authentik_policy_expression" "client_wants_passkey" {
 }
 
 resource "authentik_stage_authenticator_webauthn" "client_passkey" {
-  name                     = "AC Systems - Passkey Setup"
+  name                     = "${local.org} - Passkey Setup"
   friendly_name            = "Passkey"
   user_verification        = "required"
   resident_key_requirement = "required"
 }
 
 resource "authentik_stage_authenticator_validate" "client_passkey" {
-  name                       = "AC Systems - Passkey"
+  name                       = "${local.org} - Passkey"
   device_classes             = ["webauthn"]
   configuration_stages       = []
   not_configured_action      = "deny"
@@ -206,7 +206,7 @@ resource "authentik_stage_authenticator_validate" "client_passkey" {
 # ----- Client accounts stay out of the other sign-in flows -----
 
 resource "authentik_policy_expression" "client_account" {
-  name              = "AC Systems - Client Only Account"
+  name              = "${local.org} - Client Only Account"
   execution_logging = false
   expression        = <<-PY
     ${local.client_only_python}
@@ -217,7 +217,7 @@ resource "authentik_policy_expression" "client_account" {
 }
 
 resource "authentik_stage_deny" "client_account" {
-  name         = "AC Systems - Use The Client Page"
+  name         = "${local.org} - Use The Client Page"
   deny_message = "This account signs in with a passkey or an emailed code on the client sign-in page."
 }
 
@@ -334,7 +334,7 @@ locals {
 }
 
 resource "authentik_stage_prompt_field" "client_choice" {
-  name                     = "AC Systems - Login Methods"
+  name                     = "${local.org} - Login Methods"
   field_key                = "login_methods"
   label                    = "Sign-in methods"
   type                     = "static"
@@ -356,7 +356,7 @@ resource "authentik_stage_prompt_field" "client_choice" {
 }
 
 resource "authentik_stage_prompt" "client_choice" {
-  name   = "AC Systems - Login Choice"
+  name   = "${local.org} - Login Choice"
   fields = [authentik_stage_prompt_field.client_choice.id]
 }
 
