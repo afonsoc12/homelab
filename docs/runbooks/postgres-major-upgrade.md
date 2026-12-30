@@ -110,7 +110,7 @@ $UPG --check && $UPG
 cp -p $ROOT/$OLD/docker/pg_hba.conf $ROOT/$OLD/docker/pg_ident.conf $ROOT/$NEW/docker/
 
 # e. note any custom settings the old cluster had, to re-apply by hand if needed
-diff <(grep -v -E '^\s*(#|$)' $ROOT/$OLD/docker/postgresql.conf) <(grep -v -E '^\s*(#|$)' $ROOT/$NEW/docker/postgresql.conf)
+diff <(sed -E 's/[[:space:]]*#.*//; /^[[:space:]]*$/d' $ROOT/$OLD/docker/postgresql.conf) <(sed -E 's/[[:space:]]*#.*//; /^[[:space:]]*$/d' $ROOT/$NEW/docker/postgresql.conf)
 cat $ROOT/$OLD/docker/postgresql.auto.conf
 ```
 
@@ -176,4 +176,4 @@ Keep the pre-upgrade backup until the next scheduled backups have run on the new
 
 - Do not merge a Renovate major PR for the database image before the migration: ArgoCD would start the new image on the old data and create an empty cluster. The old data would still be on the volume under `<major>/docker`.
 - `tianon/postgres-upgrade:<old>-to-<new>` appears some time after a new major is released. If the tag does not exist yet, wait.
-- Not yet rehearsed end to end as written: try the commands on a throwaway copy the first time (a pod with an empty volume and a seeded old cluster is enough).
+- Step 5 was rehearsed as written on a throwaway 18 to 19 cluster (including a password login over the pod network after the `pg_hba.conf` copy). Steps 2, 3 and 8 (pausing and resuming ArgoCD, scaling the StatefulSet) were not exercised in the rehearsal; run them with care the first time.
