@@ -72,7 +72,7 @@ locals {
     { name = local.mailjet.ownership_name, value = local.mailjet.ownership_value },
     { name = local.mailjet.dkim_name, value = local.mailjet.dkim_value },
     # Mailjet recommends "?all" (neutral). Soft-fail anything else, so mail that pretends to be the domain is marked.
-    { name = data.sops_file.secrets.data["zones.2.domain"], value = replace(local.mailjet.spf_value, "?all", "~all") },
+    { name = data.sops_file.secrets.data["zones.0.domain"], value = replace(local.mailjet.spf_value, "?all", "~all") },
     ] : {
     name    = record.name
     type    = "TXT"
@@ -97,19 +97,11 @@ locals {
   }]
 }
 
-# zones.2 is the homelab zone: public hostnames, tunnel, tokens and mail point at it. zones.0 is the previous homelab
-# zone, left as it was until it is decommissioned (docs/runbooks/domain-migration.md).
-module "dns_zone_primary" {
-  source        = "./dns"
-  zone_id       = data.sops_file.secrets.data["zones.2.zone_id"]
-  records_file  = "${path.module}/dns/zone-primary.sops.yaml"
-  extra_records = local.mailjet_records
-}
-
 module "dns_zone_homelab" {
-  source       = "./dns"
-  zone_id      = data.sops_file.secrets.data["zones.0.zone_id"]
-  records_file = "${path.module}/dns/zone-homelab.sops.yaml"
+  source        = "./dns"
+  zone_id       = data.sops_file.secrets.data["zones.0.zone_id"]
+  records_file  = "${path.module}/dns/zone-homelab.sops.yaml"
+  extra_records = local.mailjet_records
 }
 
 module "dns_zone_personal" {
@@ -117,54 +109,6 @@ module "dns_zone_personal" {
   zone_id       = data.sops_file.secrets.data["zones.1.zone_id"]
   records_file  = "${path.module}/dns/zone-personal.sops.yaml"
   extra_records = local.zoho_records
-}
-
-module "zone_primary" {
-  source  = "./zone"
-  zone_id = data.sops_file.secrets.data["zones.2.zone_id"]
-
-  ssl_mode         = "strict"
-  min_tls_version  = "1.2"
-  always_use_https = true
-
-  block_bots = true
-  aws_callback_endpoints = {
-    home = ["/api/alexa/smart_home", "/auth/token"]
-  }
-  machine_endpoints = {
-    home = ["/api/alexa/smart_home", "/auth/token"]
-  }
-  # The identity provider's admin UI is only for the LAN/VPN.
-  blocked_paths = {
-    sso = ["/if/admin", "/-/metrics"]
-  }
-  # Admin-only API areas browsers never call (end users need flows, applications,
-  # the current user and brand, authenticators and the OIDC endpoints). Machine
-  # clients (outposts, Terraform) send a bearer token and are not affected.
-  token_only_paths = {
-    sso = [
-      "/api/v3/schema",
-      "/api/v3/admin/",
-      "/api/v3/outposts/",
-      "/api/v3/policies/",
-      "/api/v3/propertymappings/",
-      "/api/v3/providers/",
-      "/api/v3/rbac/",
-      "/api/v3/crypto/",
-      "/api/v3/managed/",
-      "/api/v3/core/groups/",
-    ]
-  }
-  # The OAuth token exchange is always a form post.
-  machine_endpoint_content_types = {
-    home = { "/auth/token" = "application/x-www-form-urlencoded" }
-  }
-  dnssec_enabled                = true
-  forwarding_header_block_hosts = ["sso"]
-  geo_block_enabled             = true
-  geo_allowlist                 = ["PT", "GB"]
-
-  domain = data.sops_file.secrets.data["zones.2.domain"]
 }
 
 module "zone_homelab" {
@@ -229,11 +173,11 @@ module "zone_personal" {
 }
 
 module "tunnels" {
-  depends_on         = [module.zone_primary]
+  depends_on         = [module.zone_homelab]
   source             = "./tunnels"
   account_id         = data.sops_file.secrets.data["account_id"]
-  zone_id            = data.sops_file.secrets.data["zones.2.zone_id"]
-  domain             = data.sops_file.secrets.data["zones.2.domain"]
+  zone_id            = data.sops_file.secrets.data["zones.0.zone_id"]
+  domain             = data.sops_file.secrets.data["zones.0.domain"]
   k3s_cluster_secret = data.sops_file.secrets.data["tunnels.k3s_cluster.secret"]
   authentik_idp_id   = cloudflare_zero_trust_access_identity_provider.authentik.id
   access_team_name   = trimsuffix(data.sops_file.authentik.data["cloudflare_access.team_domain"], ".cloudflareaccess.com")
