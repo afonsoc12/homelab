@@ -18,10 +18,8 @@ image:
     repository: docker.io/postgres
     tag: 19
 #   pullPolicy: Always
-# Bumping image.tag to the next major upgrades the data volume in place on the next start
-# (see `upgrade` in kubernetes/charts/database-svc/values.yaml). Snapshot the volume first.
-upgrade:
-    enabled: true
+# A major version bump needs the data volume migrated first: do NOT merge a Renovate major PR for this
+# image on its own. Follow docs/runbooks/postgres-major-upgrade.md.
 command: {}
 args: {}
 ports:

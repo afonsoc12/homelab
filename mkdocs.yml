@@ -108,6 +108,7 @@ nav:
   - Secrets (SOPS): secrets.md
   - Runbooks:
       - k3s Upgrade: runbooks/k3s-upgrade.md
+      - PostgreSQL Major Upgrade: runbooks/postgres-major-upgrade.md
       - Adding a Server: runbooks/adding-server.md
       - Adding a New App: runbooks/adding-app.md
       - Adding an LLM Model: runbooks/adding-llm-model.md
