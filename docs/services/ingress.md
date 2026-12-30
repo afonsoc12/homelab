@@ -16,6 +16,10 @@ Security reference: [Authentik hardening](https://docs.goauthentik.io/security/s
 
 Invitation enrollment asks invitees to enter their own full name during sign-up.
 
+Clients of AC Systems have their own sign-in page (flow `acsystems-client-login`): a passkey, or a code emailed to them, with a 24-hour session and an optional passkey setup on an onboarding screen afterwards. It admits only the client group and refuses administrator and household accounts. To add a client, create the user with their email address and add it to that group.
+
+Every sign-in page and email carries the AC Systems brand. The page theme and assets live in `terraform/authentik/theme.css.tftpl` and `terraform/authentik/brand/`. The email templates and logo live in `kubernetes/apps/ingress/authentik/customizations/email/`; Authentik mounts them from the base64 `binaryData` in its values file, so update that and the `customization-revision` annotations when a file changes. Both the server and the worker need them.
+
 Sign-in follows a defence-in-depth approach: multi-factor authentication is required, privileged accounts use phishing-resistant credentials, access is granted through group membership rather than to individual users, and sessions are short-lived and re-verified regularly. Authentik sits in front of web services wherever practical; the few services that cannot are protected by their own authentication and network restrictions. Perimeter controls at the edge add further layers. Specific settings live in the Terraform code and are intentionally not described here.
 
 [:octicons-book-16: Documentation](https://docs.goauthentik.io/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/ingress/authentik/values.sops.yaml)

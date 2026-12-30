@@ -91,7 +91,7 @@ Apps sign in through the identity provider. Use a single sign-on protocol the ap
 
 ## Step 3 — Add a Glance Bookmark
 
-Add a link to the dashboard in `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"`), under the relevant bookmarks group on the Homelab page:
+Add a link to the dashboard in `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"`), under the relevant bookmarks group on the Home page:
 
 ```yaml
 - title: My App

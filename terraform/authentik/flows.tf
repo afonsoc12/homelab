@@ -8,7 +8,7 @@ resource "authentik_flow" "login" {
   name               = "Homelab - Login"
   policy_engine_mode = "any"
   slug               = "homelab-login"
-  title              = "Log in with Authentik"
+  title              = "Login"
 }
 
 resource "authentik_flow" "mfa_static_setup" {

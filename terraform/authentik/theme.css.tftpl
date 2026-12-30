@@ -1,0 +1,291 @@
+/* Sign-in theme, from the brand identity (mint on ink, dark only). Injected into the flow
+   shell and its shadow roots. Tokens sit on :root only so they inherit into every shadow
+   root and can be overridden per flow. */
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  src: url("data:font/woff2;base64,${font_sans}") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  src: url("data:font/woff2;base64,${font_mono}") format("woff2");
+}
+
+:root {
+  --hl-bg: #0b0d12;
+  --hl-surface: #151922;
+  --hl-surface-2: #1a1f2a;
+  --hl-border: #2a303c;
+  --hl-border-strong: #4b5566;
+  --hl-text: #f7f8fa;
+  --hl-muted: #b4bccb;
+  --hl-accent: #2fe3b5;
+  --hl-accent-hover: #6ff0cd;
+  --hl-on-accent: #03130f;
+  --hl-danger: #fca5a5;
+  --hl-radius: 12px;
+
+  /* PatternFly variables, so unclassed text and links inherit the theme. */
+  --pf-global--Color--100: var(--hl-text);
+  --pf-global--Color--200: var(--hl-muted);
+  --pf-global--Color--light-100: var(--hl-text);
+  --pf-global--Color--light-200: var(--hl-muted);
+  --pf-global--link--Color: var(--hl-accent-hover);
+  --pf-global--link--Color--hover: #a8f7e1;
+  --pf-global--link--Color--visited: #c4b5fd;
+  color: var(--hl-text);
+  color-scheme: dark;
+}
+
+body,
+.pf-c-login {
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --pf-global--FontFamily--sans-serif: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --pf-global--FontFamily--heading--sans-serif: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(rgb(11 13 18 / 80%), rgb(11 13 18 / 80%)), url("data:image/svg+xml;base64,${pattern}") var(--hl-bg) !important;
+}
+
+/* Brand lockup in place of the logo. */
+:root { --hl-logo: url("data:image/svg+xml;base64,${acsystems}"); }
+
+.branding-logo,
+.pf-c-brand {
+  content: var(--hl-logo);
+  height: auto !important;
+  max-height: none !important;
+  max-width: 260px !important;
+  width: 100% !important;
+}
+
+/* Card */
+.pf-c-login__main {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 40%);
+  max-width: 440px;
+}
+
+.pf-c-login__main-body {
+  padding: 8px 24px 28px;
+}
+
+.pf-c-login__main,
+.pf-c-login__main-body,
+.pf-c-form,
+.pf-c-content,
+.pf-c-form p,
+.pf-c-form label,
+.pf-c-form legend,
+.pf-c-form__label-text {
+  color: var(--hl-text) !important;
+}
+
+.pf-c-form__helper-text,
+.pf-c-form__helper-text * {
+  color: var(--hl-muted) !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pf-c-title {
+  color: var(--hl-text);
+  letter-spacing: -0.01em;
+}
+
+/* Links */
+a,
+a:link {
+  color: var(--hl-accent-hover);
+  text-underline-offset: 3px;
+}
+
+a:visited {
+  color: #c4b5fd;
+}
+
+a:hover,
+a:focus-visible {
+  color: #a8f7e1;
+}
+
+/* Fields: 16px stops iOS Safari zooming on focus; 48px is a comfortable target. */
+.pf-c-form-control,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--hl-bg);
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  color: var(--hl-text);
+  font-size: 16px;
+  min-height: 48px;
+  padding-inline: 14px;
+}
+
+.pf-c-form-control:hover,
+input:hover {
+  border-color: var(--hl-border-strong);
+}
+
+.pf-c-form-control:focus,
+input:focus {
+  border-color: var(--hl-accent);
+  outline: 2px solid var(--hl-accent);
+  outline-offset: 0;
+}
+
+.pf-c-form-control[readonly],
+input[readonly] {
+  color: var(--hl-text) !important;
+  -webkit-text-fill-color: var(--hl-text);
+  opacity: 1;
+}
+
+/* Buttons */
+.pf-c-button {
+  border-radius: 10px;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+.pf-c-button.pf-m-primary {
+  background: var(--hl-accent);
+  border: 0;
+  color: var(--hl-on-accent);
+}
+
+.pf-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:focus-visible {
+  background: var(--hl-accent-hover);
+}
+
+/* MFA method picker (sign-in and enrollment). PatternFly buttons default to
+   white-space: nowrap, which clipped long names and descriptions. */
+.authenticator-button,
+ak-stage-authenticator-validate.style-scope .authenticator-button {
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  height: auto;
+  text-align: left;
+  white-space: normal;
+}
+
+.authenticator-button:hover {
+  background: #202633;
+  border-color: var(--hl-border-strong);
+}
+
+.authenticator-button .content,
+.authenticator-button .pf-c-title,
+.authenticator-button .pf-c-form__helper-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Alerts */
+.pf-c-alert,
+.pf-m-danger {
+  border-radius: 10px;
+}
+
+.pf-c-form__helper-text.pf-m-error,
+.pf-c-form__helper-text.pf-m-error * {
+  color: var(--hl-danger) !important;
+}
+
+/* Keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--hl-accent-hover);
+  outline-offset: 2px;
+}
+
+/* Phones: full-bleed card, safe-area aware, no horizontal scroll */
+@media (max-width: 576px) {
+  .pf-c-login__main {
+    border-inline: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .pf-c-login__main-body {
+    padding-inline: max(20px, env(safe-area-inset-left));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* authentik's dark theme loads after the brand CSS with higher specificity. */
+.pf-c-login__main,
+.pf-c-login__main-body,
+ak-flow-card::part(body) { background-color: var(--hl-surface) !important; }
+.pf-c-login__main { border: 1px solid var(--hl-border) !important; }
+.pf-c-login__main-header.pf-c-brand { padding: 28px 24px 4px !important; justify-content: center; }
+.pf-c-title,
+.pf-c-button,
+.pf-c-form__label-text,
+input,
+select { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif !important; }
+.pf-c-title { text-align: center; }
+.pf-c-button.pf-m-primary { background-color: var(--hl-accent) !important; color: var(--hl-on-accent) !important; }
+.pf-c-button.pf-m-primary:hover { background-color: var(--hl-accent-hover) !important; }
+.pf-c-button.pf-m-secondary,
+.pf-c-button.pf-m-link { color: var(--hl-accent-hover) !important; }
+.pf-c-button.pf-m-secondary::after { border-color: var(--hl-border-strong) !important; }
+.pf-c-radio input { accent-color: var(--hl-accent); min-height: 0; }
+
+/* No "Powered by" footer. */
+ak-brand-links,
+.pf-c-login__footer { display: none !important; }
+
+/* Hide the stock flow background, which otherwise flashes before the page is ready. */
+:root,
+:root[data-theme="dark"] { --ak-global--background-image: none !important; background-color: #0b0d12; }
+
+.pf-c-spinner { --pf-c-spinner--Color: var(--hl-accent); color: var(--hl-accent); stroke: var(--hl-accent); }
+
+/* Choices (e.g. the passkey offer) as tappable rows, like the sign-in cards. */
+.pf-c-check {
+  display: flex !important;
+  align-items: center !important;
+  align-content: center !important;
+  column-gap: 14px !important;
+  min-height: 52px;
+  margin-bottom: 10px;
+  padding: 0 16px !important;
+  margin-inline: 0 !important;
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius);
+  background-color: #1a1f2a;
+}
+.pf-c-check:has(input[type="radio"]:checked) { border-color: var(--hl-accent); }
+.pf-c-check__input { accent-color: var(--hl-accent); margin: 0 !important; align-self: center !important; transform: none !important; }
+.pf-c-check__label { flex: 1; align-self: center !important; padding: 14px 0; cursor: pointer; }
+
+/* Every button the same shape, with its label centred. */
+.pf-c-button:not(.authenticator-button) {
+  display: inline-flex;
+  align-items: center !important;
+  align-content: center !important;
+  justify-content: center;
+  border-radius: 10px !important;
+}
+.pf-c-button.pf-m-block { display: flex; width: 100%; }

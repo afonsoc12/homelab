@@ -8,7 +8,7 @@ locals {
   home_groups   = ["admin", "house"]
 
   group_includes = {
-    for host in concat(keys(local.interactive_apps), ["firefly", "split"]) : host => [
+    for host in concat(keys(local.interactive_apps), ["firefly"]) : host => [
       for group in(contains(["home", "calibre"], host) ? local.home_groups : local.public_groups) : {
         oidc = {
           claim_name           = "groups"

@@ -23,7 +23,6 @@ spec:
           - app: calibre-web
           - app: decide
           - app: kopia
-          - app: krusader
           - app: lidarr
           - app: navidrome
           - app: seerr

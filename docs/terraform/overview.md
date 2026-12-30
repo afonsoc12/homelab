@@ -42,7 +42,7 @@ account lifecycle flows, access policies, and memberships are retained.
 | `notifications.tf`, `system.tf` | Event rules and certificate |
 | `outposts.tf` | Proxy outpost configuration |
 | `blueprints.tf` | Disable packaged reconciliation except system user attributes |
-| `brand.tf` | Homelab title and login CSS |
+| `brand.tf` | Brand title, logo and sign-in CSS |
 | `secrets.sops.yaml` | Encrypted provider credentials, access-binding IDs, and private configuration with opaque keys |
 
 Terraform owns static administrative settings. Authentik owns groups, group

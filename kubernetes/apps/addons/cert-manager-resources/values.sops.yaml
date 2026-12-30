@@ -82,12 +82,6 @@ certificates:
       reflectNamespaces:
         - homelab
         - sandbox
-    - name: stocks
-      dnsNames:
-        - stocks.{{ .Values.domain }}
-      reflectNamespaces:
-        - homelab
-        - sandbox
     - name: wallabag
       dnsNames:
         - wallabag.{{ .Values.domain }}
@@ -111,12 +105,6 @@ certificates:
         - sure.{{ .Values.domain }}
       reflectNamespaces:
         - homelab
-    - name: spliit
-      dnsNames:
-        - split.{{ .Values.domain }}
-      reflectNamespaces:
-        - homelab
-        - sandbox
 sops:
     age:
         - enc: |

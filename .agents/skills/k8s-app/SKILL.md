@@ -25,7 +25,7 @@ Logging: the app must write its logs to stdout/stderr only, never to files. Allo
    `valueFiles` always includes the global `secrets://../../apps/values.sops.yaml`, plus exactly one per-app file (`../../apps/<namespace>/<app>/values.yaml` or `secrets://../../apps/<namespace>/<app>/values.sops.yaml`) — never both for the same app.
    Version pinning: pin the chart with an exact `targetRevision` (Renovate bumps it) and let the chart's default image follow it. Don't also override `image.repository`/`image.tag` unless the chart's default image is unsuitable; if you must, pin an exact tag (never `latest`) and say why in a comment.
 
-3. Add a bookmark link to `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"` → Homelab page → the relevant bookmarks group). Use `icon: di:<slug>` (dashboard-icons, matches the slug used in `docs/services/*.md`) and the app's actual ingress host as `url`.
+3. Add a bookmark link to `kubernetes/apps/homelab/glance/values.yaml` (`configmap.data."home.yml"` → Home page → the relevant bookmarks group). Use `icon: di:<slug>` (dashboard-icons, matches the slug used in `docs/services/*.md`) and the app's actual ingress host as `url`.
 
 4. Add a `### <App>` section to the matching `docs/services/<namespace>.md` (e.g. `docs/services/homelab.md`) — icon, `k3s-cluster · <code><namespace></code>` byline, one-line description, and Documentation + values file links. Match the format of existing entries.
 

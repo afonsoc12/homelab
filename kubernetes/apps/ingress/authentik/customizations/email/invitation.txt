@@ -1,0 +1,11 @@
+{% load i18n humanize %}{% autoescape off %}{% blocktrans %}You are invited{% endblocktrans %}
+
+{% blocktrans %}You have been invited to AC Systems. Use the button below to set up your account.{% endblocktrans %}
+
+{{ url }}
+
+{% if expires %}{% blocktrans with expires=expires|naturaltime %}This invitation expires {{ expires }}.{% endblocktrans %}{% endif %}
+
+-- 
+AC Systems
+{% endautoescape %}

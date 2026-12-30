@@ -48,11 +48,6 @@ resource "adguard_rewrite" "rss" {
   answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
 }
 
-resource "adguard_rewrite" "stocks" {
-  domain = "stocks.${local.domain}"
-  answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
-}
-
 resource "adguard_rewrite" "seerr" {
   domain = "seerr.${local.domain}"
   answer = data.sops_file.contour.data["envoy.service.loadBalancerIP"]
