@@ -71,9 +71,9 @@ extraDeploy:
         namespace: devops
         annotations:
             reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: acsystems,addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: acsystems,addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
       stringData:
         .dockerconfigjson: ENC[AES256_GCM,data:V1hXqqVtWc1nDwRklRtdV/ovzrYwq89c4KGU4ARzK317k6hlL5fp34jEnvUfhz7AFPGITIafTaL6GghaMh+1IN2B6gwUAqr3I59keZCKanM5SZrM0gchIJjeur9qc7RFe/ZcGR1t1EKMSQvccocjCVnsNGCE78p9,iv:TTUXAi6mCN1ERAag41yd1g3TGfHIHCMUbPnBxRXFap8=,tag:3YNe4+ir+/u4HvRVFyeOeA==,type:str]
 sops:
