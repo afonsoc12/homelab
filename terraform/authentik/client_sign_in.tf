@@ -1,11 +1,23 @@
 # Sign-in for AC Systems clients: a passkey, or a code sent to their email. No passwords.
-# Only members of the client group get through. Administrator and house accounts are refused
-# even if added to it, so an emailed code can never stand in for their stronger sign-in.
+# It is only for accounts whose sole group is the client group and that have no app granted to
+# them directly. Anyone with any other access is refused, so an emailed code can never stand in
+# for their stronger sign-in. The other way round, those client accounts are refused by the
+# normal password, passkey and recovery flows.
 #
 # To add a client: create the user with their email address in the Authentik UI and add it
 # to the client group. Flow slugs start with "acsystems-", which the theme uses for branding.
 locals {
   client_session = "hours=24"
+
+  # The one definition of a client-only account, shared by both sides of the rule.
+  client_only_python = <<-PY
+    from authentik.policies.models import PolicyBinding
+
+    def client_only(user):
+        if user.is_superuser or PolicyBinding.objects.filter(user=user).exists():
+            return False
+        return {str(group.pk) for group in user.all_groups()} == {"${authentik_group.access["g4"].id}"}
+  PY
 }
 
 resource "authentik_flow" "client_choice" {
@@ -59,18 +71,12 @@ resource "authentik_policy_expression" "client_refused" {
   execution_logging = false
   expression        = <<-PY
     from authentik.stages.authenticator_email.models import EmailDevice
-
+    ${local.client_only_python}
     user = context.get("pending_user")
     if not user or not user.pk:
         return True
     current = ak_user_by(pk=user.pk)
-    if not current or not current.is_active or not current.email:
-        return True
-    if current.is_superuser or ak_is_group_member(current, pk="${authentik_group.access["g1"].id}"):
-        return True
-    if ak_is_group_member(current, pk="${authentik_group.access["g2"].id}"):
-        return True
-    if not ak_is_group_member(current, pk="${authentik_group.access["g4"].id}"):
+    if not current or not current.is_active or not current.email or not client_only(current):
         return True
     # Codes must go to the current address: forget a mailbox the account no longer uses.
     EmailDevice.objects.filter(user=current).exclude(email__iexact=current.email).delete()
@@ -195,6 +201,51 @@ resource "authentik_stage_authenticator_validate" "client_passkey" {
   not_configured_action      = "deny"
   last_auth_threshold        = "seconds=0"
   webauthn_user_verification = "required"
+}
+
+# ----- Client accounts stay out of the other sign-in flows -----
+
+resource "authentik_policy_expression" "client_account" {
+  name              = "AC Systems - Client Only Account"
+  execution_logging = false
+  expression        = <<-PY
+    ${local.client_only_python}
+    user = context.get("pending_user")
+    current = ak_user_by(pk=user.pk) if user and user.pk else None
+    return bool(current) and client_only(current)
+  PY
+}
+
+resource "authentik_stage_deny" "client_account" {
+  name         = "AC Systems - Use The Client Page"
+  deny_message = "This account signs in with a passkey or an emailed code on the client sign-in page."
+}
+
+# Each sits after the person has proved something (password, passkey or the recovery
+# email), so it reveals nothing about which accounts exist.
+resource "authentik_flow_stage_binding" "client_account" {
+  for_each = {
+    login    = { flow = authentik_flow.login.uuid, order = 18 }
+    passkey  = { flow = authentik_flow.passkey_login.uuid, order = 13 }
+    recovery = { flow = authentik_flow.recovery.uuid, order = 16 }
+  }
+  target                  = each.value.flow
+  stage                   = authentik_stage_deny.client_account.id
+  order                   = each.value.order
+  evaluate_on_plan        = false
+  re_evaluate_policies    = true
+  policy_engine_mode      = "all"
+  invalid_response_action = "retry"
+}
+
+resource "authentik_policy_binding" "client_account" {
+  for_each       = authentik_flow_stage_binding.client_account
+  target         = each.value.id
+  policy         = authentik_policy_expression.client_account.id
+  order          = 0
+  enabled        = true
+  failure_result = true # An error must refuse, never skip the gate.
+  timeout        = 0
 }
 
 # ----- Stage order -----
