@@ -7,8 +7,8 @@ gitea:
         APP_NAME: Forgejo
         RUN_MODE: prod
         server:
-            DOMAIN: ENC[AES256_GCM,data:eq1BWKCOdQsTNmcnY+6vm7mBghRkPFs=,iv:nsTsAX3gQrjUBxGKkql4R7Eduvxpu5vfNpSqsUQEAXU=,tag:95uwLzTIZ7WjM5G/wiaDAg==,type:str]
-            ROOT_URL: ENC[AES256_GCM,data:EjJiXFeFts6xB0r5ZFZJUUHhI672lC8EwehXZRkkPjg=,iv:/n0QX1EzuFHLMTK28xUwcC7p7h5eRBBxLO9bUFG4a5c=,tag:nojmn0jE86ROq57em1+dKg==,type:str]
+            DOMAIN: ENC[AES256_GCM,data:2vhCGpbVKpnJcVVWmcJeN3RW8omJw3I=,iv:pky1JhFG2el6+ZijnGt5HfE2C7lGY/uGbf4IckuVQb4=,tag:DecZ6KGU7IDB5aYfb+rtcA==,type:str]
+            ROOT_URL: ENC[AES256_GCM,data:T4z8IV0HSqrDsReOWvM1uuCBgqnh/TtPLFlzzJAmHjw=,iv:vTLWd9O83bbMDoLc6m8+6rK3eZfmWe9PvaMgl6xPHqI=,tag:Z+CMtvkrZDc/MpIiRUtpFg==,type:str]
             SSH_PORT: 22
             SSH_LISTEN_PORT: 2222
         database:
@@ -16,7 +16,7 @@ gitea:
             HOST: postgres.databases.svc.cluster.local:5432
             NAME: forgejo
             USER: forgejo
-            PASSWD: ENC[AES256_GCM,data:MwoakbNtyJI119ti+7dHY9pBUt4=,iv:5kKJaeWv8j2xLJVguMmBBN+nbEwjDQLfET0IN/UFgCk=,tag:+7YQ/KfERrTD+/8Tu8HLbg==,type:str]
+            PASSWD: ENC[AES256_GCM,data:48xmyVQUHpHAAW8xqGZfNd9UetU=,iv:Bumri4NTONEFdzGK7hztQBEy55kSQtPw36wObhH5WLc=,tag:a79uCQQbFCXO6iu8RPs4kA==,type:str]
         actions:
             ENABLED: true
             DEFAULT_ACTIONS_URL: github
@@ -31,9 +31,9 @@ gitea:
     oauth:
         - name: authentik
           provider: openidConnect
-          key: ENC[AES256_GCM,data:KZ4pWA4hXw==,iv:itrxrqs5cvdxhUjLlqP49R19WecgWwDwB+9Z9bcpMRk=,tag:W5UHoNl7Ohr1z1NJX2it1A==,type:str]
-          secret: ENC[AES256_GCM,data:89a50nstf5kPe9YJAKjxvSfLvWIqGe+0ZGS4zgDI4eUoyURtG2ObWRIdQ9VPO/DvEq/0DkW/A4vNWy8DI7QCjw==,iv:1ELbzLiqyKY+pl9yWTRZvj0KCssjiOFQwBaDD+vL4Hg=,tag:z8sYq9SgyRf37MlI5nNHDA==,type:str]
-          autoDiscoverUrl: ENC[AES256_GCM,data:SQbSnRXrDL6BKjZfsnOpkQtoM2jtOIMMXGGU/hmLWq2bNX2LcowPKzOmZQaN7qf76nJGuNkeRbUvIY9pa/24efDuUag8aAQA54N46vL6EQ8=,iv:aUgQk3k4yE4DviIAiU/Wx2kbQwR1+1zgNf7oHNk8ihY=,tag:tr4OahZJYJUNHdxi6pMdzw==,type:str]
+          key: ENC[AES256_GCM,data:dRDohQYrAw==,iv:ZiYz4x3+Sue1iHxSFuPSb+TaoQiGzz86DFO8I2929ZY=,tag:nwEt8q/1Vk316pq8p27WAA==,type:str]
+          secret: ENC[AES256_GCM,data:a2nLNqK+XkxaGDNnwSKARGxTA8lB84X2bko9eBkwxpA2k+I8PNm6b7irz+RUObuEVHWkq/mXCKSgks594bN7WQ==,iv:ZsfH/CEFxnyV5TDWVHlV3DZFQiO0/wxXd6Jsodt4juQ=,tag:7hNY7+BSHQO0ANDYvi2NJw==,type:str]
+          autoDiscoverUrl: ENC[AES256_GCM,data:UBuDZ8NQsOeFv4va3SdCvQxr1g4Fr8cCv7OiXwAA/bFoKQ0+BF3kA4vNVxnzrdHqH5NiyPy2Gzpr3Z8FupvROMavTtIdlVQibvKuQwJzCZg=,iv:JkrMQAMzJ+CVPuMyQJcQmH9uCKGIizFur0HnnEF+QY8=,tag:+fkuj/ypWI/AVJAZQuxwYw==,type:str]
           scopes: email profile
 persistence:
     enabled: true
@@ -44,7 +44,7 @@ ingress:
     annotations:
         ingress.kubernetes.io/force-ssl-redirect: "true"
     hosts:
-        - host: ENC[AES256_GCM,data:jiTIikBzcj5ZSSiHsKSYorm13hdaFTs=,iv:US6PybC2JtPCago2Q7aJ2fvApE/3Rv6p2CNrS6OLPN8=,tag:WrWkG1qLHJHimOA7QHbYvA==,type:str]
+        - host: ENC[AES256_GCM,data:Err5o3um0od9+3FNcTU0TFbnkzEs1qA=,iv:2tVn6iKRZubjsxXR//UDzp1wgFZIks27LkQdm/imsUY=,tag:ZN+LJPgqRjTtukY0x7kDZQ==,type:str]
           paths:
             - path: /
               pathType: Prefix
@@ -60,19 +60,35 @@ resources:
     limits:
         cpu: 1000m
         memory: 1Gi
+# Pull secret for this registry, mirrored by Reflector to the namespaces below; pods use it with
+# `imagePullSecrets: [{name: forgejo-registry-pull}]`. The token has `package: read` only.
+extraDeploy:
+    - apiVersion: v1
+      kind: Secret
+      type: kubernetes.io/dockerconfigjson
+      metadata:
+        name: forgejo-registry-pull
+        namespace: devops
+        annotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: addons,ai,automation,databases,devops,freelance,homelab,ingress,monitoring,sandbox
+      stringData:
+        .dockerconfigjson: ENC[AES256_GCM,data:V1hXqqVtWc1nDwRklRtdV/ovzrYwq89c4KGU4ARzK317k6hlL5fp34jEnvUfhz7AFPGITIafTaL6GghaMh+1IN2B6gwUAqr3I59keZCKanM5SZrM0gchIJjeur9qc7RFe/ZcGR1t1EKMSQvccocjCVnsNGCE78p9,iv:TTUXAi6mCN1ERAag41yd1g3TGfHIHCMUbPnBxRXFap8=,tag:3YNe4+ir+/u4HvRVFyeOeA==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBneFBicDBEWlZMOXpPZENS
-            V3ZRVStkMEExSTdZK3hndE0rQ1RYcEdmYlhFCndlTmZKYXBVNngyVHkvMHlFM21I
-            dHBnNkU3WDhVLzlkbHFhbWFnQytYU00KLS0tIDZ1VVRxQUJnbUE1V3dYSW0zRUly
-            UW5EV0NYM3V4Tmc0L25ZV0JKUEc1YlkKOxhQPRGFQ5DCzBYPXtgugGJodZ64rv7+
-            khUrTZYLJYSoMxq5CSaJlQwoj7ZNoE6y3L+1KqahN0iX4OTD95Vhag==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6VW9kMFUvVlJ2U1pZOFJJ
+            ZFlzQmM5YmxMZHkvWUFOSDluaWJMRURCVVJVCnRIOU1OQkJabVRsNmZzK1ZRVXBZ
+            OVNoTDhxemxRSDFRSUZCR05oVkh5RTgKLS0tIFR4OUw2azhyNHh1VE1VcjBZdVc2
+            ak5seXlWQ3k2MTF0d3MxNTk2VGZVeGcK+dwWE4TMbxKYczhiHxP0aRF+T2hsbD4f
+            mF1LoaYxQam6F+cbsfz7We2lMwMf177bz/z5YrT/H4H47e4/e0EA4w==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl)$
-    lastmodified: "2026-12-30T11:17:50Z"
-    mac: ENC[AES256_GCM,data:GR9pxwctkRUYu/GyidwH4eXb1X5NO+s7VYKfP2u9UTvwxEQWlH1qZrCesqoaGyDDoS+6J554nsmEEk1PhdIxfk7A+eRnuP2srWdU3J/LcOjpd9unfauRuVm7D7YeAYsJ7iUb0FjWc23xNqBpCSLi/K8m2UWY5nGXYG8TUWb/amA=,iv:JnveDiDyKA3qy3iD/bX/iYFneTU8oBYB93FRAlJ/4VQ=,tag:abiNQp+6j8LNctliCer8bw==,type:str]
+    encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl|loadBalancerIP|stringData)$
+    lastmodified: "2026-12-30T16:22:39Z"
+    mac: ENC[AES256_GCM,data:TaN0uIld3wISOH0+P1kPlOCv2xIW4hMj6SGQ8rofzvkT+55VOiz4xZsDn24txaru8gD2sEGsQKeZZ6THTAIbCsbIlcrqcQxHyQBhNFTt4IPqVIs0SzpGrjZk4M/al6jXV2w98bg7/DVCdDZSAK0lS6+OMhjGqsD66KjCYfW/YaA=,iv:MpBoTKY3SBX1ja8Pm0/+rwuGL29fUUUFo4C5P7IM2u0=,tag:dfiTMsasxPj4GUyaqCABhA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
