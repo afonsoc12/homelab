@@ -118,12 +118,12 @@ Leave the shell (`exit`) and delete the pod: `kubectl delete pod -n databases pg
 
 ## 6. If something failed before the new server started
 
-- `--check` failed: nothing changed. Fix the cause (it names it), delete the new directory (`rm -rf $ROOT/$NEW`) and retry.
+- `--check` failed: nothing changed. Fix the cause (it names it), delete the new directory (`rm -rf "${ROOT:?}/${NEW:?}"`) and retry.
 - `pg_upgrade` failed after it started linking: restore the old control file, then the old cluster is usable again, and delete the new directory:
 
 ```bash
-mv $ROOT/$OLD/docker/global/pg_control.old $ROOT/$OLD/docker/global/pg_control   # only if pg_control is missing
-rm -rf $ROOT/$NEW
+mv "${ROOT:?}/${OLD:?}/docker/global/pg_control.old" "$ROOT/$OLD/docker/global/pg_control"   # only if pg_control is missing
+rm -rf "${ROOT:?}/${NEW:?}"
 ```
 
 Then go to step 8 with the old image tag unchanged.
@@ -166,7 +166,9 @@ Then run the backup job once more and confirm it completes against the new versi
 Once you are happy (give it a day or two), remove the old cluster and stale files. With `--link` the new cluster's files are hard links, so deleting the old directory is safe and the data stays:
 
 ```bash
-kubectl exec -n databases postgres-0 -- sh -c 'rm -rf /var/lib/postgresql/$OLD /var/lib/postgresql/'$NEW'/docker/*.before-*'
+# $OLD and $NEW are expanded here, on your machine, inside double quotes. The ':?' makes the command stop if either is
+# unset, instead of deleting a parent directory.
+kubectl exec -n databases postgres-0 -- sh -c "rm -rf /var/lib/postgresql/${OLD:?}/docker /var/lib/postgresql/${NEW:?}/docker/*.before-*"
 kubectl delete job -n databases pg-backup-pre-upgrade
 ```
 
