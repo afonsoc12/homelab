@@ -23,7 +23,15 @@ image:
 upgrade:
     enabled: true
 command: {}
-args: {}
+# Do not wait for the WAL flush on every commit (it is flushed within ~0.6 s instead). The data volume
+# only acknowledges a write once all three Longhorn replicas, one of them remote, have it, which made
+# every commit take ~75 ms. A crash can lose at most the last fraction of a second of commits; the
+# data stays consistent. A database can opt back in with
+# ALTER DATABASE <name> SET synchronous_commit = on (vaultwarden does).
+args:
+    - postgres
+    - -c
+    - synchronous_commit=off
 ports:
     - containerPort: 5432
       name: postgres
