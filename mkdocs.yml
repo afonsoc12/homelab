@@ -106,6 +106,7 @@ nav:
       - OCI: terraform/oci.md
       - Backblaze: terraform/backblaze.md
   - Secrets (SOPS): secrets.md
+  - Security checks: security.md
   - Runbooks:
       - k3s Upgrade: runbooks/k3s-upgrade.md
       - PostgreSQL Major Upgrade: runbooks/postgres-major-upgrade.md
