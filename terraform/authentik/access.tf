@@ -3,8 +3,8 @@
 # - Administrators are admitted everywhere by the existing admin bindings.
 # - "house" (the g2 group) is admitted to every application in
 #   local.access_apps except local.admin_only_apps.
-# - "media" is admitted to the media apps (Seerr); "external" gets Cloudflare
-#   login only. Anything else for an external person is a hand-made binding.
+# - "media" is admitted to the media apps (Seerr, Calibre-Web, BookLore, decide);
+#   "external" gets Cloudflare login only. Anything else for an external person is a hand-made binding.
 # Terraform defines the groups; membership is managed by hand in the UI.
 locals {
   # Every application the table controls (key = short name, value = application id).
@@ -48,7 +48,7 @@ locals {
   # Applications with their own rule. They are still classified here so nothing is left out.
   special_apps = {
     "cloudflare-access" = "any enrolled person; per-app access is decided at Cloudflare by the app groups"
-    "oidc-booklore"     = "admin-or-house AND an existing BookLore account mapping"
+    "oidc-booklore"     = "admin, house or media AND an existing BookLore account mapping"
   }
 
   house_apps = toset([
@@ -78,7 +78,7 @@ resource "authentik_group" "media" {
 }
 
 resource "authentik_policy_binding" "media_access" {
-  for_each       = toset(["seerr", "decide"])
+  for_each       = toset(["seerr", "calibre-web", "decide"])
   target         = local.access_apps[each.key]
   group          = authentik_group.media.id
   order          = 6
@@ -92,16 +92,5 @@ resource "authentik_policy_binding" "admin_access" {
   target         = local.access_apps[each.key]
   group          = authentik_group.access["g1"].id
   order          = 0
-  failure_result = false
-}
-
-# BookLore additionally requires a hard-coded account mapping (an existing app
-# account per person); it is classified special until its app-side OIDC is
-# reworked. It gets the same admin-or-house audience gate as every other app.
-resource "authentik_policy_binding" "special_audience" {
-  for_each       = toset(["oidc-booklore"])
-  target         = local.access_apps[each.key]
-  policy         = authentik_policy_expression.group_access.id
-  order          = 2
   failure_result = false
 }

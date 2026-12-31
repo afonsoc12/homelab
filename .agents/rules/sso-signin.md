@@ -4,6 +4,10 @@ Every app with a user interface signs people in through Authentik, and nothing e
 SSO login whenever the app supports one, and avoid putting the Authentik proxy in front of an app
 if there is any alternative.
 
+The only exceptions are the ones the owner has accepted, recorded in the migration tracker. Client
+applications use a separate sign-in (see `authentik-access.md`). A new provider must use the shared
+authorization flows, so the client guard covers it.
+
 ## Preference order
 
 1. **Native OIDC, OAuth or SAML.** The ingress points straight at the app. No proxy.
@@ -45,8 +49,7 @@ app lacks SSO. Some features are paid-only (note when so).
 
 ## The migration tracker
 
-The tracker is a local spreadsheet (`apps.csv`, with a short `STATUS.md`) listing every app, how it
-signs in and what is left. **Never commit it.** It lives outside the repository, in the
-`homelab-plans` folder next to the `git` folder. If a copy is ever created inside the repo, it goes in
-`.plans/`, which is git-ignored. Agents keep it up to date: update the app's row whenever its sign-in
+The tracker is a local spreadsheet, `.agents/plans/auth-migration/apps.csv`, listing every app, how it
+signs in and what is left, with a short `PLAN.md` beside it. **Never commit it.** `.agents/plans/` is
+git-ignored, so it exists only in the main checkout, not in worktrees. Agents keep it up to date: update the app's row whenever its sign-in
 changes.

@@ -32,10 +32,3 @@ resource "authentik_policy_binding" "access_grafana" {
   enabled        = true
   failure_result = false
 }
-
-# New house access is a Viewer role in Grafana, separate from the admin group.
-# One membership check allows either cohort alongside mandatory app policies.
-resource "authentik_policy_expression" "group_access" {
-  name       = data.sops_file.secrets.data["group_policy_name"]
-  expression = data.sops_file.secrets.data["group_policy_expression"]
-}
