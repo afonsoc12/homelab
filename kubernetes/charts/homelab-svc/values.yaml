@@ -273,3 +273,15 @@ cronjobs: []
 #   affinity: {}
 
 dnsConfig: {}
+
+# Roll out a new image pushed under the same tag (Argo CD Image Updater, apps/addons/argocd-image-updater).
+imageUpdater:
+  enabled: false
+  # namespace of the Application; defaults to the release namespace
+  # namespace:
+  # Application name; defaults to the release name
+  # application:
+  # strategy: digest
+  # for a private registry: pullsecret:<namespace of the Application>/<secret>
+  # pullSecret:
+  # platforms: [linux/amd64]

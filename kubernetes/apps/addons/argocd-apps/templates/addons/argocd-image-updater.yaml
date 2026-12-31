@@ -1,0 +1,39 @@
+# --------------------
+# Argo CD Image Updater
+#   - Docs:  https://argocd-image-updater.readthedocs.io
+#   - Chart: https://argoproj.github.io/argo-helm (argocd-image-updater)
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-image-updater
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argocd-image-updater
+      targetRevision: 1.5.4
+      helm:
+        releaseName: argocd-image-updater
+        valueFiles:
+          - $values/kubernetes/apps/values.sops.yaml
+          - $values/kubernetes/apps/addons/argocd-image-updater/values.sops.yaml
+    - repoURL: git@github.com:afonsoc12/homelab.git
+      targetRevision: HEAD
+      ref: values
+
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: addons
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
