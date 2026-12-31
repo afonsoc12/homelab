@@ -1,11 +1,8 @@
-# Sign-in for clients: a passkey, or a code sent to their email. No passwords.
-# It is only for accounts whose sole group is the client group and that have no app granted to
-# them directly. Anyone with any other access is refused, so an emailed code can never stand in
-# for their stronger sign-in. The other way round, those client accounts are refused by the
-# normal password, passkey and recovery flows.
-#
-# To add a client: create the user with their email address in the Authentik UI and add it
-# to the client group.
+# Sign-in for clients: a code sent to their email, or a passkey if the account already has one.
+# No passwords, and no new passkeys are offered.
+# Members of the client group get through, never administrators. An emailed code only opens
+# applications bound to the client group (client_guard.tf), whatever else the account may use.
+# Accounts whose sole group is the client group are refused by the normal flows.
 locals {
   client_session = "hours=24"
 
@@ -23,29 +20,7 @@ locals {
 resource "authentik_flow" "client_choice" {
   name               = "${local.org} - Sign In"
   slug               = "${local.org_slug}-client-login"
-  title              = "Login"
-  designation        = "authentication"
-  authentication     = "require_unauthenticated"
-  policy_engine_mode = "all"
-  denied_action      = "message_continue"
-  layout             = "stacked"
-}
-
-resource "authentik_flow" "client_sign_in" {
-  name               = "${local.org} - Email Sign In"
-  slug               = "${local.org_slug}-email"
-  title              = "Login"
-  designation        = "authentication"
-  authentication     = "require_unauthenticated"
-  policy_engine_mode = "all"
-  denied_action      = "message_continue"
-  layout             = "stacked"
-}
-
-resource "authentik_flow" "client_passkey" {
-  name               = "${local.org} - Passkey Sign In"
-  slug               = "${local.org_slug}-passkey"
-  title              = "Login"
+  title              = "Client Login"
   designation        = "authentication"
   authentication     = "require_unauthenticated"
   policy_engine_mode = "all"
@@ -76,8 +51,17 @@ resource "authentik_policy_expression" "client_refused" {
     if not user or not user.pk:
         return True
     current = ak_user_by(pk=user.pk)
-    if not current or not current.is_active or not current.email or not client_only(current):
+    if not current or not current.is_active or not current.email:
         return True
+    if current.is_superuser or ak_is_group_member(current, pk="${authentik_group.access["g1"].id}"):
+        return True
+    if not ak_is_group_member(current, pk="${authentik_group.access["g4"].id}"):
+        return True
+    # Client-only accounts are external users, which Authentik keeps out of its own pages
+    # (dashboard and admin): they can sign in to their apps and nothing else.
+    if client_only(current) and current.type == "internal":
+        current.type = "external"
+        current.save(update_fields=["type"])
     # Codes must go to the current address: forget a mailbox the account no longer uses.
     EmailDevice.objects.filter(user=current).exclude(email__iexact=current.email).delete()
     return False
@@ -117,6 +101,9 @@ resource "authentik_policy_expression" "client_email_verified" {
     current = ak_user_by(pk=user.pk) if user and user.pk else None
     if not current or not current.email:
         return True
+    if context["flow_plan"].context.get("prompt_data", {}).get("sign_in_method") == "Use my passkey":
+        return False
+    request.http_request.session["client_email_session"] = True
     if current.attributes.get("email_verified_address") != current.email:
         current.attributes["email_verified_address"] = current.email
         current.save(update_fields=["attributes"])
@@ -124,74 +111,37 @@ resource "authentik_policy_expression" "client_email_verified" {
   PY
 }
 
+# Accounts that can also use other apps get a session just long enough to finish signing in.
+resource "authentik_stage_user_login" "client_short" {
+  name             = "${local.org} - Short Client Session"
+  session_duration = "minutes=5"
+}
+
+resource "authentik_policy_expression" "client_session_long" {
+  name              = "${local.org} - Client Only Session"
+  execution_logging = false
+  expression        = <<-PY
+    ${local.client_only_python}
+    user = context.get("pending_user")
+    current = ak_user_by(pk=user.pk) if user and user.pk else None
+    return bool(current) and client_only(current)
+  PY
+}
+
+resource "authentik_policy_expression" "client_session_short" {
+  name              = "${local.org} - Mixed Account Session"
+  execution_logging = false
+  expression        = <<-PY
+    ${local.client_only_python}
+    user = context.get("pending_user")
+    current = ak_user_by(pk=user.pk) if user and user.pk else None
+    return bool(current) and not client_only(current)
+  PY
+}
+
 resource "authentik_stage_user_login" "client" {
   name             = "${local.org} - Client Session"
   session_duration = local.client_session
-}
-
-# ----- Onboarding: an optional passkey, offered after signing in with a code -----
-
-resource "authentik_flow" "client_onboarding" {
-  name               = "${local.org} - Onboarding"
-  slug               = "${local.org_slug}-onboarding"
-  title              = "Onboarding"
-  designation        = "stage_configuration"
-  authentication     = "require_authenticated"
-  policy_engine_mode = "all"
-  denied_action      = "message_continue"
-  layout             = "stacked"
-}
-
-resource "authentik_stage_redirect" "client_onboarding" {
-  name         = "${local.org} - To Onboarding"
-  mode         = "flow"
-  target_flow  = authentik_flow.client_onboarding.uuid
-  keep_context = true
-}
-
-resource "authentik_policy_expression" "client_has_no_passkey" {
-  name              = "${local.org} - No Passkey Yet"
-  execution_logging = false
-  expression        = <<-PY
-    from authentik.stages.authenticator_webauthn.models import WebAuthnDevice
-
-    user = context.get("pending_user")
-    return bool(user and user.pk) and not WebAuthnDevice.objects.filter(user_id=user.pk, confirmed=True).exists()
-  PY
-}
-
-resource "authentik_stage_prompt_field" "client_passkey_offer" {
-  name                     = "${local.org} - Passkey Offer"
-  field_key                = "passkey_choice"
-  label                    = "Add a passkey to sign in faster next time?"
-  type                     = "radio-button-group"
-  required                 = true
-  order                    = 0
-  placeholder              = "return ['Set up a passkey', 'Not now']"
-  placeholder_expression   = true
-  initial_value            = "Set up a passkey"
-  initial_value_expression = false
-}
-
-resource "authentik_stage_prompt" "client_passkey_offer" {
-  name   = "${local.org} - Passkey Offer"
-  fields = [authentik_stage_prompt_field.client_passkey_offer.id]
-}
-
-resource "authentik_policy_expression" "client_wants_passkey" {
-  name              = "${local.org} - Wants Passkey"
-  execution_logging = false
-  expression        = <<-PY
-    data = context["flow_plan"].context.get("prompt_data", {})
-    return data.get("passkey_choice") == "Set up a passkey"
-  PY
-}
-
-resource "authentik_stage_authenticator_webauthn" "client_passkey" {
-  name                     = "${local.org} - Passkey Setup"
-  friendly_name            = "Passkey"
-  user_verification        = "required"
-  resident_key_requirement = "required"
 }
 
 resource "authentik_stage_authenticator_validate" "client_passkey" {
@@ -201,6 +151,56 @@ resource "authentik_stage_authenticator_validate" "client_passkey" {
   not_configured_action      = "deny"
   last_auth_threshold        = "seconds=0"
   webauthn_user_verification = "required"
+}
+
+# ----- Passkey holders choose; everyone else goes straight to the code -----
+
+resource "authentik_stage_prompt_field" "client_method" {
+  name                     = "${local.org} - Sign In Method"
+  field_key                = "sign_in_method"
+  label                    = "How do you want to sign in?"
+  type                     = "radio-button-group"
+  required                 = true
+  order                    = 0
+  placeholder              = "return ['Use my passkey', 'Email me a code']"
+  placeholder_expression   = true
+  initial_value            = "Use my passkey"
+  initial_value_expression = false
+}
+
+resource "authentik_stage_prompt" "client_method" {
+  name   = "${local.org} - Sign In Method"
+  fields = [authentik_stage_prompt_field.client_method.id]
+}
+
+resource "authentik_policy_expression" "client_has_passkey" {
+  name              = "${local.org} - Has Passkey"
+  execution_logging = false
+  expression        = <<-PY
+    from authentik.stages.authenticator_webauthn.models import WebAuthnDevice
+
+    user = context.get("pending_user")
+    return bool(user and user.pk) and WebAuthnDevice.objects.filter(user_id=user.pk, confirmed=True).exists()
+  PY
+}
+
+# The passkey and code stages are exact complements, so one of them always runs.
+resource "authentik_policy_expression" "client_uses_passkey" {
+  name              = "${local.org} - Uses Passkey"
+  execution_logging = false
+  expression        = <<-PY
+    data = context["flow_plan"].context.get("prompt_data", {})
+    return data.get("sign_in_method") == "Use my passkey"
+  PY
+}
+
+resource "authentik_policy_expression" "client_uses_code" {
+  name              = "${local.org} - Uses Email Code"
+  execution_logging = false
+  expression        = <<-PY
+    data = context["flow_plan"].context.get("prompt_data", {})
+    return data.get("sign_in_method") != "Use my passkey"
+  PY
 }
 
 # ----- Client accounts stay out of the other sign-in flows -----
@@ -252,36 +252,31 @@ resource "authentik_policy_binding" "client_account" {
 
 locals {
   client_bindings = {
-    email_identify = { flow = "code", order = 10, stage = authentik_stage_identification.client.id, policy = null }
-    email_refuse   = { flow = "code", order = 20, stage = authentik_stage_deny.client_refused.id, policy = "refused" }
-    email_code     = { flow = "code", order = 30, stage = authentik_stage_authenticator_validate.client_code.id, policy = null }
-    email_verified = { flow = "code", order = 35, stage = authentik_stage_deny.client_refused.id, policy = "email_verified" }
-    email_session  = { flow = "code", order = 40, stage = authentik_stage_user_login.client.id, policy = null }
-    email_onboard  = { flow = "code", order = 50, stage = authentik_stage_redirect.client_onboarding.id, policy = "has_no_passkey" }
-    setup_offer    = { flow = "onboarding", order = 10, stage = authentik_stage_prompt.client_passkey_offer.id, policy = null }
-    setup_passkey  = { flow = "onboarding", order = 20, stage = authentik_stage_authenticator_webauthn.client_passkey.id, policy = "wants_passkey" }
-    key_validate   = { flow = "key", order = 10, stage = authentik_stage_authenticator_validate.client_passkey.id, policy = null }
-    key_refuse     = { flow = "key", order = 20, stage = authentik_stage_deny.client_refused.id, policy = "refused" }
-    key_session    = { flow = "key", order = 40, stage = authentik_stage_user_login.client.id, policy = null }
+    identify       = { order = 10, stage = authentik_stage_identification.client.id, policy = null }
+    refuse         = { order = 20, stage = authentik_stage_deny.client_refused.id, policy = "refused" }
+    method         = { order = 25, stage = authentik_stage_prompt.client_method.id, policy = "has_passkey" }
+    passkey        = { order = 30, stage = authentik_stage_authenticator_validate.client_passkey.id, policy = "uses_passkey" }
+    code           = { order = 31, stage = authentik_stage_authenticator_validate.client_code.id, policy = "uses_code" }
+    email_verified = { order = 35, stage = authentik_stage_deny.client_refused.id, policy = "email_verified" }
+    long_session   = { order = 40, stage = authentik_stage_user_login.client.id, policy = "session_long" }
+    short_session  = { order = 41, stage = authentik_stage_user_login.client_short.id, policy = "session_short" }
   }
   # Stage ids are unknown before the first apply, so bindings name their policy by key.
   client_policies = {
     refused        = authentik_policy_expression.client_refused.id
+    has_passkey    = authentik_policy_expression.client_has_passkey.id
+    uses_passkey   = authentik_policy_expression.client_uses_passkey.id
+    uses_code      = authentik_policy_expression.client_uses_code.id
     email_verified = authentik_policy_expression.client_email_verified.id
-    has_no_passkey = authentik_policy_expression.client_has_no_passkey.id
-    wants_passkey  = authentik_policy_expression.client_wants_passkey.id
-  }
-  client_flows = {
-    code       = authentik_flow.client_sign_in.uuid
-    key        = authentik_flow.client_passkey.uuid
-    onboarding = authentik_flow.client_onboarding.uuid
+    session_long   = authentik_policy_expression.client_session_long.id
+    session_short  = authentik_policy_expression.client_session_short.id
   }
 }
 
 # The gates come first so no session can be issued while Terraform is still creating them.
-resource "authentik_flow_stage_binding" "client" {
+resource "authentik_flow_stage_binding" "step" {
   for_each                = { for k, v in local.client_bindings : k => v if !endswith(k, "_session") }
-  target                  = local.client_flows[each.value.flow]
+  target                  = authentik_flow.client_choice.uuid
   stage                   = each.value.stage
   order                   = each.value.order
   evaluate_on_plan        = false
@@ -290,20 +285,20 @@ resource "authentik_flow_stage_binding" "client" {
   invalid_response_action = "retry"
 }
 
-resource "authentik_policy_binding" "client" {
-  for_each       = { for k, v in local.client_bindings : k => v if v.policy != null }
-  target         = authentik_flow_stage_binding.client[each.key].id
+resource "authentik_policy_binding" "step" {
+  for_each       = { for k, v in local.client_bindings : k => v if v.policy != null && !endswith(k, "_session") }
+  target         = authentik_flow_stage_binding.step[each.key].id
   policy         = local.client_policies[each.value.policy]
   order          = 0
   enabled        = true
-  failure_result = !contains(["email_onboard", "setup_passkey"], each.key) # errors refuse; they never skip a gate
+  failure_result = each.key != "method" # errors refuse or demand proof; they never skip it
   timeout        = 0
 }
 
-resource "authentik_flow_stage_binding" "client_session" {
+resource "authentik_flow_stage_binding" "finish" {
   for_each                = { for k, v in local.client_bindings : k => v if endswith(k, "_session") }
-  depends_on              = [authentik_policy_binding.client]
-  target                  = local.client_flows[each.value.flow]
+  depends_on              = [authentik_policy_binding.step, authentik_flow_stage_binding.client_guard]
+  target                  = authentik_flow.client_choice.uuid
   stage                   = each.value.stage
   order                   = each.value.order
   evaluate_on_plan        = false
@@ -312,70 +307,12 @@ resource "authentik_flow_stage_binding" "client_session" {
   invalid_response_action = "retry"
 }
 
-# ----- Entry page -----
-
-locals {
-  client_choice_markup = <<-HTML
-    <style>
-    ${local.login_choice_style}
-    </style>
-    <div id="hl-login-options">
-      <a class="hl-method hl-primary" href="__PASSKEY_URL__">
-        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3m-3 3 3 3m-6-0 2 2"/></svg></span>
-        <span class="hl-text"><span class="hl-name">Sign in with a passkey</span><span class="hl-hint">Uses your device or security key.</span></span>
-      </a>
-      <div class="hl-divider" aria-hidden="true">or</div>
-      <a class="hl-method" href="__EMAIL_URL__">
-        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
-        <span class="hl-text"><span class="hl-name">Email me a code</span><span class="hl-hint">Also for your first visit.</span></span>
-      </a>
-    </div>
-  HTML
-}
-
-resource "authentik_stage_prompt_field" "client_choice" {
-  name                     = "${local.org} - Login Methods"
-  field_key                = "login_methods"
-  label                    = "Sign-in methods"
-  type                     = "static"
-  order                    = 0
-  required                 = false
-  placeholder              = ""
-  placeholder_expression   = false
-  initial_value_expression = true
-  initial_value            = <<-PY
-    from html import escape
-    from urllib.parse import urlencode
-
-    query = urlencode(dict(http_request.session.get("authentik/flows/get", {}).items()))
-    markup = ${jsonencode(local.client_choice_markup)}
-    email_url = "/if/flow/${authentik_flow.client_sign_in.slug}/?" + query
-    passkey_url = "/if/flow/${authentik_flow.client_passkey.slug}/?" + query
-    return markup.replace("__EMAIL_URL__", escape(email_url, quote=True)).replace("__PASSKEY_URL__", escape(passkey_url, quote=True))
-  PY
-}
-
-resource "authentik_stage_prompt" "client_choice" {
-  name   = "${local.org} - Login Choice"
-  fields = [authentik_stage_prompt_field.client_choice.id]
-}
-
-# Submitting the chooser without authenticating must not complete the flow.
-resource "authentik_flow_stage_binding" "client_choice_deny" {
-  target                  = authentik_flow.client_choice.uuid
-  stage                   = authentik_stage_deny.client_refused.id
-  order                   = 100
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  invalid_response_action = "retry"
-}
-
-resource "authentik_flow_stage_binding" "client_choice" {
-  depends_on              = [authentik_flow_stage_binding.client_choice_deny, authentik_flow_stage_binding.client_session]
-  target                  = authentik_flow.client_choice.uuid
-  stage                   = authentik_stage_prompt.client_choice.id
-  order                   = 10
-  evaluate_on_plan        = false
-  re_evaluate_policies    = true
-  invalid_response_action = "retry"
+resource "authentik_policy_binding" "finish" {
+  for_each       = { for k, v in local.client_bindings : k => v if v.policy != null && endswith(k, "_session") }
+  target         = authentik_flow_stage_binding.finish[each.key].id
+  policy         = local.client_policies[each.value.policy]
+  order          = 0
+  enabled        = true
+  failure_result = false # an error issues no session
+  timeout        = 0
 }
