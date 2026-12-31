@@ -33,3 +33,14 @@ resource "cloudflare_workers_custom_domain" "site_mirror_www" {
   hostname   = "www.${data.sops_file.secrets.data["zones.0.domain"]}"
   service    = cloudflare_workers_script.site_mirror.script_name
 }
+
+# The personal zone's www redirects the same way. Cloudflare issues its certificate; the apex stays on GitHub Pages.
+resource "cloudflare_workers_custom_domain" "personal_www" {
+  # The records module must release the name first.
+  depends_on = [module.dns_zone_personal]
+
+  account_id = data.sops_file.secrets.data["account_id"]
+  zone_id    = data.sops_file.secrets.data["zones.1.zone_id"]
+  hostname   = "www.${data.sops_file.secrets.data["zones.1.domain"]}"
+  service    = cloudflare_workers_script.site_mirror.script_name
+}

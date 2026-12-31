@@ -40,7 +40,7 @@ Creates and configures the Cloudflared tunnel that connects the k3s-cluster to t
 
 The homelab zone's apex serves the personal website. The site is on GitHub Pages, which accepts one custom domain per site, so a CNAME would return a 404 with a certificate error. `site-mirror.tf` attaches the Worker `workers/site-mirror.js` to the apex instead. The custom domain owns the apex DNS record and certificate, so do not add the apex to the zone's records file. The zone's country and bot rules apply to it. `www` is a second custom domain on the same Worker, which redirects it to the apex.
 
-The personal zone's `www` is a CNAME to GitHub Pages in its records file; Pages redirects it to the apex.
+The personal zone's `www` is attached to the same Worker for the same redirect, because GitHub Pages had not added it to the site's certificate. Do not add either `www` to the records files.
 
 ## Public access restrictions
 
