@@ -101,6 +101,17 @@ volumeMounts:
       name: nginx-sso-only
       subPath: sso-only.conf
       readOnly: true
+    - mountPath: /etc/nginx/server-opts.d/brand.conf
+      name: nginx-sso-only
+      subPath: brand.conf
+      readOnly: true
+    - mountPath: /etc/nginx/brand/brand.css
+      name: nginx-sso-only
+      subPath: brand.css
+      readOnly: true
+# Bump when brand.conf or brand.css change: subPath mounts need a restart.
+podAnnotations:
+    homelab/nginx-revision: "1"
 volumes:
     - name: data
       mountPvc: "yes"
@@ -123,6 +134,47 @@ extraResources:
             if ($password_request = POST) {
                 return 403;
             }
+        brand.conf: |
+            # Loads the brand colours after the app's own styles.
+            location = /brand.css {
+                alias /etc/nginx/brand/brand.css;
+                default_type text/css;
+            }
+            sub_filter_once on;
+            sub_filter '</head>' '<link rel="stylesheet" href="/brand.css"></head>';
+            sub_filter 'content="#1c1845"' 'content="#0b0d12"';
+        brand.css: |
+            /* Brand colours over the app's own variables. */
+            html:root {
+              --color-primary-50: #ecfbf6; --color-primary-100: #d3f6ea; --color-primary-200: #a8ecd8; --color-primary-300: #63d9bb;
+              --color-primary-400: #00b386; --color-primary-500: #009c78; --color-primary-600: #00876b; --color-primary-700: #006b55;
+              --color-primary-800: #055343; --color-primary-900: #064337; --color-primary-950: #03130f; --color-on-primary: #fff;
+              --color-surface: #fff; --color-surface-secondary: #f7f8fa; --color-surface-tertiary: #f0f2f5; --color-surface-muted: #e3e6eb;
+              --color-heading: #0b0d12; --color-body: #334155; --color-muted: #5b6472; --color-subtle: #64748b;
+              --color-line-light: #e3e6eb; --color-line-default: #d5dae1; --color-line-strong: #bcc3cd;
+              --color-hover: #f7f8fa; --color-hover-strong: #eef0f4;
+              --color-header-from: #006b55; --color-header-to: #00876b;
+              --color-chrome: #0b0d12; --color-chrome-raised: #151922; --color-chrome-fg: #f7f8fa; --color-chrome-muted: #b4bccb;
+              --color-chrome-accent: #2fe3b5; --color-hero-from: #0b0d12; --color-hero-to: #055343;
+              --glass-edge: #0b0d1214; --glass-bar: #f0f2f5b8;
+              --color-btn-primary: #00876b; --color-btn-primary-hover: #006b55;
+            }
+            html[data-theme="dark"] {
+              --color-primary-50: #2fe3b51f; --color-primary-100: #2fe3b533; --color-primary-200: #2fe3b552; --color-primary-300: #00876b;
+              --color-primary-400: #00d4a0; --color-primary-500: #2fe3b5; --color-primary-600: #6ff0cd; --color-primary-700: #9af5dc;
+              --color-primary-800: #baf8e7; --color-primary-900: #d6fbf1; --color-primary-950: #ecfdf8; --color-on-primary: #fff;
+              --color-surface: #151922; --color-surface-secondary: #10131a; --color-surface-tertiary: #0b0d12; --color-surface-muted: #232834;
+              --color-heading: #f4f6fa; --color-body: #c9d0dc; --color-muted: #b4bccb; --color-subtle: #8891a1;
+              --color-line-light: #232834; --color-line-default: #2d3342; --color-line-strong: #434b5e;
+              --color-hover: #1b202b; --color-hover-strong: #232834;
+              --color-header-from: #055343; --color-header-to: #006b55;
+              --color-chrome: #0b0d12; --color-chrome-raised: #151922; --color-chrome-fg: #f4f6fa; --color-chrome-muted: #b4bccb;
+              --color-chrome-accent: #2fe3b5; --color-hero-from: #0b0d12; --color-hero-to: #055343;
+              --glass-bar: #0b0d12b3; --ambient-1: #00876b38; --ambient-2: #2fe3b514; --ambient-3: #14b8f01a;
+              --color-btn-primary: #00876b; --color-btn-primary-hover: #009c78;
+            }
+            /* The sign-in logo on a dark background. */
+            html[data-theme="dark"] img[src$="/storage/branding/logo.png"] { content: url("/storage/branding/logo-dark.png"); }
 pvc:
     storageClassName: longhorn-daily
     accessModes:
