@@ -6,6 +6,8 @@ Manages Cloudflare DNS, tunnels, and zone-level security settings.
 terraform/cloudflare/
 ├── terraform.tf       # Provider config + S3 backend
 ├── main.tf            # Module composition
+├── site-mirror.tf     # Apex Worker serving the personal website
+├── workers/           # Worker scripts
 ├── dns/               # DNS records (per zone)
 ├── tunnels/           # Cloudflare Tunnel config
 └── zone/              # Zone-level settings (SSL, WAF, geo)
@@ -33,6 +35,12 @@ module "zone_homelab" {
 ## `tunnels` — Cloudflare Tunnel
 
 Creates and configures the Cloudflared tunnel that connects the k3s-cluster to the Cloudflare edge. The tunnel secret is read from SOPS. Cloudflare Access adds identity-based protection to supported applications.
+
+## Site mirror
+
+The homelab zone's apex serves the personal website. The site is on GitHub Pages, which accepts one custom domain per site, so a CNAME would return a 404 with a certificate error. `site-mirror.tf` attaches the Worker `workers/site-mirror.js` to the apex instead. The custom domain owns the apex DNS record and certificate, so do not add the apex to the zone's records file. The zone's country and bot rules apply to it. `www` is a second custom domain on the same Worker, which redirects it to the apex.
+
+The personal zone's `www` is a CNAME to GitHub Pages in its records file; Pages redirects it to the apex.
 
 ## Public access restrictions
 
