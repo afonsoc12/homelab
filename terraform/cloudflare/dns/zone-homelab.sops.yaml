@@ -1,8 +1,4 @@
 records:
-    - name: ENC[AES256_GCM,data:BpIO,iv:SLo8c1xbYm8THIPWxSibGDg0+jXvHfmB7FzwMNz8aiE=,tag:6J210Ow29OtvySoDMzUITg==,type:str]
-      type: A
-      content: ENC[AES256_GCM,data:NZbxC2MJh5GB,iv:j5C8O7jbgPkjZKtUIw+xvd5JuZWwnbpepH2htiEt9M8=,tag:3DFPTMYyKfHBF8uo58V4Rg==,type:str]
-      proxied: true
     - name: ENC[AES256_GCM,data:UgtxSA==,iv:uTJTJS+mLAEUO2h9jEdvGM9ZgB4swmEJXWhTZIaA2ms=,tag:s1EyjVlyvOnhJ2rn3OA0eg==,type:str]
       type: A
       content: ENC[AES256_GCM,data:FR/7YqHdhVRHr+elQQ==,iv:bDT0NM8rDWhN/UIHK5WbMEfmCJnakbuF7gVVSfBhGRo=,tag:hqJH3GRYtAGVUls57w44kA==,type:str]
@@ -33,7 +29,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(name|content)$
-    lastmodified: "2026-12-16T00:40:00Z"
-    mac: ENC[AES256_GCM,data:Xr7XVaNglHX9U6w13pjijELNA/2URPeDMZZOpPdLJQ0W2VGFZtM880ZGRHR0P5iRpyVNtO5YhGDkz4lnEFB7uKhA1LayXkLEA/X5cOYGkds6g2E7+hKWAgxvY8mzbGQFkDrEsmWjXXUv3isabGzCcEUuGlOr0NjdgxMgflMFxJw=,iv:/cuZJ/YyRbKTxDjfo0/8wcg62Pzyiy6G/sinsVd0kuQ=,tag:Q2By5Yg5iiJE89sBojHgcg==,type:str]
+    lastmodified: "2026-12-31T17:45:00Z"
+    mac: ENC[AES256_GCM,data:ks3KY1BVUy4CPSO0k01Svfl4gxJRblMxZtwYdrMft1Bp77Gsu+ukZYTnvQ/+giFHO0vB1onhc4KPEfM5mpvuEAHTJIEJRPs3G6HqREqc9i7K2cl6LoiwjNYqDoySXEv58vROaUOPgBxy1E4vbYZOzBU86Tus9vKuxxGp10C7wVo=,iv:rq7vhwl57h05yARcOMeZMmVzoEuQW2BeXg0pb68P+BQ=,tag:hiDSiyLaSP7UbwDYnp5Rew==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
