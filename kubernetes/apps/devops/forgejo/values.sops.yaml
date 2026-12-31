@@ -71,9 +71,9 @@ extraDeploy:
         namespace: devops
         annotations:
             reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ENC[AES256_GCM,data:9dLAEYgTd5NHvV8ZL3/TKUgIpRsNWaHkhI1PKvMvCnCtDDQusbdpdqqLjosCsPuRIVZBoZlAgthMsyZe58ftPc030F4fvXO7C60up3arGNd4CedYXa4I2wCNlUE=,iv:S4V18DtQXpvlHI1z4/CcURj5GmDh4MXtMz3TGIxGWOA=,tag:+4d3jzmZIEoOPdsef9r9Bg==,type:str]
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ENC[AES256_GCM,data:5F6Sb0kWG4dSgHtC4jrvCvEaXBlinXPZnbohfOLt8MkH5k74FcAt7m1pmXi4LYQSSlau0k1FeVs5ZBWZh2nVm3VPsBDecE5rm8gdQ5eWBdLgTA==,iv:Oh83PspVkekd2SNMF1H9RpJPyukHtM0yYd94ygBALWM=,tag:7MvAA2ziYmka9cJDvir9NQ==,type:str]
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ENC[AES256_GCM,data:MlcIpUerCZPfvjcA4tX/yGsbSK+x/mvbDAQxO/kbMye8nVii0ETIJngI1iTjz5zrgUZDphr73swPNJ9wWIyKo8dlEb8DH/wT0qwhNJOZRbGSh7Hi65CBITWSl20=,iv:qRHLuK0xAhO0/3Z3JqhPATe/gjhlogs/F50YEyfaaCs=,tag:ORTDP26utSgGndNw1kUBLw==,type:str]
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ENC[AES256_GCM,data:5I6jCgTJMzq+n2GyVltubdBxINGVXjYrTo5t5bAtf4qqquuHsL4E3+vf+EdJ4fJOHLnN6Qtvyrkk2g3c+8HHYJEnYENPZdIdTfCKQfziGlGVMA==,iv:1oMgIjFilykLYUFWUYcLzwZZHZCGx5xUiW5mk6b4O/Q=,tag:71FwlPkQHjfbPX9agzbK9A==,type:str]
       stringData:
         .dockerconfigjson: ENC[AES256_GCM,data:MR1BdBnSQrjN3Zuibvmv7Acxf3Hc95SK6ErsguU5MZPhgwNVepoK8aaFwSxJLyebn1NsN7d8lnPV+OJHGPydv0fxTdMKYc4afC3RcXZ50tCSbUwuG78LGgRRd5i8PPvaRaz1h1SSzWih4rmkmXtTOESkyVvN2DmH,iv:M20lYX66WjJ+JgGrrYvNWR8sGaXNiq1Rhrcms15prhI=,tag:EIhuKCNWj1AZbwK6mKCnSw==,type:str]
 sops:
@@ -88,7 +88,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl|loadBalancerIP|stringData|reflector\.v1\.k8s\.emberstack\.com/reflection-(allowed|auto)-namespaces)$
-    lastmodified: "2026-12-30T22:27:23Z"
-    mac: ENC[AES256_GCM,data:k2B8+f9n0dLSSENs6Q0NUYig6iHhyBtZ20ZjH3K/we2vN1QsMm9dC6SJ1ko0nntPuYCEQtW71p9p5iZAUVqSzdifOhEGeep5z0GKYhl+s0Y7d0x4UNKmn3ZEMbHasfIbwNMzz2Y3SluNGa9/xX2fbnZAuHVxIC9P3JgUZis23rc=,iv:Lgn3QvhFVTXWACtpWssV7l7ynxXslXC12W6RfN5ZKrI=,tag:V4QbO2qkqfzWAMAW5p3j3g==,type:str]
+    lastmodified: "2026-12-31T14:56:16Z"
+    mac: ENC[AES256_GCM,data:5JAaPWEhaj99FBf2I+qRm9t7RFkoJGatIOUpAjWk7k7+b8UOvGpvGrU4GvdwTsd5Cy/tfssI/S0IlztRVq6iShF17Pi7Pjj6+o9I8bPVgOMmWNheli+hu043aLQ+uQw+BjvMHzhBOCwShV0djM5vZTZGNB8cAY8A3zr15OC6NgQ=,iv:uzmCx/EzXkP0rgOwvLjfjmklkCoU4XZMge0MlA0xInQ=,tag:4n1VobsFkzkf8hsLEiay6w==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

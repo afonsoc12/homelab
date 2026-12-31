@@ -150,6 +150,7 @@ volumes: {}
 
 pvc: {}
   # storageClassName: longhorn
+  # volumeName: pvc-<uuid>  # bind an existing PersistentVolume instead of provisioning one
   # accessModes:
   # - ReadWriteOnce
   # resources:

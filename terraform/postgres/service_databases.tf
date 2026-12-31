@@ -42,7 +42,7 @@ data "sops_file" "sure" {
 }
 
 data "sops_file" "invoiceshelf" {
-  source_file = "../../kubernetes/apps/freelance/invoiceshelf/values.sops.yaml"
+  source_file = "../../kubernetes/apps/homelab/invoiceshelf/values.sops.yaml"
   input_type  = "yaml"
 }
 

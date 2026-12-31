@@ -11,6 +11,9 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   storageClassName: {{ .Values.pvc.storageClassName | default "longhorn-weekly" }}
+  {{- with .Values.pvc.volumeName }}
+  volumeName: {{ . }}
+  {{- end }}
   {{- with .Values.pvc.resources }}
   resources:
     {{- toYaml . | nindent 4 }}

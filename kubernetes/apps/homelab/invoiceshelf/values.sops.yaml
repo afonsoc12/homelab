@@ -124,6 +124,8 @@ extraResources:
                 return 403;
             }
 pvc:
+    # Existing volume holding the app's data
+    volumeName: pvc-f4193824-7009-4196-81ec-a5b11b5df144
     storageClassName: longhorn-daily
     accessModes:
         - ReadWriteOnce
