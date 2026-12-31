@@ -20,10 +20,10 @@ spec:
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - secrets://../../apps/freelance/invoiceshelf/values.sops.yaml
+        - secrets://../../apps/homelab/invoiceshelf/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: freelance
+    namespace: homelab
 
   syncPolicy:
     automated:

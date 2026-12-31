@@ -9,7 +9,6 @@
 | `automation` | Home automation stack |
 | `databases` | Shared database services |
 | `devops` | Self-hosted Git forge (Forgejo), CI/CD runners and Coder dev environments |
-| `freelance` | Freelance business apps |
 | `homelab` | Self-hosted productivity and media apps |
 | `ingress` | External access layer |
 | `kube-system` | Cluster DNS (CoreDNS) |

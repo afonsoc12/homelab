@@ -148,7 +148,7 @@ configmap:
                         icon: di:sure
                         url: https://sure.{{ .Values.domain }}
                       - title: InvoiceShelf
-                        description: Freelance invoicing
+                        description: Invoicing
                         icon: sh:invoiceshelf
                         url: https://invoices.local.{{ .Values.domain }}
                   - title: Documents

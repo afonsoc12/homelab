@@ -1,7 +1,7 @@
 # InvoiceShelf signs people in through Authentik with native OIDC, for administrators only
 # (see "oidc-invoiceshelf" in access.tf). The client credentials live with the app's other secrets.
 data "sops_file" "invoiceshelf_oidc" {
-  source_file = "../../kubernetes/apps/freelance/invoiceshelf/values.sops.yaml"
+  source_file = "../../kubernetes/apps/homelab/invoiceshelf/values.sops.yaml"
   input_type  = "yaml"
 }
 
@@ -42,7 +42,7 @@ resource "authentik_application" "invoiceshelf" {
   meta_icon          = "https://cdn.jsdelivr.net/gh/selfhst/icons/png/invoiceshelf.png"
   meta_launch_url    = "https://invoices.local.${local.apps_domain}"
   slug               = "invoiceshelf"
-  group              = "freelance"
+  group              = "homelab"
   protocol_provider  = authentik_provider_oauth2.invoiceshelf.id
   policy_engine_mode = "any"
 }
