@@ -1,0 +1,33 @@
+{{- if (.Values.imageUpdater).enabled }}
+{{- with .Values.imageUpdater }}
+# Argo CD Image Updater watches this app's image tag in the registry and moves the Application to the new digest.
+# It only looks at Applications in the namespace this object is in.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: {{ include "homelab-svc.fullname" $ }}
+  namespace: {{ .namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "homelab-svc.labels" $ | nindent 4 }}
+spec:
+  applicationRefs:
+    - namePattern: {{ .application | default $.Release.Name }}
+      images:
+        - alias: app
+          # the tag without the digest the updater adds to it
+          imageName: "{{ $.Values.image.repository }}:{{ regexReplaceAll "@.*" (toString $.Values.image.tag) "" }}"
+          commonUpdateSettings:
+            updateStrategy: {{ .strategy | default "digest" }}
+            {{- with .pullSecret }}
+            pullSecret: {{ . }}
+            {{- end }}
+            {{- with .platforms }}
+            platforms:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+          manifestTargets:
+            helm:
+              name: image.repository
+              tag: image.tag
+{{- end }}
+{{- end }}

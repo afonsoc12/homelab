@@ -1,0 +1,60 @@
+# --------------------
+# Argo CD Image Updater
+#   - Docs:           https://argocd-image-updater.readthedocs.io
+#   - Chart Defaults: https://github.com/argoproj/argo-helm/blob/main/charts/argocd-image-updater/values.yaml
+# --------------------
+config:
+    # where ImageUpdater objects and their Applications live
+    watch.namespaces: ENC[AES256_GCM,data:y2qfhSSqnKEDDj3Z7QRhuw==,iv:jMTaSRANsGJs3CdstM6Eq4/A/8CKwq17qP0Y5fsRP8k=,tag:xuK0q+IzaN7e3GJExZ71aA==,type:str]
+resources:
+    requests:
+        cpu: 10m
+        memory: 64Mi
+    limits:
+        memory: 256Mi
+# The chart lets it read Secrets in its own namespace only: these are the pull secrets it may read elsewhere.
+extraObjects:
+    - apiVersion: ENC[AES256_GCM,data:SEdWY4X6ye7hGRmsnAqngz/K1lIILXi7A8yWuw==,iv:NPBBG6m6YGLeeTs5OXM/1bZ8Y5h2H1RX3jDI+K1cBjI=,tag:CMEP4H2QxNDoZtrs8k7IHw==,type:str]
+      kind: ENC[AES256_GCM,data:i1dBxw==,iv:apUic0WQ0bYwbcNHpfV32u61/4VPgiSXBFZxSrJldWY=,tag:J88lh1EaaAjbEqEiTx/BDw==,type:str]
+      metadata:
+        name: ENC[AES256_GCM,data:sRcbUtVB+TOzwvdNJq8b2elechfyHtgDtljAm4VAFmB2,iv:m6f1LZpXRL+k4w3R4PebOlyw20lqmJEPZvedpQTKT/M=,tag:YoDJkO/lgrAwBOcwtz0sQQ==,type:str]
+        namespace: ENC[AES256_GCM,data:zpO6hWar6Od+,iv:guoTSCGmXHxCvJUoTrDPOJ2VeAe56BtqtFY8Z/MiAZc=,tag:yc0N7x6KMc2JUHctJyrfFA==,type:str]
+      rules:
+        - apiGroups:
+            - ""
+          resources:
+            - ENC[AES256_GCM,data:Sj9Y2K6UQg==,iv:wTEyP8uVzeTo4hP/nnEAZMZIvyrzUzWsQjndlt/RsXU=,tag:EdU4OLtDhUCrc9jqE5yBtw==,type:str]
+          resourceNames:
+            - ENC[AES256_GCM,data:CmX0V8DeCuwgfOJU5StLGMQ=,iv:jMlYkbNhAZ50ZbLpyfJiQGLfRBq/sNp5r61TkzgcArY=,tag:uOXPMC8rmUCjZlCwCt2Mkw==,type:str]
+            - ENC[AES256_GCM,data:SsREe2CHkzmhxiDb5SeGmIY=,iv:ej+GnZuqOQnsPAUXXuKOtCyjoaXlel31mke+hhPqVu4=,tag:gdU0mdcTVnCe/FrDA3LZOA==,type:str]
+          verbs:
+            - ENC[AES256_GCM,data:+GFi,iv:xptW+sx9WYCVMAmzLG4l0RTmINcZuzOYGtBCdyXPRbI=,tag:/78NU6CqWpLXou457Urg4Q==,type:str]
+    - apiVersion: ENC[AES256_GCM,data:+yG4Rq0t2Y5vO0B7TwDqJXPbb5jXkmO1RHLCtQ==,iv:4+EbMfNMX5OIGt15t3zRg8eccQfnXbyHT1GL1t+0DnU=,tag:2gMlkVby3x6Srh6Tlsl3Vg==,type:str]
+      kind: ENC[AES256_GCM,data:TQeriiik27BqajQ=,iv:+XMFz/pd14vFyyTroLwfMBuuUKb1R9AIQtqWz2Bg+7w=,tag:vWAnavQjnxKMSfQxnUpTBA==,type:str]
+      metadata:
+        name: ENC[AES256_GCM,data:VoXeeRA36a9623w16flnmx29qRnfydRusxugc8mf9ssV,iv:zxLHstDmax3z2WH6yMXnaAublGYN+y3D2AtklVogTjQ=,tag:ubogn8aMLPeRYbgtXJj36A==,type:str]
+        namespace: ENC[AES256_GCM,data:zcvsZ5VesVIN,iv:ztEavmvphKXATKNhXA3iSjNP5QARIYqPm+J7ZeIFRy4=,tag:2ncLCaRz90Ds6hl49ytHRQ==,type:str]
+      roleRef:
+        apiGroup: ENC[AES256_GCM,data:ycSiOgUGQt3q6NAtMDN6T8C+Pojyniy/mw==,iv:uDnIyNjjQw3Xn6sNwIfYAZrCpc2m7BdgDnMDA2wS7RY=,tag:LaVEamOyZkM0M51lcuSQzg==,type:str]
+        kind: ENC[AES256_GCM,data:Bn3OdQ==,iv:73NfwxuPJ5jjjXWk2FhVBnEpPh+jG7Yt0JYUgS+IFsc=,tag:6YGLpn61M5XqHhv116voQA==,type:str]
+        name: ENC[AES256_GCM,data:QTlgYqRLqi8lc5NbNb0HfKDSUNgBrunsL6wBtzMfF9DC,iv:ckxZFWRaZUAjFfZiQwV/7BPjyYBN88iNcJbpsHwd7jo=,tag:czrYe5xH2IGITiSMA7lWuw==,type:str]
+      subjects:
+        - kind: ENC[AES256_GCM,data:qCAqdL+GoHdGTZvfPvc=,iv:Z1jBGVCJ3hEiixhBHtuBd8RlsgX1A0Ut8cFGa6o2EtM=,tag:eoHJ9uV4CUZ1maxmyq1MYQ==,type:str]
+          name: ENC[AES256_GCM,data:G2dgeeTCHGfI1TphnAOP1T+dZAU=,iv:8mN/VfIJBhSxKJFkN4KInNhxzoglHOtyKniW9CZBgLo=,tag:ic5mFgB2G49IZg/DXEXuww==,type:str]
+          namespace: ENC[AES256_GCM,data:Oe0TtvKR,iv:eKkC7RgrWH9KZDqO3RRZi+uQpo8gmNy1FmIIVorA20I=,tag:CQ9Jo+SRMWgl3bLMku94rA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB0cTdOQlBWUmJUSDNqdkNo
+            VitQbERTaXN2NU90c1dYZFA5dWp0K3hTVzM4Ci9xd0krZmxicDAvaStKVG1pbEsx
+            c1BJeFFFTmM2clRuR3JnTDhETXl6dG8KLS0tIGRrL2hxTFJQSEt0OW5CY0xiYmdJ
+            U3pZREkyWW9QMVlHZlFOd3FGU0h0Y1kKClQiTC0fL3EavRWoCxoioIs3Lj3o6QoA
+            8ClgfAd39KhSESQuff/yFoBapkkwCMYwHeNkSGTHtx1RiwFoOZAmLQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|watch\.namespaces|extraObjects)$
+    lastmodified: "2026-12-31T01:07:48Z"
+    mac: ENC[AES256_GCM,data:uQfRZzyaAvEc7Gs8yEPklWzHaz9ZxsXA0ZO+JRbCkt+zdiFo0Aieodzh5DefyTdMJdC55Yhqx0hqj3ekE3a7p/YzrfcbN+QNjYeJc0YN8uVUfgpG/GlmvFBUoNEBgSSp2bDAIEvGeuyZReBUqIAefd58C1mi3nVvSHDw6fBEgAk=,iv:uZbQ1B660DuKjOx7edfGWCiU233WGU+ou6BJvDMkEIg=,tag:Zz5X+EyhTfGYUIQZ9u9WHQ==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

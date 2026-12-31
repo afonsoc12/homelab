@@ -74,3 +74,15 @@ Syncs Secrets and ConfigMaps across namespaces. Used to replicate TLS certificat
 Workflow orchestration platform for scheduled and dependency-aware pipelines. DAGs are baked into a custom image and deployed in the `addons` namespace.
 
 [:octicons-book-16: Documentation](https://airflow.apache.org/docs/) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/addons/airflow/values.yaml)
+
+---
+
+### Argo CD Image Updater
+
+<em>k3s-cluster · <code>addons</code></em>
+
+Rolls out a new image pushed under the same tag: it compares the tag's digest in the registry with the one running and
+sets it on the Application. An app turns it on with `imageUpdater.enabled` in the `homelab-svc` chart. An app-of-apps
+above that Application must ignore `spec.sources[].helm.parameters`, or it undoes the update.
+
+[:octicons-book-16: Documentation](https://argocd-image-updater.readthedocs.io/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/addons/argocd-image-updater/values.sops.yaml)
