@@ -1,5 +1,5 @@
-token: ENC[AES256_GCM,data:bSjWsqgKV0xn9kJCukahmpwwWOfBn8EN4/a36oW42TUAte0854eT2o9/e3VKshIkN6uW5M26eUePscAauLQ+l30dCWrfj256hej3VQS943ce+rCnTdEIXUiEEt7QxJ/XBEqAGamonP4Wtsyl,iv:JN0nxX15UTbNK4Fmrg2f/sOwsL1MUnUmibeUhgYTPOg=,tag:gy6aLC26wTlLbGguH2wOqg==,type:str]
-api_endpoint: ENC[AES256_GCM,data:p+hRxCDqhRgsDcboL2Rp0hedm15R5cXIQz3qK+uJcAmZeQi4iLKIxl8fXikl4brq8X+GgHiMk7kdXSjMFHKj+aB0ZmHHMw84HkANvLX/802mjGoE6BabEDjC,iv:GFC9yNoaz/ofq1+YV34qo2g2jbhgap5TC917tsHR9eQ=,tag:LtFb1yZLSxA1RR9GP55cnw==,type:str]
+token: ENC[AES256_GCM,data:zZe8xAwwVcXOshrVXBp4BnNch54UylNZRT0LLAeYVqMO595jVX58tiKrLNr+KkMEvktytfkZDCUTCsWxsTUznNkbj1J0jOtllVthU8oW9qbDBRPpXK/m6Ll6uoUYSY0SO8roxNNTTDteaN89,iv:78BxK/X9ZrY/anHyMU541YZdiSINn0wMjAm/xnO3I+4=,tag:bnHBvQqbhX5S4obW6BeQNg==,type:str]
+api_endpoint: ENC[AES256_GCM,data:RL+lXuxU2bCXRkoyXsxdaa953ZUla0pCU+otQfQNQevY04xYJuf+XFpUYN5CLdozzxxnpZc3chXWQuCXYi/ef7HXJb1FvMcXi8SKW2noalx/5awtehwD4Dky,iv:d9T7YmJ8vad4Grv8CGXYMapXfLc/qCNqDIwyNpQKy6U=,tag:JXdU6zuBRN4S+63++xa5hw==,type:str]
 # ==================================================
 # Role: maintenance
 # ==================================================
@@ -26,21 +26,31 @@ server_config_yaml: |
       - servicelb
       - local-storage
       - coredns
+    etcd-s3: true
+    etcd-s3-endpoint: "{{ etcd_s3_endpoint }}"
+    etcd-s3-region: "{{ etcd_s3_region }}"
+    etcd-s3-bucket: "{{ etcd_s3_bucket }}"
+    etcd-s3-folder: "{{ inventory_hostname }}/etcd"
+    etcd-snapshot-schedule-cron: "30 0 * * *"
+    etcd-s3-retention: 20
 extra_server_args: ""
 extra_agent_args: ""
+etcd_s3_endpoint: ENC[AES256_GCM,data:hpa5nrXuRMoeo2/rJ2Z6FB16C+g96UEP4ji77YP9iVcv,iv:KuPYL+yMCIopguZUksxZCKGr+3MuNNX61wF+GfPldjk=,tag:/asbygQljPU39XjKXSe+aw==,type:str]
+etcd_s3_region: eu-central-003
+etcd_s3_bucket: ENC[AES256_GCM,data:yW4cOCts5nZQZVizmQW58hM1,iv:aNkHsqfIalRODEpPz+IA0u+I9nC96zoXoN0uyOLq4tU=,tag:aH6giJJExXr7peDyuB1QgQ==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTTnlnTGlKeVJVZmF3NVlS
-            Y0JxSXFkVkJUYVp2Wnp3RlYxNlRJcUY1ckZjCnUyUWpGTWtXcHlHMGpLby9jQTBV
-            aGlOVkpkdGxWbWVFZ3ZBQ01XSVVzRkEKLS0tIFJxYnp3bCtDVENvamwvRFJNMDdz
-            REhQOTZhbm14UkVRaGtZMjZXb1l6MVkKNR8btnl7sLt+GxaHxS4Er9ycHfGunQyF
-            Cuc8VpGRHzVpQVYF7Pv3HvgtdPrwPxAQPvdrkcP5mIxfBKw0bPKm1Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBvcEFpUC80TnAvU0ZHSzFJ
+            UFM0SngvczBRaDRocXZrZTFEMW1HNC9ONGc4Ci8wVjNRakw1aFJFRFY5S3k0aGxy
+            L1k1TnNSM2FVMzBPWjYxK3RnVzliR2cKLS0tIEIzS0xJeWtKS3V3YVZ5Tmh1N1pj
+            L1gxOEdjNEJQbDROOGlxRE11aFYyaDgKNDHJLbCaN1cu5KjTCnt9IioC2ee5HVlj
+            XOPdiB1X5oKVjHM7Ndi6szmIdkF8XDZ8Z+UuxPRQlJxbfNxIN3EzLA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(api_endpoint|token)$
-    lastmodified: "2026-12-29T00:48:14Z"
-    mac: ENC[AES256_GCM,data:gj1Be9RKpovIAxAgw5Kw4jCwYAgCuxUT/ZlqKBSMURRMLzxP0Uki3fh8YJQ+8uhH1OXxdbXflIiljxREd+/Cz7xgECBljzeeF0X0I10oaskP2RP40Glrj9dpd4WCfDGaOqin32DXnj/WsJwnHF9pqJzEhdHf+Zyg+dymuOEqraM=,iv:2N6nGejckzOxKemiw/J7ZycRmiAaMiZSPU6j+z6l39k=,tag:nkJIjVQv73sK5+zy90O0Ew==,type:str]
+    encrypted_regex: ^(api_endpoint|token|etcd_s3_endpoint|etcd_s3_bucket)$
+    lastmodified: "2027-01-01T19:41:12Z"
+    mac: ENC[AES256_GCM,data:Itm4rQ9+dOr5MNHjYZ61bhflShpbO5jwgcYFu+ycVTsGyog+wZ2mk018RwMSXTrs9Kfn+f8pPkSXk7rqFnZPFUIFarHe60a++abntUrfBDOPcucWRHzemGWgbB3vmpE4pwApfC6+kuQYocuL8iiX4Ekj025XV10QKWP2S3XllOs=,iv:QdEh9hvgF1WUyxh9EO7iI0qxtkZHxvIngY7yBsQQdOk=,tag:UEXTDYJsm3gFkpFfL/oIdw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

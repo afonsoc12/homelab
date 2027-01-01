@@ -1,26 +1,28 @@
-ansible_host: ENC[AES256_GCM,data:8dk7feOxgp4/eJM=,iv:h7I/hBuYLXONwDEQuqq3q6TAEHvloyYxTjEQcXAA69Q=,tag:UeIWvrzD1VV7qACHxksHTQ==,type:str]
+ansible_host: ENC[AES256_GCM,data:qLbdkM5LwE6XIUk=,iv:3YfJApxUlsbGxBnPpADgMWSSFpyE8XRPLVpM21mv1fQ=,tag:fnSPiLir0xgeA+93qyfr4Q==,type:str]
 tailscale_args: --ssh --advertise-routes={{ tailscale_advertise_routes | join(',') }}
 # Only the UniFi address is advertised to the mesh (not the whole LAN), as an encrypted list.
 tailscale_advertise_routes:
-    - ENC[AES256_GCM,data:3TYrQ63yxIfM6MpWzA0=,iv:2N2hRkLoxeDbgsJRe2XLQTefryTqZCwfCI1tk7hUKJI=,tag:xL0iwNSDYg2zOYA0zoziEw==,type:str]
-    - ENC[AES256_GCM,data:GKtbVREHlpGqKOiVi5Y=,iv:TaJJHpBSsiaa9Wh9pYjNOtnYkS2duc3g4DxpmHHl+y8=,tag:N6wJSgXeG/8SyMFqfjMfHw==,type:str]
-    - ENC[AES256_GCM,data:mlW4kSdjNDZ/rzofs9Y=,iv:vc0F9mT9BFAmH4wRwjeU3c62EX7DCml/Vuis8iMi3Cw=,tag:Q84URsZLLQmMoJm+PpfbpA==,type:str]
-    - ENC[AES256_GCM,data:CrA6d9zeX86/X4w=,iv:YtvGkf8oT3nVxO4gRmOeJLuALmraQ+ymfrAz8X6GPQE=,tag:D2EOiWF6MFF8kz5C6eMmUQ==,type:str]
-    - ENC[AES256_GCM,data:ChaHQGdKL3bDUmJtTA==,iv:koXCwyuvS5lRjWOHqUNdmTMeo+q+hLb+5el1I1oiebA=,tag:aR4Pr6909SwULVdAz7XxxQ==,type:str]
-    - ENC[AES256_GCM,data:HLf08GoZ35z/KS80JCc=,iv:Y8Vi//sCF4f+qcjE7msobWUuxLOzBbW0aosibmsQoq0=,tag:nmJUpd4/9FpEH3fAIHpN7Q==,type:str]
+    - ENC[AES256_GCM,data:HnromWTrWCkU7yOXC8Q=,iv:nUFsyIYw4173Hf8ZYo+Lgpk7l1s7dFd1ny3xyiN8PaY=,tag:xwFQlDp7Mykw6TmD2p2ung==,type:str]
+    - ENC[AES256_GCM,data:oZuhOUwILyI8epuD72o=,iv:5r9oZHzuqTJByGns7Gytl70b91NrfeHM3liXhJFIEOA=,tag:5KwIHuTD/0LAr6c1DZAzpw==,type:str]
+    - ENC[AES256_GCM,data:2EjDQMmONKPDnvMEtwk=,iv:Nt9mZ87tcJ5tQdJ+74vSitPBLeZXjvaJjtv59ChlY2Y=,tag:+GFY6DHlhTikRDYNwSNdkA==,type:str]
+    - ENC[AES256_GCM,data:LZYiZAnagE2VNY4=,iv:ATkSx4u0L1Kzyz/lIClGCpCf3U7bYD8ZBG6lqOoiV6k=,tag:6jR/RA1BEFGVVUrMaLYQdw==,type:str]
+    - ENC[AES256_GCM,data:m//ptYz83+VrPuKR5A==,iv:7MxvjWL9FTBNdX7exOzEIYLWgQkctQpPvujJO3hxncs=,tag:LI3eoIfsLYaZ7YqEfkCK3A==,type:str]
+    - ENC[AES256_GCM,data:qvnQfTLC22Qz66vigTo=,iv:RlGPT76fghEzVUK7vSu54rkYTiGlAIlJZmjl8d2OivQ=,tag:1O96Aazy5wG129XnSloRoQ==,type:str]
+etcd_s3_access_key: ENC[AES256_GCM,data:fycaQNqH93+vOnWWL1uDURrs0WzCcfK1gQ==,iv:4E121KtJX5ZDL7uOqwJpSG9NQIG/iCZjacxSe4MLDGI=,tag:z8vN4hE06OwdE4MaAhXvFw==,type:str]
+etcd_s3_secret_key: ENC[AES256_GCM,data:GT68lm6gCMk8EdLN0/E2jhw861jRq4Uzutr51iHshA==,iv:B/ywuFOVCpghq9lgpaL02uyRD2an0rCuFDPvW9GiNPk=,tag:zFr+Tj9idGtcCgTUMDfSbw==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1aFQybVpvWEJPcy9GM3dM
-            aU1URjJIVUd4by9yNE9rUWJPTE1saEtzcTFjCkJFcWlJeWZOY25IdjJYMWhZelhK
-            K3VRbjZ0WjI0V1FhUStXT1hmUnl1T0EKLS0tIGlENDM3TWxJZEZOUHdoNnR2VHBq
-            UUZESEJST1RXSnp0cFphSkRtR1ZFWE0Ke3QPJbHQEAv/aorfkqtlco4tQwObENyH
-            0O29/DqpEICkOkMaN3yuHEl6XvifyGajr+eKQulJ9JDgWzNHrg7MiQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLeTFGMkpPUExYM0w5MG9C
+            K3V5TnZEajZwY2lDTDhxeDRzZDVKMlZYT0JvCit1MjNiaEI1NmFndGVTL005d2dq
+            RUxNUnI5dVNHb05pMlJXQWpEem44VDQKLS0tIHdaWU1VdFUwTSs4UlhYOXlDdWti
+            N2VhWGNNNkZuT1dBMmFZdVFRWTZGYXcKwh3IwIopJxNIMPga/Zn6s/8kcUBqszJT
+            KxCmUe+FOMiXqoK3rhFBJXWAEU9wwIDtCZuHVhGRLfrYrkiax2NqGA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(ansible_host|tailscale_advertise_routes)$
-    lastmodified: "2026-12-29T00:48:15Z"
-    mac: ENC[AES256_GCM,data:2Y7IuDpJKPOjk5NYT7jCt89RnqqA0nYNmfjQmkvB38krFNS+GomBRfTlEoCX7Znd+31PjZeclXv1+E0oXAksRbVksNoQdfBrTbQs5yOb3TCcbz53jBg0zJ1X91ReQR7Rrn15BQxcrwn+FH9emTSCCAiNrgclAajwwYVUpYqY9Gk=,iv:kQNIU3+LR1WkIqgnSGiTClms+Me2ExpboabPQ0h7c2w=,tag:0oSWY/L2ePoaOImEOOE6EA==,type:str]
+    encrypted_regex: ^(ansible_host|tailscale_advertise_routes|etcd_s3_access_key|etcd_s3_secret_key)$
+    lastmodified: "2027-01-01T18:36:11Z"
+    mac: ENC[AES256_GCM,data:EAuDkymX6EpWwfNqPpu2XUM6f8rFlGQc1gYWBIr7Ln+tNMTfenRA5rwtNaBVh/tn/5NS2TA8pLYJvKOl5ugehYSfwwcE6CvHjZAWaOMUvGYD3t4rArRXA0wBp/N6yaLW8eVZh8NOQ/1eB7XmLHwSXwAcYi/gWIWDRI6DGvSSPHc=,iv:wRidc5eU4Fn1J3GKnnWqnBKDl9E2MNYwFhX2D38/lsM=,tag:r/z3xwJAl8tDVm4zKOE7Ig==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

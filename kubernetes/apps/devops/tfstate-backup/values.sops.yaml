@@ -1,0 +1,74 @@
+# --------------------
+# Terraform state copy
+#   - Docs:           https://rclone.org/crypt/
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/cronjob/values.yaml
+# --------------------
+secret:
+    stringData:
+        B2_KEY_ID: ENC[AES256_GCM,data:zOvwRyXNlfWJUXsEPfJxqiEgyp0flegFjA==,iv:+EoewVAk7VVOxubNcN56IhNrB2YLx0rT6xSLJLPB7Fg=,tag:QPvc/lSnjwhhcUDlhF8/Tg==,type:str]
+        B2_KEY: ENC[AES256_GCM,data:08oJWv0Q9Sxz99exUnlnj1txhT4XYr37qWefEmJJgw==,iv:rwmS7Rt0jSggkYmSSs/7hjK/T18Cn1FHwhB0AdeiUHg=,tag:LdIC3B/TkhUufhW/G3PcVw==,type:str]
+        B2_BUCKET: ENC[AES256_GCM,data:ED1o53muMOT7F+cC,iv:v79c/9k/PDuJH84viUg+serTQGh7uWdkxUx8MCOJvFI=,tag:TaWu+4fXVMSgQku6p4ULug==,type:str]
+        CRYPT_PASSWORD: ENC[AES256_GCM,data:nnG5L4PWopK392YpAx2azbFuOtp0qtQ6H9dk5/QKVlRJsXHvlgkHXaNAj940zHi0,iv:lnNS2LpFJadYwqPnopZKpKeKz3kkghpuH2hv4XwNpBI=,tag:A3/1tUS52hTpb2rbbJv0uQ==,type:str]
+        PING_KEY: ENC[AES256_GCM,data:lbDoLmuvSKOVG1Ka4/nv+yxSTCsAdg==,iv:HR4kPJqETnFV9A5/v5K8KUihvhs+M9ZbafQ1u5EPmus=,tag:jkzMytQzeqqe9HyNtwYv4Q==,type:str]
+cronjobs:
+    - name: tfstate-backup
+      schedule: 30 2 * * *
+      concurrencyPolicy: Forbid
+      successfulJobsHistoryLimit: 1
+      failedJobsHistoryLimit: 1
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 86400
+      restartPolicy: Never
+      image:
+        repository: docker.io/rclone/rclone
+        tag: 1.76.1
+      command:
+        - sh
+        - -c
+      args:
+        - |
+          set -eu
+          # Pings Healthchecks.io: /start, then success, or /fail when anything below fails.
+          hc() { wget -q -T 10 -O /dev/null "https://hc-ping.com/${PING_KEY}/tfstate-backup$1" || true; }
+          trap 'rc=$?; [ "$rc" -eq 0 ] || hc /fail' EXIT
+          hc /start
+
+          export RCLONE_CONFIG_SRC_TYPE=b2 RCLONE_CONFIG_SRC_ACCOUNT="$B2_KEY_ID" RCLONE_CONFIG_SRC_KEY="$B2_KEY"
+          export RCLONE_CONFIG_CRYPT_TYPE=crypt RCLONE_CONFIG_CRYPT_REMOTE=/data/state
+          export RCLONE_CONFIG_CRYPT_PASSWORD="$(rclone obscure "$CRYPT_PASSWORD")"
+
+          # Latest state, encrypted. Files that changed or disappeared move to a dated folder instead of being overwritten.
+          rclone sync "src:${B2_BUCKET}" crypt:current --backup-dir "crypt:archive/$(date -u +%F)" -v
+
+          # An empty copy is a failed copy.
+          [ "$(rclone lsf -R --files-only crypt:current | wc -l)" -gt 0 ]
+
+          # Keep 30 days of replaced files. A prune problem must not fail the backup.
+          rclone delete crypt:archive --min-age 30d || true
+          rclone rmdirs crypt:archive --leave-root || true
+
+          hc ""
+      volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: tfstate-backup-pvc
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTOGRCT0svNU10SDg1M3BB
+            YjRlQ1lrZDBpTE8xYjJzSGtRMmFkdTJzVWpjCk9jcktWbUJIZkNwWGY0MXh4ekJw
+            WUhKNE9IbHRGUkxOalRwVW1BMTJmelEKLS0tIEFGVEt3a3VISnZTMTBHLzQzNmlY
+            TFQ5SDBBWVBUdU9ISDlFQk5zTS9rdU0KbE9ot+Rgv6Q3cA1hmWFeQJuaJbZGCgGV
+            XKClZUAi4qdA3H+gThugAtzncDohnDkcF3Fg55E5uvgrsTmRm3Rr+g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T20:09:20Z"
+    mac: ENC[AES256_GCM,data:85huraELmSEQN0qwt9PdG53aVwxJF+P0q/gaSHltudsNkEOSh/Aq6F8jFSZAbLJLuW6Yr31/cNL4mxgXDDv+fsA5lf0EnYgM+rRnegFVVVhqj0l7UiQtFI45BRlSgPzQI8ui7ANnYvflUnGOsLWV99YJZugi5qWT0YvPH0aznnc=,iv:CI/4Ve748KM/j8uPTK3U57mARa7gdURrU+/nApuKVTE=,tag:Bf7v+9UYeFJtVNWoxulRfA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

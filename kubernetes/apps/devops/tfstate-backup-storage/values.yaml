@@ -1,0 +1,17 @@
+# --------------------
+# Terraform state copy: volume
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/adhoc-resources/values.yaml
+# --------------------
+resources:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: tfstate-backup-pvc
+      namespace: devops
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: longhorn-daily
+      resources:
+        requests:
+          storage: 1Gi

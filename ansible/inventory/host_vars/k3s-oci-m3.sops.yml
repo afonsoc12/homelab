@@ -1,23 +1,25 @@
-ansible_host: ENC[AES256_GCM,data:mfLCCebolmFIiHRWsRaT,iv:TxslmMzQMT0pduRnOdA7mYd7sm39/h3VqrVptHa6H8w=,tag:19cCbNOWoao5VhEU5RxU4Q==,type:str]
-ansible_user: ENC[AES256_GCM,data:/obtY3kn,iv:B8e6LlC/SQ7ixlDD56ldBG80NWkKyf231P86L47lMRs=,tag:jZJ2QXTI7tOzUGqJHnvFBw==,type:str]
+ansible_host: ENC[AES256_GCM,data:5teAjUHftaIhpT2q5JTE,iv:SC62jUn2Lxsx6LLGoI1Nbuxia6Cvb8dpcsd11/ttqQI=,tag:AIcyJsXKZ8KiBIdaVFPWfw==,type:str]
+ansible_user: ENC[AES256_GCM,data:gcfEcBWJ,iv:VhUnW7yrLym/FEJF6BW7hMPWD1NaynxVkK3ds+zIdxA=,tag:IQAsFIxBJqeCrtkYPNYQeA==,type:str]
 # --accept-routes: reach the LAN (UniFi, Unraid, AdGuard...) through k3s-m1, which advertises it.
 tailscale_args: --ssh --accept-routes
 maintenance_host_apt_packages:
     - fail2ban
     - curl
+etcd_s3_access_key: ENC[AES256_GCM,data:YcCSLkMS5yuDnAH99XmGeeArK6lKiKArNg==,iv:YnH6vWbayThiT4AwQbTULSQWHNsUMwpXbOrqlmsi4LA=,tag:FsSxRTCX8wQjY+tCEVXczQ==,type:str]
+etcd_s3_secret_key: ENC[AES256_GCM,data:kbjDcpgOEd6sTrckfKIYkq0LNoIfe6SKgjoVdIVHDw==,iv:/xqjyoPfJgemW+3ukBdm0MdFYL+sn68R6PhmwevQ4cU=,tag:plD6WhUYI4OYez8VxWnF6A==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRaW9lbTczUXhRK2JFYmFG
-            SU5wV3l1N1Y0Q2NDa2pwa2oyTnRkcGg3ZkdvCld1K3QxVU85L2VqZk85NzR5eDlT
-            MTA4MzJoTU5wZUEvNGt1d3N6eFdJTncKLS0tIHlSTTFHQlBEUWxCU1BwTk93Vm5B
-            YkJFMkdNdlFKdFdpWFlUZi9EQTczSEkKF+9q35GK86MbGx6+/5Fte0v+OPDbItBL
-            oEhkvW0o7nkYaFqYXwP/77rls/AMy0s989z1V9locpYfIz6SbRu37g==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnbU1acWVwOGhvbHgwSVF3
+            TzFqbHNSTVZZMTcvM2ZYM1puem1ZMGt3d0gwCmVjKzdGUlFyZ2ttS0YxQ1hVU1Jn
+            d0lodGhjWTNYRVgwMGg4TFVna2JLTnMKLS0tIEllRDhFTnVCZ0lDMW8wc0htd1NN
+            OTFZK3FXV3RIUU5OREpyU1VNZU9qekEK8MYgBpSbJWWLeGr6wBbDTQhvXD0rORKj
+            CDCSCYRxt3Uvmbo7ZecuvyvvPaM5NP0KTL16qAjWI04SD1h/UbgyZw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(ansible_host|ansible_user)$
-    lastmodified: "2026-12-29T00:48:15Z"
-    mac: ENC[AES256_GCM,data:8BUr39+ldQ7Y/4IO5HYQI8t3HJT9QaOSEJFERZjVl+xjJS4wlTyAipgyZsmUj03pmzecXzPrrZDoqQU1h575YO5fht+QmTE5w1UHfojWY++izCA5XnsnETpX0ZArOl65Um86Rmhj2c9YLnEO3OhPf7uFzcrxpI88f4iIE+5Sqp8=,iv:mUtswGk35B63QiQif310txCmDUcepRlrqmCnqc+oPE0=,tag:8kvxT9xXoGEsa0CdjgHVyA==,type:str]
+    encrypted_regex: ^(ansible_host|ansible_user|etcd_s3_access_key|etcd_s3_secret_key)$
+    lastmodified: "2027-01-01T18:36:11Z"
+    mac: ENC[AES256_GCM,data:opanUN/DQr+mM0+1R46pvp4l7cdLi5KJQCPZt3dw3ezFeae+S4X18BxKn48tccg11TfJWg26W0dHCqbdMUwPQbaS85Y0ZMK8H7ZlNTUIdmmHbgzFZu8OHaL/kY8CjsUtG+uK5aHnS14hgoQ0SFKMLGPtQC06NhaCiE1DfHj1jvU=,iv:VZ1b13AaYuyna1EDb4UCe0WS/fEQIJWK4wPdfIgFvxc=,tag:7mO8S9JkgAxvvzk/BVuBbQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

@@ -80,6 +80,12 @@ locals {
       schedule = "0 3 * * *"
       grace    = 7200 # 2 hours
     }
+    # kubernetes/apps/devops/tfstate-backup: pings /start, then success, or /fail.
+    "tfstate-backup" = {
+      desc     = "Daily encrypted copy of the Terraform state (devops/tfstate-backup)"
+      schedule = "30 2 * * *"
+      grace    = 7200 # 2 hours
+    }
   }
 }
 
