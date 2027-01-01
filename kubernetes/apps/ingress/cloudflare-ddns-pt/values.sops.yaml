@@ -26,7 +26,7 @@ cronjobs:
       restartPolicy: Never
       image:
         repository: ghcr.io/hotio/cloudflareddns
-        digest: sha256:01d1fe6492c36051b1ea8cfe5fdc4dbab0e4f85b883610db720d22b23f2f7389
+        digest: sha256:b1ee2dc58c122d35b674c4432aa33d068e5aab6c536b25098e47ace84cfe56d4
       nodeSelector:
         kubernetes.io/hostname: k3s-m2
       resources:
