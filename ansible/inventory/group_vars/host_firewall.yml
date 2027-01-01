@@ -27,6 +27,7 @@ host_firewall_profiles:
     restricted_ports:
       - { port: 9100 } # node-exporter
       - { port: 9115 } # blackbox exporter
+      - { port: 9618 } # AdGuard exporter
       - { port: 1514, from_hosts: [rpi-z2w-hyperion] } # syslog receiver (Alloy)
     post_checks:
       - systemctl is-active tailscaled

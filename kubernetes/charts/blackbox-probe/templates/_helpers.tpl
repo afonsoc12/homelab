@@ -1,5 +1,5 @@
 {{- define "probe.name" -}}
-{{- printf "probe-%s" (required "vantage is required" .Values.vantage) -}}
+{{- default (printf "probe-%s" (required "vantage is required" .Values.vantage)) .Values.nameOverride -}}
 {{- end -}}
 
 {{- define "probe.labels" -}}

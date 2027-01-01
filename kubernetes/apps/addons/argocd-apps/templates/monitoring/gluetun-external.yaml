@@ -1,13 +1,13 @@
 # --------------------
-# AdGuard Home exporter
-#   - Docs: https://github.com/henrywhitaker3/adguard-exporter
-#   - Chart: homelab-svc
+# Reachability probes: External (VPN) viewpoint
+#   - Docs: https://github.com/prometheus/blackbox_exporter
+#   - Chart: blackbox-probe
 # --------------------
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: adguard-exporter
+  name: gluetun-external
   namespace: {{ .Release.Namespace }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -16,14 +16,15 @@ spec:
   source:
     repoURL: git@github.com:afonsoc12/homelab.git
     targetRevision: HEAD
-    path: kubernetes/charts/homelab-svc
+    path: kubernetes/charts/blackbox-probe
     helm:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
-        - secrets://../../apps/homelab/adguard-exporter/values.sops.yaml
+        - secrets://../../apps/monitoring/probe-common/values.sops.yaml
+        - secrets://../../apps/monitoring/gluetun-external/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
-    namespace: homelab
+    namespace: monitoring
 
   syncPolicy:
     automated:

@@ -102,7 +102,7 @@ groups:
         for: 3m
         labels:
           severity: warning
-          app: probe-external
+          app: gluetun-external
         annotations:
           summary: The outside probe's VPN is down or exits in a blocked country
           description: External site results are ignored until it recovers.
@@ -112,7 +112,7 @@ groups:
         for: 5m
         labels:
           severity: critical
-          app: probe-external
+          app: gluetun-external
         annotations:
           summary: "{{ $labels.instance }} may be open without Cloudflare Access"
           description: "The request without a token was not blocked."

@@ -142,6 +142,29 @@ scrapeConfigs:
             - alias
           regex: (.+)
           targetLabel: app
+    - name: adguard-exporter-rpi-4b
+      namespace: monitoring
+      metricsPath: /metrics
+      scrapeInterval: 60s
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:/MnPX+AVtpyuwKHVctDGtHFT,iv:cpwCmFMI3QUmxNdMWl4cn2oRTE6UAVr5CH5LL3H4LS8=,tag:zUy81jT7aKB40WTa3ZGjSA==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:sRNXPG8D,iv:1C2iDLD4zxKncxjb7HYlDzg6YLwVySisD+DpwTd892I=,tag:2q4bxB1hxBuhTon8DkvvRA==,type:str]
+            instance: ENC[AES256_GCM,data:6JHPXaH2,iv:+i/i/+K2U9ozP49VNMPUvzuDF3O/4UBHuDq2FUK0/dM=,tag:tkI7ENAuE10uFwPJjXq9Gg==,type:str]
+            namespace: docker
+            app: adguard
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: adguard-exporter
+        - action: labeldrop
+          regex: cluster
+      metricRelabelings:
+        - action: drop
+          sourceLabels:
+            - __name__
+          regex: adguard_(queries_details.*|top_queried_domains|top_blocked_domains|top_clients|dhcp_leases)
 sops:
     age:
         - enc: |
@@ -154,7 +177,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(targets|hostname|instance)$
-    lastmodified: "2027-01-01T19:48:55Z"
-    mac: ENC[AES256_GCM,data:FVeqkgozMWPs3/HaajKri5ymXr3NdiRodrTWBRwtxIC7exmxY20JSbnb9+aynVy2VZpjjzxH2Dr1FLSIE+Oh16quzRttvvC/HLtmHj9qSoD28ZiOvmSSGuNVBaGrh3uFuFiIkVobOkn+YMuEFww91mVv4yvG5PYXWSp7tHS3ijI=,iv:q3sLDvBnlKZpure8vUZczsXjqgPspciiBfWGN+e0Xzg=,tag:XBEjRi8YNoegf0Tkno9iuQ==,type:str]
+    lastmodified: "2027-01-01T21:09:42Z"
+    mac: ENC[AES256_GCM,data:ulE2IlrAJeaHO9Uql22JrEqy6Vl2HRQof5izOdCBuzGVAMzKEeXF32jtXgjcPSL8bZxVaE+BKAm+D/6P7DPRIH2pKKVjpWTnxjs5MAzZqFKjexupVj6iXxRHR42qvc0sG24wbr/1Oew0Fbeu0vkVM9Vlw60vMaG+dJNP/nczkag=,iv:QGOrT/nBelCrIS55mG5tTHiounOuPdJI2IarlU5LbSI=,tag:1tWRAA7YvYEqtpjFwKc6Rg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

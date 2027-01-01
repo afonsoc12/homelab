@@ -1,5 +1,5 @@
 # --------------------
-# Targets shared by the probe apps (probe-external, probe-tailscale, probe-lan)
+# Targets shared by the probe apps (gluetun-external, probe-tailscale, probe-lan)
 # --------------------
 targets:
     # Public hosts behind Cloudflare Access; keep in step with terraform/cloudflare/tunnels.

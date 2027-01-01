@@ -1,5 +1,5 @@
 # --------------------
-# tailnet-dns: fallback DNS for tailnet devices
+# coredns-tailscale: fallback DNS for tailnet devices
 #   - Docs:  https://coredns.io/manual/toc/
 #   - Chart: homelab-svc
 # Tailscale split DNS sends local.<domain> and sso.<domain> here as well as to AdGuard, so those names
@@ -42,13 +42,7 @@ service:
 
 serviceAccount:
   create: true
-  name: tailnet-dns
-rbac:
-  rules:
-    - apiGroups: [""]
-      resources: [services]
-      verbs: [get]
-
+  name: coredns-tailscale
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
@@ -76,7 +70,7 @@ affinity:
     requiredDuringSchedulingIgnoredDuringExecution:
       - labelSelector:
           matchLabels:
-            app.kubernetes.io/instance: tailnet-dns
+            app.kubernetes.io/instance: coredns-tailscale
         topologyKey: kubernetes.io/hostname
 
 initContainers:
@@ -104,7 +98,7 @@ initContainers:
 volumes:
   - name: config
     configMap:
-      name: tailnet-dns
+      name: coredns-tailscale
   - name: zone
     emptyDir: {}
 volumeMounts:
@@ -149,7 +143,7 @@ configmap:
       D="local.{{ .Values.domain }}"
       SA=/var/run/secrets/kubernetes.io/serviceaccount
       LB=$(curl -fsS --cacert $SA/ca.crt -H "Authorization: Bearer $(cat $SA/token)" \
-        "https://kubernetes.default.svc/api/v1/namespaces/$(cat $SA/namespace)/services/contour-envoy" \
+        "https://kubernetes.default.svc/api/v1/namespaces/ingress/services/contour-envoy" \
         | tr -d '\n ' | sed -E 's/.*"loadBalancer":\{"ingress":\[\{"ip":"([0-9.]+)".*/\1/')
       case "$LB" in ""|*[!0-9.]*) echo "no LoadBalancer address for contour-envoy"; exit 1 ;; esac
       cat > /zone/local.zone <<ZONE
@@ -171,19 +165,43 @@ configmap:
       @ IN A $LB
       ZONE
 
-# The pods have no Service, so they are scraped directly.
+# The pods have no Service, so they are scraped directly. The Role lives in ingress, where the
+# contour-envoy Service is.
 extraResources:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: coredns-tailscale
+      namespace: ingress
+    rules:
+      - apiGroups: [""]
+        resources: [services]
+        resourceNames: [contour-envoy]
+        verbs: [get]
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: coredns-tailscale
+      namespace: ingress
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: coredns-tailscale
+    subjects:
+      - kind: ServiceAccount
+        name: coredns-tailscale
+        namespace: kube-system
   - apiVersion: monitoring.coreos.com/v1
     kind: PodMonitor
     metadata:
-      name: tailnet-dns
-      namespace: ingress
+      name: coredns-tailscale
+      namespace: kube-system
       labels:
         release: prometheus-stack
     spec:
       selector:
         matchLabels:
-          app.kubernetes.io/instance: tailnet-dns
+          app.kubernetes.io/instance: coredns-tailscale
       podMetricsEndpoints:
         - port: metrics
           interval: 60s

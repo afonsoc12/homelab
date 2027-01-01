@@ -3,8 +3,8 @@
 #
 # Split DNS: only names under local.<domain> are sent to these resolvers, so devices away from home
 # get the same answers as on the LAN. Public names are not sent there, so they keep working if every
-# resolver is down. Resolvers, in order: AdGuard, then the two tailnet-dns fallback pods
-# (kubernetes/apps/ingress/tailnet-dns). Their device names are in secrets.sops.yaml and their
+# resolver is down. Resolvers, in order: AdGuard, then the two coredns-tailscale fallback pods
+# (kubernetes/apps/kube-system/coredns-tailscale). Their device names are in secrets.sops.yaml and their
 # addresses are read from the device records, so nothing is stored in Git.
 locals {
   local_domain = "local.${data.sops_file.secrets.data["domain"]}"
