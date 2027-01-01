@@ -118,6 +118,30 @@ scrapeConfigs:
           replacement: blackbox-tcp
         - action: labeldrop
           regex: cluster
+    - name: scraparr-hoarder
+      namespace: monitoring
+      metricsPath: /metrics
+      scrapeInterval: 60s
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:yocLA1usCnPdXAom2gfP6/i62WQ=,iv:qx962I1Yj0uQC48WTqXgOGoLXlkmTnmPJ/A218ZvNgo=,tag:n5Asd9YA0BCzeQbFzFzOEQ==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:CAg+Up7MxQ==,iv:ewCojT4bY62cndOthGnVRFTHiNh2Y8DXHGSqdXg8kTY=,tag:FLcNp7/qlJ7DCv0ua1j+NA==,type:str]
+            instance: ENC[AES256_GCM,data:dGk/KjdV6Q==,iv:V3RVl4oTPDqrOQQgrXgwo19Ixk6MWBwjCSQCDccabW8=,tag:NcrggeFZvAM6nvaOv4dN6Q==,type:str]
+            namespace: docker
+            on_demand: "true"
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: scraparr
+        - action: labeldrop
+          regex: cluster
+      metricRelabelings:
+        - action: replace
+          sourceLabels:
+            - alias
+          regex: (.+)
+          targetLabel: app
 sops:
     age:
         - enc: |
@@ -130,7 +154,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(targets|hostname|instance)$
-    lastmodified: "2027-01-01T13:45:27Z"
-    mac: ENC[AES256_GCM,data:XXeVr8ju0WwnCZNtax7SU0VYR3nAYf0GEm/oPZlcgEL22cW/8cYe5Q+OUsZkGFvv2PVzZLSkeJPNIenvOX+SE5PkLYh2a+oON42CvPckGndpfmCLfmlyatoYMu+x7piimhQ0+yKGqPH7QbK0uHczZmUB4fyknWPVLfOJmv6N8bE=,iv:a/HS824Io5N6+YznaA3aHKi+10d96HKWnPQfYYdrRqk=,tag:BZ4SpKRy4xcBUXDOxfJmnA==,type:str]
+    lastmodified: "2027-01-01T19:48:55Z"
+    mac: ENC[AES256_GCM,data:FVeqkgozMWPs3/HaajKri5ymXr3NdiRodrTWBRwtxIC7exmxY20JSbnb9+aynVy2VZpjjzxH2Dr1FLSIE+Oh16quzRttvvC/HLtmHj9qSoD28ZiOvmSSGuNVBaGrh3uFuFiIkVobOkn+YMuEFww91mVv4yvG5PYXWSp7tHS3ijI=,iv:q3sLDvBnlKZpure8vUZczsXjqgPspciiBfWGN+e0Xzg=,tag:XBEjRi8YNoegf0Tkno9iuQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
