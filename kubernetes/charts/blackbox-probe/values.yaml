@@ -1,0 +1,48 @@
+---
+# Viewpoint, set as the `vantage` label: external | tailscale | lan
+vantage: ""
+# What gives the exporter its network path: gluetun | tailscale | none (the prober runs outside the cluster)
+client: none
+# Only for client none: create the Probe resources. The pods of the other clients and their probes appear
+# as soon as their credentials are in stringData.
+enabled: false
+# Base domain, from kubernetes/apps/values.sops.yaml
+domain: example.invalid
+
+image:
+  blackbox: quay.io/prometheus/blackbox-exporter:v0.30.0
+  gluetun: ghcr.io/qdm12/gluetun:v3.41.4
+  tailscale: ghcr.io/tailscale/tailscale:v1.106.6
+
+# Countries the VPN may exit in. Cloudflare only lets these through to the homelab zone.
+vpn:
+  serverCountries: Portugal,United Kingdom
+  # The same countries as ISO codes, for the exit check.
+  exitCodes: [PT, GB]
+
+interval: 60s
+scrapeTimeout: 20s
+
+resources:
+  blackbox:
+    requests: {cpu: 5m, memory: 32Mi}
+    limits: {memory: 128Mi}
+  gluetun:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  tailscale:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+affinity: {}
+
+# Lists shared by the viewpoints are in kubernetes/apps/monitoring/probe-common.
+targets:
+  # Public hosts behind Cloudflare Access (terraform/cloudflare/tunnels):
+  # {host: subdomain, app: release name, namespace: its namespace, onDemand: backend is switched off at times}
+  accessHosts: []
+  # One of them, also probed without the service token to prove that Access still blocks strangers.
+  accessBlockHost: ""
+
+# Secrets and addresses (encrypted). See the probe apps' values files for the keys.
+stringData: {}

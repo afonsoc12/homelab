@@ -1,0 +1,79 @@
+# --------------------
+# Targets shared by the probe apps (probe-external, probe-tailscale, probe-lan)
+# --------------------
+targets:
+    # Public hosts behind Cloudflare Access; keep in step with terraform/cloudflare/tunnels.
+    accessHosts:
+        - host: home
+          app: home-assistant
+          namespace: automation
+          onDemand: false
+        - host: seerr
+          app: seerr
+          namespace: homelab
+          onDemand: true
+        - host: calibre
+          app: calibre-web
+          namespace: homelab
+          onDemand: true
+        - host: rss
+          app: freshrss
+          namespace: homelab
+          onDemand: false
+        - host: status
+          app: uptime-kuma
+          namespace: monitoring
+          onDemand: false
+        - host: wallabag
+          app: wallabag
+          namespace: homelab
+          onDemand: false
+        - host: sure
+          app: sure
+          namespace: homelab
+          onDemand: false
+        - host: firefly
+          app: firefly
+          namespace: homelab
+          onDemand: false
+    accessBlockHost: firefly
+# Domain and addresses (encrypted).
+stringData:
+    personalDomain: ENC[AES256_GCM,data:PH5nCnGjTai6xgq5/rRl,iv:SK0BtbTZfX2ifafGU8gJj/yww8R5rr2rjxaxO+Cv6ok=,tag:syCMu32qZn8XhqxLzSw5bQ==,type:str]
+    lanProberAddress: ENC[AES256_GCM,data:py3B1XOU+fyz2jRopkphLrKH,iv:pSaMF5pVi30Y9Dw0mPNeHftildbbUplDlrNAI7apc+Y=,tag:nE6RlYekzk9FS9/wnEbRcw==,type:str]
+    ingressAddress: ENC[AES256_GCM,data:57C3P3fciTO4d6A=,iv:GQQ+GhlclJYdzIQvAA9Szxfec+ACqMJyrHLGNdelt9A=,tag:lvkbuch2rDOzb45ZfAYxlg==,type:str]
+    tailscaleResolver: ENC[AES256_GCM,data:IvtuZ0H7A3QoaTgEv87Z,iv:lGWqljX/obNS2QOWuMASxJ673Z9qxfZeVLws+ZPa0EE=,tag:NTZc5llxwNn/3YTYoY8I2w==,type:str]
+    publicResolvers:
+        cloudflare: ENC[AES256_GCM,data:XxNkOhe+Xg==,iv:oZABiHiiBrLl7B84X2zUsSJxwWj21gUX6FgcFDLueuc=,tag:KcK/iiSY8GbTUROaFoZ/aQ==,type:str]
+        google: ENC[AES256_GCM,data:a75TyfWGHw==,iv:jdxEK0SLjYjtI4og08vBqFcdXPX0xmjN4Y1N1pLaP0Y=,tag:aKLVMFrNB9T+uN4GgevR1w==,type:str]
+    lanHosts:
+        k3s-m1: ENC[AES256_GCM,data:SExbKNnShZGwVHg=,iv:zPFBvU+nvR/HSYXkXPEHAUc/prJFlTMKVRhwg3T8oM0=,tag:8hFYX6bkI82Jfdz9zHYzJg==,type:str]
+        rpi-z2w-hyperion: ENC[AES256_GCM,data:zjSEpCqaLeBypg==,iv:MeYMxJVh6LRYOfcVyRAsODq4zzK0vwRhymGRUaqd3Xk=,tag:nGeF6amkOJFkBdmmE82OZA==,type:str]
+        hoarder: ENC[AES256_GCM,data:OrIVCjiHHM+h56c=,iv:tVqcSspxqymp6v2QCvdjeg6C9wkq1FPGOOPJMu+EQmk=,tag:cB3AFM1LVqgN9JIGhEURIg==,type:str]
+    lanResolvers:
+        rpi-4b: ENC[AES256_GCM,data:jbzr05id0xxcKAE=,iv:L6eHbsTUoCZLyEfIfM1QpoiAK+eVer8QXSErtwc83h4=,tag:fO7zExN8fV2/9bAPKuDUog==,type:str]
+    tailnetHosts:
+        k3s-m1: ENC[AES256_GCM,data:dg1kzC0cxT0axxS+WA==,iv:axH6S1wudqzOD/P/0qeAIt3fh17gdCS3azQ42NpuxkU=,tag:KOUfcWIH40I0dgzVOP8WHw==,type:str]
+        k3s-m2: ENC[AES256_GCM,data:/256Isp5jeDF5QOS,iv:pT4YHCGJ4VWxuZvNpDk1rEmbJRJEpL9SHnsvTGgYTDY=,tag:/jhjGyIHq9gILXOiyaiobg==,type:str]
+        k3s-oci-m3: ENC[AES256_GCM,data:73s7Tp0Mmf26e7GZzKOv,iv:mYtGU/h+B4jYS//DVJElnMH6Ezliv9IpInf1DZhc0nA=,tag:I7s0f3FLZk/hpg2Oo/+Bcw==,type:str]
+        rpi-4b: ENC[AES256_GCM,data:0zczYY02mEtkE3EGWw==,iv:aqOPUx2LlDSTDm7nX1VRfbUgLrolTZv8/K8i9PFCDLU=,tag:y1YT5RUGHOaw9INIlhH4hw==,type:str]
+    tailnetResolvers:
+        rpi-4b: ENC[AES256_GCM,data:g2CUZyA3RaqJvuPVMg==,iv:1H2mzuNvkYHeO3CwYcNRrnu0oekTs7YYY8GNrMZX5vU=,tag:QBel9AFyEBnvfYSlNMmvGQ==,type:str]
+        k3s-m2: ENC[AES256_GCM,data:v0tNI6VADWWiDMWb,iv:GsQeZPT/LwHu+9kBNWwKOHDZHXFZXuTGloBdqmi/iVg=,tag:Ak8YV43Hy3aSVz3zJeblzA==,type:str]
+        k3s-oci-m3: ENC[AES256_GCM,data:Cymw/uef4ARK3q9GKaGT,iv:MUVDfG377ParxAqvWzP9/R65+9RHqRAbnUJYiKuRS2s=,tag:b/y8xGSv8asFK7oWF4NmKg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzMEFZN1lrS0d6NE52RFNE
+            QU56Q0dLMEtQTnZtSWNCdXdKb0JQRWxPaEdJClp2Y0EyNnVxVmJzNnNoVlFvdFd0
+            UHhiQU1PYnV5UmhoWVozWjFaMWd0QXcKLS0tIE1PR3RLblJramY5QklYcmRzaFlR
+            WlYzcCt0TEtLT2ZoNlNvRkMzMFZGNEkKDpQwtIZXyZF71Ak8LaDCYz6CnImoHk/0
+            AmLqw97QiHEfYodPw/sWfTcO+EMTMY0ocpdYNCsvRgzyxFej0iOFQA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T13:36:05Z"
+    mac: ENC[AES256_GCM,data:pKZbxoV+HwmPY0R/6RaYrCWbqKddTftdslBrzOvgxfn8Mcv3RU/7ZjFsUdhc4VIJtCO12nnKTQzQm3Au2TqUdtiVINKsJ3ZbR8mpKWw1OD0ua8Jf+UZh2dlR6PzmAfI1vZdFvU9BFK9ymoy+hxuBltEepA9eI8DK2Pq9hW0sGeQ=,iv:bfwPihdp47JTWeXPkwRmuS6zXLvo9vrjOiJD52huCJo=,tag:LRpISN0oUkjWO9SQ8Rzlxg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

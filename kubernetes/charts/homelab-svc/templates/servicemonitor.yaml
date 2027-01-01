@@ -1,4 +1,23 @@
 {{- if and .Values.serviceMonitor.enabled }}
+{{- $endpoints := .Values.serviceMonitor.endpoints }}
+{{- if not $endpoints }}
+{{- /* Default endpoint: the Service port named `metrics`, else the first Service port. */}}
+{{- $port := dict }}
+{{- range .Values.ports }}
+{{- if and .service (eq (.name | default "") "metrics") }}{{- $port = . }}{{- end }}
+{{- end }}
+{{- range .Values.ports }}
+{{- if and .service (not $port) }}{{- $port = . }}{{- end }}
+{{- end }}
+{{- if or (not .Values.service.enabled) (not $port) }}
+{{- fail "serviceMonitor.enabled needs service.enabled and a port with `service: true`" }}
+{{- end }}
+{{- if $port.name }}
+{{- $endpoints = list (dict "port" $port.name "path" "/metrics") }}
+{{- else }}
+{{- $endpoints = list (dict "targetPort" $port.containerPort "path" "/metrics") }}
+{{- end }}
+{{- end }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -14,20 +33,22 @@ spec:
     matchLabels:
       {{- include "homelab-svc.selectorLabels" . | nindent 6 }}
   endpoints:
-  {{- range .Values.serviceMonitor.endpoints }}
+  {{- range $endpoints }}
+  {{- if .port }}
   - port: {{ .port }}
     {{- with .targetPort }}
     targetPort: {{ . }}
     {{- end }}
+  {{- else }}
+  - targetPort: {{ required "serviceMonitor endpoint needs port or targetPort" .targetPort }}
+  {{- end }}
     {{- with .path }}
     path: {{ . }}
     {{- end }}
     {{- with .scheme }}
     scheme: {{ . }}
     {{- end }}
-    {{- with .interval }}
-    interval: {{ . }}
-    {{- end }}
+    interval: {{ .interval | default "60s" }}
     {{- with .scrapeTimeout }}
     scrapeTimeout: {{ . }}
     {{- end }}

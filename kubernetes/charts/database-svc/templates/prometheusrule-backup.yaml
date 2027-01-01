@@ -29,6 +29,7 @@ spec:
           for: 5m
           labels:
             severity: critical
+            database: '{{ include "database-svc.fullname" $ }}'
           annotations:
             summary: "{{ include "database-svc.fullname" $ }} latest backup failed"
             description: "The latest {{ include "database-svc.fullname" $ }} backup Job in namespace {{ $.Release.Namespace }} failed and no newer one has succeeded. Check `kubectl get jobs -n {{ $.Release.Namespace }}`, then `kubectl logs -n {{ $.Release.Namespace }} -l job-name=<job>`."
@@ -37,6 +38,7 @@ spec:
           for: 5m
           labels:
             severity: warning
+            database: '{{ include "database-svc.fullname" $ }}'
           annotations:
             summary: "{{ include "database-svc.fullname" $ }} backup job still running after 30m"
             description: "A {{ include "database-svc.fullname" $ }} backup Job in namespace {{ $.Release.Namespace }} has been active for over 30 minutes — likely stuck (it will self-fail at the activeDeadlineSeconds limit and trigger DatabaseBackupJobFailed if so)."

@@ -1,0 +1,74 @@
+# The NAS. Every rule needs a series, so a powered-off NAS raises nothing.
+groups:
+  - name: Unraid
+    rules:
+      - alert: UnraidArrayNotStarted
+        expr: unraid_array_started == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The array on {{ $labels.hostname }} is not started"
+          description: "Check the Unraid Main tab."
+          dashboard_uid: ai-unraid
+      - alert: UnraidArrayDiskProblem
+        expr: unraid_array_disabled_disks + unraid_array_invalid_disks + unraid_array_missing_disks > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The array on {{ $labels.hostname }} has a disabled, invalid or missing disk"
+          description: "{{ $value }} disk(s) affected. The array may have no redundancy."
+          dashboard_uid: ai-unraid
+      - alert: UnraidDiskNotOk
+        expr: unraid_disk_ok == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk {{ $labels.disk }} on {{ $labels.hostname }} is not OK"
+          description: "Unraid reports a bad disk state."
+          dashboard_uid: ai-unraid
+      - alert: UnraidDiskErrors
+        expr: unraid_disk_errors > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk {{ $labels.disk }} on {{ $labels.hostname }} has errors"
+          description: "{{ $value }} read or write errors."
+          dashboard_uid: ai-unraid
+      - alert: DiskSmartFailed
+        expr: smartctl_device_smart_status == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SMART failure on {{ $labels.device }} ({{ $labels.hostname }})"
+          description: "The disk reports it is failing. Replace it."
+          dashboard_uid: ai-unraid
+      - alert: UnraidParityErrors
+        expr: unraid_parity_sync_errors > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Parity check on {{ $labels.hostname }} found errors"
+          description: "{{ $value }} sync errors."
+          dashboard_uid: ai-unraid
+      - alert: UnraidDiskHot
+        expr: unraid_disk_temperature_celsius > 50
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk {{ $labels.disk }} on {{ $labels.hostname }} is hot"
+          description: "{{ $value }} C."
+          dashboard_uid: ai-unraid
+      - alert: UnraidMetricsStale
+        expr: time() - unraid_metrics_last_success_timestamp_seconds > 900
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Array metrics on {{ $labels.hostname }} are stale"
+          description: "The collection script last succeeded {{ $value | humanizeDuration }} ago."
+          dashboard_uid: ai-unraid

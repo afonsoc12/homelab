@@ -17,6 +17,7 @@ resource "mysql_grant" "mysqld_exporter" {
   user     = mysql_user.mysqld_exporter.user
   host     = mysql_user.mysqld_exporter.host
   database = "*"
-  # MariaDB returns the former REPLICATION CLIENT privilege as BINLOG MONITOR.
-  privileges = ["PROCESS", "BINLOG MONITOR", "SELECT"]
+  # MariaDB returns the former REPLICATION CLIENT privilege as BINLOG MONITOR. SHOW SLAVE STATUS
+  # (the exporter's slave_status collector) needs SLAVE MONITOR on top of it.
+  privileges = ["PROCESS", "BINLOG MONITOR", "SLAVE MONITOR", "SELECT"]
 }

@@ -1,0 +1,39 @@
+# CPU, memory and restarts come from the kubelet and kube-state-metrics, which do not know the app of a pod.
+# Same precedence as the logs: instance, app.kubernetes.io/name, app, then container name.
+# The "or" keeps pods with no kube_pod_labels series.
+groups:
+  - name: AppLabels
+    rules:
+      - record: namespace_pod:app:info
+        expr: |
+          max by (namespace, pod, app, hostname) (
+            label_replace(label_replace(label_replace(label_replace(label_replace(
+              (
+                topk by (namespace, pod) (1, max by (namespace, pod, container) (kube_pod_container_info{job="kube-state-metrics"}))
+                  * on (namespace, pod) group_left (label_app, label_app_kubernetes_io_name, label_app_kubernetes_io_instance)
+                    max by (namespace, pod, label_app, label_app_kubernetes_io_name, label_app_kubernetes_io_instance) (kube_pod_labels{job="kube-state-metrics"})
+                or on (namespace, pod)
+                  topk by (namespace, pod) (1, max by (namespace, pod, container) (kube_pod_container_info{job="kube-state-metrics"}))
+              )
+                * on (namespace, pod) group_left (node)
+                  max by (namespace, pod, node) (kube_pod_info{job="kube-state-metrics"}),
+              "app", "$1", "container", "(.+)"),
+              "app", "$1", "label_app", "(.+)"),
+              "app", "$1", "label_app_kubernetes_io_name", "(.+)"),
+              "app", "$1", "label_app_kubernetes_io_instance", "(.+)"),
+              "hostname", "$1", "node", "(.+)")
+          )
+      - record: namespace_pod_container:container_cpu_usage_seconds_total:rate5m
+        expr: |
+          sum by (namespace, pod, container, hostname) (
+            rate(container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", container!=""}[5m])
+          ) * on (namespace, pod) group_left (app) namespace_pod:app:info
+      - record: namespace_pod_container:container_memory_working_set_bytes:sum
+        expr: |
+          sum by (namespace, pod, container, hostname) (
+            container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", container!=""}
+          ) * on (namespace, pod) group_left (app) namespace_pod:app:info
+      - record: namespace_pod_container:kube_pod_container_status_restarts_total:max
+        expr: |
+          max by (namespace, pod, container) (kube_pod_container_status_restarts_total{job="kube-state-metrics"})
+            * on (namespace, pod) group_left (app, hostname) namespace_pod:app:info

@@ -1,0 +1,12 @@
+# --------------------
+# Reachability probes: LAN viewpoint
+#   - Repo:           https://github.com/prometheus/blackbox_exporter
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/blackbox-probe/values.yaml
+# --------------------
+# The Blackbox exporter runs outside the cluster (docker/rpi-4b/blackbox), so that the load balancer address is
+# reached the way a device at home reaches it. This app only creates the Probe resources.
+---
+vantage: lan
+client: none
+# Set to true once the exporter is deployed (ansible-playbook playbooks/docker.yml).
+enabled: false

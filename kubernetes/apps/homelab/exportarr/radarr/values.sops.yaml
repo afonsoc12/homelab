@@ -1,0 +1,32 @@
+# --------------------
+# Exportarr for Radarr. Shared settings: ../values.yaml
+# To switch it on: set secret.stringData.API_KEY, then set replicas to 1.
+# --------------------
+replicas: 0
+args:
+    - radarr
+configmap:
+    mountEnv: true
+    data:
+        PORT: "9707"
+        URL: http://radarr-external-external-svc.homelab.svc.cluster.local:7878
+secret:
+    mountEnv: true
+    stringData:
+        API_KEY: ENC[AES256_GCM,data:LARafe06Xd0evw==,iv:WOBRpKNrZUodYxx9jBMRRGbXlB+6hCUyjIvI9uVFfTc=,tag:c45kyN0mrQELgsD66oe3vg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBicm5OS2RZdlBHam1jUmVv
+            MTBzOUpMRWVUSmR6WWI3Nm1vNG1DZmxaWjEwClVyOGdwTkFiS2tZa2JwckFpSWNR
+            aTliZGdCMU43U0RaT2s4UXV6a1VrNWsKLS0tIHFlbS9zNVpvajkxdDBxY0Z3RGpQ
+            cEEwSUx4TUNKZDdpU1RzTTR0OE5WYzAKPIC8rkLuJeLrDbxOIq/z3t/uag0/au0M
+            3JlwlH+YljuBoIUZc2J1uJ/XZsS7p3j8XbVJzaxrmUrzK2P+2OBY5Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T13:34:21Z"
+    mac: ENC[AES256_GCM,data:wWmf3mD+CtVGr68sChCQ1Z/+HgnuQEj6rjHEBo9hOck7uTttqc1wVIV2VW4c0lXC/UtS8p+w0B29q95amCs5K0fzy512FEcL+q7QK6ZxMgo8zyfoPwe3RXU3Yc9OjM9hNYlK59W0tkdfYN1dY1u/RNLCHQ40paxpVdZvPanC6Ug=,iv:T+ZuWmhLKelFFx5PEx+/8RmDraXmd6gdnzxNHeNDQKQ=,tag:diRJvak1JPGA5XMsDQU+Xw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

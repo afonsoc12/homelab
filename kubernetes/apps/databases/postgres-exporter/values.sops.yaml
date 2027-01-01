@@ -1,0 +1,84 @@
+# --------------------
+# PostgreSQL exporter
+#   - Repo:           https://github.com/prometheus-community/postgres_exporter
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# Logs in as the pg_monitor role from terraform/postgres. To switch it on: apply that module, set
+# secret.stringData.DATA_SOURCE_PASS to `terraform output -json user_passwords` ->
+# postgres_exporter, then set replicas to 1.
+# --------------------
+replicas: 1
+image:
+    repository: quay.io/prometheuscommunity/postgres-exporter
+    tag: v0.21.1
+    pullPolicy: IfNotPresent
+args:
+    - --config.file=
+    - --datasource.uri=postgres.databases.svc.cluster.local:5432/postgres?sslmode=disable
+ports:
+    - containerPort: 9187
+      name: metrics
+      protocol: TCP
+      service: true
+service:
+    enabled: true
+configmap:
+    mountEnv: true
+    data:
+        DATA_SOURCE_USER: postgres_exporter
+secret:
+    mountEnv: true
+    stringData:
+        DATA_SOURCE_PASS: ENC[AES256_GCM,data:8I5MkXKTduDOxG2rI+7dQDl8nXM=,iv:PdIFKkJrB7+99f7/5tm6AXd8yHJ6SqkvG2pC6Fe062w=,tag:aVfQYwOiGQH9gKBUnJFbNQ==,type:str]
+serviceMonitor:
+    enabled: true
+    endpoints:
+        - port: metrics
+          relabelings:
+            # The metrics belong to the app being watched, not to the exporter.
+            - sourceLabels:
+                - __meta_kubernetes_service_label_app_kubernetes_io_instance
+              regex: (.+)-exporter
+              targetLabel: app
+              replacement: $1
+resources:
+    requests:
+        cpu: 5m
+        memory: 24Mi
+    limits:
+        cpu: 200m
+        memory: 128Mi
+automountServiceAccountToken: false
+podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+        drop:
+            - ALL
+affinity:
+    podAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                    matchLabels:
+                        app.kubernetes.io/instance: postgres
+                topologyKey: kubernetes.io/hostname
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5VXVXamgzVXM4M2kraHh3
+            OThGR2YxajZYcjljbHNRNEs0Y0RLcjVtK2dFCkhDSTg1My9qZHo5ZEVWcFNISHlZ
+            OEJBcytCZjRUSWV2T3pIN3dRZ25pT3MKLS0tIDZIK2R1bXMwZitCU01NY1JzMzlr
+            SHJYQ1N2MGYxWm9kK1o5TS8zcitGZmsKEDFx630ej+641KjdwU2owLPxD4iEdI7X
+            z6VZnBlCVd0ASXIreSW/wKtofHooBpJzyAlL5HCq0FhP6dvBeQXw6w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T15:06:18Z"
+    mac: ENC[AES256_GCM,data:6QWhusDpS8mRae1IqSLgB8Ob4Dckd5EwvzmNnYK+KLwPHN4WH4HUv3vmrQygBUCrCmU/fHHiQI0JE2Mcv8LE42NuVNAs+NH6aYXiezoUPgqqWSi65zegsK0UHv+9snlRz8pfXfRUDvAj39oWJKXIeN7uC/tZZv3uhRyM7/P2DN4=,iv:ikNzghuxGUKsUfU4RCW68zSZe+enzD/F4IQZLCWrSJ4=,tag:2J9ATVX/N7lST6mykHMJlg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

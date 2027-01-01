@@ -1,0 +1,215 @@
+# Prometheus and Alertmanager. PrometheusTargetMissing only alerts on a target that has been up in the last 7 days,
+# so a scrape target merged before its exporter is deployed stays silent.
+groups:
+  - name: PromStack
+    rules:
+      - alert: PrometheusJobMissing
+        expr: absent(up{job="promstack-prometheus"})
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus job is missing
+          description: A Prometheus job on endpoint {{ $labels.endpoint }} has disappeared
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTargetMissing
+        expr: |
+          (
+            up{on_demand!="true", job!~"apiserver|kubelet|home-assistant|blackbox-tcp|probe-.*"} == 0
+            and on (job, instance) max_over_time(up[7d:5m]) > 0
+          )
+          or up{job="blackbox-tcp"} == 0
+          or (
+            up{job="node-exporter", on_demand="true"} == 0
+            and on (hostname) probe_success{job="blackbox-tcp"} == 1
+          )
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Prometheus target is missing
+          description: Prometheus job={{ $labels.job }}, instance={{ $labels.instance }}, hostname={{ $labels.hostname }} is down. An exporter might be crashed.
+          dashboard_uid: ai-monitoring
+      - alert: CriticalTargetMissing
+        expr: up{job=~"apiserver|kubelet"} == 0 and on (job, instance) max_over_time(up[7d:5m]) > 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.job }} on {{ $labels.instance }} cannot be scraped'
+          description: The control plane target {{ $labels.job }} ({{ $labels.instance }}) has been down for 10 minutes.
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusConfigurationReloadFailure
+        expr: prometheus_config_last_reload_successful != 1
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus configuration reload failure
+          description: Prometheus configuration reload error
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTooManyRestarts
+        expr: changes(process_start_time_seconds{job=~"^promstack.*"}[10m]) > 2
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus too many restarts on {{ $labels.job}}
+          description: Prometheus has restarted {{ $value }} times (>2) in the last 10 minutes. It might be crashlooping.
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusAlertmanagerJobMissing
+        expr: absent(up{job="promstack-alertmanager"})
+        for: 10m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus AlertManager job missing (instance {{ $labels.instance }})
+          description: A Prometheus AlertManager job on endpoint {{ $labels.endpoint }} has disappeared
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusAlertmanagerConfigurationReloadFailure
+        expr: alertmanager_config_last_reload_successful != 1
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus AlertManager configuration reload failure
+          description: AlertManager configuration reload error
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusAlertmanagerE2eDeadManSwitch
+        expr: vector(1)
+        for: 0m
+        labels:
+          severity: none
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus AlertManager E2E dead man switch (instance {{ $labels.instance }})
+          description: |-
+            Prometheus DeadManSwitch is an always-firing alert. It's used as an end-to-end test of Prometheus through the Alertmanager.
+              VALUE = {{ $value }}
+              LABELS = {{ $labels }}
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusNotConnectedToAlertmanager
+        expr: prometheus_notifications_alertmanagers_discovered < 1
+        for: 10m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus not connected to alertmanager"
+          description: Prometheus cannot connect the alertmanager
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTargetEmpty
+        expr: prometheus_sd_discovered_targets == 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus target empty
+          description: Prometheus has no target in service discovery on {{ $labels.config }}
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTargetScrapeDuplicate
+        expr: increase(prometheus_target_scrapes_sample_duplicate_timestamp_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus target scrape duplicate
+          description: Prometheus has many samples rejected due to duplicate timestamps but different values
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbCheckpointCreationFailures
+        expr: increase(prometheus_tsdb_checkpoint_creations_failed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB checkpoint creation failures
+          description: Prometheus encountered {{ $value }} checkpoint creation failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbCheckpointDeletionFailures
+        expr: increase(prometheus_tsdb_checkpoint_deletions_failed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB checkpoint deletion failures
+          description: Prometheus encountered {{ $value }} checkpoint deletion failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbCompactionsFailed
+        expr: increase(prometheus_tsdb_compactions_failed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB compactions failed
+          description: Prometheus encountered {{ $value }} TSDB compactions failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbHeadTruncationsFailed
+        expr: increase(prometheus_tsdb_head_truncations_failed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB head truncations failed
+          description: Prometheus encountered {{ $value }} TSDB head truncation failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbReloadFailures
+        expr: increase(prometheus_tsdb_reloads_failures_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB reload failures
+          description: Prometheus encountered {{ $value }} TSDB reload failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbWalCorruptions
+        expr: increase(prometheus_tsdb_wal_corruptions_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB WAL corruptions
+          description: Prometheus encountered {{ $value }} TSDB WAL corruptions
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTsdbWalTruncationsFailed
+        expr: increase(prometheus_tsdb_wal_truncations_failed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus TSDB WAL truncations failed
+          description: Prometheus encountered {{ $value }} TSDB WAL truncation failures
+          dashboard_uid: ai-monitoring
+      - alert: PrometheusTimeseriesCardinality
+        expr: label_replace(count by(__name__) ({__name__=~".+"}), "name", "$1", "__name__", "(.+)") > 10000
+        for: 0m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Prometheus timeseries cardinality explosion
+          description: 'The "{{ $labels.name }}" timeseries cardinality is getting very high: {{ $value }} (>10000)'
+          dashboard_uid: ai-monitoring
+      - alert: AlertmanagerNotificationsFailing
+        expr: sum by (integration) (rate(alertmanager_notifications_failed_total[15m])) > 0
+        for: 15m
+        labels:
+          severity: warning
+          app: prometheus-stack
+        annotations:
+          summary: Alertmanager cannot deliver {{ $labels.integration }} notifications
+          description: Notifications through {{ $labels.integration }} have been failing for 15 minutes. For webhook, check the dead man's switch ping URL.
+          dashboard_uid: ai-monitoring

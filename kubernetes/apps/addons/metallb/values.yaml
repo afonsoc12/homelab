@@ -80,3 +80,23 @@ frr-k8s:
       limits:
         cpu: 100m
         memory: 48Mi
+# Metrics are served over HTTPS and need a token. The Prometheus ClusterRole already allows GET /metrics.
+prometheus:
+  serviceAccount: promstack-prometheus
+  namespace: monitoring
+  serviceMonitor:
+    enabled: true
+    # The chart only accepts an integer interval, which the CRD rejects, so set 60s by relabeling.
+    relabelings:
+      - targetLabel: __scrape_interval__
+        replacement: 60s
+    speaker:
+      additionalLabels:
+        release: prometheus-stack
+    controller:
+      additionalLabels:
+        release: prometheus-stack
+    metricRelabelings:
+      - sourceLabels: [__name__]
+        regex: go_(gc|sched|cpu)_.*|workqueue_.*|controller_runtime_.*_bucket|rest_client_.*
+        action: drop

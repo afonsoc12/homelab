@@ -1,0 +1,86 @@
+{{- if include "probe.active" . }}
+{{- $v := .Values }}
+{{- $s := $v.stringData }}
+{{- $domain := $v.domain }}
+{{- $q := regexQuoteMeta $domain }}
+{{- $prober := ternary $s.lanProberAddress (printf "%s.%s.svc:9115" (include "probe.name" .) .Release.Namespace) (eq $v.client "none") }}
+{{- /* Plex has its own public port (static target below); its Ingress is not a path anyone uses. */}}
+{{- $plex := printf "plex\\.%s" $q }}
+{{- /* Only reachable at home (LAN or tailnet). */}}
+{{- $internal := printf "(.+\\.)?(local|srv)\\.%s" $q }}
+
+{{- $kopia := dict "target" (printf "https://kopia.local.%s/" $domain) "instance" (printf "kopia.local.%s" $domain) "app" "kopia" "namespace" "homelab" "onDemand" true }}
+{{- $plexSite := dict "target" (printf "https://plex.%s:32400/identity" $domain) "instance" (printf "plex.%s" $domain) "app" "plex" "namespace" "homelab" "onDemand" true }}
+{{- $websites := list }}
+{{- range $host := list $domain (printf "www.%s" $domain) $s.personalDomain (printf "www.%s" $s.personalDomain) }}
+{{- $websites = append $websites (dict "target" (printf "https://%s/" $host) "instance" $host "app" "website") }}
+{{- end }}
+
+{{- if eq $v.vantage "external" }}
+{{- $token := include "probe.accessToken" . }}
+{{- $accessNames := list }}
+{{- range $v.targets.accessHosts }}{{- $accessNames = append $accessNames .host }}{{- end }}
+{{- $access := include "probe.hostRegex" (dict "domain" $domain "subdomains" $accessNames) }}
+{{- /* Every public Ingress, new ones included. Hosts behind Access move to the token probe once the token exists. */}}
+{{ include "probe.ingress" (dict "root" . "name" "ingress" "job" "probe-http" "module" "http_site" "prober" $prober "drop" (join "|" (compact (list $internal $plex (ternary $access "" (not (empty $token))))))) }}
+{{ include "probe.ingress" (dict "root" . "name" "ingress-ping" "job" "probe-icmp" "module" "icmp" "prober" $prober "hostOnly" true "drop" (printf "%s|%s" $internal $plex)) }}
+{{- if $token }}
+{{- $protected := list }}
+{{- range $v.targets.accessHosts }}
+{{- $protected = append $protected (dict "target" (printf "https://%s.%s/" .host $domain) "instance" (printf "%s.%s" .host $domain) "app" .app "namespace" .namespace "onDemand" .onDemand) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "access" "job" "probe-http" "module" "http_access_token" "prober" $prober "targets" $protected) }}
+{{- end }}
+{{- with $v.targets.accessBlockHost }}
+{{ include "probe.static" (dict "root" $ "name" "access-block" "job" "probe-http" "module" "http_access_block" "prober" $prober "check" "access-block" "targets" (list (dict "target" (printf "https://%s.%s/" . $domain) "instance" (printf "%s.%s" . $domain)))) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "websites" "job" "probe-http" "module" "http_website" "prober" $prober "targets" $websites) }}
+{{ include "probe.static" (dict "root" . "name" "plex" "job" "probe-http" "module" "http_website" "prober" $prober "targets" (list $plexSite)) }}
+{{- $ping := list }}
+{{- range $host := list $domain $s.personalDomain (printf "plex.%s" $domain) }}
+{{- $ping = append $ping (dict "target" $host "instance" $host) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "ping" "job" "probe-icmp" "module" "icmp" "prober" $prober "targets" $ping) }}
+{{ include "probe.static" (dict "root" . "name" "vpn" "job" "probe-http" "module" "http_vpn_exit" "prober" $prober "check" "vpn" "targets" (list (dict "target" "https://cloudflare.com/cdn-cgi/trace" "instance" "cloudflare.com" "app" (include "probe.name" .) "namespace" .Release.Namespace))) }}
+{{- $resolvers := list }}
+{{- range $name, $address := $s.publicResolvers }}
+{{- $resolvers = append $resolvers (dict "target" (printf "%s:53" $address) "instance" $name) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "dns" "job" "probe-dns" "module" "dns_public" "prober" $prober "targets" $resolvers) }}
+
+{{- else if eq $v.vantage "tailscale" }}
+{{- /* What the tailnet's split DNS answers: the internal names and the identity provider. */}}
+{{- $tailnet := printf "(.+\\.)?local\\.%s|sso\\.%s" $q $q }}
+{{ include "probe.ingress" (dict "root" . "name" "ingress" "job" "probe-http" "module" "http_site" "prober" $prober "keep" $tailnet) }}
+{{ include "probe.static" (dict "root" . "name" "kopia" "job" "probe-http" "module" "http_site" "prober" $prober "targets" (list $kopia)) }}
+{{- $ping := list }}
+{{- range $name, $address := $s.tailnetHosts }}
+{{- $ping = append $ping (dict "target" $address "instance" $name "hostname" $name) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "ping" "job" "probe-icmp" "module" "icmp" "prober" $prober "targets" $ping) }}
+{{- $resolvers := list }}
+{{- range $name, $address := $s.tailnetResolvers }}
+{{- $resolvers = append $resolvers (dict "target" (printf "%s:53" $address) "instance" $name "hostname" $name) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "dns" "job" "probe-dns" "module" "dns_internal" "prober" $prober "targets" $resolvers) }}
+{{- /* The client's own resolver: proves that the split DNS is applied. */}}
+{{ include "probe.static" (dict "root" . "name" "split-dns" "job" "probe-dns" "module" "dns_internal" "prober" $prober "check" "split-dns" "targets" (list (dict "target" (printf "%s:53" $s.tailscaleResolver) "instance" "magicdns"))) }}
+
+{{- else if eq $v.vantage "lan" }}
+{{ include "probe.ingress" (dict "root" . "name" "ingress" "job" "probe-http" "module" "http_site" "prober" $prober "drop" $plex) }}
+{{ include "probe.static" (dict "root" . "name" "kopia" "job" "probe-http" "module" "http_site" "prober" $prober "targets" (list $kopia)) }}
+{{ include "probe.static" (dict "root" . "name" "websites" "job" "probe-http" "module" "http_website" "prober" $prober "targets" $websites) }}
+{{ include "probe.static" (dict "root" . "name" "plex" "job" "probe-http" "module" "http_website" "prober" $prober "targets" (list $plexSite)) }}
+{{- $ping := list }}
+{{- range $name, $address := $s.lanHosts }}
+{{- $ping = append $ping (dict "target" $address "instance" $name "hostname" $name "onDemand" (eq $name "hoarder")) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "ping" "job" "probe-icmp" "module" "icmp" "prober" $prober "targets" $ping) }}
+{{- $resolvers := list }}
+{{- range $name, $address := $s.lanResolvers }}
+{{- $resolvers = append $resolvers (dict "target" (printf "%s:53" $address) "instance" $name "hostname" $name) }}
+{{- end }}
+{{ include "probe.static" (dict "root" . "name" "dns" "job" "probe-dns" "module" "dns_internal" "prober" $prober "targets" $resolvers) }}
+{{ include "probe.static" (dict "root" . "name" "dns-public" "job" "probe-dns" "module" "dns_public" "prober" $prober "check" "public-name" "targets" $resolvers) }}
+{{- end }}
+{{- end }}

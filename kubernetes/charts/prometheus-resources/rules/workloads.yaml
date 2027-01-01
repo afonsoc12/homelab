@@ -1,0 +1,139 @@
+# Pods and controllers. "app" comes from namespace_pod:app:info (recording.yaml) or the controller's instance label.
+groups:
+  - name: Workloads
+    rules:
+      - alert: KubePodCrashLooping
+        expr: |
+          (max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}[5m])) > 0)
+          * on (namespace, pod) group_left (app, hostname) namespace_pod:app:info
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} is crash looping"
+          description: "Container {{ $labels.container }} keeps crashing."
+          dashboard_uid: ai-app
+      - alert: KubeImagePullFailing
+        expr: |
+          (
+            max by (namespace, pod, container, reason) (
+              kube_pod_container_status_waiting_reason{reason=~"ImagePullBackOff|ErrImagePull|InvalidImageName|CreateContainerConfigError"}
+            ) > 0
+          )
+          * on (namespace, pod) group_left (app, hostname) namespace_pod:app:info
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} cannot start"
+          description: "Container {{ $labels.container }} is waiting: {{ $labels.reason }}."
+          dashboard_uid: ai-app
+      - alert: KubeContainerOOMKilled
+        expr: |
+          (
+            (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1)
+            and on (namespace, pod, container) kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          )
+          * on (namespace, pod) group_left (app, hostname) namespace_pod:app:info
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} was OOMKilled"
+          description: "{{ $labels.namespace }}/{{ $labels.pod }} ran out of memory {{ $value }} time(s) in the last 10 minutes."
+          dashboard_uid: ai-app
+      - alert: KubePodNotReady
+        expr: |
+          (
+            max by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown"}) > 0
+            or max by (namespace, pod) (
+              kube_pod_status_ready{condition="false"} == 1 and on (namespace, pod) kube_pod_status_phase{phase="Running"} == 1
+            ) > 0
+          )
+          * on (namespace, pod) group_left (app, hostname) namespace_pod:app:info
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} is not ready"
+          description: "The pod has not been ready for 15 minutes."
+          dashboard_uid: ai-app
+      - alert: KubeDeploymentReplicasShort
+        # "app" is the instance label of the Deployment, else its name
+        expr: |
+          label_replace(
+            label_replace(
+              (kube_deployment_status_replicas_available < kube_deployment_spec_replicas)
+              * on (namespace, deployment) group_left (label_app_kubernetes_io_instance)
+                max by (namespace, deployment, label_app_kubernetes_io_instance) (kube_deployment_labels)
+              or on (namespace, deployment) (kube_deployment_status_replicas_available < kube_deployment_spec_replicas),
+              "app", "$1", "deployment", "(.+)"),
+            "app", "$1", "label_app_kubernetes_io_instance", "(.+)")
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} is short of replicas"
+          description: "Only {{ $value }} replicas are available."
+          dashboard_uid: ai-app
+      - alert: KubeStatefulSetReplicasShort
+        expr: |
+          label_replace(
+            label_replace(
+              (kube_statefulset_status_replicas_ready < kube_statefulset_replicas)
+              * on (namespace, statefulset) group_left (label_app_kubernetes_io_instance)
+                max by (namespace, statefulset, label_app_kubernetes_io_instance) (kube_statefulset_labels)
+              or on (namespace, statefulset) (kube_statefulset_status_replicas_ready < kube_statefulset_replicas),
+              "app", "$1", "statefulset", "(.+)"),
+            "app", "$1", "label_app_kubernetes_io_instance", "(.+)")
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} is short of replicas"
+          description: "Only {{ $value }} replicas are ready."
+          dashboard_uid: ai-app
+      - alert: KubeDaemonSetPodsUnavailable
+        expr: |
+          label_replace(
+            label_replace(
+              (kube_daemonset_status_number_unavailable > 0)
+              * on (namespace, daemonset) group_left (label_app_kubernetes_io_instance)
+                max by (namespace, daemonset, label_app_kubernetes_io_instance) (kube_daemonset_labels)
+              or on (namespace, daemonset) (kube_daemonset_status_number_unavailable > 0),
+              "app", "$1", "daemonset", "(.+)"),
+            "app", "$1", "label_app_kubernetes_io_instance", "(.+)")
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} has unavailable pods"
+          description: "{{ $value }} pods are unavailable."
+          dashboard_uid: ai-app
+      - alert: KubeJobFailed
+        # Backup jobs have their own rules. A failed Job stays in history, so only recent ones count.
+        expr: |
+          label_replace(
+            max by (namespace, job_name) (kube_job_status_failed) > 0
+            and on (namespace, job_name) (time() - max by (namespace, job_name) (kube_job_status_start_time) < 12 * 3600)
+            unless on (namespace, job_name) kube_job_status_failed{job_name=~".*(backup|restore)-.*"},
+            "app", "$1", "job_name", "(.+?)(-[0-9]+)?")
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+          description: "Check `kubectl logs -n {{ $labels.namespace }} job/{{ $labels.job_name }}`."
+          dashboard_uid: ai-app
+  - name: KubeNodes
+    rules:
+      - alert: KubeNodePressure
+        expr: |
+          label_replace(kube_node_status_condition{condition=~"DiskPressure|MemoryPressure|PIDPressure",status="true"} == 1,
+            "hostname", "$1", "node", "(.+)")
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node {{ $labels.hostname }} has {{ $labels.condition }}"
+          description: "The kubelet reports {{ $labels.condition }}; pods may be evicted."
+          dashboard_uid: ai-k3s

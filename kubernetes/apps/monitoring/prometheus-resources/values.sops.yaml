@@ -5,14 +5,32 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/prometheus-resources/values.yaml
 # --------------------
 scrapeConfigs:
-    - name: node-exporter-lan-uk
+    - name: node-exporter-hosts
       namespace: monitoring
       metricsPath: /metrics
+      scrapeInterval: 60s
       staticConfigs:
         - targets:
-            - ENC[AES256_GCM,data:48ANpKs9v4pGn8ZVO4AoZj36,iv:NjXP3fbn+XjKWvzDwOl7Oph2o4mj6TcvCt9pOn8Mp+0=,tag:H2AJYqbczZGYNn6Fxa4LJw==,type:str]
+            - ENC[AES256_GCM,data:cjzevc1ihgq2Rj7SAn0/NnQV,iv:HLR9Mo5oR/0WgbFlJ7OkQOc7gkSzed+i6C1V4VMeB0s=,tag:LrcJAtJhwMibLkrJBjAWtg==,type:str]
           labels:
-            hostname: ENC[AES256_GCM,data:kxgvbCX/Fw==,iv:vZnE0QgDTyeZppJoOsf4+4NdS5DR4GB5IvQ1Y9UFdVI=,tag:1YqRPOYMpc7Qxh59FOZDtQ==,type:str]
+            hostname: ENC[AES256_GCM,data:sRNXPG8D,iv:1C2iDLD4zxKncxjb7HYlDzg6YLwVySisD+DpwTd892I=,tag:2q4bxB1hxBuhTon8DkvvRA==,type:str]
+            instance: ENC[AES256_GCM,data:6JHPXaH2,iv:+i/i/+K2U9ozP49VNMPUvzuDF3O/4UBHuDq2FUK0/dM=,tag:tkI7ENAuE10uFwPJjXq9Gg==,type:str]
+            namespace: docker
+            app: node-exporter
+        - targets:
+            - ENC[AES256_GCM,data:WZE/Se1LZI5T8cR2Zd7K4xyIlw==,iv:OJzuEGsmNsR+DdqpQwraR/PT4sn0gTjKa1KMcG0NIG4=,tag:dzHIQ9SKa8xXCxRWkZykfg==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:k3xgI0Lc+BvyMQG1FxhS9A==,iv:OdoPkPPmwa6ScMEKv+iCgcte7fFxCzDWJDk0riYgmPg=,tag:Oq8kKz/9RREYg6Ygaq3O9w==,type:str]
+            instance: ENC[AES256_GCM,data:NrEfz9IC12lPy+syzWCzbg==,iv:NjP4ZIRtpb5nZAKwnQ9qp+6qcBkBF5rw/QWLxIE6pc8=,tag:jzGevwrVCZLFkZhlILD8tA==,type:str]
+            namespace: host
+            app: node-exporter
+        - targets:
+            - ENC[AES256_GCM,data:CuRuYU0gHjQrHDytR9mW29QmLDM=,iv:eh4O6p96/ip2sY1PD71/+cW0TK7JdBw9hQF7gFZFSGY=,tag:d0T5HwNeSbGJk/fuuoKGGg==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:CAg+Up7MxQ==,iv:ewCojT4bY62cndOthGnVRFTHiNh2Y8DXHGSqdXg8kTY=,tag:FLcNp7/qlJ7DCv0ua1j+NA==,type:str]
+            instance: ENC[AES256_GCM,data:dGk/KjdV6Q==,iv:V3RVl4oTPDqrOQQgrXgwo19Ixk6MWBwjCSQCDccabW8=,tag:NcrggeFZvAM6nvaOv4dN6Q==,type:str]
+            namespace: docker
+            app: node-exporter
             on_demand: "true"
       relabelings:
         - action: replace
@@ -20,6 +38,60 @@ scrapeConfigs:
           replacement: node-exporter
         - action: labeldrop
           regex: cluster
+    - name: smartctl-exporter-hoarder
+      namespace: monitoring
+      metricsPath: /metrics
+      scrapeInterval: 60s
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:dN+vFYA3wVFWHWupoAjs07UYus8=,iv:UNQBfqqyHfksH7CIwJMHY8ZcMhz5AJO9qs0e/AyRu9o=,tag:tZ13d7TrNTe4gTusEhpe6A==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:CAg+Up7MxQ==,iv:ewCojT4bY62cndOthGnVRFTHiNh2Y8DXHGSqdXg8kTY=,tag:FLcNp7/qlJ7DCv0ua1j+NA==,type:str]
+            instance: ENC[AES256_GCM,data:dGk/KjdV6Q==,iv:V3RVl4oTPDqrOQQgrXgwo19Ixk6MWBwjCSQCDccabW8=,tag:NcrggeFZvAM6nvaOv4dN6Q==,type:str]
+            namespace: docker
+            app: smartctl-exporter
+            on_demand: "true"
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: smartctl-exporter
+        - action: labeldrop
+          regex: cluster
+    - name: cadvisor-hoarder
+      namespace: monitoring
+      metricsPath: /metrics
+      scrapeInterval: 60s
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:xgswDUVb9PPHHYRonFtV7op5b24=,iv:KUqZqrT88JYZLSSBBSXn0aBT1yEXn7jECILL0vy+TTU=,tag:6gjgYEXODVStLibZpE3v5g==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:CAg+Up7MxQ==,iv:ewCojT4bY62cndOthGnVRFTHiNh2Y8DXHGSqdXg8kTY=,tag:FLcNp7/qlJ7DCv0ua1j+NA==,type:str]
+            instance: ENC[AES256_GCM,data:dGk/KjdV6Q==,iv:V3RVl4oTPDqrOQQgrXgwo19Ixk6MWBwjCSQCDccabW8=,tag:NcrggeFZvAM6nvaOv4dN6Q==,type:str]
+            namespace: docker
+            on_demand: "true"
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: cadvisor-docker
+        - action: labeldrop
+          regex: cluster
+      metricRelabelings:
+        # only real containers; app and container are the container name
+        - action: drop
+          sourceLabels:
+            - __name__
+            - name
+          regex: container_.*;
+        - action: replace
+          sourceLabels:
+            - name
+          regex: (.+)
+          targetLabel: app
+        - action: replace
+          sourceLabels:
+            - name
+          regex: (.+)
+          targetLabel: container
     - name: blackbox-tcp
       namespace: monitoring
       metricsPath: /probe
@@ -28,7 +100,7 @@ scrapeConfigs:
             - tcp_connect
       staticConfigs:
         - targets:
-            - ENC[AES256_GCM,data:GX6DRe/NDPikh1uNH3uTtLHX,iv:VSZr1sP/6PET2rWpyjpqMQ9g3r/S+zUdEOULfhEMvvE=,tag:CbPUZeDbcpCmaJ98qXyJWg==,type:str]
+            - ENC[AES256_GCM,data:6uCG4xYMK0U413KWsSlJWAz0xiI=,iv:0Rizl6mWPPLRehRgAoAt8UNAJ4RIzRufozsgVa4xkPk=,tag:8SlTIUINpGBAgpMRGNnEUg==,type:str]
           labels:
             hostname: ENC[AES256_GCM,data:CAg+Up7MxQ==,iv:ewCojT4bY62cndOthGnVRFTHiNh2Y8DXHGSqdXg8kTY=,tag:FLcNp7/qlJ7DCv0ua1j+NA==,type:str]
             instance: ENC[AES256_GCM,data:dGk/KjdV6Q==,iv:V3RVl4oTPDqrOQQgrXgwo19Ixk6MWBwjCSQCDccabW8=,tag:NcrggeFZvAM6nvaOv4dN6Q==,type:str]
@@ -58,7 +130,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(targets|hostname|instance)$
-    lastmodified: "2026-12-10T20:37:37Z"
-    mac: ENC[AES256_GCM,data:kzz5zBB6IPv1fnUCBbuE2+VUBaku1dgVBKCOz+YFeMqUK4OZaTbR7zQLlxEnKWTndNfvEKja3OHD0xzy3ZiNDhfp6VRBqV8ioeWHfJ/dN8OvGdcRERU6kKNLt0ZFRdblG1iEdujhyNQ5OjEBrFTTXdv8Ddq2+Sa5IZWFvOfDViI=,iv:kxo4q4Af3/fAK7Uq2m+vVWc7Z26iFZ48MtYCApAz2YQ=,tag:Q+mdZ1cQeLHdIi3rVS+cPQ==,type:str]
+    lastmodified: "2027-01-01T13:45:27Z"
+    mac: ENC[AES256_GCM,data:XXeVr8ju0WwnCZNtax7SU0VYR3nAYf0GEm/oPZlcgEL22cW/8cYe5Q+OUsZkGFvv2PVzZLSkeJPNIenvOX+SE5PkLYh2a+oON42CvPckGndpfmCLfmlyatoYMu+x7piimhQ0+yKGqPH7QbK0uHczZmUB4fyknWPVLfOJmv6N8bE=,iv:a/HS824Io5N6+YznaA3aHKi+10d96HKWnPQfYYdrRqk=,tag:BZ4SpKRy4xcBUXDOxfJmnA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

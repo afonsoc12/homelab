@@ -23,6 +23,10 @@ ports:
       name: http
       protocol: TCP
       service: true
+    - containerPort: 15020
+      name: metrics
+      protocol: TCP
+      service: true
 service:
     enabled: true
 extraSecrets:
@@ -95,6 +99,11 @@ secret:
         OIDC_COOKIE_SECRET: ENC[AES256_GCM,data:aJqiUVsfOejeSgGbTpVTE0spEz/MfQuzkUXCD9//iE55+YVEZOprVnCIxPzJykeix0fxBNWDzjYkzFvIY/Jg8g==,iv:VlpMK3lY3IY3b7t7Lc4sm6AC2YZZalVgLhOTrQnq9l8=,tag:f2/8G6aypnaKCQCpk84BEA==,type:str]
         LLM_CLIENT_API_KEY: ENC[AES256_GCM,data:HdNFUZoNtDyUZX0Hv4rE0Bo7aR7fEUy8ShFFUMGtqY2sgi24Xx/qNnP2Y3EipInPlfx7gVpiBU5GgHJCwnG73Q==,iv:pIl2yT96HxB5XdUwWxvDtMjrKumMja45CDrG7d8gy98=,tag:lLVFbO+MmJVIPuK4pja5cA==,type:str]
         OPENROUTER_API_KEY: ENC[AES256_GCM,data:lbl7pzmxrqpNQfsN3gAT1vurx6oOaRjIySn3vc42dYoeHJYbrFnhlZp3jcTJRWO0R8YkrbzSBzH6/wJ/35BL/NZgScfkekdj5A==,iv:KKXHy4SkFtOSbEtb8RW6sSMl/N//p/KKWwE1YCFGivM=,tag:HuNo4iRciYZclYCT0HlCjw==,type:str]
+serviceMonitor:
+    enabled: true
+    endpoints:
+        - port: metrics
+          interval: 60s
 sops:
     age:
         - enc: |

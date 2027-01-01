@@ -31,6 +31,35 @@ resource "healthchecksio_check" "k3s_cluster" {
   }
 }
 
+# Dead man's switch of the alerting stack: Alertmanager pings it every 2 to 3 minutes, so it goes down
+# within 10 minutes of Prometheus or Alertmanager stopping. Its ping URL (output alerting_ping_url) goes in
+# kubernetes/apps/monitoring/prometheus-stack/values.sops.yaml.
+resource "healthchecksio_check" "alerting" {
+  name    = "alerting"
+  slug    = "alerting"
+  desc    = "Checks if Prometheus and Alertmanager are working"
+  timeout = 240 # seconds without a ping before it is late
+  grace   = 60
+
+  # Sorted to match the order the API returns
+  channels = sort([for channel in data.healthchecksio_channel.this : channel.id])
+
+  lifecycle {
+    prevent_destroy = true
+
+    # The provider returns an empty ID, not an error, for a missing channel
+    precondition {
+      condition     = alltrue([for channel in data.healthchecksio_channel.this : try(length(channel.id) > 0, false)])
+      error_message = "A Discord, email or PagerDuty channel is missing in Healthchecks.io."
+    }
+  }
+}
+
+output "alerting_ping_url" {
+  value     = healthchecksio_check.alerting.ping_url
+  sensitive = true
+}
+
 # Database backup checks. Each one expects a daily ping and goes down when it
 # is missing, or as soon as the job reports a failure. Grace is counted from the NEXT
 # expected ping, not the last one, so it is kept short: a missed daily run alerts

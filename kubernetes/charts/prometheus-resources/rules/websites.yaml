@@ -1,0 +1,150 @@
+# Probes from three viewpoints (kubernetes/charts/blackbox-probe). Site panels and alerts use check="".
+# Comparing viewpoints names the likely fault. While the VPN probe is down, external results are ignored.
+groups:
+  - name: ProbeViews
+    rules:
+      # one series per site and viewpoint: 1 up, 0 down
+      - record: instance_vantage:probe_site_up:max
+        expr: |
+          max by (instance, namespace, app, vantage) (probe_success{job="probe-http",check="",on_demand!="true",vantage!="external"})
+          or (
+            max by (instance, namespace, app, vantage) (probe_success{job="probe-http",check="",on_demand!="true",vantage="external"})
+            unless on () (probe_success{check="vpn"} == 0)
+          )
+  - name: Websites
+    rules:
+      - alert: SiteDown
+        expr: max by (instance, namespace, app) (instance_vantage:probe_site_up:max) == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} is down"
+          description: "Every viewpoint that probes it fails, so the app or the ingress is at fault."
+          dashboard_uid: ai-websites
+      - alert: SiteDownFromOutside
+        expr: |
+          max by (instance, namespace, app) (instance_vantage:probe_site_up:max{vantage="external"}) == 0
+          and on (instance) max by (instance) (instance_vantage:probe_site_up:max{vantage!="external"}) == 1
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} is down from outside"
+          description: "It answers inside, so look at Cloudflare, the tunnel or public DNS."
+          dashboard_uid: ai-websites
+      - alert: SiteDownOverTailscale
+        expr: |
+          max by (instance, namespace, app) (instance_vantage:probe_site_up:max{vantage="tailscale"}) == 0
+          and on (instance) max by (instance) (instance_vantage:probe_site_up:max{vantage="lan"}) == 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} is down over Tailscale"
+          description: "It answers on the LAN, so look at the Tailscale route, policy or split DNS."
+          dashboard_uid: ai-websites
+      - alert: SiteDownOnLan
+        expr: |
+          max by (instance, namespace, app) (instance_vantage:probe_site_up:max{vantage="lan"}) == 0
+          and on (instance) max by (instance) (instance_vantage:probe_site_up:max{vantage!="lan"}) == 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} is down on the LAN"
+          description: "It answers from elsewhere, so look at LAN DNS (AdGuard) or the load balancer address."
+          dashboard_uid: ai-websites
+      - alert: SiteSlow
+        expr: avg by (instance, vantage, namespace, app) (avg_over_time(probe_duration_seconds{job="probe-http",check="",on_demand!="true"}[15m])) > 5
+        for: 15m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "{{ $labels.instance }} is slow ({{ $labels.vantage }})"
+          description: "Average response time {{ $value | humanizeDuration }} over 15 minutes."
+          dashboard_uid: ai-websites
+      - alert: SiteCertificateExpiring
+        # Cloudflare renews its own certificate late, so the external view only has the critical rule
+        expr: |
+          min by (instance, namespace, app) (probe_ssl_earliest_cert_expiry{vantage!="external"}) - time() < 21 * 86400
+          and min by (instance, namespace, app) (probe_ssl_earliest_cert_expiry{vantage!="external"}) - time() >= 7 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate of {{ $labels.instance }} expires soon"
+          description: "Expires in {{ $value | humanizeDuration }}."
+          dashboard_uid: ai-websites
+      - alert: SiteCertificateExpiryCritical
+        expr: min by (instance, namespace, app) (probe_ssl_earliest_cert_expiry) - time() < 7 * 86400
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate of {{ $labels.instance }} expires within 7 days"
+          description: "Expires in {{ $value | humanizeDuration }}."
+          dashboard_uid: ai-websites
+  - name: ProbeHealth
+    rules:
+      - alert: ProbeVpnDown
+        expr: max by (vantage) (probe_success{check="vpn"}) == 0
+        for: 3m
+        labels:
+          severity: warning
+          app: probe-external
+        annotations:
+          summary: The outside probe's VPN is down or exits in a blocked country
+          description: External site results are ignored until it recovers.
+          dashboard_uid: ai-websites
+      - alert: CloudflareAccessNotBlocking
+        expr: max by (instance) (probe_success{check="access-block"}) == 0
+        for: 5m
+        labels:
+          severity: critical
+          app: probe-external
+        annotations:
+          summary: "{{ $labels.instance }} may be open without Cloudflare Access"
+          description: "The request without a token was not blocked."
+          dashboard_uid: ai-websites
+      - alert: ProbeDnsCheckFailing
+        expr: max by (instance, vantage, check) (probe_success{check=~"split-dns|public-name"}) == 0
+        for: 5m
+        labels:
+          severity: warning
+          app: blackbox
+        annotations:
+          summary: "DNS check {{ $labels.check }} fails ({{ $labels.vantage }})"
+          description: "{{ $labels.instance }} does not resolve as expected."
+          dashboard_uid: ai-websites
+      - alert: ProbeExporterDown
+        expr: |
+          count by (job, vantage) (up{job=~"probe-.*"} == 0 and on (job, instance) max_over_time(up[7d:5m]) > 0) > 0
+        for: 10m
+        labels:
+          severity: warning
+          app: blackbox
+        annotations:
+          summary: "The {{ $labels.vantage }} probe is not running"
+          description: "{{ $value }} {{ $labels.job }} targets cannot be probed."
+          dashboard_uid: ai-websites
+      - alert: HostPingDown
+        expr: max by (instance, vantage, hostname) (probe_success{job="probe-icmp",check="",on_demand!="true"}) == 0
+        for: 5m
+        labels:
+          severity: info # promote: warning
+          app: blackbox
+        annotations:
+          summary: "{{ $labels.instance }} does not answer ping ({{ $labels.vantage }})"
+          description: "No ping reply for 5 minutes."
+          dashboard_uid: ai-websites
+      - alert: DnsResolverDown
+        expr: max by (instance, vantage, hostname) (probe_success{job="probe-dns",check="",on_demand!="true"}) == 0
+        for: 5m
+        labels:
+          severity: warning
+          app: blackbox
+        annotations:
+          summary: "DNS resolver {{ $labels.instance }} does not answer ({{ $labels.vantage }})"
+          description: "Queries have failed for 5 minutes."
+          dashboard_uid: ai-websites

@@ -15,6 +15,8 @@
 		"tag:dns":         ["autogroup:admin"], // the DNS server (every DNS protocol, and later its metrics)
 		"tag:iot":         ["autogroup:admin"], // the LED controller
 		"tag:nas":         ["autogroup:admin"], // the storage and media hosts
+		// The reachability probe. Also owned by the nodes' tag, so that the Terraform client can create its client.
+		"tag:probe":       ["autogroup:admin", "tag:k3s-cluster"],
 	},
 
 	// A node that advertises itself as an exit node can be used straight away; nothing forces anyone to use it.
@@ -38,6 +40,9 @@
 		{"action": "accept", "src": ["tag:dns", "tag:iot", "tag:nas"], "dst": ${dns_ports}},
 		{"action": "accept", "src": ["tag:dns", "tag:iot", "tag:nas"], "dst": ["tag:k3s-cluster:53"]},
 
+		// The reachability probe: DNS on the resolvers, and the ingress address over HTTPS. Nothing else.
+		{"action": "accept", "src": ["tag:probe"], "dst": ${probe_dst}},
+
 		// The other user: the web ports of the advertised LAN addresses (apps and portal), DNS, and the file sharing and
 		// media ports of the NAS hosts. Nothing else: not the nodes themselves, SSH, or exit nodes.
 		{"action": "accept", "src": ["group:other"], "dst": ${other_dst}},
@@ -60,6 +65,7 @@
 		{"src": "tag:dns", "accept": ["tag:k3s-cluster:53", "tag:dns:53"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:nas:22", "tag:iot:22"]},
 		{"src": "tag:iot", "accept": ["tag:k3s-cluster:53", "tag:dns:53", "tag:dns:853"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:22", "tag:dns:9100", "tag:nas:22"]},
 		{"src": "tag:nas", "accept": ["tag:k3s-cluster:53", "tag:dns:53", "tag:dns:853"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:22", "tag:dns:9100", "tag:iot:22"]},
+		{"src": "tag:probe", "accept": ${probe_accept}, "deny": ${probe_deny}},
 		{"src": ${other_one}, "accept": ["tag:nas:445", "tag:nas:32400", "tag:dns:53", "tag:k3s-cluster:53"], "deny": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:22", "tag:dns:3000", "tag:iot:8090", "tag:nas:22"]},
 		{"src": ${owner_one}, "accept": ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:dns:3000", "tag:nas:445", "tag:iot:8090"]},
 	],

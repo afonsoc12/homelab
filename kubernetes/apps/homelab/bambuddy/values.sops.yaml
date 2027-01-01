@@ -112,6 +112,23 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 60
     timeoutSeconds: 5
+# Off until metrics are switched on in the app: Settings, Network, Prometheus, with a token.
+# Never enable them without a token: /api/v1/metrics skips the app's sign-in and is reachable
+# through the ingress. Then set the same token below and set serviceMonitor.enabled to true.
+serviceMonitor:
+    enabled: false
+    endpoints:
+        - port: http
+          path: /api/v1/metrics
+          authorization:
+            type: Bearer
+            credentials:
+                name: bambuddy-metrics
+                key: token
+extraSecrets:
+    - name: bambuddy-metrics
+      stringData:
+        token: ENC[AES256_GCM,data:W/dmmvVjgVL50A==,iv:sZO5cAVfMORJ4ZR5Owb/UikXfxUUdAnO88IAKieV60k=,tag:2gDZtXOtGOoVYxHwSb6RXA==,type:str]
 sops:
     age:
         - enc: |
@@ -124,7 +141,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-30T11:17:51Z"
-    mac: ENC[AES256_GCM,data:J9dvkEj/XqqGbRuWfEC4tcHjABQsNFkfiB2o7k58uR6bBAFGrXvtztzK6UI7cs3ehCnfogROEelHvfJLcyV5OEqGeCrXFpFLsiR43K7nNS8DyM1qFvRDmOncvREuW3ThLPnsbY5Kh2syV3BVnOwV0aUqEEFO2jWdYKccdOUFDeQ=,iv:dc038192yvsp9xSKA5ervNljkuI1MzfXpP2PTv3jqrk=,tag:dUPJYZrk/UgZ3ddZZJwI2w==,type:str]
+    lastmodified: "2027-01-01T13:34:43Z"
+    mac: ENC[AES256_GCM,data:fbpjN9ORo12/dBEJ1AH22SL5licdhj9FrMhwljPjmRv6iXdMa+zt3lElDsMAzaF/H6uSDG0XvtQv5LAVC9Qn/uYYpXmPSvkvqqupEjBQuOx7HBwdQUuOMkgl0uv69fkmNg6JJNAoBD5N2SK7fLCE5sbc2BszELiew8sTKRPTdh8=,iv:TcIXCsOP+ctMbCPLCOpBmpVEYk1M908JChtFdjDfh2w=,tag:ozJdGTiWxeO988NqCc/Hlg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

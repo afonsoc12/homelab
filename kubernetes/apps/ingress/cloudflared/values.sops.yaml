@@ -53,6 +53,11 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 18
     timeoutSeconds: 5
+serviceMonitor:
+    enabled: true
+    endpoints:
+        - port: metrics
+          interval: 60s
 sops:
     age:
         - enc: |

@@ -68,10 +68,11 @@ service:
 serviceMonitor:
   enabled: false
   labels: {}
-  endpoints:
-    - port: metrics
-      interval: 15s
-      path: /metrics
+  # Empty means one endpoint: the Service port named `metrics`, else the first Service port, path
+  # /metrics. Every endpoint is scraped every 60s unless it sets `interval`.
+  endpoints: []
+  # - port: metrics
+  #   path: /metrics
 
 prometheusRule:
   enabled: false

@@ -175,6 +175,17 @@ extraObjects: []
 #         app.kubernetes.io/part-of: argocd
 ## Application controller
 controller:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            additionalLabels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: go_(gc|sched|cpu)_.*|workqueue_.*_bucket|argocd_kubectl_.*_bucket
+                  action: drop
     # -- Application controller name string
     name: application-controller
     # -- The number of application controller pods to run.
@@ -237,6 +248,17 @@ redis:
         failureThreshold: 3
 ## Server
 server:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            additionalLabels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: go_(gc|sched|cpu)_.*|workqueue_.*_bucket|argocd_kubectl_.*_bucket|grpc_server_.*
+                  action: drop
     # -- Argo CD server name
     name: server
     # -- The number of server pods to run
@@ -268,6 +290,17 @@ server:
             projectcontour.io/upstream-protocol.tls: "443"
 ## Repo Server
 repoServer:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            additionalLabels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: go_(gc|sched|cpu)_.*|workqueue_.*_bucket|grpc_server_.*
+                  action: drop
     # -- Repo server name
     name: repo-server
     # -- The number of repo server pods to run
@@ -398,6 +431,17 @@ repoServer:
             optional: ENC[AES256_GCM,data:LYA30g==,iv:ty98xGM5B52CKaUVeelwpai+FIO+bWt1oqQdlmP92zI=,tag:p/vfsUS9ytRDW14uZyxXrA==,type:bool]
 ## ApplicationSet controller
 applicationSet:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            additionalLabels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: go_(gc|sched|cpu)_.*|workqueue_.*_bucket|argocd_kubectl_.*_bucket
+                  action: drop
     # -- Enable ApplicationSet controller
     enabled: true
     # -- ApplicationSet controller name string
@@ -418,6 +462,17 @@ applicationSet:
         enabled: true
 ## Notifications controller
 notifications:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            additionalLabels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: go_(gc|sched|cpu)_.*|workqueue_.*_bucket
+                  action: drop
     # -- Enable notifications controller
     enabled: true
     # -- Notifications controller name string

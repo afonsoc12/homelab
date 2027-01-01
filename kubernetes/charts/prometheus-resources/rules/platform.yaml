@@ -1,0 +1,153 @@
+# Argo CD, certificates, tunnel, ingress, sign-in and the monitoring stack itself.
+groups:
+  - name: ArgoCD
+    rules:
+      - alert: ArgoCDAppOutOfSync
+        expr: |
+          label_replace(
+            label_replace(max by (name, dest_namespace) (argocd_app_info{sync_status!="Synced"}), "app", "$1", "name", "(.+)"),
+            "namespace", "$1", "dest_namespace", "(.+)")
+        for: 30m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "Argo CD app {{ $labels.name }} is out of sync"
+          description: "It has differed from Git for 30 minutes."
+          dashboard_uid: ai-platform
+      - alert: ArgoCDAppUnhealthy
+        expr: |
+          label_replace(
+            label_replace(max by (name, dest_namespace, health_status) (argocd_app_info{health_status=~"Degraded|Missing|Unknown"}), "app", "$1", "name", "(.+)"),
+            "namespace", "$1", "dest_namespace", "(.+)")
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Argo CD app {{ $labels.name }} is {{ $labels.health_status }}"
+          description: "Check the app in Argo CD."
+          dashboard_uid: ai-platform
+  - name: Certificates
+    rules:
+      - alert: CertManagerCertificateExpiring
+        expr: |
+          label_replace(
+            max by (exported_namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 21 * 86400
+            and max by (exported_namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() >= 7 * 86400,
+            "namespace", "$1", "exported_namespace", "(.+)")
+        for: 1h
+        labels:
+          severity: warning
+          app: cert-manager
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires soon"
+          description: "Expires in {{ $value | humanizeDuration }}; renewal is failing."
+          dashboard_uid: ai-platform
+      - alert: CertManagerCertificateExpiryCritical
+        expr: |
+          label_replace(
+            max by (exported_namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 7 * 86400,
+            "namespace", "$1", "exported_namespace", "(.+)")
+        for: 1h
+        labels:
+          severity: critical
+          app: cert-manager
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires within 7 days"
+          description: "Expires in {{ $value | humanizeDuration }}."
+          dashboard_uid: ai-platform
+      - alert: CertManagerCertificateNotReady
+        expr: |
+          label_replace(max by (exported_namespace, name) (certmanager_certificate_ready_status{condition="True"}) == 0,
+            "namespace", "$1", "exported_namespace", "(.+)")
+        for: 30m
+        labels:
+          severity: warning
+          app: cert-manager
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+          description: "cert-manager has not issued it."
+          dashboard_uid: ai-platform
+  - name: Ingress
+    rules:
+      - alert: CloudflaredTunnelDown
+        expr: |
+          max by (namespace) (kube_deployment_status_replicas_available{namespace="ingress",deployment="cloudflared"}) == 0
+          or max by (namespace) (cloudflared_tunnel_ha_connections) == 0
+        for: 5m
+        labels:
+          severity: critical
+          app: cloudflared
+        annotations:
+          summary: The Cloudflare tunnel is down
+          description: No cloudflared connection to Cloudflare, so public sites are unreachable.
+          dashboard_uid: ai-platform
+      - alert: AuthentikDown
+        expr: kube_deployment_status_replicas_available{namespace="ingress",deployment="authentik-server"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          app: authentik
+        annotations:
+          summary: Authentik is down
+          description: Nobody can sign in.
+          dashboard_uid: ai-platform
+      - alert: IngressHigh5xxRate
+        # Envoy cluster names are <namespace>_<service>_<port>
+        expr: |
+          label_replace(
+            label_replace(
+              sum by (envoy_cluster_name) (rate(envoy_cluster_upstream_rq_xx{envoy_response_code_class="5"}[5m]))
+              / sum by (envoy_cluster_name) (rate(envoy_cluster_upstream_rq_xx[5m])) > 0.05
+              and sum by (envoy_cluster_name) (rate(envoy_cluster_upstream_rq_xx[5m])) > 0.1,
+              "namespace", "$1", "envoy_cluster_name", "([^_]+)_.+"),
+            "app", "$1", "envoy_cluster_name", "[^_]+_(.+)_[0-9]+")
+        for: 10m
+        labels:
+          severity: info # promote: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.app }} returns 5xx errors"
+          description: "{{ $value | humanizePercentage }} of requests through the ingress fail."
+          dashboard_uid: ai-app
+  - name: MonitoringStack
+    rules:
+      - alert: LokiDown
+        expr: kube_statefulset_status_replicas_ready{namespace="monitoring",statefulset="loki"} == 0
+        for: 10m
+        labels:
+          severity: warning
+          app: loki
+        annotations:
+          summary: Loki is down
+          description: Logs are not being stored.
+          dashboard_uid: ai-monitoring
+      - alert: AlloyDown
+        expr: kube_daemonset_status_number_unavailable{namespace="monitoring",daemonset="alloy"} > 0
+        for: 15m
+        labels:
+          severity: warning
+          app: alloy
+        annotations:
+          summary: Alloy is not running on every node
+          description: "Logs of {{ $value }} node(s) are not collected."
+          dashboard_uid: ai-monitoring
+      - alert: HostStoppedSendingLogs
+        # cluster nodes only: Alloy on the hosts outside the cluster is not scraped
+        expr: sum by (hostname) (rate(loki_write_sent_entries_total{namespace="monitoring"}[15m])) == 0
+        for: 15m
+        labels:
+          severity: warning
+          app: alloy
+        annotations:
+          summary: "{{ $labels.hostname }} stopped sending logs"
+          description: "Alloy has sent nothing to Loki for 30 minutes."
+          dashboard_uid: ai-monitoring
+      - alert: GrafanaDown
+        expr: kube_deployment_status_replicas_available{namespace="monitoring",deployment="grafana"} == 0
+        for: 10m
+        labels:
+          severity: warning
+          app: grafana
+        annotations:
+          summary: Grafana is down
+          description: Dashboards are unavailable.
+          dashboard_uid: ai-monitoring

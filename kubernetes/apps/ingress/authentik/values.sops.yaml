@@ -35,6 +35,18 @@ authentik:
         host: ENC[AES256_GCM,data:UjbWca/AXMxjNTwKyAkr,iv:6X4geV8U5qz9gG+UQpwkBEWV/PKAkDKyfiV8YEgD1yc=,tag:TTNppwUyGPP5kdH/my5JVg==,type:str]
 ## authentik server
 server:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            scrapeTimeout: 10s
+            labels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: django_http_.*_by_view.*|authentik_(policies_engine_time_total_seconds|policies_execution_time|flows_execution_stage_time|flows_stage_time|flows_plan_time|property_mapping_execution_time|tasks_duration_milliseconds)_bucket
+                  action: drop
     name: server
     # The database-affinity node has capacity for one server replica.
     deploymentStrategy:
@@ -125,6 +137,18 @@ server:
             cpu: "2"
             memory: 2Gi
 worker:
+    metrics:
+        enabled: true
+        serviceMonitor:
+            enabled: true
+            interval: 60s
+            scrapeTimeout: 10s
+            labels:
+                release: prometheus-stack
+            metricRelabelings:
+                - sourceLabels: [__name__]
+                  regex: django_http_.*_by_view.*|authentik_(policies_engine_time_total_seconds|policies_execution_time|flows_execution_stage_time|flows_stage_time|flows_plan_time|property_mapping_execution_time|tasks_duration_milliseconds)_bucket
+                  action: drop
     name: worker
     # The server renders most emails and the worker sends them, so both mount the templates.
     # Bump when mounted email templates change so subPath mounts are refreshed.
@@ -214,6 +238,23 @@ postgresql:
 redis:
     enabled: false
 additionalObjects:
+    # Proxy outposts are created by authentik (terraform/authentik/outposts.tf) in other namespaces.
+    # They serve metrics on 9300 but declare no such port, and their own ServiceMonitor is disabled there.
+    - apiVersion: monitoring.coreos.com/v1
+      kind: PodMonitor
+      metadata:
+        name: authentik-outposts
+        labels:
+            release: prometheus-stack
+      spec:
+        namespaceSelector:
+            any: true
+        selector:
+            matchLabels:
+                goauthentik.io/outpost-type: proxy
+        podMetricsEndpoints:
+            - portNumber: 9300
+              interval: 60s
     # One ClusterRole holds the rules. It is only ever bound with a RoleBinding (one per namespace
     # below), so authentik can manage outposts in those namespaces and nowhere else.
     # Least privilege: the controller only reads, creates, patches and deletes its own objects, always

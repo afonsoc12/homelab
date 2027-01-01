@@ -7,6 +7,8 @@
 #                             strict: drop all forwarding except pods, Tailscale and forward_exceptions
 #   forward_exceptions        connections DNAT'd from anywhere that must keep working (original dst port)
 #   public_ports              extra ports opened to the world on the input chain
+#   restricted_ports          TCP ports closed to the local network; only trusted interfaces (Tailscale, which the
+#                             tailnet policy limits to the cluster and the owner) and `from_hosts` get in
 #   geo                       country allow-list + ban set on the relay port (OCI only)
 #   require_tailscale_session the Ansible session itself must arrive over Tailscale
 #   revert_seconds            how long the revert timer waits before undoing an unconfirmed change
@@ -14,12 +16,18 @@
 host_firewall_profiles:
   rpi-z2w-hyperion:
     trusted_ifaces: []
+    restricted_ports:
+      - { port: 9100 } # node-exporter
     post_checks:
       - systemctl is-active tailscaled
       - systemctl is-active hyperion@root.service
 
   rpi-4b:
     trusted_ifaces: [docker0, "br-*"]
+    restricted_ports:
+      - { port: 9100 } # node-exporter
+      - { port: 9115 } # blackbox exporter
+      - { port: 1514, from_hosts: [rpi-z2w-hyperion] } # syslog receiver (Alloy)
     post_checks:
       - systemctl is-active tailscaled
       - systemctl is-active docker

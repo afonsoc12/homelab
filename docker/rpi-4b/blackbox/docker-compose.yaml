@@ -1,0 +1,76 @@
+---
+# --------------------
+# Blackbox Exporter: the LAN viewpoint of the reachability probes
+#   - Repo:  https://github.com/prometheus/blackbox_exporter
+#   - Image: quay.io/prometheus/blackbox-exporter
+# --------------------
+# Prometheus scrapes it over Tailscale (kubernetes/apps/monitoring/probe-lan). The host firewall keeps port 9115 closed
+# to the local network. Names are resolved by AdGuard, like any device at home.
+services:
+  blackbox:
+    image: quay.io/prometheus/blackbox-exporter:v0.30.0
+    container_name: blackbox
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/blackbox/blackbox.yaml
+    ports:
+      - "9115:9115/tcp"
+    dns:
+      - ${ADGUARD_ADDRESS}
+    # Unprivileged ping, so no capability is needed.
+    sysctls:
+      net.ipv4.ping_group_range: "0 2147483647"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 128m
+    configs:
+      - source: blackbox
+        target: /etc/blackbox/blackbox.yaml
+
+# Keep the module names and settings in step with kubernetes/charts/blackbox-probe/templates/configmap.yaml.
+configs:
+  blackbox:
+    content: |
+      modules:
+        http_site:
+          prober: http
+          timeout: 10s
+          http:
+            preferred_ip_protocol: ip4
+            ip_protocol_fallback: false
+            follow_redirects: false
+            fail_if_not_ssl: true
+            valid_status_codes: [200, 201, 204, 301, 302, 303, 307, 308, 401]
+        http_website:
+          prober: http
+          timeout: 10s
+          http:
+            preferred_ip_protocol: ip4
+            ip_protocol_fallback: false
+            follow_redirects: true
+            fail_if_not_ssl: true
+        icmp:
+          prober: icmp
+          timeout: 5s
+          icmp:
+            preferred_ip_protocol: ip4
+            ip_protocol_fallback: false
+        dns_internal:
+          prober: dns
+          timeout: 5s
+          dns:
+            preferred_ip_protocol: ip4
+            query_name: grafana.local.${DOMAIN}
+            query_type: A
+            validate_answer_rrs:
+              fail_if_none_matches_regexp: ['\tA\t']
+        dns_public:
+          prober: dns
+          timeout: 5s
+          dns:
+            preferred_ip_protocol: ip4
+            query_name: cloudflare.com
+            query_type: A
+            validate_answer_rrs:
+              fail_if_none_matches_regexp: ['\tA\t']

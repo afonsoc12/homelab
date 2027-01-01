@@ -119,6 +119,40 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 18
     timeoutSeconds: 5
+# Dashboards copied into the volume with kubectl cp, so no login or API call is needed.
+# The directory lives on the persistent volume; nothing in the chart writes to it.
+dashboardProviders:
+    dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+            - name: ai-dashboards
+              orgId: 1
+              folder: AI dashboards
+              folderUid: ai-dashboards
+              type: file
+              disableDeletion: false
+              allowUiUpdates: true
+              updateIntervalSeconds: 60
+              options:
+                  path: /var/lib/grafana/dashboards/ai
+# Not the chart's serviceMonitor: it sets its own `release` label, which Prometheus does not select.
+extraObjects:
+    - apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+          name: grafana
+          namespace: monitoring
+          labels:
+              release: prometheus-stack
+      spec:
+          selector:
+              matchLabels:
+                  app.kubernetes.io/name: grafana
+                  app.kubernetes.io/instance: grafana
+          endpoints:
+              - port: service
+                path: /metrics
+                interval: 60s
 envRenderSecret:
     GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ENC[AES256_GCM,data:fuoYc4BIoC2KnpKinOsnCPvlxfXWbC3E8/eexe9atNnuC5d3cUh/oF5j2ImoYdStyhWxBCzg/HiRaBPuT/d0Rg==,iv:oER13EnkZEBBgTwzAz0DgOq3fpTxo1CxnyOjzS4H0mI=,tag:LmIqwrWkAT+rCc73m95HAw==,type:str]
 sops:

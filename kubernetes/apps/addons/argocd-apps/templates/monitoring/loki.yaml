@@ -1,7 +1,7 @@
 # --------------------
 # Loki
 #   - Docs: https://grafana.com/docs/loki/
-#   - Chart: https://grafana.github.io/helm-charts (loki-stack)
+#   - Chart: https://grafana-community.github.io/helm-charts (loki)
 # --------------------
 ---
 apiVersion: argoproj.io/v1alpha1
@@ -14,13 +14,15 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://grafana.github.io/helm-charts
-      targetRevision: 2.10.3
-      chart: loki-stack
+    - repoURL: https://grafana-community.github.io/helm-charts
+      targetRevision: 22.8.4
+      chart: loki
       helm:
+        # The chart's schema rejects the shared top-level keys (such as `domain`) from apps/values.sops.yaml.
+        skipSchemaValidation: true
         valueFiles:
           - $values/kubernetes/apps/values.sops.yaml
-          - $values/kubernetes/apps/monitoring/loki/values.yaml
+          - $values/kubernetes/apps/monitoring/loki/values.sops.yaml
     - repoURL: git@github.com:afonsoc12/homelab.git
       targetRevision: HEAD
       ref: values

@@ -1,0 +1,5 @@
+---
+# For hosts too small for Alloy: node-exporter for metrics and rsyslog forwarding the journal to the
+# Alloy on another host (docker/rpi-4b/monitoring), which labels it and sends it to Loki.
+syslog_forwarder_target: "{{ hostvars['rpi-4b'].ansible_host }}"
+syslog_forwarder_port: 1514
