@@ -18,7 +18,7 @@ provider "sops" {}
 variable "stage" {
   description = "How far to take the domain: 1 add it, 2 also verify it and create DKIM, 3 also verify DKIM"
   type        = number
-  default     = 1
+  default     = 3 # the domain is set up; a lower stage would destroy the later steps
 
   validation {
     condition     = contains([1, 2, 3], var.stage)
