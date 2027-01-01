@@ -8,6 +8,7 @@
 #   OPENVPN_USER, OPENVPN_PASSWORD                   Surfshark service credentials (manual setup)
 #   CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET     terraform output of the cloudflare module (optional:
 #                                                    without them, sites behind Access only show the login redirect)
+nameOverride: gluetun-external
 vantage: external
 client: gluetun
 stringData:

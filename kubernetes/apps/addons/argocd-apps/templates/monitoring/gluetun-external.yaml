@@ -7,7 +7,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: probe-external
+  name: gluetun-external
   namespace: {{ .Release.Namespace }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -21,7 +21,7 @@ spec:
       valueFiles:
         - secrets://../../apps/values.sops.yaml
         - secrets://../../apps/monitoring/probe-common/values.sops.yaml
-        - secrets://../../apps/monitoring/probe-external/values.sops.yaml
+        - secrets://../../apps/monitoring/gluetun-external/values.sops.yaml
   destination:
     name: {{ .Values.spec.destination.name }}
     namespace: monitoring
