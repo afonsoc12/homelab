@@ -13,4 +13,4 @@ services:
     stdin_open: true
     volumes:
       - "/mnt/user/appdata/ghorg/:/config"
-      - "/mnt/user/hoarded/repositories/:/data"
+      - "/mnt/user/hoarded/ghorg/:/data"
