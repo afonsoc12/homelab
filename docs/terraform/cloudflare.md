@@ -38,11 +38,13 @@ Creates and configures the Cloudflared tunnel that connects the k3s-cluster to t
 
 ## Site mirror
 
-The homelab zone's apex serves the personal website. The site is on GitHub Pages, which accepts one custom domain per site, so a CNAME would return a 404 with a certificate error. `site-mirror.tf` attaches the Worker `workers/site-mirror.js` to the apex instead. The custom domain owns the apex DNS record and certificate, so do not add the apex to the zone's records file. The zone's country and bot rules apply to it. `www` is a second custom domain on the same Worker, which redirects it to the apex.
+The homelab zone's apex serves the personal website. The site is on GitHub Pages, which accepts one custom domain per site, so a CNAME would return a 404 with a certificate error. `site-mirror.tf` attaches the Worker `workers/site-mirror.js` to the apex instead. The custom domain owns the apex DNS record and certificate, so do not add the apex to the zone's records file. `www` is a second custom domain on the same Worker, which redirects it to the apex.
 
 The personal zone's `www` is attached to the same Worker for the same redirect, because GitHub Pages had not added it to the site's certificate. Do not add either `www` to the records files.
 
 ## Public access restrictions
+
+The apex and `www` of both zones are public websites, all served from GitHub Pages (`public_hosts`). They accept every country except those in `geo_blocklist`, and verified bots. Only exact hostnames that serve GitHub Pages belong in that list. The personal apex records are proxied so that these rules apply; GitHub renews the certificate behind the proxy, so check its expiry in the Pages settings if renewal stalls. DNS-only records are not covered by any of these rules.
 
 The homelab zone allows Portugal and the UK. AWS traffic receives an exception only for `POST /` on the Alexa skill callback subdomain; other AWS traffic is subject to the same country and bot rules. Application request verification remains required on that callback.
 

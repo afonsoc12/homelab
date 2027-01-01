@@ -187,3 +187,37 @@ run "dnssec_and_hsts" {
     error_message = "DNSSEC and HSTS must be configured."
   }
 }
+
+run "public_hosts_are_the_only_exception" {
+  command = plan
+
+  variables {
+    public_hosts = ["www.example.invalid", "example.invalid"]
+  }
+
+  assert {
+    condition     = cloudflare_ruleset.waf[0].rules[0].expression == "((cf.client.bot) and not (http.host in {\"example.invalid\" \"www.example.invalid\"}))"
+    error_message = "Verified bots must be let through on the public hosts only."
+  }
+
+  assert {
+    condition = cloudflare_ruleset.waf[0].rules[1].expression == join("", [
+      "(((http.host in {\"example.invalid\" \"www.example.invalid\"}) and (ip.geoip.country in {\"BY\" \"CN\" \"IR\" \"KP\" \"RU\" \"SY\"}))",
+      " or (not (http.host in {\"example.invalid\" \"www.example.invalid\"}) and (not ip.geoip.country in {\"PT\" \"GB\"})))",
+    ])
+    error_message = "Public hosts block only the blocklist; every other host keeps the allowlist."
+  }
+
+  assert {
+    condition     = length(cloudflare_ruleset.waf[0].rules) == 2
+    error_message = "The exception must not use another of the five rules."
+  }
+}
+
+run "reject_wildcard_public_host" {
+  command = plan
+  variables {
+    public_hosts = ["*.example.invalid"]
+  }
+  expect_failures = [var.public_hosts]
+}
