@@ -58,11 +58,11 @@ volumes:
         name: speedtest-exporter
 resources:
     limits:
-        cpu: 25m
+        cpu: 500m
         memory: 256Mi
     requests:
         cpu: 10m
-        memory: 50Mi
+        memory: 96Mi
 livenessProbe:
     httpGet:
         path: /metrics
