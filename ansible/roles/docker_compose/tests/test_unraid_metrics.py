@@ -9,8 +9,8 @@ import unittest
 SCRIPT = Path(__file__).parents[4] / "docker/hoarder/monitoring/metrics/unraid-metrics.sh"
 
 VAR_INI = """mdState="STARTED"
-mdNumDisabled="1"
-mdNumInvalid="0"
+mdNumDisabled="2"
+mdNumInvalid="1"
 mdNumMissing="0"
 mdResync="1000"
 mdResyncPos="250"
@@ -80,7 +80,8 @@ class UnraidMetricsTests(unittest.TestCase):
         lines = (self.dir / "unraid.prom").read_text().splitlines()
         for expected in [
             "unraid_array_started 1",
-            "unraid_array_disabled_disks 1",
+            "unraid_array_disabled_disks 1",  # the empty parity2 slot is not counted
+            "unraid_array_invalid_disks 0",
             "unraid_parity_running 1",
             "unraid_parity_progress_ratio 0.2500",
             "unraid_parity_sync_errors 3",
