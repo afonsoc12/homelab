@@ -22,6 +22,7 @@ ingress:
   className: contour
   annotations:
     ingress.kubernetes.io/force-ssl-redirect: "true"
+    projectcontour.io/websocket-routes: /
   tls:
     - secretName: srv-wildcard-cert
   hosts:
