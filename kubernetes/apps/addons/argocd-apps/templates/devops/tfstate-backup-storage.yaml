@@ -1,0 +1,31 @@
+# --------------------
+# Terraform state copy: volume
+#   - Chart: adhoc-resources
+# --------------------
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tfstate-backup-storage
+  namespace: {{ .Release.Namespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:afonsoc12/homelab.git
+    targetRevision: HEAD
+    path: kubernetes/charts/adhoc-resources
+    helm:
+      valueFiles:
+        - ../../apps/devops/tfstate-backup-storage/values.yaml
+  destination:
+    name: {{ .Values.spec.destination.name }}
+    namespace: devops
+
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

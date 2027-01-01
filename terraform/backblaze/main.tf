@@ -37,3 +37,25 @@ resource "b2_application_key" "longhorn" {
   bucket_ids   = [module.buckets["longhorn"].bucket_id]
   capabilities = ["deleteFiles", "listAllBucketNames", "listBuckets", "listFiles", "readBucketEncryption", "readBucketLogging", "readBucketNotifications", "readBucketReplications", "readBuckets", "readFiles", "shareFiles", "writeBucketEncryption", "writeBucketLogging", "writeBucketNotifications", "writeBucketReplications", "writeFiles"]
 }
+
+# One key per k3s server, limited to its own <hostname>/ folder in the backups bucket, so a
+# compromised node cannot read or delete the other nodes' etcd snapshots.
+locals {
+  etcd_snapshot_hosts = ["k3s-m1", "k3s-m2", "k3s-oci-m3"]
+}
+
+resource "b2_application_key" "etcd" {
+  for_each = toset(local.etcd_snapshot_hosts)
+
+  key_name     = "etcd-${each.value}"
+  bucket_ids   = [module.buckets["backups"].bucket_id]
+  name_prefix  = "${each.value}/"
+  capabilities = ["deleteFiles", "listBuckets", "listFiles", "readFiles", "writeFiles"]
+}
+
+# Read-only key for the cluster CronJob that copies the Terraform state (kubernetes/apps/devops/tfstate-backup).
+resource "b2_application_key" "tfstate_backup" {
+  key_name     = "tfstate-backup"
+  bucket_ids   = [module.buckets["terraform"].bucket_id]
+  capabilities = ["listBuckets", "listFiles", "readFiles"]
+}

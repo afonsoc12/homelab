@@ -87,8 +87,70 @@
   # waits for each restarted server to be an etcd voter before the next one starts. Upstream defaults to all
   # servers at once ("100%"); here the default is one. Override with -e k3s_server_serial=N.
   serial: "{{ k3s_server_serial | default(1) }}"
+  pre_tasks:
+    # etcd snapshots go to S3. k3s reads the key pair from the environment, never from config.yaml (mode 0644).
+    # k3s.service.env cannot hold it: the k3s install script the role runs rewrites that file every time. So
+    # the pair lives in its own root-only file, which a systemd drop-in (also untouched by the installer) loads.
+    - name: Write the etcd snapshot S3 credentials
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/etcd-s3.env
+        content: |
+          AWS_ACCESS_KEY_ID={{ etcd_s3_access_key }}
+          AWS_SECRET_ACCESS_KEY={{ etcd_s3_secret_key }}
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      when: etcd_s3_access_key is defined
+      register: k3s_etcd_s3_env
+
+    - name: Create the k3s systemd drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/k3s.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      when: etcd_s3_access_key is defined
+
+    - name: Load the etcd snapshot S3 credentials into k3s
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/k3s.service.d/etcd-s3.conf
+        content: |
+          [Service]
+          EnvironmentFile=/etc/rancher/k3s/etcd-s3.env
+        owner: root
+        group: root
+        mode: "0644"
+      when: etcd_s3_access_key is defined
+      register: k3s_etcd_s3_dropin
   roles:
     - k3s.orchestration.k3s_server
+  post_tasks:
+    # The role restarts k3s only when config.yaml changes. A new or rotated key changes only the files above,
+    # so restart here, and hold until this server is a voter again before the next one starts (serial: 1).
+    - name: Restart k3s to load changed etcd snapshot S3 credentials
+      ansible.builtin.systemd:
+        name: k3s
+        state: restarted
+        daemon_reload: true
+      when: k3s_etcd_s3_env is changed or k3s_etcd_s3_dropin is changed
+
+    - name: Wait for every etcd member to be a voter
+      ansible.builtin.command:
+        cmd: >-
+          kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml --request-timeout=10s get nodes
+          -l "node-role.kubernetes.io/etcd=true"
+          -o=jsonpath='{range .items[*]}{.metadata.name}={.status.conditions[?(@.type=="EtcdIsVoter")].status}{"\n"}{end}'
+      register: k3s_etcd_s3_voters
+      until:
+        - k3s_etcd_s3_voters.rc == 0
+        - (k3s_etcd_s3_voters.stdout.split() | length) == (groups[server_group] | length)
+        - (k3s_etcd_s3_voters.stdout.split() | reject('search', '=True$') | list | length) == 0
+      retries: 30
+      delay: 10
+      changed_when: false
+      when: k3s_etcd_s3_env is changed or k3s_etcd_s3_dropin is changed
 
 - name: Setup K3s nodes
   hosts: nodes

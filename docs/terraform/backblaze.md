@@ -15,6 +15,24 @@ terraform/backblaze/
 |--------|-----------|-------------|---------|
 | `longhorn` | Disabled | No | Longhorn backups |
 | `terraform` | SSE-B2 | Yes | Terraform state backend |
+| `backups` | SSE-B2 | No | Host-level backups, such as k3s etcd snapshots |
+
+!!! warning "Keep real bucket names out of the repo"
+    Use the logical key (`backups`), never the B2 bucket name, in docs, comments, issues and chat. The real names live only in `secrets.sops.yaml`.
+
+## `backups` bucket layout
+
+One bucket holds backups from every host that cannot use a dedicated bucket. Objects are laid out as:
+
+```
+<bucket>/<hostname>/<what>/...
+```
+
+| Path | Written by |
+|------|-----------|
+| `<hostname>/etcd/` | k3s etcd snapshots, one folder per server node |
+
+To back up something else, add a row here and use the same shape: the host that owns the data, then a short name for what it is (for example `<hostname>/appdata`). Give each writer its own application key, scoped to its `<hostname>/` prefix and nothing else.
 
 ## Version retention
 
