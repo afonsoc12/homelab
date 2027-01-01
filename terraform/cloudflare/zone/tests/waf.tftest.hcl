@@ -202,7 +202,7 @@ run "public_hosts_are_the_only_exception" {
 
   assert {
     condition = cloudflare_ruleset.waf[0].rules[1].expression == join("", [
-      "(((http.host in {\"example.invalid\" \"www.example.invalid\"}) and (ip.geoip.country in {\"AE\" \"BH\" \"BY\" \"CN\" \"EG\" \"IL\" \"IQ\" \"IR\" \"JO\" \"KP\" \"KW\" \"LB\" \"OM\" \"PS\" \"QA\" \"RU\" \"SA\" \"SY\" \"YE\"}))",
+      "(((http.host in {\"example.invalid\" \"www.example.invalid\"}) and (ip.geoip.country in {\"AE\" \"BH\" \"BY\" \"CN\" \"EG\" \"IL\" \"IQ\" \"IR\" \"JO\" \"KP\" \"KW\" \"LB\" \"OM\" \"PS\" \"QA\" \"RU\" \"SA\" \"SY\" \"TR\" \"UA\" \"YE\"}))",
       " or (not (http.host in {\"example.invalid\" \"www.example.invalid\"}) and (not ip.geoip.country in {\"PT\" \"GB\"})))",
     ])
     error_message = "Public hosts block only the blocklist; every other host keeps the allowlist."

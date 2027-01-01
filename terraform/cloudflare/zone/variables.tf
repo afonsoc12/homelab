@@ -79,7 +79,7 @@ variable "public_hosts" {
 variable "geo_blocklist" {
   description = "Country codes blocked on public_hosts"
   type        = list(string)
-  default     = ["AE", "BH", "BY", "CN", "EG", "IL", "IQ", "IR", "JO", "KP", "KW", "LB", "OM", "PS", "QA", "RU", "SA", "SY", "YE"]
+  default     = ["AE", "BH", "BY", "CN", "EG", "IL", "IQ", "IR", "JO", "KP", "KW", "LB", "OM", "PS", "QA", "RU", "SA", "SY", "TR", "UA", "YE"]
 }
 
 variable "domain" {
