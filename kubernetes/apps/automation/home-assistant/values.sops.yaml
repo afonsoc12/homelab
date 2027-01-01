@@ -88,7 +88,6 @@ configmap:
         HA_DISABLE_LOG_FILE: "true"
 secret:
     stringData:
-        prometheus-token: ENC[AES256_GCM,data:fYESSX4gg115aNAJdCsPjqouKcff6mRarehXwEr2HVYJfocAu4435nnxo2vxWRKXH3/9xjrOgAEI6WDvKtRclV4NyM1Qk+BLqcdt52kjkwk5s5jzX5156WelETiiuhqLUOtP/Yp9EnRArIWVP/UJen2efB9x7Sfns5WJZy7+Zeu+AsXNbnNNqDWCww5JQU1ln8CZQqahfnos7OJLekAwDPPqi3kwlI+Nk53S/k3PHwe4cQuz1W+p,iv:8g2AzzMWU6FKhMRnvZR3c2mk/80Q8beO4LGsKd9Tkek=,tag:2tLzqOH11XA5avubsotAow==,type:str]
         auth-oidc.yaml: ENC[AES256_GCM,data:BOSA5PpqY/Th2bzQF+Ya+LMIVDXV+ZT6hjSNwnp6PCVHP3/FXHGCL+S9asINQjojIokqxL6MyPz4f8HHB5dpppOsbxSzTrK9pGXmwdi0DMk1uRi1hmPMX0pGjf56AY36Df3Sm3vpwDLN18RO5W5xCUKZOPhiJxNwTBKIf8n7lIKit3Fs/G2BGmZI1MJRuj3dH73tkQaRP5DdaUBzisZEbTNhShV9oW8BmY3dtijUh0YBMZhBgKT8K50X/7qvUrQh7FjvA9StjfeYfyc3BOvEb2TNdyA/ZyxjAzmdJ2gBqpwvZU2eC8fGRxH6B0AL+PaG5CS6w2eljabJLrxOBzljfSbHD8u1nNSI84QkhPqZ9qjTAxIz6N5FIdySc3pXrrDCLx8xdOofPfR+Xnlhh0P1nA==,iv:mSmBcnHzfXSqceSPHo1fOfDfa94yZtnoCHOc395sGSg=,tag:rib7p2wp6ihBzZSo54WVWA==,type:str]
 serviceMonitor:
     enabled: true
@@ -96,9 +95,6 @@ serviceMonitor:
         - port: http
           path: /api/prometheus
           interval: 60s
-          bearerTokenSecret:
-            name: home-assistant
-            key: prometheus-token
 prometheusRule:
     enabled: true
     groups:
@@ -143,7 +139,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2026-12-30T11:17:49Z"
-    mac: ENC[AES256_GCM,data:tpmv69Hss7UlEdhxXSVroxjtyntiszI+TC1D6CdNH3fgXvTN1tuqS6M7WSeBU/+Q2dgprifM6EYHZw5QHYwzsOB3YL2QHNzx3MYE3GIeWz0cj9GeBEOA/g9vzXFd6Sr1QroSI5VlqLXlzUQjhYcAPfZgX6YvRjbXhlF/HPY281E=,iv:nxIouB7S6RbT7TjWBwW4KrbVkj/FCbk3kPgGgfJSaoc=,tag:g7UJLifGbmCE5wTCcimygQ==,type:str]
+    lastmodified: "2027-01-01T12:39:53Z"
+    mac: ENC[AES256_GCM,data:VWB1CizPotvZ2Ei0rvvPqWgj34qTY+dCeu5v9JLUbY3yAGuNuvPLn1e2tkM2MR1mjahugdekblt6LJhZZyTKmNv6fw3DZxOHWYQL1PHacvixICUnxv/ZhPHmvVJb0rdaIIA7GnfsiLx5IuwosKv4cpoviNJyAWEt3O6K9iJYJVQ=,iv:qj6MOydWCO6Fgph4CkF0GO0YHCAxZrl8mfhnJjbABKs=,tag:unNZOhUa6izGYNkqVWgFJg==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
