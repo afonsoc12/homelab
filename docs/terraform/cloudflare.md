@@ -44,7 +44,7 @@ The personal zone's `www` is attached to the same Worker for the same redirect, 
 
 ## Public access restrictions
 
-The apex and `www` of both zones are public websites, all served from GitHub Pages (`public_hosts`). They accept every country except those in `geo_blocklist`, and verified bots. Only exact hostnames that serve GitHub Pages belong in that list. The personal apex records are proxied so that these rules apply; GitHub renews the certificate behind the proxy, so check its expiry in the Pages settings if renewal stalls. DNS-only records are not covered by any of these rules.
+The apex and `www` of both zones are public websites, all served from GitHub Pages (`public_hosts`). They accept every country except those in `geo_blocklist`, and verified bots. Only exact hostnames that serve GitHub Pages belong in that list. The personal apex records are proxied so that these rules apply; GitHub may fail to renew its certificate behind the proxy, so a Configuration Rule (`site-mirror.tf`) sets SSL to `full` for the personal apex only; every other hostname stays Full (strict). DNS-only records are not covered by any of these rules.
 
 The homelab zone allows Portugal and the UK. AWS traffic receives an exception only for `POST /` on the Alexa skill callback subdomain; other AWS traffic is subject to the same country and bot rules. Application request verification remains required on that callback.
 

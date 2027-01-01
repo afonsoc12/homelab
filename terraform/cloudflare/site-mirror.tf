@@ -44,3 +44,20 @@ resource "cloudflare_workers_custom_domain" "personal_www" {
   hostname   = "www.${data.sops_file.secrets.data["zones.1.domain"]}"
   service    = cloudflare_workers_script.site_mirror.script_name
 }
+
+# The personal apex is proxied GitHub Pages. GitHub may fail to renew its certificate behind the proxy, which Full
+# (strict) would turn into an outage. Skip the certificate check for that one hostname; everything else stays strict.
+resource "cloudflare_ruleset" "pages_ssl" {
+  zone_id = data.sops_file.secrets.data["zones.1.zone_id"]
+  name    = "SSL mode for the GitHub Pages apex"
+  kind    = "zone"
+  phase   = "http_config_settings"
+
+  rules = [{
+    description       = "Do not verify the GitHub Pages certificate on the apex"
+    expression        = "(http.host eq ${jsonencode(data.sops_file.secrets.data["zones.1.domain"])})"
+    action            = "set_config"
+    action_parameters = { ssl = "full" }
+    enabled           = true
+  }]
+}
