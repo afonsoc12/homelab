@@ -35,9 +35,9 @@
 {{ include "probe.static" (dict "root" $ "name" "access-block" "job" "probe-http" "module" "http_access_block" "prober" $prober "check" "access-block" "targets" (list (dict "target" (printf "https://%s.%s/" . $domain) "instance" (printf "%s.%s" . $domain)))) }}
 {{- end }}
 {{ include "probe.static" (dict "root" . "name" "websites" "job" "probe-http" "module" "http_website" "prober" $prober "targets" $websites) }}
-{{ include "probe.static" (dict "root" . "name" "plex" "job" "probe-http" "module" "http_website" "prober" $prober "targets" (list $plexSite)) }}
+{{- /* Plex is not checked from here: its relay only admits PT and GB home connections, not VPN exits. */}}
 {{- $ping := list }}
-{{- range $host := list $domain $s.personalDomain (printf "plex.%s" $domain) }}
+{{- range $host := list $domain $s.personalDomain }}
 {{- $ping = append $ping (dict "target" $host "instance" $host) }}
 {{- end }}
 {{ include "probe.static" (dict "root" . "name" "ping" "job" "probe-icmp" "module" "icmp" "prober" $prober "targets" $ping) }}
