@@ -11,12 +11,6 @@ alertmanager:
     config:
         global:
             resolve_timeout: 2m
-        time_intervals:
-            - name: daily-9am
-              time_intervals:
-                - times:
-                    - start_time: "09:00"
-                      end_time: "09:10"
         # critical: Discord, marked red. warning: Discord. info: Grafana only.
         # PagerDuty is never called from here: Healthchecks.io does it when the pings below stop.
         route:
@@ -36,15 +30,6 @@ alertmanager:
                   group_wait: 0s
                   group_interval: 1m
                   repeat_interval: 2m
-                  continue: true
-                # daily Discord message: delete this route once the Healthchecks.io check is receiving pings
-                - matchers:
-                    - alertname = "PrometheusAlertmanagerE2eDeadManSwitch"
-                  receiver: discord
-                  active_time_intervals:
-                    - daily-9am
-                  group_wait: 0s
-                  repeat_interval: 24h
                 - matchers:
                     - severity = "info"
                   receiver: "null"

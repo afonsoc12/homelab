@@ -9,4 +9,4 @@
 vantage: lan
 client: none
 # Set to true once the exporter is deployed (ansible-playbook playbooks/docker.yml).
-enabled: false
+enabled: true

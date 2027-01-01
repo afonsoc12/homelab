@@ -22,7 +22,6 @@ services:
       net.ipv4.ping_group_range: "0 2147483647"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    read_only: true
     mem_limit: 128m
     configs:
       - source: blackbox
