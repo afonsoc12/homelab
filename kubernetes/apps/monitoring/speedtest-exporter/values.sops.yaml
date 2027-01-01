@@ -32,7 +32,7 @@ configmap:
               commands = [
                 '''sh -c "speedtest --accept-license --accept-gdpr --format=json --server-id $(speedtest --servers -f json | jq -r \".servers | map(select(.name != \\\"Hyperoptic Limited\\\")) | .[:5] | .[(now*1000|floor)%length].id\")"'''
               ]
-              interval = "10m"
+              interval = "1h"
 
               timeout = "60s"
               name_prefix = "speedtest_"
@@ -47,7 +47,7 @@ configmap:
               listen = ":9273"
               metric_version = 1
               path = "/metrics"
-              expiration_interval = "5m"
+              expiration_interval = "65m"
               collectors_exclude = ["gocollector", "process"]
 volumeMounts:
     - name: config
@@ -93,58 +93,58 @@ prometheusRule:
         - name: Speedtest
           rules:
             - alert: SpeedtestDownloadCritical
-              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[30m])) * 8 * 1e-6 < 50
+              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[3h])) * 8 * 1e-6 < 50
               for: 0m
               labels:
                 severity: critical
               annotations:
                 summary: Speedtest download critical on `{{ $labels.hostname }}`
-                description: 'Download bandwidth has been below 50 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
+                description: 'Download bandwidth has been below 50 Mbps for the last 3 hours. Current value: {{ $value }} Mbps.'
                 dashboard: ENC[AES256_GCM,data:MiQ9znoIvWoyGbiKsipjLoDthnoyGU8UyxsBGtzweeEsCF8mqyIwYnVttCLx+Bolp32MX2EgpBcZAL+j/Y/3fGy14WFntOVdT1CQLPT7Dn3JGYlTVg==,iv:seERgAiaIFK6xMnuMo41Gd2du4OxIkrE+m5Ob9suGIA=,tag:y232y++c0BQ9atU/zXr/8A==,type:str]
             - alert: SpeedtestDownloadLow
-              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[1h])) * 8 * 1e-6 < 400
+              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[6h])) * 8 * 1e-6 < 400
               for: 0m
               labels:
                 severity: warning
               annotations:
                 summary: Speedtest download low on `{{ $labels.hostname }}`
-                description: 'Download bandwidth has been below 400 Mbps in every test of the last hour. Current value: {{ $value }} Mbps.'
+                description: 'Download bandwidth has been below 400 Mbps in every test of the last 6 hours. Current value: {{ $value }} Mbps.'
                 dashboard: ENC[AES256_GCM,data:kbDWhYgP1y1HD6EgRgZgzqkCFCrTFqoJkqlzw0SdC1/R4HgPZrww7hi/jmogB8Z6aEyazWWv8KdKXIWbOQnlwKUZmantS16DgbaVAfeAjgFFZ2pmqA==,iv:UZcdlnvsLfoT1MJ5acLQweSkOVaJsF0vVbPBwlBoJiI=,tag:Y/k4PHPbPVAzRX8cIgqEJg==,type:str]
             - alert: SpeedtestUploadCritical
-              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[30m])) * 8 * 1e-6 < 50
+              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[3h])) * 8 * 1e-6 < 50
               for: 0m
               labels:
                 severity: critical
               annotations:
                 summary: Speedtest upload critical on `{{ $labels.hostname }}`
-                description: 'Upload bandwidth has been below 50 Mbps for the last 30 minutes. Current value: {{ $value }} Mbps.'
+                description: 'Upload bandwidth has been below 50 Mbps for the last 3 hours. Current value: {{ $value }} Mbps.'
                 dashboard: ENC[AES256_GCM,data:TIzqyBY2erqEBmb33N5uzTH+vTQtFAgktT8Y9McZXi64c+HfF80sqz5iADIZK9zjCQzWhlXTQzBf6FZHVK4+zlqO0VN1uQ1476t4IK3z47T+j2j7rw==,iv:CUMHwkQbjMxD4W/TiC00O7JcTqsAqP5j8ogLR8eUOJQ=,tag:mscEgJPbTFXNGyWdysuG1Q==,type:str]
             - alert: SpeedtestUploadLow
-              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[1h])) * 8 * 1e-6 < 100
+              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_upload_bandwidth{hostname="k3s-m1"}[6h])) * 8 * 1e-6 < 100
               for: 0m
               labels:
                 severity: warning
               annotations:
                 summary: Speedtest upload low on `{{ $labels.hostname }}`
-                description: 'Upload bandwidth has been below 100 Mbps in every test of the last hour. Current value: {{ $value }} Mbps.'
+                description: 'Upload bandwidth has been below 100 Mbps in every test of the last 6 hours. Current value: {{ $value }} Mbps.'
                 dashboard: ENC[AES256_GCM,data:5fSOjFpAQQnnVYah2/0gInCGsZKG27T9PxoHY6HdSd1BGis6UegVOSUpT9lOaEL0wroDmMhrVDi+VXmdPg3711AV9Umb5hJYoj3jY6Lp4u89RdSR+w==,iv:t8S8TAE5DfKaToqRdYaF0Y/5TEcy6Qrdop5pZbqNolY=,tag:7IwXti6nPlfzPa34aNV0cQ==,type:str]
             - alert: SpeedtestLatencyHigh
-              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_ping_latency{hostname="k3s-m1"}[30m])) > 50
+              expr: max by (hostname, app, namespace) (max_over_time(speedtest_exec_ping_latency{hostname="k3s-m1"}[3h])) > 50
               for: 0m
               labels:
                 severity: warning
               annotations:
                 summary: Speedtest latency high on `{{ $labels.hostname }}`
-                description: 'Latency has exceeded 50 ms for the last 30 minutes. Current value: {{ $value }} ms.'
+                description: 'Latency has exceeded 50 ms for the last 3 hours. Current value: {{ $value }} ms.'
                 dashboard: ENC[AES256_GCM,data:ouHEI7vMVfXS9HrQeJYJFGHLstadSL/B+nPzR10eJej1ALm4ENjqbqkhLwAu4JDNEEtMPHuoAxqMFUWEVTwFLQWM2/kxMXMr8rV7Pz6JSh25FtJgBg==,iv:CtZWPdPjaOS76t5mZs9HYoRKHymVn2gCF908AmFWnB8=,tag:UUEEavE9vGPmEH0FozGDeQ==,type:str]
             - alert: SpeedtestNoRecentData
-              expr: sum by (hostname, app, namespace) (changes(speedtest_exec_download_bandwidth{hostname="k3s-m1"}[30m])) == 0
+              expr: absent_over_time(speedtest_exec_download_bandwidth{hostname="k3s-m1",app="speedtest-exporter",namespace="monitoring"}[3h])
               for: 0m
               labels:
                 severity: warning
               annotations:
                 summary: No recent speedtest results on `{{ $labels.hostname }}`
-                description: No new speedtest download result has been recorded in the last 30 minutes.
+                description: No new speedtest download result has been recorded in the last 3 hours.
                 dashboard: ENC[AES256_GCM,data:xPU0DZu3UwAHTmX714HzNm6SE0zMMTmC/gHz4ccPqdHraKHehNQAZVAvXuq/2O7H1t/NeCS+1mkgC62EAykeOre/Grpqnk1J4njXT9tHeM8qeKEMJA==,iv:R5m7GMjLbr7taXCRl+05AapuUVahpAMoUnkqUSEE7Pw=,tag:7Wp9xZq0gXdX4E2Unu2tEw==,type:str]
 sops:
     age:

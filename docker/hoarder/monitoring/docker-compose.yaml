@@ -5,6 +5,7 @@
 #   - unraid-metrics: array and disk state for the node-exporter textfile collector
 #   - smartctl-exporter: https://github.com/prometheus-community/smartctl_exporter
 #   - cAdvisor: https://github.com/google/cadvisor
+#   - Scraparr: https://github.com/thecfu/scraparr
 #   - Alloy: https://grafana.com/docs/alloy/latest/
 #
 # All services use the host network: the ports are only opened to Tailscale
@@ -72,6 +73,26 @@ services:
       - "/sys:/sys:ro"
       - "/var/lib/docker:/var/lib/docker:ro"
       - "/dev/disk:/dev/disk:ro"
+
+  scraparr:
+    image: ghcr.io/thecfu/scraparr:3.2.1
+    container_name: scraparr
+    restart: unless-stopped
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    environment:
+      ARR_SONARR_API_KEY: "${ARR_SONARR_API_KEY}"
+      ARR_RADARR_API_KEY: "${ARR_RADARR_API_KEY}"
+      ARR_RADARR_4K_API_KEY: "${ARR_RADARR_4K_API_KEY}"
+      ARR_LIDARR_API_KEY: "${ARR_LIDARR_API_KEY}"
+      ARR_PROWLARR_API_KEY: "${ARR_PROWLARR_API_KEY}"
+      ARR_BAZARR_API_KEY: "${ARR_BAZARR_API_KEY}"
+    volumes:
+      - "./scraparr:/app/src/scraparr/config:ro"
 
   alloy:
     image: docker.io/grafana/alloy:v1.23.0

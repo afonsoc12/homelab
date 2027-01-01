@@ -1,0 +1,34 @@
+---
+# One Scraparr process for every *arr app. The alias becomes the app label in Prometheus.
+# Keys come from the container environment (secrets.sops.yaml).
+general:
+  log_level: ERROR
+sonarr:
+  - url: http://127.0.0.1:8989
+    api_key: ${ARR_SONARR_API_KEY}
+    alias: sonarr
+    interval: 60
+radarr:
+  - url: http://127.0.0.1:7878
+    api_key: ${ARR_RADARR_API_KEY}
+    alias: radarr
+    interval: 60
+  - url: http://127.0.0.1:7879
+    api_key: ${ARR_RADARR_4K_API_KEY}
+    alias: radarr-4k
+    interval: 60
+lidarr:
+  - url: http://127.0.0.1:8686
+    api_key: ${ARR_LIDARR_API_KEY}
+    alias: lidarr
+    interval: 60
+prowlarr:
+  - url: http://127.0.0.1:9696
+    api_key: ${ARR_PROWLARR_API_KEY}
+    alias: prowlarr
+    interval: 60
+bazarr:
+  - url: http://127.0.0.1:6767
+    api_key: ${ARR_BAZARR_API_KEY}
+    alias: bazarr
+    interval: 60

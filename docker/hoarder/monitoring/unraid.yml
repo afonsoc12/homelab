@@ -18,6 +18,11 @@ cadvisor:
   category: "Tools: Status:Stable"
   overview: "Container metrics for Prometheus."
   project_url: https://github.com/google/cadvisor
+scraparr:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png
+  category: "Tools: Status:Stable"
+  overview: "One Prometheus exporter for all the *arr apps."
+  project_url: https://github.com/thecfu/scraparr
 alloy:
   icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png
   category: "Tools: Status:Stable"

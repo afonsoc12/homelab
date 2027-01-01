@@ -1,5 +1,5 @@
 ---
 # Exporter ports (docker/<host>/monitoring) that only Tailscale may reach. The tailnet policy limits that to
 # the cluster and the owner. Unraid has no host firewall of its own and is not in the host_firewall role.
-unraid_monitoring_firewall_ports: [9100, 9338, 9633] # node-exporter, cAdvisor, smartctl-exporter
+unraid_monitoring_firewall_ports: [7100, 9100, 9338, 9633] # scraparr, node-exporter, cAdvisor, smartctl-exporter
 unraid_monitoring_firewall_script: /boot/config/homelab/monitoring-firewall.sh
