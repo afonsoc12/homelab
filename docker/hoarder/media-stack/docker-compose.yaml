@@ -234,7 +234,7 @@ services:
       - /mnt/user/appdata/decide:/data
 
   kometa:
-    image: kometateam/kometa:v2.5.5
+    image: kometateam/kometa:v3.0.0
     container_name: kometa
     restart: unless-stopped
     environment:
