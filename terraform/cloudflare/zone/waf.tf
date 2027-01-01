@@ -10,6 +10,18 @@ locals {
   # AWS ownership remains only a network filter; endpoints must authenticate.
   aws_callback_expr = length(var.aws_callback_endpoints) > 0 ? "(ip.src.asnum eq 16509 and ssl and http.request.method eq \"POST\" and (${local.aws_callback_paths_expr}))" : "false"
 
+  # Public websites: open to every country not in geo_blocklist, and to verified bots. Exact hostnames only, so
+  # every other name in the zone keeps the allowlist. Both rules are amended in place (no skip action, and no extra
+  # rule: the Free plan allows five).
+  public_expr = "(http.host in {${join(" ", [for host in sort(tolist(var.public_hosts)) : jsonencode(host)])}})"
+
+  bot_base = length(var.aws_callback_endpoints) > 0 ? "(cf.client.bot and not ${local.aws_callback_expr})" : "(cf.client.bot)"
+  bot_expr = length(var.public_hosts) > 0 ? "(${local.bot_base} and not ${local.public_expr})" : local.bot_base
+
+  geo_base      = length(var.aws_callback_endpoints) > 0 ? "(${local.geo_expr} and not ${local.aws_callback_expr})" : local.geo_expr
+  geo_deny_expr = "(ip.geoip.country in {${join(" ", [for c in var.geo_blocklist : format("\"%s\"", c)])}})"
+  geo_rule_expr = length(var.public_hosts) > 0 ? "((${local.public_expr} and ${local.geo_deny_expr}) or (not ${local.public_expr} and ${local.geo_base}))" : local.geo_base
+
   waf_rules = concat(
     # Forwarding headers are not expected from visitors on these hosts.
     [for host in sort(tolist(var.forwarding_header_block_hosts)) : {
@@ -41,14 +53,14 @@ locals {
     var.block_bots ? [{
       action      = "block"
       description = "Block bots"
-      expression  = length(var.aws_callback_endpoints) > 0 ? "(cf.client.bot and not ${local.aws_callback_expr})" : "(cf.client.bot)"
+      expression  = local.bot_expr
       enabled     = true
     }] : [],
 
     var.geo_block_enabled ? [{
       action      = "block"
-      description = "Block all except ${join(", ", var.geo_allowlist)}"
-      expression  = length(var.aws_callback_endpoints) > 0 ? "(${local.geo_expr} and not ${local.aws_callback_expr})" : local.geo_expr
+      description = "Block all except ${join(", ", var.geo_allowlist)}${length(var.public_hosts) > 0 ? "; public sites block only ${join(", ", var.geo_blocklist)}" : ""}"
+      expression  = local.geo_rule_expr
       enabled     = true
     }] : [],
   )

@@ -6,7 +6,7 @@
 # --------------------
 secret:
     stringData:
-        CF_APITOKEN: ENC[AES256_GCM,data:fupcVau5HPSWTGVbsdnFHmlrikqpYr7i/iEg3pGLwNtaIaUSX8Uaue6i1N4iLGVtvXItyPI=,iv:/yeP2TsDOoRzZRgopDT38G0T45go33M0jGMKZIptRag=,tag:nH94vmK9JymaI1Q8P5e2tg==,type:str]
+        CF_APITOKEN: ENC[AES256_GCM,data:DU115dq5vBCkFiKfTttfQ+lZTEn4pppdT2Z8kLBbBRkWHMcquIaTMKcgKfbrJB+pdgEu4tE=,iv:y+fFnrjezpS1ZotHrDw06l9OZVZFaJ3ZRH2NKYLH4UM=,tag:tsj0jbWn2sdKW9jbv2fb0Q==,type:str]
         CF_ZONES: ENC[AES256_GCM,data:b8ROIkgGsJ8WVaviDyVcjnHBL9jmOJlZhisFYaDGUXw=,iv:FS/OmKilY+vCReZZszTsJ/FOqOCtER0HF38mv9WJPX8=,tag:BZmBZVYtOPkxkh9Xqeq1jg==,type:str]
 configmap:
     data:
@@ -48,7 +48,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData|secret|loadBalancerIP)$
-    lastmodified: "2026-12-30T14:09:54Z"
-    mac: ENC[AES256_GCM,data:IoJOAP2oJkAqfjg/st149MK9QiM6XlCTa8jEQRDOw90FRDRDyOZxBpZkfqxH60w7c4bmzaliOo0F/7VWqMgpatv/8UWIWGMw4Hz36OO/JMdYPbmBtDStS/2Icmydm+ycOyXE4Wdqr2UU4M5lfm2mSHsybyhGg5PPExGfLmRwahU=,iv:wNXwGvjD2ZDCFXJ2SdCrbTZxlJQRSflylGbYF9bPltU=,tag:wSSOldvjBaPjoCGDm+IScQ==,type:str]
+    lastmodified: "2027-01-01T13:16:13Z"
+    mac: ENC[AES256_GCM,data:uq4BVB1KobaPRRiNRkL70x7us4R4TGkn5euKptp1w4W4vyFGoXqlBSoyMoerUQScLpl9h+3s/HU+o4ccFBqz/mxmhq+Pybvpfhxlk5Zc4AuZU3Y165GuamlHb83MbLEtiYny8F9ZR1Pi24Ix/MA5EQ3B3nc5NS/sYFoE6K5CnSg=,iv:n3EERPYbKeN+Jt/qVDgvwqsgKb/vEAvVWeOY70c/5lY=,tag:LQToaqmeKiI6/rq05wdTVw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

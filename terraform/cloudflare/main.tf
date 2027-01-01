@@ -151,7 +151,9 @@ module "zone_homelab" {
   machine_endpoint_content_types = {
     home = { "/auth/token" = "application/x-www-form-urlencoded" }
   }
-  dnssec_enabled                = true
+  dnssec_enabled = true
+  # Served from GitHub Pages through the site-mirror Worker. Never add anything hosted here.
+  public_hosts                  = [data.sops_file.secrets.data["zones.0.domain"], "www.${data.sops_file.secrets.data["zones.0.domain"]}"]
   forwarding_header_block_hosts = ["sso"]
   geo_block_enabled             = true
   geo_allowlist                 = ["PT", "GB"]
@@ -168,8 +170,11 @@ module "zone_personal" {
   always_use_https = true
 
   block_bots        = true
-  geo_block_enabled = false
+  geo_block_enabled = true
+  geo_allowlist     = ["PT", "GB"]
   dnssec_enabled    = true
+  # The website on GitHub Pages and its www redirect.
+  public_hosts = [data.sops_file.secrets.data["zones.1.domain"], "www.${data.sops_file.secrets.data["zones.1.domain"]}"]
 }
 
 module "tunnels" {

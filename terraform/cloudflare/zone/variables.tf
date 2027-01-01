@@ -65,6 +65,23 @@ variable "geo_allowlist" {
   default     = ["PT", "GB"]
 }
 
+variable "public_hosts" {
+  description = "Exact hostnames of static public websites (GitHub Pages only): open worldwide except geo_blocklist, and to verified bots"
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for host in var.public_hosts : can(regex("^[a-z0-9.-]+$", host))])
+    error_message = "Public hosts must be exact hostnames, without wildcards."
+  }
+}
+
+variable "geo_blocklist" {
+  description = "Country codes blocked on public_hosts"
+  type        = list(string)
+  default     = ["AE", "BH", "BY", "CN", "EG", "IL", "IQ", "IR", "JO", "KP", "KW", "LB", "OM", "PS", "QA", "RU", "SA", "SY", "TR", "UA", "YE"]
+}
+
 variable "domain" {
   description = "Base domain — required when AWS callback exceptions are configured"
   type        = string

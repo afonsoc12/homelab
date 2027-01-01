@@ -20,7 +20,7 @@ issuers:
 secrets:
     - name: cloudflare-api
       stringData:
-        API_TOKEN: ENC[AES256_GCM,data:4fG+kgqhmXFLxgI2HXjnvPK2Wn4E5uTgiv4hDYm5K6UOYlKmi/JcGKaKMRM/As5N8ZGo/Y4=,iv:wsvI3tLWLfvr4mToWNmeAezKeGHCZhu8c/7oLvk8YTo=,tag:GKpQ4EITVbxEwCNfdIVjWg==,type:str]
+        API_TOKEN: ENC[AES256_GCM,data:8PoeoC7ws48VCt08LFg3h8qTUoD+rn1M/34aZyLHu62icKUFMvV46wTfcEL0wACzLQ1AUlQ=,iv:MPhvau67jJVBnj2xnE7WrzFRvCsf8Q1prZAohcg8wyM=,tag:BN88cM7KNQ+8AJxv5w+nbg==,type:str]
 certificates:
     - name: calibre
       dnsNames:
@@ -116,7 +116,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-07T15:46:35Z"
-    mac: ENC[AES256_GCM,data:Fn3EDzlkPAQUMVmFZGt/AJp8jVuHOfZ6WzPbYe8hI6xBWJUyqoSSfYOZv3CmBVCoia04n7fTaWUcJG5O6+O/yZDtoC9q/n3Q+TuUFIVcFbRddVQHC+4Oyk8IDRCNekZv+t9kYF0OuM4ix0yjT/5gKOShSIFPYoakHEyRPByhmA0=,iv:EB1nBhjj4q3dgnJFz7PafL/42v16VZ0XmtA0FNqCFyo=,tag:l+nXO6QgtjcwGD06hCJeTg==,type:str]
+    lastmodified: "2027-01-01T13:16:12Z"
+    mac: ENC[AES256_GCM,data:yzLRIP4sCaGFOPRghez97F+YW5ldZKRPi0wcPiGsS2NeEEQZk4yBzzKRmprvV/Qk6ige19TkWtrIbrhZpN39kwMo4BmGI3qarIFYroD+bwnG+2aQW4hy57D5FGvFMp54tot42OZDiyUe60u+Y6bof6T+9+QzuYW99VqxgCLYSaY=,iv:yL2L3IsvFhjINbsOi/j2ryCOs8OIQMzjH7tFpnX0x6U=,tag:YK/dVU5KGP6uTtgiyEX6Ow==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
