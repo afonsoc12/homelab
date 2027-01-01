@@ -3,6 +3,7 @@
 # Monitoring
 #   - node-exporter: https://github.com/prometheus/node_exporter
 #   - Alloy: https://grafana.com/docs/alloy/latest/
+#   - AdGuard exporter: https://github.com/henrywhitaker3/adguard-exporter
 #
 # Host network; the host_firewall role limits who can reach the ports.
 # --------------------
@@ -18,6 +19,23 @@ services:
       - "--path.rootfs=/host"
     volumes:
       - "/:/host:ro,rslave"
+
+  # Next to AdGuard, on the same host. The login is the one terraform/adguard uses: change both together
+  # (AdGuard blocks an address after repeated wrong passwords).
+  adguard-exporter:
+    image: ghcr.io/henrywhitaker3/adguard-exporter:v1.2.3
+    container_name: adguard-exporter
+    restart: unless-stopped
+    network_mode: host
+    user: "65532:65532"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ADGUARD_SERVERS: "http://127.0.0.1:80"
+      ADGUARD_USERNAMES: "${ADGUARD_EXPORTER_USERNAME}"
+      ADGUARD_PASSWORDS: "${ADGUARD_EXPORTER_PASSWORD}"
+      INTERVAL: "60s"
 
   alloy:
     image: docker.io/grafana/alloy:v1.23.0
