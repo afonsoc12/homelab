@@ -36,8 +36,12 @@ generate() {
         size[disks] = isnum(d["fsSize"]) && d["fsSize"] > 0 ? sprintf("%.0f", d["fsSize"] * 1024) : ""
         free[disks] = isnum(d["fsFree"]) && size[disks] != "" ? sprintf("%.0f", d["fsFree"] * 1024) : ""
       }
+      # Unraid counts a never assigned parity slot as one disabled and one invalid disk.
+      else if (d["type"] == "Parity" && d["status"] == "DISK_NP_DSBL" && d["id"] == "" && d["idSb"] == "")
+        empty_parity++
       split("", d)
     }
+    function assigned(count) { return isnum(count) && count >= empty_parity ? count - empty_parity : count }
     FNR == 1 { file++ }
     {
       eq = index($0, "=")
@@ -57,8 +61,8 @@ generate() {
         help("unraid_array_state_info", "Array state reported by Unraid.")
         printf "unraid_array_state_info{state=\"%s\"} 1\n", esc(v["mdState"])
       }
-      gauge("unraid_array_disabled_disks", "Disabled disks.", v["mdNumDisabled"])
-      gauge("unraid_array_invalid_disks", "Invalid disks.", v["mdNumInvalid"])
+      gauge("unraid_array_disabled_disks", "Disabled disks.", assigned(v["mdNumDisabled"]))
+      gauge("unraid_array_invalid_disks", "Invalid disks.", assigned(v["mdNumInvalid"]))
       gauge("unraid_array_missing_disks", "Missing disks.", v["mdNumMissing"])
       if (isnum(v["mdResync"])) {
         help("unraid_parity_running", "1 while a parity check, sync or rebuild is running.")
