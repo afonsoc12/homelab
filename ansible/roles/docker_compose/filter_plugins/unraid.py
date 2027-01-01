@@ -88,7 +88,8 @@ def unraid_template(service, source, services, networks, meta, domain=""):
             if key in health:
                 option("health-" + key.replace("_", "-"), health[key])
     tag("ExtraParams", " ".join(args))
-    command = service.get("command", [])
+    # `docker compose config` emits `command: null` when unset.
+    command = service.get("command") or []
     tag("PostArgs", shlex.join(command) if isinstance(command, list) else command)
 
     for port in service.get("ports", []):
