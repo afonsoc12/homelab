@@ -99,6 +99,50 @@ resource "authentik_flow_stage_binding" "login_choice" {
   invalid_response_action = "retry"
 }
 
+# Older browsers (Chrome below 123, for example) get authentik's Simplified Flow
+# Executor, which cannot render the chooser above. Send only those to the
+# password flow, which it can render and which still requires MFA.
+resource "authentik_stage_redirect" "login_choice_simplified" {
+  name         = "Homelab - Simplified Executor Sign In"
+  mode         = "flow"
+  target_flow  = authentik_flow.login.uuid
+  keep_context = true
+}
+
+# Ask authentik itself which executor it serves, so the two cannot drift apart.
+# "?sfe" forces the simplified executor, for testing from a modern browser.
+resource "authentik_policy_expression" "login_choice_simplified" {
+  name              = "Homelab - Uses Simplified Executor"
+  execution_logging = false
+  expression        = <<-PY
+    from authentik.flows.views.interface import FlowInterfaceView
+
+    http = request.http_request
+    if not http:
+        return False
+    view = FlowInterfaceView()
+    view.request = http
+    return view.compat_needs_sfe() or "sfe" in http.session.get("authentik/flows/get", {})
+  PY
+}
+
+resource "authentik_flow_stage_binding" "login_choice_simplified" {
+  target                  = authentik_flow.login_choice.uuid
+  stage                   = authentik_stage_redirect.login_choice_simplified.id
+  order                   = 5
+  evaluate_on_plan        = false
+  re_evaluate_policies    = true
+  invalid_response_action = "retry"
+}
+
+resource "authentik_policy_binding" "login_choice_simplified" {
+  target         = authentik_flow_stage_binding.login_choice_simplified.id
+  policy         = authentik_policy_expression.login_choice_simplified.id
+  order          = 0
+  enabled        = true
+  failure_result = false # an error keeps the normal chooser
+}
+
 # Submitting the chooser or proceeding past source selection without actually
 # authenticating must not complete an authentication flow.
 resource "authentik_stage_deny" "login_choice" {
