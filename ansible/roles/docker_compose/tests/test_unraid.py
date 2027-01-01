@@ -74,6 +74,11 @@ class NativeTemplateTests(unittest.TestCase):
         root = self.render({"labels": {"net.unraid.docker.managed": "dockerman", "com.docker.compose.project": "old"}})
         self.assertEqual([node.attrib["Target"] for node in root.findall("Config")], ["net.unraid.docker.managed"])
 
+    def test_unset_command_renders_no_post_args(self):
+        for service in [{}, {"command": None}, {"command": []}]:
+            self.assertFalse(self.render(service).findtext("PostArgs"))
+        self.assertEqual(self.render({"command": ["a", "b c"]}).findtext("PostArgs"), "a 'b c'")
+
 
 if __name__ == "__main__":
     unittest.main()

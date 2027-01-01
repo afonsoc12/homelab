@@ -234,7 +234,6 @@ plex:
   project_url: "https://plex.tv"
   support_url: "https://github.com/linuxserver/docker-plex/issues/new/choose"
   volume_descriptions:
-    "/albums": "Media goes here. Add as many as needed e.g. `/movies`, `/tv`, etc."
     "/config": "Plex library location. *This can grow very large, 50gb+ is likely for a large collection.*"
   env_descriptions:
     VERSION: "Set whether to update plex or not - see Application Setup section."

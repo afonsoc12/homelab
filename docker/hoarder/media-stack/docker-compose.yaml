@@ -213,7 +213,6 @@ services:
       PGID: "100"
       UMASK: "022"
     volumes:
-      - "/mnt/user/nextcloud/acosta/files/Albums/:/albums"
       - "/mnt/user/media/:/media"
       - "/mnt/user/appdata/plex:/config"
 
