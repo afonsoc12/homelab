@@ -60,6 +60,10 @@ class NativeTemplateTests(unittest.TestCase):
         self.assertEqual((path.attrib["Mode"], path.text), ("ro", "/data"))
         self.assertEqual((device.attrib["Type"], device.text), ("Device", "/dev/dri:/dev/dri"))
 
+    def test_host_pid_namespace_survives(self):
+        root = self.render({"pid": "host"})
+        self.assertIn("--pid=host", shlex.split(root.findtext("ExtraParams")))
+
     def test_entrypoint_tty_and_tmpfs_survive(self):
         root = self.render({"entrypoint": ["sh"], "tty": True, "stdin_open": True, "tmpfs": ["/transcode"]})
         args = shlex.split(root.findtext("ExtraParams"))

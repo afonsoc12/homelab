@@ -1,0 +1,25 @@
+---
+node-exporter:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png
+  category: "Tools: Status:Stable"
+  overview: "Host metrics for Prometheus."
+  project_url: https://github.com/prometheus/node_exporter
+unraid-metrics:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png
+  category: "Tools: Status:Stable"
+  overview: "Array and disk state for node-exporter, without waking disks."
+smartctl-exporter:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png
+  category: "Tools: Status:Stable"
+  overview: "Disk SMART metrics. Skips spun-down disks."
+  project_url: https://github.com/prometheus-community/smartctl_exporter
+cadvisor:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png
+  category: "Tools: Status:Stable"
+  overview: "Container metrics for Prometheus."
+  project_url: https://github.com/google/cadvisor
+alloy:
+  icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png
+  category: "Tools: Status:Stable"
+  overview: "Ships the Unraid syslog and container logs to Loki."
+  project_url: https://github.com/grafana/alloy

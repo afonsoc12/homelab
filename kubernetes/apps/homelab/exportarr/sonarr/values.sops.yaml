@@ -1,0 +1,32 @@
+# --------------------
+# Exportarr for Sonarr. Shared settings: ../values.yaml
+# To switch it on: set secret.stringData.API_KEY, then set replicas to 1.
+# --------------------
+replicas: 0
+args:
+    - sonarr
+configmap:
+    mountEnv: true
+    data:
+        PORT: "9707"
+        URL: http://sonarr-external-external-svc.homelab.svc.cluster.local:8989
+secret:
+    mountEnv: true
+    stringData:
+        API_KEY: ENC[AES256_GCM,data:cu/aCWiPd+jahQ==,iv:qWUnsASs6tB55qNd6lFzSVy8t7tUy7dfXOrkYescYAs=,tag:VXaNLV/VC48hL9xD9rK4ZA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKM054eVBybThuZ1ZhY0tx
+            SGVwRUVWMnJJeERFMkQvdWJyTzE4aGZub0dzCjY5bjhEdFlrTTIydDlWM3VCRWw5
+            Wis1SmpmR0l5VGl0QXVyeml1ZVVTZk0KLS0tIFZRemhYbDRPQ2ZoZjZobUNpNVNa
+            YXNmZWM3OTR1QUxqYmdqNXo0OHlVaFkK3Mf4w/W72w2o0PaV+pvNdB8KhbbM3LrN
+            ThTany0LQrWHV5T0G6wIDofEoijXB3uxjwwNJdDOoO7tzbwdYgaMjw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T13:34:21Z"
+    mac: ENC[AES256_GCM,data:4zHNFVlAP5VLJHmmbaHJ4JXBNFQjY8EICaI4oVTgopiErCF+ZWsOoN7OgQLGI4QA/E51V4hggc/HhHu8fGH/vPqmiX2F0yqsgpzruciZRxRWw2GhmIkHEVGPdXMp/FN0GG0vbOgBB1cNgwRsx+Q3UO4MNcOlZz6q0rKvsKn7Oms=,iv:CXjtx+WhNE/0HsFgImgpQqKSaMD5rbOuwkfyQR7j464=,tag:9AVXJLoqfQRuM3tYjQ7INA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

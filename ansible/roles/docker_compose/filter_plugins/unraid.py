@@ -60,7 +60,7 @@ def unraid_template(service, source, services, networks, meta, domain=""):
         args.append("--" + key + "=" + shlex.quote(str(value)))
 
     option("restart", service.get("restart", "no"))
-    for key in ["user", "hostname", "entrypoint"]:
+    for key in ["user", "hostname", "entrypoint", "pid"]:
         value = service.get(key)
         if value is not None:
             if isinstance(value, list):

@@ -1,0 +1,164 @@
+{{- if include "probe.workload" . }}
+{{- $name := include "probe.name" . }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "probe.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  # Two copies would use the same VPN key, and Gluetun's IP rules belong to the whole pod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "probe.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "probe.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # Never the cluster DNS: names must be answered the way a client on this path would get them.
+      dnsPolicy: None
+      dnsConfig:
+        {{- if eq .Values.client "gluetun" }}
+        # Gluetun's resolver, which sends everything through the VPN.
+        nameservers: [127.0.0.1]
+        {{- else }}
+        # Public resolvers, as on any network away from home. Tailscale then takes over resolv.conf and adds the
+        # tailnet's split DNS (the file is shared by the containers of the pod).
+        nameservers:
+          {{- range .Values.stringData.publicResolvers | values | sortAlpha }}
+          - {{ . | quote }}
+          {{- end }}
+        {{- end }}
+      securityContext:
+        # Unprivileged ping, so Blackbox needs no capability.
+        sysctls:
+          - name: net.ipv4.ping_group_range
+            value: "0 2147483647"
+        fsGroup: 65534
+      {{- if eq .Values.client "tailscale" }}
+      initContainers:
+        # If the tailnet route to the ingress disappears, fail instead of falling back to the cluster network.
+        # Tailscale's own routing table is consulted first, so the route through the tailnet wins when it exists.
+        - name: block-cluster-path
+          image: {{ .Values.image.tailscale }}
+          command: [/bin/sh, -ec, 'ip route replace unreachable "$INGRESS_ADDRESS/32"']
+          env:
+            - name: INGRESS_ADDRESS
+              valueFrom:
+                secretKeyRef: {name: {{ $name }}, key: INGRESS_ADDRESS}
+          securityContext:
+            capabilities:
+              add: [NET_ADMIN]
+      {{- end }}
+      containers:
+        {{- if eq .Values.client "gluetun" }}
+        - name: gluetun
+          image: {{ .Values.image.gluetun }}
+          # IP rules outlive a crashed container and make the next start fail ("file exists"). Removed before the
+          # start, not in a postStart hook, which would race with Gluetun adding them.
+          command:
+            - /bin/sh
+            - -c
+            - |
+              while ip rule del table 51820 2>/dev/null; do :; done
+              while ip -6 rule del table 51820 2>/dev/null; do :; done
+              exec /gluetun-entrypoint
+          env:
+            - {name: VPN_SERVICE_PROVIDER, value: surfshark}
+            - {name: VPN_TYPE, value: openvpn}
+            - {name: SERVER_COUNTRIES, value: {{ .Values.vpn.serverCountries | quote }}}
+            - name: OPENVPN_USER
+              valueFrom:
+                secretKeyRef: {name: {{ $name }}, key: OPENVPN_USER}
+            - name: OPENVPN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $name }}, key: OPENVPN_PASSWORD}
+            # Lets Prometheus and the kubelet reach Blackbox.
+            - {name: FIREWALL_INPUT_PORTS, value: "9115"}
+            - {name: DNS_UPSTREAM_RESOLVERS, value: cloudflare}
+            # A blocklist would make a probe fail for reasons that are not the site's.
+            - {name: BLOCK_MALICIOUS, value: "off"}
+            - {name: VERSION_INFORMATION, value: "off"}
+          securityContext:
+            capabilities:
+              add: [NET_ADMIN]
+          volumeMounts:
+            - {name: tun, mountPath: /dev/net/tun}
+          resources:
+            {{- toYaml .Values.resources.gluetun | nindent 12 }}
+        {{- else }}
+        - name: tailscale
+          image: {{ .Values.image.tailscale }}
+          env:
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef: {name: {{ $name }}, key: TS_AUTHKEY}
+            - {name: TS_HOSTNAME, value: {{ $name }}}
+            # A real interface and routing table, as on a normal client.
+            - {name: TS_USERSPACE, value: "false"}
+            - {name: TS_ACCEPT_DNS, value: "true"}
+            - {name: TS_EXTRA_ARGS, value: "--advertise-tags=tag:probe --accept-routes"}
+            # No state to keep: the device is temporary and no Kubernetes Secret is used.
+            - {name: TS_KUBE_SECRET, value: ""}
+          securityContext:
+            capabilities:
+              add: [NET_ADMIN]
+          volumeMounts:
+            - {name: tun, mountPath: /dev/net/tun}
+          resources:
+            {{- toYaml .Values.resources.tailscale | nindent 12 }}
+        {{- end }}
+        - name: blackbox
+          image: {{ .Values.image.blackbox }}
+          args:
+            - --config.file=/etc/blackbox/blackbox.yaml
+          ports:
+            - {name: http, containerPort: 9115}
+          readinessProbe:
+            httpGet: {path: /-/healthy, port: http}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: config, mountPath: /etc/blackbox, readOnly: true}
+            {{- if include "probe.accessToken" . }}
+            - {name: token, mountPath: /etc/blackbox-token, readOnly: true}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources.blackbox | nindent 12 }}
+      volumes:
+        - name: tun
+          hostPath: {path: /dev/net/tun, type: CharDevice}
+        - name: config
+          configMap:
+            name: {{ $name }}
+        {{- if include "probe.accessToken" . }}
+        - name: token
+          secret:
+            secretName: {{ $name }}
+            defaultMode: 0440
+            items:
+              - {key: client-id, path: client-id}
+              - {key: client-secret, path: client-secret}
+        {{- end }}
+{{- end }}

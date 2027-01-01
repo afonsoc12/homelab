@@ -153,3 +153,26 @@ extraDeploy:
       issuerRef:
         name: contour-cloudflare-ca
         kind: Issuer
+# Creates the metrics Services and ServiceMonitors for Contour and Envoy (Envoy on /stats/prometheus).
+metrics:
+  serviceMonitor:
+    enabled: true
+    interval: 60s
+    labels:
+      release: prometheus-stack
+    # Shared by both monitors. Envoy exposes about 10k series per pod, so only the envoy_* series
+    # listed in the first rule are kept.
+    metricRelabelings:
+      - sourceLabels: [__name__]
+        # yamllint disable-line rule:line-length
+        regex: envoy_(cluster_upstream_(rq_total|rq_xx|rq_time_(bucket|sum|count)|rq_timeout|rq_pending_overflow|rq_active|cx_active|cx_connect_fail)|cluster_membership_(healthy|total)|http_downstream_(rq_total|rq_xx|rq_time_(bucket|sum|count)|rq_active|cx_total|cx_active)|listener_ssl_connection_error|server_(live|uptime|memory_allocated|total_connections|days_until_first_cert_expiring))
+        targetLabel: __tmp_keep
+        replacement: "yes"
+      - sourceLabels: [__tmp_keep, __name__]
+        regex: ;envoy_.*
+        action: drop
+      - regex: __tmp_keep
+        action: labeldrop
+      - sourceLabels: [__name__]
+        regex: go_(gc|sched|cpu)_.*
+        action: drop

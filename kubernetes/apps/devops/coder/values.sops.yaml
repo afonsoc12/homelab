@@ -16,6 +16,10 @@ coder:
             name: coder-secret
         - configMapRef:
             name: coder-config
+    # Must be here, not in coder-config: the chart only opens the metrics port (2112) when it sees it.
+    env:
+        - name: CODER_PROMETHEUS_ENABLE
+          value: "true"
     # CODER_ACCESS_URL comes from the Secret, so the chart must not add its in-cluster default.
     envUseClusterAccessURL: false
     serviceAccount:
@@ -82,6 +86,27 @@ extraTemplates:
         CODER_OIDC_ISSUER_URL: ENC[AES256_GCM,data:a+AjTh9eqixJVQuocHaLqd6g4cpnQqnHq6WbWaBZEr2LwacEE8GxK6R6BEH3Lw==,iv:QCtqsSjx9rN7P9FFEQwe6qGKUxZvIixUGaUL9zDqrco=,tag:peJPto9rdSe/ts5Skh+Wbg==,type:str]
         CODER_OIDC_CLIENT_ID: ENC[AES256_GCM,data:JRrGFd0=,iv:jBnFU/dILMMc0dQnCCsZ4NOzTEZlwh4zKqUd0SobM84=,tag:8qlAibfKilhLcAGHdc7q/g==,type:str]
         CODER_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:qzHqRnBsq5P29H5GYaspbxxtVE1dvwNtfIodv5TWP1mtqie1baF0mHMfKMq+e2efqwyOHNCnqxqUf8dd5K5epgMZNVxFnPTzTLiF3E9D2rcadi1sfqv0EYiZBIYjf0XuKZ7CBhZGpQ2gXpgRaDwqgXn4UF5O/9k/SJXizWpYnaE=,iv:pC75KZeLHDfPu+Ev7xNTLJ1ZYo00IElWk6UED6wnkPk=,tag:WwUcRnRd72EBWqism46BFw==,type:str]
+    # The metrics port is not on the Service or the ingress, so scrape the pod.
+    - apiVersion: monitoring.coreos.com/v1
+      kind: PodMonitor
+      metadata:
+        name: coder
+        labels:
+            release: prometheus-stack
+      spec:
+        jobLabel: app.kubernetes.io/instance
+        selector:
+            matchLabels:
+                app.kubernetes.io/instance: coder
+                app.kubernetes.io/name: coder
+        podMetricsEndpoints:
+            - port: prometheus-http
+              interval: 60s
+              metricRelabelings:
+                # Latency histograms no dashboard or alert uses.
+                - sourceLabels: [__name__]
+                  regex: coderd_.*_bucket
+                  action: drop
     - apiVersion: v1
       kind: ServiceAccount
       metadata:

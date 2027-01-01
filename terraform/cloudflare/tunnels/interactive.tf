@@ -58,5 +58,8 @@ resource "cloudflare_zero_trust_access_application" "interactive" {
   policies = [{
     id         = cloudflare_zero_trust_access_policy.interactive[each.key].id
     precedence = 1
+    }, {
+    id         = cloudflare_zero_trust_access_policy.probe.id
+    precedence = 2
   }]
 }

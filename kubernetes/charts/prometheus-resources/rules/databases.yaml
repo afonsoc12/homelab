@@ -1,0 +1,47 @@
+# Database state. The backup job rules live in charts/database-svc.
+groups:
+  - name: Databases
+    rules:
+      - alert: DatabaseDown
+        # the exporter's view, and the pod's (which also covers a disabled exporter)
+        expr: |
+          label_replace(max by (namespace) (mysql_up) == 0, "database", "mariadb", "", "")
+          or label_replace(max by (namespace) (pg_up) == 0, "database", "postgres", "", "")
+          or label_replace(max by (namespace) (redis_up) == 0, "database", "redis", "", "")
+          or label_replace(
+            max by (namespace, statefulset) (kube_statefulset_status_replicas_ready{namespace="databases",statefulset=~"mariadb|postgres|redis"}) == 0,
+            "database", "$1", "statefulset", "(.+)")
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.database }} is down"
+          description: "{{ $labels.database }} has not answered for 5 minutes."
+          dashboard_uid: ai-databases
+      - alert: DatabaseConnectionsNearLimit
+        expr: |
+          label_replace(max by (namespace) (mysql_global_status_threads_connected) / max by (namespace) (mysql_global_variables_max_connections) > 0.8,
+            "database", "mariadb", "", "")
+          or label_replace(sum by (namespace) (pg_stat_activity_count) / max by (namespace) (pg_settings_max_connections) > 0.8,
+            "database", "postgres", "", "")
+          or label_replace(max by (namespace) (redis_connected_clients) / max by (namespace) (redis_config_maxclients) > 0.8,
+            "database", "redis", "", "")
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.database }} is close to its connection limit"
+          description: "{{ $value | humanizePercentage }} of the allowed connections are in use."
+          dashboard_uid: ai-databases
+      - alert: DatabaseBackupTooOld
+        expr: |
+          label_replace(
+            time() - kube_cronjob_status_last_successful_time{namespace="databases",cronjob=~".*-backup"} > 26 * 3600,
+            "database", "$1", "cronjob", "(.+)-backup")
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No recent {{ $labels.database }} backup"
+          description: "The last successful backup job finished {{ $value | humanizeDuration }} ago."
+          dashboard_uid: ai-databases

@@ -106,6 +106,42 @@ jobs:
           done < <(find kubernetes -name "Chart.yaml" -print0)
           exit "$result"
 
+  alert-rules:
+    name: 🚨 Alert Rules
+    runs-on: ubuntu-latest
+    env:
+      PROMETHEUS_VERSION: 3.17.0
+      PROMETHEUS_SHA256: 9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+
+      - name: ⚡ Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          activate-environment: true
+
+      - name: 📦 Install dependencies
+        run: uv sync --locked --group dev
+
+      - name: ⎈ Setup Helm
+        uses: azure/setup-helm@v5
+
+      - name: 📦 Install promtool
+        run: |
+          archive="prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz"
+          curl -sSfLO "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/${archive}"
+          echo "${PROMETHEUS_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "${archive}" -C "${RUNNER_TEMP}" --strip-components=1
+
+      - name: 🚨 Check and test alert rules
+        run: PROMTOOL="${RUNNER_TEMP}/promtool" uv run python scripts/check_alert_rules.py
+
   terraform-fmt:
     name: 🏗️ Terraform Format
     runs-on: ubuntu-latest

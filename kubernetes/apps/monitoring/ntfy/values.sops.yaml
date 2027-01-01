@@ -29,6 +29,10 @@ ports:
       name: http
       protocol: TCP
       service: true
+    - containerPort: 9090
+      name: metrics
+      protocol: TCP
+      service: true
 # Uses ports from .ports section, if service is true
 service:
     enabled: true
@@ -42,6 +46,7 @@ configmap:
     mountEnv: true
     data:
         NTFY_LOG_LEVEL: info
+        NTFY_METRICS_LISTEN_HTTP: :9090
         NTFY_BASE_URL: https://ntfy.local.{{ .Values.domain }}
         NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
         NTFY_BEHIND_PROXY: "true"
@@ -108,6 +113,11 @@ startupProbe:
     periodSeconds: 10
     failureThreshold: 18
     timeoutSeconds: 5
+serviceMonitor:
+    enabled: true
+    endpoints:
+        - port: metrics
+          interval: 60s
 sops:
     age:
         - enc: |

@@ -2,7 +2,7 @@ gitea:
     admin:
         username: ""
     metrics:
-        enabled: false
+        enabled: true
     config:
         APP_NAME: Forgejo
         RUN_MODE: prod
@@ -76,6 +76,57 @@ extraDeploy:
             reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ENC[AES256_GCM,data:5I6jCgTJMzq+n2GyVltubdBxINGVXjYrTo5t5bAtf4qqquuHsL4E3+vf+EdJ4fJOHLnN6Qtvyrkk2g3c+8HHYJEnYENPZdIdTfCKQfziGlGVMA==,iv:1oMgIjFilykLYUFWUYcLzwZZHZCGx5xUiW5mk6b4O/Q=,tag:71FwlPkQHjfbPX9agzbK9A==,type:str]
       stringData:
         .dockerconfigjson: ENC[AES256_GCM,data:MR1BdBnSQrjN3Zuibvmv7Acxf3Hc95SK6ErsguU5MZPhgwNVepoK8aaFwSxJLyebn1NsN7d8lnPV+OJHGPydv0fxTdMKYc4afC3RcXZ50tCSbUwuG78LGgRRd5i8PPvaRaz1h1SSzWih4rmkmXtTOESkyVvN2DmH,iv:M20lYX66WjJ+JgGrrYvNWR8sGaXNiq1Rhrcms15prhI=,tag:EIhuKCNWj1AZbwK6mKCnSw==,type:str]
+    # Forgejo serves /metrics on the web port. Scraped inside the cluster every 60s (the chart's own
+    # ServiceMonitor has no interval setting).
+    - apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: forgejo
+        labels:
+            release: prometheus-stack
+      spec:
+        selector:
+            matchLabels:
+                app.kubernetes.io/instance: forgejo
+                app.kubernetes.io/name: forgejo
+        endpoints:
+            - port: http
+              path: /metrics
+              interval: 60s
+    # Keep /metrics off the ingress: this longer path wins over the chart's "/" and leads to a
+    # Service without endpoints, so the ingress answers 503. It needs the same TLS block, or the
+    # HTTPS virtual host would not get the route.
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: forgejo-metrics-deny
+      spec:
+        ports:
+            - name: http
+              port: 80
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: forgejo-metrics-deny
+        annotations:
+            ingress.kubernetes.io/force-ssl-redirect: "true"
+      spec:
+        ingressClassName: contour
+        tls:
+            - secretName: local-wildcard-cert
+              hosts:
+                - '{{ (first .Values.ingress.hosts).host }}'
+        rules:
+            - host: ENC[AES256_GCM,data:89AFseqPF/ymUnakJj247th8a6tke0ULdnpqwd5GCbuMFqJ+/rAUsw==,iv:Rp7J5C+62Ascu3a2rTgor0DjCWH74UAPxRRBw2vVtGE=,tag:4EM4dMguhlmyF2+vqxiuqw==,type:str]
+              http:
+                paths:
+                    - path: /metrics
+                      pathType: Prefix
+                      backend:
+                        service:
+                            name: forgejo-metrics-deny
+                            port:
+                                name: http
 sops:
     age:
         - enc: |
@@ -88,7 +139,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(password|PASSWD|DOMAIN|ROOT_URL|host|email|key|secret|autoDiscoverUrl|loadBalancerIP|stringData|reflector\.v1\.k8s\.emberstack\.com/reflection-(allowed|auto)-namespaces)$
-    lastmodified: "2026-12-31T14:56:16Z"
-    mac: ENC[AES256_GCM,data:5JAaPWEhaj99FBf2I+qRm9t7RFkoJGatIOUpAjWk7k7+b8UOvGpvGrU4GvdwTsd5Cy/tfssI/S0IlztRVq6iShF17Pi7Pjj6+o9I8bPVgOMmWNheli+hu043aLQ+uQw+BjvMHzhBOCwShV0djM5vZTZGNB8cAY8A3zr15OC6NgQ=,iv:uzmCx/EzXkP0rgOwvLjfjmklkCoU4XZMge0MlA0xInQ=,tag:4n1VobsFkzkf8hsLEiay6w==,type:str]
+    lastmodified: "2027-01-01T13:34:42Z"
+    mac: ENC[AES256_GCM,data:5MSA/TxNcMsanflznLwQgAIBALMs5DByx6d65VuIfD3hEWHtooTfV1pSSTP/+W7plTdyP7T0XO2K6iUSOE+bSy0Sgi3YcXn6RjYCHfCZJkb/hXCGXd6+s0gBiDVzv+L8tezex3UyZhdRb2MR84dZwRtia5Cz9eQJ+0QLWGfTY7M=,iv:CuH77H5+099fRqFzqpP/TEsIopB6Jv8ymW0AwiXbyU4=,tag:sklYxcZkbeXravVoSJ5H4w==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

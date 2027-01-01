@@ -2,6 +2,8 @@
 
 Metrics, logs, dashboards, alerting, and uptime monitoring.
 
+Metrics and logs share the `hostname`, `namespace` and `app` labels, so one filter works across both. Hosts outside the cluster report with node-exporter and Grafana Alloy.
+
 All services run on the **k3s-cluster** (`monitoring` namespace).
 
 ---
@@ -10,7 +12,7 @@ All services run on the **k3s-cluster** (`monitoring` namespace).
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
 
-Dashboards and visualisation. Connects to Prometheus and Loki to provide unified monitoring views across the whole stack.
+Dashboards and visualisation. Connects to Prometheus and Loki to provide unified monitoring views across the whole stack. Generated dashboards live in their own folder and are copied in by a script.
 
 [:octicons-book-16: Documentation](https://grafana.com/docs/grafana/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/grafana/values.sops.yaml)
 
@@ -22,6 +24,8 @@ Dashboards and visualisation. Connects to Prometheus and Loki to provide unified
 
 Metrics collection and alerting. Deployed via `kube-prometheus-stack`, includes Prometheus, Alertmanager, kube-state-metrics, and node exporters.
 
+Alert rules and their tests are in `kubernetes/charts/prometheus-resources/rules/`. Critical and warning alerts go to Discord; PagerDuty is used only through [healthchecks.io](https://healthchecks.io), for a dead cluster or a dead alerting stack.
+
 [:octicons-book-16: Documentation](https://prometheus.io/docs/introduction/overview/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/prometheus-stack/values.sops.yaml)
 
 ---
@@ -30,9 +34,9 @@ Metrics collection and alerting. Deployed via `kube-prometheus-stack`, includes 
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
 
-Log aggregation. Collects and indexes logs from all pods and ships them to Grafana for querying with LogQL.
+Log aggregation for pods and hosts, queried from Grafana with LogQL.
 
-[:octicons-book-16: Documentation](https://grafana.com/docs/loki/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/loki/values.yaml)
+[:octicons-book-16: Documentation](https://grafana.com/docs/loki/latest/) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/loki/values.sops.yaml)
 
 ---
 
@@ -60,9 +64,19 @@ Service uptime monitoring. Checks HTTP endpoints, TCP ports, and DNS records at 
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
 
-Self-hosted push notification server. Receives alerts from Prometheus Alertmanager, Uptime Kuma, and PagerDuty and delivers them to mobile devices.
+Self-hosted push notification server. Delivers notifications to mobile devices.
 
 [:octicons-book-16: Documentation](https://docs.ntfy.sh/) &nbsp;·&nbsp; [:octicons-file-code-16: values.sops.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/ntfy/values.sops.yaml)
+
+---
+
+## Reachability probes
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
+
+Blackbox probes test sites from the internet side, the LAN and the tailnet. New Ingress hosts are picked up automatically.
+
+[:octicons-book-16: Documentation](https://github.com/prometheus/blackbox_exporter)
 
 ---
 

@@ -68,6 +68,13 @@ ports:
 service:
   enabled: true
 
+serviceMonitor:
+  enabled: true
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
+
 configmap:
   data:
     # llama-server listens on localhost only; llama-swap is the single entry point.

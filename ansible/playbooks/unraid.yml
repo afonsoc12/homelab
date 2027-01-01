@@ -2,4 +2,6 @@
 - name: Deploy Docker Compose stacks + DockerMan templates
   hosts: hoarder
   roles:
+    # First, so the exporter ports are closed before anything listens on them.
+    - unraid_monitoring_firewall
     - docker_compose

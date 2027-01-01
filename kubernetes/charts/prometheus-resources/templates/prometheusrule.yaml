@@ -1,0 +1,14 @@
+{{- /* One PrometheusRule per file in rules/. The files are plain Prometheus rule files, so promtool reads them as they are. */}}
+{{- range $path, $_ := .Files.Glob "rules/*.yaml" }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-{{ base $path | trimSuffix ".yaml" }}
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+    {{- include "prometheus-resources.labels" $ | nindent 4 }}
+spec:
+  {{- $.Files.Get $path | nindent 2 }}
+{{- end }}

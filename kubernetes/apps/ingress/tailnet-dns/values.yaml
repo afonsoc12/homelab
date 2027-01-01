@@ -33,6 +33,9 @@ ports:
   - containerPort: 53
     name: dns-tcp
     protocol: TCP
+  - containerPort: 9153
+    name: metrics
+    protocol: TCP
 
 service:
   enabled: false
@@ -80,6 +83,12 @@ initContainers:
   - name: zone
     image: curlimages/curl:8.24.0
     command: [sh, /config/zone.sh]
+    env:
+      # With host networking this is the node's cluster address (its Tailscale address).
+      - name: HOST_IP
+        valueFrom:
+          fieldRef:
+            fieldPath: status.hostIP
     securityContext:
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
@@ -125,14 +134,18 @@ configmap:
           bind tailscale0
           file /zone/local.zone
           errors
+          import /zone/metrics.conf
       }
       sso.{{ .Values.domain }}:53 {
           bind tailscale0
           file /zone/sso.zone
           errors
+          import /zone/metrics.conf
       }
     zone.sh: |
       set -eu
+      # Metrics only on the node's cluster address, never on a public interface.
+      echo "prometheus $HOST_IP:9153" > /zone/metrics.conf
       D="local.{{ .Values.domain }}"
       SA=/var/run/secrets/kubernetes.io/serviceaccount
       LB=$(curl -fsS --cacert $SA/ca.crt -H "Authorization: Bearer $(cat $SA/token)" \
@@ -157,3 +170,24 @@ configmap:
       ns IN A $LB
       @ IN A $LB
       ZONE
+
+# The pods have no Service, so they are scraped directly.
+extraResources:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: PodMonitor
+    metadata:
+      name: tailnet-dns
+      namespace: ingress
+      labels:
+        release: prometheus-stack
+    spec:
+      selector:
+        matchLabels:
+          app.kubernetes.io/instance: tailnet-dns
+      podMetricsEndpoints:
+        - port: metrics
+          interval: 60s
+          metricRelabelings:
+            - sourceLabels: [__name__]
+              regex: go_(gc|sched|cpu)_.*|coredns_dns_(request|response)_size_bytes_bucket
+              action: drop

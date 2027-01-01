@@ -1,0 +1,105 @@
+{{- if ne .Values.client "none" }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "probe.name" . }}
+  labels:
+    {{- include "probe.labels" . | nindent 4 }}
+data:
+  blackbox.yaml: |
+    modules:
+      # Sites: the site's own first answer. A redirect to its login page is up; a 403, 404 or 5xx is not.
+      http_site:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+          follow_redirects: false
+          fail_if_not_ssl: true
+          valid_status_codes: [200, 201, 204, 301, 302, 303, 307, 308, 401]
+      # Public websites, redirects included (www to apex).
+      http_website:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+          follow_redirects: true
+          fail_if_not_ssl: true
+    {{- if include "probe.accessToken" . }}
+      # Through Cloudflare Access with the probe's service token. The token is read from files, so it is not in this
+      # config, and redirects are not followed, so it is only ever sent to the target. A redirect back to the Access
+      # login means the token was refused.
+      http_access_token:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+          follow_redirects: false
+          fail_if_not_ssl: true
+          valid_status_codes: [200, 201, 204, 301, 302, 303, 307, 308, 401]
+          http_headers:
+            CF-Access-Client-Id:
+              files: [/etc/blackbox-token/client-id]
+            CF-Access-Client-Secret:
+              files: [/etc/blackbox-token/client-secret]
+          fail_if_header_matches:
+            - header: Location
+              regexp: cloudflareaccess\.com
+              allow_missing: true
+    {{- end }}
+    {{- if eq .Values.vantage "external" }}
+      # Without the token, Access must answer with its login redirect.
+      http_access_block:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+          follow_redirects: false
+          fail_if_not_ssl: true
+          valid_status_codes: [302]
+          fail_if_header_not_matches:
+            - header: Location
+              regexp: cloudflareaccess\.com
+      # Cloudflare's own view of where the probe comes from: fails when the VPN exits elsewhere or is down.
+      http_vpn_exit:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+          follow_redirects: false
+          fail_if_not_ssl: true
+          fail_if_body_not_matches_regexp:
+            - '(?m)^loc=({{ join "|" .Values.vpn.exitCodes }})$'
+    {{- end }}
+      icmp:
+        prober: icmp
+        timeout: 5s
+        icmp:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+      # A name only the internal resolvers know.
+      dns_internal:
+        prober: dns
+        timeout: 5s
+        dns:
+          preferred_ip_protocol: ip4
+          query_name: grafana.local.{{ .Values.domain }}
+          query_type: A
+          validate_answer_rrs:
+            fail_if_none_matches_regexp: ['\tA\t']
+      dns_public:
+        prober: dns
+        timeout: 5s
+        dns:
+          preferred_ip_protocol: ip4
+          query_name: cloudflare.com
+          query_type: A
+          validate_answer_rrs:
+            fail_if_none_matches_regexp: ['\tA\t']
+{{- end }}

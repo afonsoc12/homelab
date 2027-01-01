@@ -49,3 +49,15 @@ cainjector:
     limits:
       cpu: 50m
       memory: 192Mi
+# One ServiceMonitor covers the controller, webhook and cainjector.
+prometheus:
+  servicemonitor:
+    enabled: true
+    interval: 60s
+    labels:
+      release: prometheus-stack
+    endpointAdditionalProperties:
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: go_(gc|sched|cpu)_.*|workqueue_.*|controller_runtime_reconcile_time_seconds_bucket
+          action: drop

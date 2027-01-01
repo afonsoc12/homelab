@@ -6,6 +6,7 @@
 {%- set lan4 = (host_firewall_addr.lan_cidrs | default([])) | reject('search', ':') | list -%}
 {%- set ssh4 = (host_firewall_addr.ssh_cidrs | default([])) | reject('search', ':') | list -%}
 {%- set geo = host_firewall_profile.geo | default(none) -%}
+{%- set restricted = host_firewall_profile.restricted_ports | default([]) -%}
 #!{{ host_firewall_nft_bin }} -f
 # Managed by Ansible (role host_firewall) - do not edit by hand.
 # Own table only: nothing here touches the kube-proxy, kube-router, Tailscale or Docker tables.
@@ -64,6 +65,13 @@ table inet {{ host_firewall_table }} {
     # Tailscale direct connections.
     udp dport {{ host_firewall_tailscale_port | default(41641) }} accept
 
+{% for p in restricted %}
+    # Monitoring port: not open to the rest of the local network (trusted interfaces were accepted above).
+{% if p.from_hosts | default([]) %}
+    ip saddr { {% for h in p.from_hosts %}{{ hostvars[h].ansible_host }}{{ ", " if not loop.last }}{% endfor %} } tcp dport {{ p.port }} accept
+{% endif %}
+    tcp dport {{ p.port }} counter drop
+{% endfor %}
 {% if lan4 %}
     # The local network: every port (Home Assistant, ESPHome, AdGuard, mDNS, SSDP, BFD, SSH ...).
     ip saddr { {{ lan4 | join(", ") }} } accept
@@ -109,6 +117,10 @@ table inet {{ host_firewall_table }} {
     ct status dnat iifname { {% for i in trusted_exact %}"{{ i }}"{{ ", " if not loop.last }}{% endfor %} } accept
 {% for i in trusted_wild %}
     ct status dnat iifname "{{ i }}" accept
+{% endfor %}
+{% for p in restricted %}
+    # Monitoring port published by a container: same rule as on the input chain.
+    ct status dnat meta l4proto tcp ct original proto-dst {{ p.port }} counter drop
 {% endfor %}
 {% if lan4 %}
     ct status dnat ip saddr { {{ lan4 | join(", ") }} } accept

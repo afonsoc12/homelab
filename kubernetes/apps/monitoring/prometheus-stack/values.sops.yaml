@@ -6,411 +6,6 @@ crds:
         forceConflicts: true
 defaultRules:
     create: false
-additionalPrometheusRulesMap:
-    self:
-        groups:
-            - name: PromStack
-              rules:
-                - alert: PrometheusJobMissing
-                  expr: absent(up{job="promstack-prometheus"})
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus job is missing
-                    description: A Prometheus job on endpoint {{ $labels.endpoint }} has disappeared
-                - alert: PrometheusTargetMissing
-                  # on_demand hosts are often powered off: only alert while the probe says they are up
-                  expr: |
-                    up{on_demand!="true"} == 0
-                    or up{job="blackbox-tcp"} == 0
-                    or (up{job="node-exporter", on_demand="true"} == 0
-                        and on (hostname) probe_success{job="blackbox-tcp"} == 1)
-                  for: 10m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus target is missing
-                    description: Prometheus job={{ $labels.job }}, hostname={{ $labels.hostname }} has disappeared. An exporter might be crashed.
-                - alert: PrometheusConfigurationReloadFailure
-                  expr: prometheus_config_last_reload_successful != 1
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus configuration reload failure
-                    description: Prometheus configuration reload error
-                - alert: PrometheusTooManyRestarts
-                  expr: changes(process_start_time_seconds{job=~"^promstack.*"}[10m]) > 2
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus too many restarts on {{ $labels.job}}
-                    description: Prometheus has restarted {{ $value }} times (>2) in the last 10 minutes. It might be crashlooping.
-                - alert: PrometheusAlertmanagerJobMissing
-                  expr: absent(up{job="promstack-alertmanager"})
-                  for: 10m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus AlertManager job missing (instance {{ $labels.instance }})
-                    description: A Prometheus AlertManager job on endpoint {{ $labels.endpoint }} has disappeared
-                - alert: PrometheusAlertmanagerConfigurationReloadFailure
-                  expr: alertmanager_config_last_reload_successful != 1
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus AlertManager configuration reload failure
-                    description: AlertManager configuration reload error
-                - alert: PrometheusAlertmanagerE2eDeadManSwitch
-                  expr: vector(1)
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus AlertManager E2E dead man switch (instance {{ $labels.instance }})
-                    description: |-
-                        Prometheus DeadManSwitch is an always-firing alert. It's used as an end-to-end test of Prometheus through the Alertmanager.
-                          VALUE = {{ $value }}
-                          LABELS = {{ $labels }}
-                - alert: PrometheusNotConnectedToAlertmanager
-                  expr: prometheus_notifications_alertmanagers_discovered < 1
-                  for: 10m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus not connected to alertmanager"
-                    description: Prometheus cannot connect the alertmanager
-                - alert: PrometheusTargetEmpty
-                  expr: prometheus_sd_discovered_targets == 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus target empty
-                    description: Prometheus has no target in service discovery on {{ $labels.config }}
-                - alert: PrometheusTargetScrapeDuplicate
-                  expr: increase(prometheus_target_scrapes_sample_duplicate_timestamp_total[5m]) > 0
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus target scrape duplicate
-                    description: Prometheus has many samples rejected due to duplicate timestamps but different values
-                - alert: PrometheusTsdbCheckpointCreationFailures
-                  expr: increase(prometheus_tsdb_checkpoint_creations_failed_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB checkpoint creation failures
-                    description: Prometheus encountered {{ $value }} checkpoint creation failures
-                - alert: PrometheusTsdbCheckpointDeletionFailures
-                  expr: increase(prometheus_tsdb_checkpoint_deletions_failed_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB checkpoint deletion failures
-                    description: Prometheus encountered {{ $value }} checkpoint deletion failures
-                - alert: PrometheusTsdbCompactionsFailed
-                  expr: increase(prometheus_tsdb_compactions_failed_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB compactions failed
-                    description: Prometheus encountered {{ $value }} TSDB compactions failures
-                - alert: PrometheusTsdbHeadTruncationsFailed
-                  expr: increase(prometheus_tsdb_head_truncations_failed_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB head truncations failed
-                    description: Prometheus encountered {{ $value }} TSDB head truncation failures
-                - alert: PrometheusTsdbReloadFailures
-                  expr: increase(prometheus_tsdb_reloads_failures_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB reload failures
-                    description: Prometheus encountered {{ $value }} TSDB reload failures
-                - alert: PrometheusTsdbWalCorruptions
-                  expr: increase(prometheus_tsdb_wal_corruptions_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB WAL corruptions
-                    description: Prometheus encountered {{ $value }} TSDB WAL corruptions
-                - alert: PrometheusTsdbWalTruncationsFailed
-                  expr: increase(prometheus_tsdb_wal_truncations_failed_total[1m]) > 0
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Prometheus TSDB WAL truncations failed
-                    description: Prometheus encountered {{ $value }} TSDB WAL truncation failures
-                - alert: PrometheusTimeseriesCardinality
-                  expr: label_replace(count by(__name__) ({__name__=~".+"}), "name", "$1", "__name__", "(.+)") > 10000
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Prometheus timeseries cardinality explosion
-                    description: 'The "{{ $labels.name }}" timeseries cardinality is getting very high: {{ $value }} (>10000)'
-    kube-state-metrics:
-        groups:
-            - name: KubeStateMetrics
-              rules:
-                - alert: KubeContainerOOMKilled
-                  expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and on (namespace, pod, container) kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Container `{{ $labels.container }}` in `{{ $labels.namespace }}/{{ $labels.pod }}` was OOMKilled
-                    description: Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} was OOMKilled and restarted.
-    node-exporter:
-        groups:
-            - name: NodeExporter
-              rules:
-                - alert: HostOutOfMemory
-                  expr: sum by (hostname) (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes ) < .10
-                  for: 2m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` is out of memory
-                    description: Memory is at {{ $value | humanizePercentage }} (< 10% left)
-                    dashboard: ENC[AES256_GCM,data:tpXe3ppBg9bKrC7cJ9CoUAng9y3O0fvEtlEfyyw7tVcfdXOznxnyEjmW4mKSu1oAVec+PGCoOYu9GbcDySx070W524oy7cwxqwH6KKFaHNFgEB3ekdjDsIFdRiIxQi3UGA==,iv:T1ZhvDi7hklTNMR2W394rKBwX42h/b2nI+yY1oGPLa4=,tag:Mt2ik/cHZbuMJt9kwMwsew==,type:str]
-                - alert: HostMemoryUnderMemoryPressure
-                  expr: sum by (hostname) (rate(node_vmstat_pgmajfault[5m]) > 500)
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` under memory pressure
-                    description: Heavy memory pressure, rate of loading memory pages from disk is at {{ $value | humanize }} (pgmajfault > 500/s)
-                    dashboard: ENC[AES256_GCM,data:iQkfGbqSSemJuynGoI952ZYaf4OkTgzLooFErWSR/HVJZZyVeGcmVUS6rIxtjKkBC0aFSrO3TBdFsF19qIy/gDzvcFr6MqGNvTlSy7QrkfZnZE3di4iVIbEeJur9u0RTCg==,iv:TVjBWj5OHJY1i4MUgy8aKC203p/HiiYDlglwqSq69T8=,tag:BXCVZpC68Vs1LwNB9E1o8g==,type:str]
-                - alert: HostUnusualNetworkThroughputIn
-                  expr: sum by (hostname, device) (rate(node_network_receive_bytes_total[5m]) / node_network_speed_bytes) > .80
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` unusual network Ingress throughput
-                    description: Ingress bandwidth is high at {{ $value | humanizePercentage }} (>80%) on interface {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:C6CeBzLPHmKN9mo9XEYqK1XJ9Gz5ERrkIwAr/3rOT9ufh4zDRRLozGDXATQerRxI01/kAlnzMjgQ8m3wSCFKVJ8MUHPoY6bU4Sl7pMytX5alMe0dpBrh5Py1SKhSKCLqNA==,iv:+yLgukineKRLTZGqzxz9bmhTMbB5KzkxuzcYTKmif9U=,tag:Q1szKQMwUB9XRNmZlbTHfQ==,type:str]
-                - alert: HostUnusualNetworkThroughputOut
-                  expr: (sum by (hostname, device) (rate(node_network_transmit_bytes_total[5m]) / node_network_speed_bytes)) > .80
-                  for: 0m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` unusual network Egress throughput
-                    description: Egress bandwidth is high at {{ $value | humanizePercentage }} (>80%) on interface {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:g/Jt1uzWPk2nGQqR0xjfUl9/dNAi20e26XyG53sO2ZCFcxtQOG70B/kVxQQuvXodxVLAXHoeC/LxG0673vEFvFNVkgeaMio+Z7EOuPKSyLixrXdshDNemThkfwKv/zJV7A==,iv:9aXLTCaIDwILu6e9cwQEmEzLb4wAYldntQn88tBMp+Q=,tag:CfV6zzXMHd6aB/jnCEafKw==,type:str]
-                - alert: HostUnusualDiskReadRate
-                  expr: sum by (hostname, device) (rate(node_disk_io_time_seconds_total[5m])) > .80
-                  for: 15m
-                  labels:
-                    severity: warning
-                  annotations:
-                    description: Host `{{ $labels.hostname }}` disk is too busy
-                    summary: Disk read rate is at {{ $value | humanizePercentage }} (IO wait > 80%) on device {{ $labels.device }}
-                    dashboard: ENC[AES256_GCM,data:LzNS0LZOS4MgCNNPPwq0btPS5qdVRA4+IEEjh+GoNrmW90RJYqfTfUmRj4RrmEKql8uqtmjDJCHP+TwqhNHY/bBCeHwjoenegRlVFf+nCSEY+LMDXtsMYD7NNRh1qmsVww==,iv:dF4PY8qUKblVpXaKUV5NbqHLjBWqWJk/Wmi0vYSEsh8=,tag:tvZRYy2oqw4viX9YlPxwIg==,type:str]
-                - alert: HostOutOfDiskSpace
-                  expr: sum by (hostname, mountpoint)(node_filesystem_avail_bytes{fstype!~"^(fuse.*|tmpfs|cifs|nfs)"} / node_filesystem_size_bytes < 0.15 and on (hostname, mountpoint) node_filesystem_readonly)
-                  for: 2m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` out of disk space
-                    description: Disk {{ $labels.mountpoint }} is almost full at {{ $value | humanizePercentage }} (< 15% left)
-                    dashboard: ENC[AES256_GCM,data:/R2WeCI2N4q7TQCDKNj5yLi1L4lJznsnaAQLgAuqlAIsUpDSc2PyLELDL5+Qc2HajdoLOYl/P0zDg2qcD8cCrjTJ89TGZdDu6QcKZ8tsFSWNFfE8vnGANbjfLvQg1KVpng==,iv:UU84EBAogAWB3OJbgLpE8dcZB/yI2/y3G7wkwz+u7BU=,tag:VNl05w5h9RaHSU4r8XxlbA==,type:str]
-                - alert: HostFilesystemDeviceError
-                  expr: sum by(hostname, device, mountpoint) (node_filesystem_device_error{fstype!~"^(fuse.*|tmpfs|cifs|nfs)", device!="none"}) > 0
-                  for: 2m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` has filesystem device error
-                    description: Error stat-ing device {{ $labels.device }}, {{ $labels.mountpoint }} filesystem
-                    dashboard: ENC[AES256_GCM,data:fFb2FId/gOhVLTMR0VHCxaTL+h4Q7dmcyMTMIaMX++Xf/qjzQapnNl15+LWhP3Sj7zAc79TmYVY+FRwcd/HjJXyM9q1YzRHGSec551vjYH12ASWSxjiJq4issbs7jmXIQg==,iv:KaJTggWXZd5NpP2HUHMWlEQRZ28vkHrIA4UwaSFu1QQ=,tag:iMa4z+hdJTMC8v2vcVJUng==,type:str]
-                - alert: HostHighCpuLoad
-                  expr: sum by (hostname) (1 - (avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m])))) > .80
-                  for: 10m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` high CPU load
-                    description: CPU load is {{ $value | humanizePercentage }} (>80%)
-                    dashboard: ENC[AES256_GCM,data:tN1DSOEL0zw5vdj4MFte3XVr9V2xgXzo/Qyw9qO8B9tkUiVofA5gpNvlR4GTcn0H+1div3xgTbgodEGmzBwl+/nMPw8lyRf7gXH5sHWFdazl2kXACpa5qpMDjxVQXE0OcA==,iv:5M/Kc+EJP3IOIGhhCc9DBTfmNeDTT752aGKgOLsAD/Y=,tag:T2/GHP66co67JtL0Ed53KQ==,type:str]
-                - alert: HostCpuStealNoisyNeighbor
-                  expr: avg by (hostname) (rate(node_cpu_seconds_total{mode="steal"}[5m])) > .1
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` CPU steal noisy neighbor
-                    description: CPU steal is at {{ $value | humanizePercentage }} (>10%). A noisy neighbor is killing VM performances or a spot instance may be out of credit
-                    dashboard: ENC[AES256_GCM,data:6U8Oe4aCeW0+E/4WakIu2cn10gCfE53X23xLacbboz+PGADP0/faxcsOFVZWOFqGM2cNFvc6qP2wuqU48ip6BptFJRQtulcX/3/czqROog1bt4CQNCQ/f0rqYeWR/Pkt0g==,iv:E1K+8QhoAJ9JHo3X0eIEOXPu6szYysXDK2s7qpTmwio=,tag:FTwV0DFiz68TCnT1P2V3PQ==,type:str]
-                - alert: HostCpuHighIowait
-                  expr: avg by (hostname) (rate(node_cpu_seconds_total{mode="iowait"}[5m])) > .10
-                  for: 15m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` CPU high iowait
-                    description: CPU iowait is at {{ $value | humanizePercentage }} (>10%). Your CPU is idling waiting for storage to respond.
-                    dashboard: ENC[AES256_GCM,data:1xLEcZbAsl55NQMiJFEEERKqRdh7rQlGeYK7YOKXFu2ozuflpvTigB/DAJO/3J/Fsg0AN/ksKuFq8PFHJwi4K2zSVF3p5Usr5F1lHZeIMVLsChPqDVmNXMzCz/Z+P6N0TQ==,iv:1X6MnW+cEjmyq9EGQGI9WprBoT/yCW0moPxro4/r/bE=,tag:83jIZPCYGtPQYUCVlPUaFg==,type:str]
-                - alert: HostContextSwitchingHigh
-                  expr: (rate(node_context_switches_total[15m])/count without(mode,cpu) (node_cpu_seconds_total{mode="idle"})) / (rate(node_context_switches_total[1d])/count without(mode,cpu) (node_cpu_seconds_total{mode="idle"})) > 2
-                  for: 2m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host {{ $labels.hostname }} context switching high
-                    description: Context switching is high (twice the daily average during the last 15m)
-                    dashboard: ENC[AES256_GCM,data:GqNIUj5byw2VMXSH/nJuOreH1w0eE9xdCOQqVW7K9R1kCMKwJ5xRQFnjcdhBIDPbJsiptN7a8b1GrYackbuzeb9psWM47IZQjlN8tkGZulq0I/8nKbtVo96GyaVsUaH+zA==,iv:fFmWTqjdrWdi+AziUJ/BJokYKCWEgps6WXD98+nORXQ=,tag:phQi/1AKsiNeU1V5sP3rVQ==,type:str]
-                - alert: HostSwapIsFillingUp
-                  expr: sum by (hostname) (1 - (node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes)) > .80
-                  for: 2m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` swap is filling up
-                    description: Swap is filling up at {{ $value | humanizePercentage }} (>80%)
-                    dashboard: ENC[AES256_GCM,data:uZr/wGZebkw6pWjUOGNIDAQPSZJuEsFWa5wTlsio6oFsexfClYyBl6bIAtthIRcpgVa2esBpd68WySVKnUv2Gfzjg2+sBQ5HxN9mRLltI0dlZfXqEHPzy5BwL05XvbCvDg==,iv:C6hra399xWSJIyFgGoJcvHXa40W6iHQXKA1vtr4zkNw=,tag:WWuSbGnF0CJtcZfaKvMW5A==,type:str]
-                - alert: HostPhysicalComponentTooHot
-                  expr: sum by (hostname, chip) (node_hwmon_temp_celsius > node_hwmon_temp_max_celsius)
-                  for: 5m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` physical component too hot
-                    description: Physical hardware chip {{ $labels.chip }} too hot
-                    dashboard: ENC[AES256_GCM,data:g7v30y8zl+iSePzcrXZwXhRw05mMLaDjSYjGKMT5JSVrz6URpw/jbXMmi9oitVMvIqLUjMDZJYBj/JcL5yF3i3qiynJnXxDMtPzGYpQsR3OZElOVNQwb2Xf+aaLixsj1Xg==,iv:tEGAtcIjuR0IWFERW5MvP2taV4s/xbqtcoLsGUoKa7g=,tag:gG4v+i0ydMNCLy+vXq8KPQ==,type:str]
-                - alert: HostNodeOvertemperatureAlarm
-                  expr: sum by (hostname, chip) ((node_hwmon_temp_crit_alarm_celsius > 0) or (node_hwmon_temp_alarm > 0))
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` node overtemperature alarm
-                    description: Physical node temperature alarm triggered for chip {{ $labels.chip }}
-                    dashboard: ENC[AES256_GCM,data:WAfWLYFvNaJNMq1YAsPGdSYr712/FD+h0YE22PuhorLVztopMiGzm3AgXr9QLXA0Vc1MPvNxcO59/qUm9+qR2hOy/knk62v1yWo6WNqzEi5VJV7tlVTEDeFrC8HaR00OFQ==,iv:xN+6QR/22lihdT4MfS4WdjUb07uZhX4C9g94b3iG1Us=,tag:HbmTOLgJZnWOXqvfJ9VOdw==,type:str]
-                - alert: HostOomKillDetected
-                  expr: sum by (hostname) (increase(node_vmstat_oom_kill[1m]) > 0)
-                  for: 0m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` OOM kill detected
-                    description: OOM kill detected
-                    dashboard: ENC[AES256_GCM,data:NlUHNWFEx3ED9fZOCbkwbSLUb+npoP4XHu7xc8QD5E1mbCq0f0/tPKPVd0C+zMEkg/FD2tGC23+/ciWH7xnzKGDqXvP10EvZxR+i/BC0Oxi0cNv1yjjl3QAGSTkLfjDJgA==,iv:tuVcN85NnYbSocsmvLjHT07sjpYOkh+5RYqbEh9ETHA=,tag:5OjRov9XxdXsI9ajZC7WfA==,type:str]
-                - alert: HostNetworkReceiveErrors
-                  expr: sum by (hostname, device) (rate(node_network_receive_errs_total[2m]) / rate(node_network_receive_packets_total[2m])) > 0.01
-                  for: 2m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` Network Receive Errors
-                    description: Interface {{ $labels.device }} has encountered {{ $value | humanizePercentage }} (>1%) receive errors in the last 2 minutes
-                    dashboard: ENC[AES256_GCM,data:QPOIHwXURnLaDRiRag2BKzWGjhwe6yANs6ebh3Bt+Qwp2/MSEmPGkw5rb38UKfnW+1VaWwiRpxogB6PgRbPMnABQsBLGQ8eOLD6seS6zH49R0fW7rFY4ixTa6WxF7/+HdQ==,iv:XUBA4ErQSfOqbT9/0QQbHpYtjWo8azUHL0ETiyRyRis=,tag:oypIlC+EEcOSDkoJT2qwZg==,type:str]
-                - alert: HostNetworkTransmitErrors
-                  expr: sum by (hostname, device) (rate(node_network_transmit_errs_total[2m]) / rate(node_network_transmit_packets_total[2m])) > 0.01
-                  for: 2m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` Network Transmit Errors
-                    description: Interface {{ $labels.device }} has encountered {{ $value | humanizePercentage }} (>1%) transmit errors in the last 2 minutes
-                    dashboard: ENC[AES256_GCM,data:kPO35+NrQzx0S4t/j4S8yp+dkN6OLQxsFrcxzsDx5Wn2TKGplFQQGMX1V0gL45BXcE3rnjaiEyxoL4cWIyXy4/gvXx6jKH3o1VdBstvqFflb9jMXHL63utGa1S0+K+J5oA==,iv:ZI1s0jhXlHetXVkwxvy5JZDgsru5q+p5uK18xpdBZZQ=,tag:JNQEhkY5Js7mCWLN1QyPqA==,type:str]
-                - alert: HostClockSkew
-                  expr: ((node_timex_offset_seconds > 0.05 and deriv(node_timex_offset_seconds[5m]) >= 0) or (node_timex_offset_seconds < -0.05 and deriv(node_timex_offset_seconds[5m]) <= 0))
-                  for: 10m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` clock skew
-                    description: Clock skew detected. Clock is out of sync. Ensure NTP is configured correctly on this host.
-                    dashboard: ENC[AES256_GCM,data:2o/hp69d6HbwXs61z2173Za2u6QDkrkgFgfiTZNyIT+zaPowqyfHZvvqOVDBmfrgNEeSyD5vufIgMPWTU0Fdsqqbsp+i19d6XAlFFw1+8BBU2A8xXA8d0UMVbib8Vg7b8w==,iv:QoNWi0oQjkAbvIt/PFYa1WzywgGHIkna8WFh3IgY0tw=,tag:FkAqLazvLQ6GTIY4/WPvpA==,type:str]
-                - alert: HostClockNotSynchronising
-                  expr: (min_over_time(node_timex_sync_status[1m]) == 0 and node_timex_maxerror_seconds >= 16)
-                  for: 2m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Host `{{ $labels.hostname }}` clock not synchronising
-                    description: Clock not synchronising. Ensure NTP is configured on this host.
-                    dashboard: ENC[AES256_GCM,data:FfLtEv+h+RYTfaWhHuVaNHADhSfR4tVi50/Is+vUGr9Av+/d7BnAwkXMAdmfzjO2NXEURY2reO/mcJ9dvhBL2lxP97S44/nqnc8kdHnTbKzD0UZGe6AKT4xcQ4+k2xY0Mw==,iv:lPity22WTNSJmSfjuZByfrynrftcRfrOGeegsdakGGo=,tag:ya3hzsfZZgJtZE4hGbb3AQ==,type:str]
-    control-plane:
-        groups:
-            - name: ControlPlane
-              # etcd runs inside the k3s process and its own metrics are not exposed, so these use the
-              # etcd client metrics every API server reports about its local etcd member (kubelet job).
-              rules:
-                - alert: EtcdRequestErrors
-                  expr: |
-                    sum by (node) (rate(etcd_request_errors_total{job="kubelet"}[5m]))
-                      / sum by (node) (rate(etcd_requests_total{job="kubelet"}[5m])) > 0.05
-                  for: 3m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: etcd requests are failing on {{ $labels.node }}
-                    description: '{{ $value | humanizePercentage }} of the etcd requests made through {{ $labels.node }} fail. The etcd member behind it is unhealthy or cannot reach the others.'
-                - alert: EtcdNodeNotKeepingUp
-                  expr: |
-                    sum by (node) (rate(etcd_request_duration_seconds_sum{job="kubelet"}[5m]))
-                      / sum by (node) (rate(etcd_request_duration_seconds_count{job="kubelet"}[5m])) > 1
-                  for: 5m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: etcd is slow on {{ $labels.node }}
-                    description: etcd requests through {{ $labels.node }} average {{ $value | humanizeDuration }}, against well under a second on a healthy member. The member is lagging, usually from a slow disk or a bad link to the other masters.
-                - alert: EtcdQuorumAtRisk
-                  expr: |
-                    (count(
-                      (
-                        sum by (node) (rate(etcd_request_errors_total{job="kubelet"}[5m]))
-                          / sum by (node) (rate(etcd_requests_total{job="kubelet"}[5m])) < 0.05
-                      )
-                      and
-                      (
-                        sum by (node) (rate(etcd_request_duration_seconds_sum{job="kubelet"}[5m]))
-                          / sum by (node) (rate(etcd_request_duration_seconds_count{job="kubelet"}[5m])) < 1
-                      )
-                    ) or vector(0)) < 2
-                  for: 3m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Fewer than two healthy etcd members
-                    description: Only {{ $value }} control-plane node(s) report healthy etcd. etcd needs a majority of its three members, so the cluster can stop accepting changes.
-                - alert: KubeApiServerDown
-                  expr: count(up{job="apiserver"} == 1) < 3
-                  for: 5m
-                  labels:
-                    severity: warning
-                  annotations:
-                    summary: An API server is not being scraped
-                    description: Only {{ $value }} of the 3 API servers are up.
-                - alert: KubeNodeNotReady
-                  expr: kube_node_status_condition{condition="Ready",status="true"} == 0
-                  for: 5m
-                  labels:
-                    severity: critical
-                  annotations:
-                    summary: Node {{ $labels.node }} is not ready
-                    description: Node {{ $labels.node }} has been NotReady for 5 minutes, so the pods on it are not running.
 alertmanager:
     enabled: true
     config:
@@ -422,15 +17,27 @@ alertmanager:
                 - times:
                     - start_time: "09:00"
                       end_time: "09:10"
+        # critical: Discord, marked red. warning: Discord. info: Grafana only.
+        # PagerDuty is never called from here: Healthchecks.io does it when the pings below stop.
         route:
             group_by:
                 - alertname
                 - hostname
+                - severity
             receiver: discord
             group_wait: 30s
             group_interval: 5m
             repeat_interval: 4h
             routes:
+                # dead man's switch: pings the Healthchecks.io check "alerting" every 2 to 3 minutes
+                - matchers:
+                    - alertname = "PrometheusAlertmanagerE2eDeadManSwitch"
+                  receiver: healthchecks
+                  group_wait: 0s
+                  group_interval: 1m
+                  repeat_interval: 2m
+                  continue: true
+                # daily Discord message: delete this route once the Healthchecks.io check is receiving pings
                 - matchers:
                     - alertname = "PrometheusAlertmanagerE2eDeadManSwitch"
                   receiver: discord
@@ -438,6 +45,9 @@ alertmanager:
                     - daily-9am
                   group_wait: 0s
                   repeat_interval: 24h
+                - matchers:
+                    - severity = "info"
+                  receiver: "null"
                 - matchers:
                     - alertname = "HostOutOfDiskSpace"
                   repeat_interval: 24h
@@ -457,13 +67,25 @@ alertmanager:
                 - namespace
                 - alertname
             - source_matchers:
-                - alertname = InfoInhibitor
+                - alertname = HostDiskSpaceCritical
               target_matchers:
-                - severity = info
+                - alertname = HostOutOfDiskSpace
               equal:
-                - namespace
-            - target_matchers:
-                - alertname = InfoInhibitor
+                - hostname
+                - mountpoint
+            # a node that is down silences what it causes
+            - source_matchers:
+                - alertname = KubeNodeNotReady
+              target_matchers:
+                - hostname != ""
+                - alertname !~ "KubeNodeNotReady|Etcd.*|PrometheusAlertmanagerE2eDeadManSwitch"
+              equal:
+                - hostname
+            # these carry no hostname
+            - source_matchers:
+                - alertname = KubeNodeNotReady
+              target_matchers:
+                - alertname =~ "SiteDown.*|CriticalTargetMissing|KubeApiServerDown|DatabaseDown|AuthentikDown|HomeAssistantDown"
         receivers:
             - name: discord
               discord_configs:
@@ -471,8 +93,13 @@ alertmanager:
                   send_resolved: true
                   username: Alertmanager
                   avatar_url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alertmanager.png
-                  title: "{{ if eq .Status \"firing\" }}\U0001F534{{ else }}\U0001F7E2{{ end }} {{ .GroupLabels.alertname }}{{ if .GroupLabels.hostname }} · `{{ .GroupLabels.hostname }}`{{ end }}{{ if gt (len .Alerts) 1 }} ({{ .Alerts | len }}){{ end }}"
-                  message: "{{ $root := . }}{{ range .Alerts }}> **{{ .Annotations.summary }}**\n> {{ .Annotations.description }}\n> {{ if .Labels.hostname }}\U0001F5A5️ `{{ .Labels.hostname }}` · {{ end }}\U0001F552 {{ .StartsAt.Format \"2006-01-02 15:04 UTC\" }}\n> [\U0001F50D Query]({{ .GeneratorURL }}) · [\U0001F515 Silence]({{ $root.ExternalURL }}/#/silences/new?filter=%7Balertname%3D%22{{ .Labels.alertname }}%22{{ if .Labels.container }}%2Ccontainer%3D%22{{ .Labels.container }}%22%2Cpod%3D%22{{ .Labels.pod }}%22%2Cnamespace%3D%22{{ .Labels.namespace }}%22{{ else if .Labels.hostname }}%2Chostname%3D%22{{ .Labels.hostname }}%22{{ end }}%7D)\n\n{{ end }}{{ with (index .Alerts 0).Annotations.dashboard }}[\U0001F4CA Dashboard]({{ . }}){{ end }}"
+                  title: "{{ if eq .Status \"firing\" }}{{ if eq .CommonLabels.severity \"critical\" }}\U0001F534{{ else }}\U0001F7E1{{ end }}{{ else }}\U0001F7E2{{ end }} {{ .GroupLabels.alertname }}{{ if .GroupLabels.hostname }} · `{{ .GroupLabels.hostname }}`{{ end }}{{ if gt (len .Alerts) 1 }} ({{ .Alerts | len }}){{ end }}"
+                  message: "{{ $root := . }}{{ $grafana := .ExternalURL | reReplaceAll \"alertmanager\" \"grafana\" }}{{ range .Alerts }}> **{{ .Annotations.summary }}**\n> {{ .Annotations.description }}\n> {{ if .Labels.hostname }}\U0001F5A5️ `{{ .Labels.hostname }}` · {{ end }}\U0001F552 {{ .StartsAt.Format \"2006-01-02 15:04 UTC\" }}\n> [\U0001F50D Query]({{ .GeneratorURL }}) · [\U0001F515 Silence]({{ $root.ExternalURL }}/#/silences/new?filter=%7Balertname%3D%22{{ .Labels.alertname }}%22{{ if .Labels.container }}%2Ccontainer%3D%22{{ .Labels.container }}%22%2Cpod%3D%22{{ .Labels.pod }}%22%2Cnamespace%3D%22{{ .Labels.namespace }}%22{{ else if .Labels.hostname }}%2Chostname%3D%22{{ .Labels.hostname }}%22{{ end }}%7D) · [\U0001F4CA Dashboard]({{ $grafana }}/d/{{ with .Annotations.dashboard_uid }}{{ . }}{{ else }}ai-overview{{ end }}?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }}) · [\U0001F4DC Logs]({{ $grafana }}/d/ai-logs?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }})\n\n{{ end }}"
+            - name: healthchecks
+              webhook_configs:
+                - url_file: /etc/alertmanager/secrets/alertmanager-deadmansswitch/webhook_url
+                  send_resolved: false
+            - name: "null"
     ingress:
         enabled: false
         ingressClassName: contour
@@ -483,12 +110,29 @@ alertmanager:
             - secretName: local-wildcard-cert
     serviceMonitor:
         selfMonitor: true
+    # Healthchecks.io ping URL of the dead man's switch: terraform output -raw alerting_ping_url (terraform/healthchecks).
+    # Until it is set, only the pings fail; Discord is not affected.
+    extraSecret:
+        name: alertmanager-deadmansswitch
+        data:
+            webhook_url: ENC[AES256_GCM,data:lu3zZYP4NeTYFkTdzq2LcacjSEPd+xxTKa8JxdoMVleQomciU2kfmvaa+78fPc3nMiQZEwDysqw=,iv:fIwrCfBKWGJOA3+Uvz3AT/K/hJsLq/gdSg0655mpQMs=,tag:a0LmzBQu4V9BzVWxaZabng==,type:str]
     alertmanagerSpec:
+        secrets:
+            - alertmanager-deadmansswitch
         logFormat: logfmt
         logLevel: info
         replicas: 1
         retention: 120h
-        storage: {}
+        # keeps silences and the notification log across restarts
+        storage:
+            volumeClaimTemplate:
+                spec:
+                    storageClassName: longhorn-no-backup
+                    accessModes:
+                        - ReadWriteOnce
+                    resources:
+                        requests:
+                            storage: 1Gi
         externalUrl: ENC[AES256_GCM,data:3PnTk3B5WNeP+04E0ZzERalkZRShhQg9iMYjEvbE+RrD7ofotrs7LA==,iv:bqDbUa6mGmb3Wcrz6kIBIj4ZwbkTGVosmK0GqpOVwjk=,tag:5pjorBrt4ZqHtaasYRLX1w==,type:str]
         resources:
             requests:
@@ -501,6 +145,9 @@ grafana:
     enabled: false
 kubernetesServiceMonitors:
     enabled: true
+# k3s runs one process, so the apiserver and kubelet endpoints serve the same metrics. Each job keeps
+# its own half: control plane from apiserver; kubelet_*, volume and etcd client metrics from kubelet.
+# No dashboard or rule reads the histograms of either.
 kubeApiServer:
     enabled: true
     serviceMonitor:
@@ -508,22 +155,25 @@ kubeApiServer:
             - action: drop
               sourceLabels:
                 - __name__
-              regex: (apiserver_request_body_size_bytes_bucket|apiserver_request_duration_seconds_bucket|apiserver_request_sli_duration_seconds_bucket|apiserver_response_sizes_bucket|etcd_request_duration_seconds_bucket|apiserver_watch_events_dispatch_duration_seconds_bucket|apiserver_watch_events_sizes_bucket|apiserver_watch_list_duration_seconds_bucket|apiserver_storage_list_duration_seconds_bucket|apiserver_watch_cache_read_wait_seconds_bucket|apiserver_watch_cache_initialization_duration_seconds_bucket)
+              regex: .+_bucket|(kubelet|etcd_request|etcd_requests|storage_operation|volume_manager|csi_operations)_.+
 kubelet:
     enabled: true
     serviceMonitor:
-        # Lists replace the chart defaults, so the first rule repeats the upstream one
+        # Lists replace the chart defaults
         metricRelabelings:
+            - action: keep
+              sourceLabels:
+                - __name__
+              regex: (kubelet|etcd_request|etcd_requests|storage_operation|volume_manager|csi_operations|process)_.+|kubernetes_build_info
             - action: drop
               sourceLabels:
                 - __name__
-                - le
-              regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
-            # k3s runs one process, so the kubelet endpoint repeats the apiserver metrics
+              regex: .+_bucket
+        probesMetricRelabelings:
             - action: drop
               sourceLabels:
                 - __name__
-              regex: (apiserver_request_body_size_bytes_bucket|apiserver_request_duration_seconds_bucket|apiserver_request_sli_duration_seconds_bucket|apiserver_response_sizes_bucket|etcd_request_duration_seconds_bucket|apiserver_watch_events_dispatch_duration_seconds_bucket|apiserver_watch_events_sizes_bucket|apiserver_watch_list_duration_seconds_bucket|apiserver_storage_list_duration_seconds_bucket|apiserver_watch_cache_read_wait_seconds_bucket|apiserver_watch_cache_initialization_duration_seconds_bucket)
+              regex: .+_bucket
 kubeControllerManager:
     enabled: false
 coreDns:
@@ -549,9 +199,27 @@ prometheus-node-exporter:
             cpu: 10m
             memory: 16Mi
         limits:
-            cpu: 25m
+            # a scrape is a short burst of about 0.2 CPU seconds; a low limit throttles it
+            cpu: "1"
             memory: 96Mi
 kube-state-metrics:
+    metricLabelsAllowlist:
+        - pods=[app,app.kubernetes.io/instance,app.kubernetes.io/name]
+        - deployments=[app.kubernetes.io/instance]
+        - statefulsets=[app.kubernetes.io/instance]
+        - daemonsets=[app.kubernetes.io/instance]
+    prometheus:
+        monitor:
+            http:
+                metricRelabelings:
+                    # app and hostname would describe the kube-state-metrics pod, not the object
+                    - action: labeldrop
+                      regex: app|hostname
+                    - action: replace
+                      sourceLabels:
+                        - node
+                      regex: (.+)
+                      targetLabel: hostname
     resources:
         requests:
             cpu: 5m
@@ -639,6 +307,17 @@ prometheus:
                   regex: ^;(.+)$
                   replacement: $1
                   targetLabel: hostname
+                # the first non-empty of these, as for logs; targets with no pod are left alone
+                - action: replace
+                  sourceLabels:
+                    - __meta_kubernetes_pod_label_app_kubernetes_io_instance
+                    - __meta_kubernetes_pod_label_app_kubernetes_io_name
+                    - __meta_kubernetes_pod_label_app
+                    - __meta_kubernetes_pod_container_name
+                  separator: ;
+                  regex: ;*([^;]+).*
+                  replacement: $1
+                  targetLabel: app
 sops:
     age:
         - enc: |
@@ -651,7 +330,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard)$
-    lastmodified: "2026-12-30T14:09:55Z"
-    mac: ENC[AES256_GCM,data:W7o1RNjBfgRo6GUKDgRMV2HIUiaFojZmzHfCu8LogsAuSilrmZt9Iq8iTjkByiZAG8QwVX4VEFPTfe+eFbY747wM4xmJGb09at/m2B/e81lDZCXUho++o+ZDv5gs7Cy/Fs7lNmL5dtDVznF1nAtxU0fwWp31ZN/2upGkOxfOQBc=,iv:78mTRIoPNlyMbw9Om4ZlSOh/y0o9U5vKwemkZFGxnBE=,tag:2BdOAKh/5XXjrXm/00sAWQ==,type:str]
+    lastmodified: "2027-01-01T15:06:16Z"
+    mac: ENC[AES256_GCM,data:dGIen+tQ0cZqMiEc7cNm3dptaDHlk9MbKtH9Nx9A9s/Jp3UPu6p1KJpCa4JVsceN9ffg1Vvbubxv8R9mlri93RlAUBc4P62L1nnOy4GT9BY5iOG/BGq1QzQIHZI6GAeVZQ0foPmficFNA91yGBVYX1q69uF4Sgx9QDu7d8yRSks=,iv:mQSFPWSaeMoHJSVzoBByj+leAJlbHKcZr4UdJOsIwOI=,tag:5lrE4I3VGJDj4zgD6csxjw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

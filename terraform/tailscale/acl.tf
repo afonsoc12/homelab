@@ -7,12 +7,14 @@
 #   tag:dns          the DNS server (every DNS protocol, and later its metrics)
 #   tag:iot          the LED controller
 #   tag:nas          the storage and media hosts
+#   tag:probe        the Tailscale reachability probe (kubernetes/charts/blackbox-probe)
 #
 # Who can reach what:
 #   owner account    -> everything, SSH to every tagged host, and every exit node a node advertises
 #   cluster nodes    -> each other, the DNS server (every port), the IoT and NAS hosts (every port: ingress, metrics)
 #                       and the LAN addresses the home node advertises
 #   DNS, IoT, NAS    -> DNS only: the resolvers on the DNS server and the fallback resolvers on the nodes
+#   probe            -> DNS on the same resolvers, and port 443 of the ingress address
 # Anything else is denied: Tailscale only allows what a rule names, and there is no catch-all rule. The `tests` block is
 # checked by Tailscale on every save.
 #
@@ -45,6 +47,14 @@ resource "tailscale_acl" "this" {
       [for p in ["80", "139", "443", "445", "32400"] : "tag:nas:${p}"],
     ))
     tags      = jsonencode(local.acl_tags)
+    probe_dst = jsonencode(concat(["tag:dns:53", "tag:k3s-cluster:53"], [for r in local.acl_ingress_routes : "${r}:443"]))
+    # The tests take addresses, not ranges: the ingress, and another advertised LAN address the probe must not reach.
+    probe_accept = jsonencode(concat(["tag:dns:53", "tag:k3s-cluster:53"], [for r in local.acl_ingress_routes : "${split("/", r)[0]}:443"]))
+    probe_deny = jsonencode(concat(
+      ["tag:k3s-cluster:22", "tag:k3s-cluster:6443", "tag:k3s-cluster:443", "tag:dns:443", "tag:dns:3000", "tag:nas:443", "tag:iot:8090"],
+      [for r in local.acl_ingress_routes : "${split("/", r)[0]}:80"],
+      [for r in local.acl_routes : "${split("/", r)[0]}:443" if !contains(local.acl_ingress_routes, r)],
+    ))
     routes    = jsonencode([for r in local.acl_routes : "${r}:*"])
     dns_ports = jsonencode([for p in local.acl_dns_ports : "tag:dns:${p}"])
   })
@@ -67,6 +77,21 @@ resource "tailscale_oauth_client" "enrol" {
   scopes      = ["auth_keys"]
   tags        = local.acl_tags
   depends_on  = [tailscale_acl.this]
+}
+
+# The Tailscale reachability probe joins with its own client, which can only create keys for its tag. The policy lets
+# tag:k3s-cluster own tag:probe, so the Terraform client (which has that tag) may create it without changing its own.
+resource "tailscale_oauth_client" "probe" {
+  description = "reachability probe"
+  scopes      = ["auth_keys"]
+  tags        = ["tag:probe"]
+  depends_on  = [tailscale_acl.this]
+}
+
+# Copy into kubernetes/apps/monitoring/probe-tailscale/values.sops.yaml as TS_CLIENT_SECRET.
+output "probe_client_secret" {
+  value     = tailscale_oauth_client.probe.key
+  sensitive = true
 }
 
 output "enrol_client_id" {

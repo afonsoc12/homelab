@@ -1,0 +1,1000 @@
+# promtool unit tests: every critical alert has a case that fires and one that does not.
+# Run with: uv run python scripts/check_alert_rules.py
+rule_files:
+  - '*.rules.yaml'
+evaluation_interval: 30s
+tests:
+  - name: EtcdRequestErrors fires
+    interval: 30s
+    input_series:
+      - series: etcd_requests_total{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="a"}
+        values: 0+50x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="a"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="a"}
+        values: 0+100x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="EtcdRequestErrors",alertstate="firing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: EtcdRequestErrors stays quiet
+    interval: 30s
+    input_series:
+      - series: etcd_requests_total{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="a"}
+        values: 0+0x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="a"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="a"}
+        values: 0+100x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="EtcdRequestErrors",alertstate="firing"})
+        eval_time: 15m
+        exp_samples: []
+  - name: EtcdQuorumAtRisk fires
+    interval: 30s
+    input_series:
+      - series: etcd_requests_total{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="a"}
+        values: 0+0x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="a"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_requests_total{job="kubelet",node="b"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="b"}
+        values: 0+50x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="b"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="b"}
+        values: 0+100x60
+      - series: etcd_requests_total{job="kubelet",node="c"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="c"}
+        values: 0+50x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="c"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="c"}
+        values: 0+100x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="EtcdQuorumAtRisk",alertstate="firing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: EtcdQuorumAtRisk stays quiet
+    interval: 30s
+    input_series:
+      - series: etcd_requests_total{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="a"}
+        values: 0+0x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="a"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="a"}
+        values: 0+100x60
+      - series: etcd_requests_total{job="kubelet",node="b"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="b"}
+        values: 0+0x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="b"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="b"}
+        values: 0+100x60
+      - series: etcd_requests_total{job="kubelet",node="c"}
+        values: 0+100x60
+      - series: etcd_request_errors_total{job="kubelet",node="c"}
+        values: 0+50x60
+      - series: etcd_request_duration_seconds_sum{job="kubelet",node="c"}
+        values: 0+1x60
+      - series: etcd_request_duration_seconds_count{job="kubelet",node="c"}
+        values: 0+100x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="EtcdQuorumAtRisk",alertstate="firing"})
+        eval_time: 15m
+        exp_samples: []
+  - name: KubeNodeNotReady fires
+    interval: 30s
+    input_series:
+      - series: kube_node_status_condition{condition="Ready",status="true",node="a",hostname="a"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="KubeNodeNotReady",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: KubeNodeNotReady stays quiet
+    interval: 30s
+    input_series:
+      - series: kube_node_status_condition{condition="Ready",status="true",node="a",hostname="a"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="KubeNodeNotReady",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: DatabaseDown fires
+    interval: 30s
+    input_series:
+      - series: mysql_up{namespace="databases"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DatabaseDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: DatabaseDown stays quiet
+    interval: 30s
+    input_series:
+      - series: mysql_up{namespace="databases"}
+        values: 1x30
+      - series: kube_statefulset_status_replicas_ready{namespace="databases",statefulset="redis"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DatabaseDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HostOutOfMemory fires
+    interval: 30s
+    input_series:
+      - series: node_memory_MemAvailable_bytes{hostname="a"}
+        values: 5x30
+      - series: node_memory_MemTotal_bytes{hostname="a"}
+        values: 100x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostOutOfMemory",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostOutOfMemory stays quiet
+    interval: 30s
+    input_series:
+      - series: node_memory_MemAvailable_bytes{hostname="a"}
+        values: 50x30
+      - series: node_memory_MemTotal_bytes{hostname="a"}
+        values: 100x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostOutOfMemory",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HostFilesystemDeviceError fires
+    interval: 30s
+    input_series:
+      - series: node_filesystem_device_error{hostname="a",device="d",mountpoint="/",fstype="ext4"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostFilesystemDeviceError",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostFilesystemDeviceError stays quiet
+    interval: 30s
+    input_series:
+      - series: node_filesystem_device_error{hostname="a",device="d",mountpoint="/",fstype="ext4"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostFilesystemDeviceError",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HostPhysicalComponentTooHot fires
+    interval: 30s
+    input_series:
+      - series: node_hwmon_temp_celsius{hostname="a",chip="c",sensor="t"}
+        values: 90x30
+      - series: node_hwmon_temp_max_celsius{hostname="a",chip="c",sensor="t"}
+        values: 80x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostPhysicalComponentTooHot",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostPhysicalComponentTooHot stays quiet
+    interval: 30s
+    input_series:
+      - series: node_hwmon_temp_celsius{hostname="a",chip="c",sensor="t"}
+        values: 50x30
+      - series: node_hwmon_temp_max_celsius{hostname="a",chip="c",sensor="t"}
+        values: 80x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostPhysicalComponentTooHot",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HostNodeOvertemperatureAlarm fires
+    interval: 30s
+    input_series:
+      - series: node_hwmon_temp_alarm{hostname="a",chip="c"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostNodeOvertemperatureAlarm",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostNodeOvertemperatureAlarm stays quiet
+    interval: 30s
+    input_series:
+      - series: node_hwmon_temp_alarm{hostname="a",chip="c"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostNodeOvertemperatureAlarm",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: HostClockSkew fires
+    interval: 30s
+    input_series:
+      - series: node_timex_offset_seconds{hostname="a"}
+        values: 0.1x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostClockSkew",alertstate="firing"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostClockSkew stays quiet
+    interval: 30s
+    input_series:
+      - series: node_timex_offset_seconds{hostname="a"}
+        values: 0.001x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostClockSkew",alertstate="firing"})
+        eval_time: 20m
+        exp_samples: []
+  - name: HostClockNotSynchronising fires
+    interval: 30s
+    input_series:
+      - series: node_timex_sync_status{hostname="a"}
+        values: '0x30'
+      - series: node_timex_maxerror_seconds{hostname="a"}
+        values: 16x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostClockNotSynchronising",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostClockNotSynchronising stays quiet
+    interval: 30s
+    input_series:
+      - series: node_timex_sync_status{hostname="a"}
+        values: 1x30
+      - series: node_timex_maxerror_seconds{hostname="a"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostClockNotSynchronising",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HostDiskSpaceCritical fires
+    interval: 30s
+    input_series:
+      - series: node_filesystem_avail_bytes{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: 3x30
+      - series: node_filesystem_size_bytes{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: 100x30
+      - series: node_filesystem_readonly{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostDiskSpaceCritical",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HostDiskSpaceCritical stays quiet
+    interval: 30s
+    input_series:
+      - series: node_filesystem_avail_bytes{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: 10x30
+      - series: node_filesystem_size_bytes{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: 100x30
+      - series: node_filesystem_readonly{hostname="a",mountpoint="/",device="d",fstype="ext4"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HostDiskSpaceCritical",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: CriticalTargetMissing fires
+    interval: 30s
+    input_series:
+      - series: up{job="apiserver",instance="a"}
+        values: 1x20 0x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CriticalTargetMissing",alertstate="firing"})
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: CriticalTargetMissing stays quiet
+    interval: 30s
+    input_series:
+      - series: up{job="apiserver",instance="a"}
+        values: '0x80'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CriticalTargetMissing",alertstate="firing"})
+        eval_time: 30m
+        exp_samples: []
+  - name: PrometheusNotConnectedToAlertmanager fires
+    interval: 30s
+    input_series:
+      - series: prometheus_notifications_alertmanagers_discovered
+        values: '0x40'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusNotConnectedToAlertmanager",alertstate="firing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusNotConnectedToAlertmanager stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_notifications_alertmanagers_discovered
+        values: 1x40
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusNotConnectedToAlertmanager",alertstate="firing"})
+        eval_time: 15m
+        exp_samples: []
+  - name: PrometheusTargetEmpty fires
+    interval: 30s
+    input_series:
+      - series: prometheus_sd_discovered_targets{config="c"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTargetEmpty",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTargetEmpty stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_sd_discovered_targets{config="c"}
+        values: 2x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTargetEmpty",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbCheckpointCreationFailures fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_checkpoint_creations_failed_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCheckpointCreationFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbCheckpointCreationFailures stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_checkpoint_creations_failed_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCheckpointCreationFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbCheckpointDeletionFailures fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_checkpoint_deletions_failed_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCheckpointDeletionFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbCheckpointDeletionFailures stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_checkpoint_deletions_failed_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCheckpointDeletionFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbCompactionsFailed fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_compactions_failed_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCompactionsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbCompactionsFailed stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_compactions_failed_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbCompactionsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbHeadTruncationsFailed fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_head_truncations_failed_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbHeadTruncationsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbHeadTruncationsFailed stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_head_truncations_failed_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbHeadTruncationsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbReloadFailures fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_reloads_failures_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbReloadFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbReloadFailures stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_reloads_failures_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbReloadFailures",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbWalCorruptions fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_wal_corruptions_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbWalCorruptions",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbWalCorruptions stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_wal_corruptions_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbWalCorruptions",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: PrometheusTsdbWalTruncationsFailed fires
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_wal_truncations_failed_total
+        values: 0+1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbWalTruncationsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTsdbWalTruncationsFailed stays quiet
+    interval: 30s
+    input_series:
+      - series: prometheus_tsdb_wal_truncations_failed_total
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTsdbWalTruncationsFailed",alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+  - name: CertManagerCertificateExpiryCritical fires
+    interval: 30s
+    input_series:
+      - series: certmanager_certificate_expiration_timestamp_seconds{exported_namespace="a",name="c",namespace="addons"}
+        values: 259200x300
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CertManagerCertificateExpiryCritical",alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: CertManagerCertificateExpiryCritical stays quiet
+    interval: 30s
+    input_series:
+      - series: certmanager_certificate_expiration_timestamp_seconds{exported_namespace="a",name="c",namespace="addons"}
+        values: 5184000x300
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CertManagerCertificateExpiryCritical",alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []
+  - name: CloudflaredTunnelDown fires
+    interval: 30s
+    input_series:
+      - series: kube_deployment_status_replicas_available{namespace="ingress",deployment="cloudflared"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CloudflaredTunnelDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: CloudflaredTunnelDown stays quiet
+    interval: 30s
+    input_series:
+      - series: kube_deployment_status_replicas_available{namespace="ingress",deployment="cloudflared"}
+        values: 2x30
+      - series: cloudflared_tunnel_ha_connections{namespace="ingress",pod="p"}
+        values: 4x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CloudflaredTunnelDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: AuthentikDown fires
+    interval: 30s
+    input_series:
+      - series: kube_deployment_status_replicas_available{namespace="ingress",deployment="authentik-server"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="AuthentikDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: AuthentikDown stays quiet
+    interval: 30s
+    input_series:
+      - series: kube_deployment_status_replicas_available{namespace="ingress",deployment="authentik-server"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="AuthentikDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: PersistentVolumeAlmostFull fires
+    interval: 30s
+    input_series:
+      - series: kubelet_volume_stats_available_bytes{namespace="a",persistentvolumeclaim="v"}
+        values: 2x30
+      - series: kubelet_volume_stats_capacity_bytes{namespace="a",persistentvolumeclaim="v"}
+        values: 100x30
+      - series: kube_pod_spec_volumes_persistentvolumeclaims_info{namespace="a",pod="p",persistentvolumeclaim="v"}
+        values: 1x30
+      - series: namespace_pod:app:info{namespace="a",pod="p",app="x",hostname="h"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PersistentVolumeAlmostFull",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PersistentVolumeAlmostFull stays quiet
+    interval: 30s
+    input_series:
+      - series: kubelet_volume_stats_available_bytes{namespace="a",persistentvolumeclaim="v"}
+        values: 50x30
+      - series: kubelet_volume_stats_capacity_bytes{namespace="a",persistentvolumeclaim="v"}
+        values: 100x30
+      - series: kube_pod_spec_volumes_persistentvolumeclaims_info{namespace="a",pod="p",persistentvolumeclaim="v"}
+        values: 1x30
+      - series: namespace_pod:app:info{namespace="a",pod="p",app="x",hostname="h"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PersistentVolumeAlmostFull",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: LonghornVolumeFaulted fires
+    interval: 30s
+    input_series:
+      - series: longhorn_volume_robustness{volume="v",pvc="p",pvc_namespace="a",state="faulted"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornVolumeFaulted",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: LonghornVolumeFaulted stays quiet
+    interval: 30s
+    input_series:
+      - series: longhorn_volume_robustness{volume="v",pvc="p",pvc_namespace="a",state="faulted"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornVolumeFaulted",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: UnraidArrayNotStarted fires
+    interval: 30s
+    input_series:
+      - series: unraid_array_started{hostname="hoarder"}
+        values: '0x40'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidArrayNotStarted",alertstate="firing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: UnraidArrayNotStarted stays quiet
+    interval: 30s
+    input_series:
+      - series: unraid_array_started{hostname="hoarder"}
+        values: 1x40
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidArrayNotStarted",alertstate="firing"})
+        eval_time: 15m
+        exp_samples: []
+  - name: UnraidArrayDiskProblem fires
+    interval: 30s
+    input_series:
+      - series: unraid_array_disabled_disks{hostname="hoarder"}
+        values: 1x30
+      - series: unraid_array_invalid_disks{hostname="hoarder"}
+        values: '0x30'
+      - series: unraid_array_missing_disks{hostname="hoarder"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidArrayDiskProblem",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: UnraidArrayDiskProblem stays quiet
+    interval: 30s
+    input_series:
+      - series: unraid_array_disabled_disks{hostname="hoarder"}
+        values: '0x30'
+      - series: unraid_array_invalid_disks{hostname="hoarder"}
+        values: '0x30'
+      - series: unraid_array_missing_disks{hostname="hoarder"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidArrayDiskProblem",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: UnraidDiskNotOk fires
+    interval: 30s
+    input_series:
+      - series: unraid_disk_ok{hostname="hoarder",disk="disk1"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidDiskNotOk",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: UnraidDiskNotOk stays quiet
+    interval: 30s
+    input_series:
+      - series: unraid_disk_ok{hostname="hoarder",disk="disk1"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="UnraidDiskNotOk",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: DiskSmartFailed fires
+    interval: 30s
+    input_series:
+      - series: smartctl_device_smart_status{hostname="hoarder",device="sda"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DiskSmartFailed",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: DiskSmartFailed stays quiet
+    interval: 30s
+    input_series:
+      - series: smartctl_device_smart_status{hostname="hoarder",device="sda"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DiskSmartFailed",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: SiteDown fires
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="site.example",vantage="tailscale",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="cloudflare.com",vantage="external",namespace="a",app="x",check="vpn"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: SiteDown stays quiet
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: 1x30
+      - series: probe_success{job="probe-http",instance="site.example",vantage="tailscale",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="cloudflare.com",vantage="external",namespace="a",app="x",check="vpn"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: SiteDownFromOutside fires
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: 1x30
+      - series: probe_success{job="probe-http",instance="cloudflare.com",vantage="external",namespace="a",app="x",check="vpn"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteDownFromOutside",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: SiteDownFromOutside stays quiet
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x"}
+        values: '0x30'
+      - series: probe_success{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: 1x30
+      - series: probe_success{job="probe-http",instance="cloudflare.com",vantage="external",namespace="a",app="x",check="vpn"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteDownFromOutside",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: SiteCertificateExpiryCritical fires
+    interval: 30s
+    input_series:
+      - series: probe_ssl_earliest_cert_expiry{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: 259200x300
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteCertificateExpiryCritical",alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: SiteCertificateExpiryCritical stays quiet
+    interval: 30s
+    input_series:
+      - series: probe_ssl_earliest_cert_expiry{job="probe-http",instance="site.example",vantage="lan",namespace="a",app="x"}
+        values: 5184000x300
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SiteCertificateExpiryCritical",alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []
+  - name: CloudflareAccessNotBlocking fires
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x",check="access-block"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CloudflareAccessNotBlocking",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: CloudflareAccessNotBlocking stays quiet
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-http",instance="site.example",vantage="external",namespace="a",app="x",check="access-block"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="CloudflareAccessNotBlocking",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: DatabaseBackupJobFailed fires
+    interval: 30s
+    input_series:
+      - series: kube_job_status_start_time{namespace="databases",job_name="mariadb-backup-1"}
+        values: 100x30
+      - series: kube_job_status_failed{namespace="databases",job_name="mariadb-backup-1"}
+        values: 1x30
+      - series: kube_job_status_succeeded{namespace="databases",job_name="mariadb-backup-1"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DatabaseBackupJobFailed",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: DatabaseBackupJobFailed stays quiet
+    interval: 30s
+    input_series:
+      - series: kube_job_status_start_time{namespace="databases",job_name="mariadb-backup-1"}
+        values: 100x30
+      - series: kube_job_status_failed{namespace="databases",job_name="mariadb-backup-1"}
+        values: '0x30'
+      - series: kube_job_status_succeeded{namespace="databases",job_name="mariadb-backup-1"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="DatabaseBackupJobFailed",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: HomeAssistantDown fires
+    interval: 30s
+    input_series:
+      - series: up{job="home-assistant",instance="a"}
+        values: '0x30'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HomeAssistantDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: HomeAssistantDown stays quiet
+    interval: 30s
+    input_series:
+      - series: up{job="home-assistant",instance="a"}
+        values: 1x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="HomeAssistantDown",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: SpeedtestDownloadCritical fires
+    interval: 30s
+    input_series:
+      - series: speedtest_exec_download_bandwidth{hostname="k3s-m1",app="speedtest-exporter",namespace="monitoring"}
+        values: 1000000x80
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SpeedtestDownloadCritical",alertstate="firing"})
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: SpeedtestDownloadCritical stays quiet
+    interval: 30s
+    input_series:
+      - series: speedtest_exec_download_bandwidth{hostname="k3s-m1",app="speedtest-exporter",namespace="monitoring"}
+        values: 100000000x80
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SpeedtestDownloadCritical",alertstate="firing"})
+        eval_time: 40m
+        exp_samples: []
+  - name: SpeedtestUploadCritical fires
+    interval: 30s
+    input_series:
+      - series: speedtest_exec_upload_bandwidth{hostname="k3s-m1",app="speedtest-exporter",namespace="monitoring"}
+        values: 1000000x80
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SpeedtestUploadCritical",alertstate="firing"})
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: SpeedtestUploadCritical stays quiet
+    interval: 30s
+    input_series:
+      - series: speedtest_exec_upload_bandwidth{hostname="k3s-m1",app="speedtest-exporter",namespace="monitoring"}
+        values: 100000000x80
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="SpeedtestUploadCritical",alertstate="firing"})
+        eval_time: 40m
+        exp_samples: []
+  - name: PrometheusTargetMissing fires
+    interval: 30s
+    input_series:
+      - series: up{job="node-exporter",instance="rpi",hostname="rpi"}
+        values: 1x20 0x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTargetMissing",alertstate="firing"})
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: PrometheusTargetMissing stays quiet
+    interval: 30s
+    input_series:
+      - series: up{job="node-exporter",instance="rpi",hostname="rpi"}
+        values: '0x80'
+      - series: up{job="node-exporter",instance="nas",hostname="nas",on_demand="true"}
+        values: 1x20 0x60
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="PrometheusTargetMissing",alertstate="firing"})
+        eval_time: 30m
+        exp_samples: []
+  - name: LonghornBackupTooOld fires
+    interval: 1m
+    input_series:
+      - series: longhorn_volume_last_backup_at{volume="v",pvc="p",pvc_namespace="a",node="n"}
+        values: -100000x200
+      - series: kube_persistentvolumeclaim_info{namespace="a",persistentvolumeclaim="p",volumename="v",storageclass="longhorn-daily"}
+        values: 1x200
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupTooOld",alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: LonghornBackupTooOld stays quiet
+    interval: 1m
+    input_series:
+      - series: longhorn_volume_last_backup_at{volume="v",pvc="p",pvc_namespace="a",node="n"}
+        values: -100000x200
+      - series: kube_persistentvolumeclaim_info{namespace="a",persistentvolumeclaim="p",volumename="v",storageclass="longhorn-weekly"}
+        values: 1x200
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupTooOld",alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []
+  - name: LonghornBackupError fires
+    interval: 1m
+    input_series:
+      - series: longhorn_backup_state{backup="b",volume="v",recurring_job=""}
+        values: 4x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupError",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: LonghornBackupError stays quiet
+    interval: 1m
+    input_series:
+      - series: longhorn_backup_state{backup="b",volume="v",recurring_job=""}
+        values: 3x30
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupError",alertstate="firing"})
+        eval_time: 10m
+        exp_samples: []
+  - name: LonghornBackupCronJobStale fires
+    interval: 1m
+    input_series:
+      - series: kube_cronjob_status_last_successful_time{namespace="longhorn-system",cronjob="daily-backup"}
+        values: -100000x200
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupCronJobStale",alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: LonghornBackupCronJobStale stays quiet
+    interval: 1m
+    input_series:
+      - series: kube_cronjob_status_last_successful_time{namespace="longhorn-system",cronjob="daily-backup"}
+        values: '0x200'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornBackupCronJobStale",alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []
+  - name: LonghornMetricsMissing fires
+    interval: 1m
+    input_series:
+      - series: longhorn_volume_last_backup_at{volume="v"}
+        values: 1x10
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornMetricsMissing",alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: LonghornMetricsMissing stays quiet
+    interval: 1m
+    input_series:
+      - series: up{job="x"}
+        values: 1x200
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="LonghornMetricsMissing",alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []

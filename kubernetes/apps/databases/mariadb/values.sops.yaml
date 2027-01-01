@@ -123,13 +123,22 @@ extraContainers:
         # - --collect.binlog_size
         # - --collect.perf_schema.tableiowaits
         # - --collect.perf_schema.tablelocks
+      # A scrape is a short burst of queries: a small CPU limit throttled it so badly that the
+      # endpoint timed out.
       resources:
         requests:
-            cpu: 5m
-            memory: 16Mi
+            cpu: 10m
+            memory: 32Mi
         limits:
-            cpu: 5m
-            memory: 16Mi
+            cpu: 500m
+            memory: 64Mi
+podMonitor:
+    enabled: true
+    metricRelabelings:
+        # One series per table that no dashboard uses.
+        - sourceLabels: [__name__]
+          regex: mysql_info_schema_table_version
+          action: drop
 backup:
     enabled: true
     # Pings Healthchecks.io (/start, then exit code + error lines)

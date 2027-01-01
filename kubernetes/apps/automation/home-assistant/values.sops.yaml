@@ -105,7 +105,6 @@ prometheusRule:
               for: 5m
               labels:
                 severity: critical
-                hostname: home-assistant
               annotations:
                 summary: Home Assistant is unreachable
                 description: Prometheus has not been able to scrape Home Assistant for 5 minutes. Automations and integrations may be down.
@@ -114,7 +113,6 @@ prometheusRule:
               for: 6h
               labels:
                 severity: warning
-                hostname: home-assistant
               annotations:
                 summary: 'Battery low: {{ $labels.friendly_name }}'
                 description: '{{ $labels.friendly_name }} battery is at {{ $value }}% for over 6 hours.'
@@ -123,7 +121,6 @@ prometheusRule:
               for: 0m
               labels:
                 severity: warning
-                hostname: home-assistant
               annotations:
                 summary: 'Battery sensor stopped reporting: {{ $labels.friendly_name }}'
                 description: '{{ $labels.friendly_name }} has not reported a battery reading in over 48 hours — device may be offline or dead.'

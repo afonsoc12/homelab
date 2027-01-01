@@ -1,0 +1,32 @@
+# --------------------
+# Exportarr for Lidarr. Shared settings: ../values.yaml
+# To switch it on: set secret.stringData.API_KEY, then set replicas to 1.
+# --------------------
+replicas: 0
+args:
+    - lidarr
+configmap:
+    mountEnv: true
+    data:
+        PORT: "9707"
+        URL: http://lidarr-external-external-svc.homelab.svc.cluster.local:8686
+secret:
+    mountEnv: true
+    stringData:
+        API_KEY: ENC[AES256_GCM,data:D02jyOQUlDvAGw==,iv:a+T6IO2+W87nhlt6Sc5iPPzx3ZuFsTx3c7JfilXcq1g=,tag:Sv4WVeGPgPJ4K5S5cYECJQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBvZXpxWTl5VzlEcGZvYVhH
+            akhRRmExb2JYU3MwcGd5Q01IVmRKL3E5OVJZCjZvbzZaaWpqYm40Mi9jTUc1YlNT
+            cnVZL0lvVnpqSlkvbWVvK1JQRlI0MzgKLS0tIFZlTkRwTlRJR3VoWnN5STltRkIz
+            QmlSYXR3aW9jVU14OGtzaktPY3lJVGcKqZ01uMLirGdONYUJnbPyFQJ1QfJRFJDU
+            YtmchaS6SYf18baN4EynICswknonG10aDi2EdCs62c7aSQi0I9Xtjw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T13:34:21Z"
+    mac: ENC[AES256_GCM,data:OQSEpQcMBXVqpyAtn3uobGajcYR/L67Cz6DWlHEjvg7MgWm0Kp8YFlxb8vdlU7pZNJASVln0+bEHi5Pte6I8QLsnXAs74uiPfU6ps9VjPUjeSoPH887d8Ok7IMhe1Hn+6x4PHjPK4JT+aTX0LuwDWQc3MIDM+5rj+WFLkiDuoaA=,iv:riUrhiwKlWLIKDWS8EXi/iDQmtkk4yplHB16sZpA63I=,tag:pWU+s4E4SvzbmyDsRcQI5A==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

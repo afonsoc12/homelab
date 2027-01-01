@@ -1,0 +1,52 @@
+---
+- name: Install node-exporter and rsyslog
+  ansible.builtin.apt:
+    name: [prometheus-node-exporter, rsyslog]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    # The recommended collector scripts would pull in smartmontools and more, of no use here.
+    install_recommends: false
+
+- name: Limit node-exporter memory
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-node-exporter
+    mode: "0644"
+    content: |
+      # Managed by Ansible (role syslog_forwarder).
+      ARGS=""
+      GOMEMLIMIT=32MiB
+      GOGC=50
+  notify: Restart node-exporter
+
+- name: Ensure the journald drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Forward the journal to the syslog socket
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/50-forward-syslog.conf
+    mode: "0644"
+    content: |
+      # Managed by Ansible (role syslog_forwarder).
+      [Journal]
+      ForwardToSyslog=yes
+  notify: Restart journald
+
+# Replaces the distribution's configuration: nothing is written to local log files, the journal already has them.
+- name: Configure rsyslog to forward only
+  ansible.builtin.template:
+    src: rsyslog.conf.j2
+    dest: /etc/rsyslog.conf
+    mode: "0644"
+    validate: rsyslogd -N1 -f %s
+  notify: Restart rsyslog
+
+- name: Enable the services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: [prometheus-node-exporter, rsyslog]

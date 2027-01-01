@@ -88,6 +88,32 @@
     build: never
   when: docker_compose_stack_manual_services | length > 0
 
+# Compose does not notice a changed file inside a bind mount (an app's configuration or script), so
+# restart the services that mount one of the stack's own files that this run changed.
+- name: "Restart services whose mounted files changed in {{ stack.path | basename }}"
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_compose_base_dir }}/{{ stack.path | basename }}"
+    services: "{{ docker_compose_restart_services }}"
+    state: restarted
+    dependencies: false
+  vars:
+    docker_compose_changed_files: >-
+      {{ docker_compose_sync.results | selectattr('item.path', 'equalto', stack.path)
+         | map(attribute='stdout_lines', default=[]) | flatten
+         | select('match', '^[<>]f') | map('regex_replace', '^[^ ]+ ', './') | list }}
+    docker_compose_restart_services: >-
+      {%- set names = [] -%}
+      {%- for name, svc in docker_compose_stack_services.items() if name not in docker_compose_stack_manual_services -%}
+      {%- for volume in svc.volumes | default([]) if volume is string and volume.startswith('./') -%}
+      {%- set source = volume.split(':')[0] -%}
+      {%- for file in docker_compose_changed_files if file == source or file.startswith(source ~ '/') -%}
+      {%- if name not in names %}{% set _ = names.append(name) %}{% endif -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ names }}
+  when: docker_compose_restart_services | length > 0
+
 - name: Reset namespace repair flag between stacks
   ansible.builtin.set_fact:
     docker_compose_stack_repair_dependents: false

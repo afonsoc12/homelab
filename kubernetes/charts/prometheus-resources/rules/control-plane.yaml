@@ -1,0 +1,71 @@
+# etcd runs inside the k3s process and its own metrics are not exposed, so these use the etcd client metrics
+# every API server reports about its local etcd member (kubelet job).
+groups:
+  - name: ControlPlane
+    rules:
+      - alert: EtcdRequestErrors
+        expr: |
+          sum by (node) (rate(etcd_request_errors_total{job="kubelet"}[5m]))
+            / sum by (node) (rate(etcd_requests_total{job="kubelet"}[5m])) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+          app: k3s
+        annotations:
+          summary: etcd requests are failing on {{ $labels.node }}
+          description: '{{ $value | humanizePercentage }} of the etcd requests made through {{ $labels.node }} fail. The etcd member behind it is unhealthy or cannot reach
+            the others.'
+          dashboard_uid: ai-k3s
+      - alert: EtcdNodeNotKeepingUp
+        expr: |
+          sum by (node) (rate(etcd_request_duration_seconds_sum{job="kubelet"}[5m]))
+            / sum by (node) (rate(etcd_request_duration_seconds_count{job="kubelet"}[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          app: k3s
+        annotations:
+          summary: etcd is slow on {{ $labels.node }}
+          description: etcd requests through {{ $labels.node }} average {{ $value | humanizeDuration }}, against well under a second on a healthy member. The member is lagging,
+            usually from a slow disk or a bad link to the other masters.
+          dashboard_uid: ai-k3s
+      - alert: EtcdQuorumAtRisk
+        expr: |
+          (count(
+            (
+              sum by (node) (rate(etcd_request_errors_total{job="kubelet"}[5m]))
+                / sum by (node) (rate(etcd_requests_total{job="kubelet"}[5m])) < 0.05
+            )
+            and
+            (
+              sum by (node) (rate(etcd_request_duration_seconds_sum{job="kubelet"}[5m]))
+                / sum by (node) (rate(etcd_request_duration_seconds_count{job="kubelet"}[5m])) < 1
+            )
+          ) or vector(0)) < 2
+        for: 3m
+        labels:
+          severity: critical
+          app: k3s
+        annotations:
+          summary: Fewer than two healthy etcd members
+          description: Only {{ $value }} control-plane node(s) report healthy etcd. etcd needs a majority of its three members, so the cluster can stop accepting changes.
+          dashboard_uid: ai-k3s
+      - alert: KubeApiServerDown
+        expr: count(up{job="apiserver"} == 1) < 3
+        for: 5m
+        labels:
+          severity: warning
+          app: k3s
+        annotations:
+          summary: An API server is not being scraped
+          description: Only {{ $value }} of the 3 API servers are up.
+          dashboard_uid: ai-k3s
+      - alert: KubeNodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Node {{ $labels.node }} is not ready
+          description: Node {{ $labels.node }} has been NotReady for 5 minutes, so the pods on it are not running.
+          dashboard_uid: ai-k3s

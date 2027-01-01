@@ -1,0 +1,14 @@
+#!/bin/bash
+# Managed by Ansible (role unraid_monitoring_firewall). Safe to run again.
+# Closes the exporter ports to everything but loopback and Tailscale. Touches no other rule.
+chain=HOMELAB-MON
+ports={{ unraid_monitoring_firewall_ports | join(',') }}
+for ipt in iptables ip6tables; do
+  $ipt -w -N $chain 2>/dev/null
+  $ipt -w -F $chain
+  $ipt -w -A $chain -i lo -j RETURN
+  $ipt -w -A $chain -i tailscale+ -j RETURN
+  $ipt -w -A $chain -j DROP
+  $ipt -w -C INPUT -p tcp -m multiport --dports $ports -j $chain 2>/dev/null \
+    || $ipt -w -I INPUT -p tcp -m multiport --dports $ports -j $chain
+done

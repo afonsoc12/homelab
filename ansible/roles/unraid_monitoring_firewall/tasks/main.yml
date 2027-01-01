@@ -1,0 +1,22 @@
+---
+- name: Ensure the script directory exists
+  ansible.builtin.file:
+    path: "{{ unraid_monitoring_firewall_script | dirname }}"
+    state: directory
+    mode: "0700"
+
+# /boot is the FAT flash drive, mounted owner-only and without execute bits, so the script is run through bash.
+- name: Install the firewall script
+  ansible.builtin.template:
+    src: monitoring-firewall.sh.j2
+    dest: "{{ unraid_monitoring_firewall_script }}"
+    mode: "0600"
+
+- name: Run it at every boot
+  ansible.builtin.lineinfile:
+    path: /boot/config/go
+    line: "bash {{ unraid_monitoring_firewall_script }}"
+
+- name: Apply it now
+  ansible.builtin.command: "bash {{ unraid_monitoring_firewall_script }}"
+  changed_when: false

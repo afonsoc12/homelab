@@ -14,3 +14,11 @@
     - hyperion
   roles:
     - hyperion
+
+- name: Forward metrics and logs to the monitoring stack
+  hosts: hyperion
+  become: true
+  tags:
+    - monitoring
+  roles:
+    - syslog_forwarder

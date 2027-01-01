@@ -6,7 +6,7 @@ longhornManager:
             cpu: 50m
             memory: 128Mi
         limits:
-            cpu: 150m
+            cpu: 500m
             memory: 384Mi
 preUpgradeChecker:
     upgradeVersionCheck: false
@@ -99,6 +99,25 @@ extraObjects:
         AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:R0edOUSvjFMiENZc7NzWLGkK1IwK0F20Sw==,iv:lMlG3ZWdCcr0uSSkcZzQMzN8+Jhk8vlxUiJ+i1d7+dA=,tag:llTF7ZW3vAqjm/VIY81Icg==,type:str]
         AWS_ENDPOINTS: ENC[AES256_GCM,data:n9d88VNRt0eHQr9Bb89n5ILziyGKaTVMqrLGYByBsp8Xfc+GSXrvO78=,iv:CqP5FkLvgUopHKU9+nwJBKWtMlj4DryKmRUqYEqznH8=,tag:8PaOx4RBKi8EdM/4A+CGqw==,type:str]
         AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:aCObj1xm6Ra5V5w1EVa4o+2a6dvDba+a4fvRdZbapQ==,iv:/zo2K+/MR2mUZt7y9whiTrMB72GFuqf+eisTjnmkwas=,tag:cM3lvixReKTn8yt6RVFzyA==,type:str]
+metrics:
+    serviceMonitor:
+        enabled: true
+        interval: 60s
+        additionalLabels:
+            release: prometheus-stack
+        metricRelabelings:
+            - sourceLabels: [__name__]
+              regex: longhorn_(rest_client|workqueue)_.*
+              action: drop
+networkPolicies:
+    # The chart's longhorn-manager policy only admits Longhorn pods; let Prometheus reach the metrics port.
+    metricsScrapeSources:
+        - namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+                app.kubernetes.io/name: prometheus
 sops:
     age:
         - enc: |

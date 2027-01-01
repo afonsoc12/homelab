@@ -137,6 +137,18 @@ extraResources:
               port: 51820
               targetPort: 51820
               protocol: UDP
+# wg-easy serves Prometheus metrics once enabled in its admin UI (it is). The endpoint info series is
+# dropped: it holds the peers' public addresses.
+serviceMonitor:
+    enabled: true
+    endpoints:
+        - port: ui
+          interval: 60s
+          path: /metrics/prometheus
+          metricRelabelings:
+            - sourceLabels: [__name__]
+              regex: wireguard_peer_endpoint_info
+              action: drop
 sops:
     age:
         - enc: |

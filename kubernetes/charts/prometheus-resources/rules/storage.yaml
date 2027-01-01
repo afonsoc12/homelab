@@ -1,0 +1,111 @@
+# Volumes and Longhorn backups. Backups are judged by age: do not alert on the failed backup Job itself,
+# which stays in history after a later success.
+groups:
+  - name: Volumes
+    rules:
+      - alert: PersistentVolumeFillingUp
+        expr: |
+          (
+            kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.15
+            and kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes >= 0.05
+          )
+          * on (namespace, persistentvolumeclaim) group_left (app)
+            topk by (namespace, persistentvolumeclaim) (1,
+              max by (namespace, persistentvolumeclaim, app) (kube_pod_spec_volumes_persistentvolumeclaims_info
+                * on (namespace, pod) group_left (app) namespace_pod:app:info))
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is filling up"
+          description: "{{ $value | humanizePercentage }} free (< 15%)."
+          dashboard_uid: ai-app
+      - alert: PersistentVolumeAlmostFull
+        expr: |
+          (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.05)
+          * on (namespace, persistentvolumeclaim) group_left (app)
+            topk by (namespace, persistentvolumeclaim) (1,
+              max by (namespace, persistentvolumeclaim, app) (kube_pod_spec_volumes_persistentvolumeclaims_info
+                * on (namespace, pod) group_left (app) namespace_pod:app:info))
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is almost full"
+          description: "{{ $value | humanizePercentage }} free (< 5%)."
+          dashboard_uid: ai-app
+  - name: Longhorn
+    rules:
+      - alert: LonghornVolumeDegraded
+        expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness{state="degraded"}) == 1
+        for: 30m
+        labels:
+          severity: warning
+          app: longhorn
+        annotations:
+          summary: "Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is degraded"
+          description: "A replica is missing or rebuilding for 30 minutes."
+          dashboard_uid: ai-platform
+      - alert: LonghornVolumeFaulted
+        expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness{state="faulted"}) == 1
+        for: 5m
+        labels:
+          severity: critical
+          app: longhorn
+        annotations:
+          summary: "Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is faulted"
+          description: "The volume has no healthy replica."
+          dashboard_uid: ai-platform
+      - alert: LonghornBackupTooOld
+        expr: |
+          (
+            (time() - max by (volume, pvc, pvc_namespace) (longhorn_volume_last_backup_at) > 26 * 3600)
+            and on (volume) label_replace(kube_persistentvolumeclaim_info{storageclass="longhorn-daily"}, "volume", "$1", "volumename", "(.+)")
+          )
+          or
+          (
+            (time() - max by (volume, pvc, pvc_namespace) (longhorn_volume_last_backup_at) > 8 * 86400)
+            and on (volume) label_replace(kube_persistentvolumeclaim_info{storageclass="longhorn-weekly"}, "volume", "$1", "volumename", "(.+)")
+          )
+        for: 1h
+        labels:
+          severity: warning
+          app: longhorn
+        annotations:
+          summary: "No recent backup of {{ $labels.pvc_namespace }}/{{ $labels.pvc }}"
+          description: "The last good backup is {{ $value | humanizeDuration }} old."
+          dashboard_uid: ai-platform
+      - alert: LonghornBackupError
+        expr: max by (volume, backup) (longhorn_backup_state) == 4
+        labels:
+          severity: info # promote: warning
+          app: longhorn
+        annotations:
+          summary: "Longhorn backup {{ $labels.backup }} failed"
+          description: "Volume {{ $labels.volume }}. The backup object is removed after 24 hours."
+          dashboard_uid: ai-platform
+      - alert: LonghornBackupCronJobStale
+        expr: |
+          time() - kube_cronjob_status_last_successful_time{namespace="longhorn-system",cronjob="daily-backup"} > 26 * 3600
+          or time() - kube_cronjob_status_last_successful_time{namespace="longhorn-system",cronjob="weekly-backup"} > 8 * 86400
+        for: 1h
+        labels:
+          severity: warning
+          app: longhorn
+        annotations:
+          summary: "Longhorn {{ $labels.cronjob }} has not succeeded"
+          description: "Last success {{ $value | humanizeDuration }} ago."
+          dashboard_uid: ai-platform
+      - alert: LonghornMetricsMissing
+        # only once Longhorn has been scraped, so this cannot fire before the ServiceMonitor is deployed
+        expr: |
+          absent(longhorn_volume_last_backup_at)
+          and on () count(count_over_time(longhorn_volume_last_backup_at[3d])) > 0
+        for: 30m
+        labels:
+          severity: warning
+          app: longhorn
+        annotations:
+          summary: Longhorn metrics are missing
+          description: Backup age cannot be checked.
+          dashboard_uid: ai-platform

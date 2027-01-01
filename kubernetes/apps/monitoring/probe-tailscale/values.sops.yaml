@@ -1,0 +1,38 @@
+# --------------------
+# Reachability probes: Tailscale viewpoint (own Tailscale client and Blackbox in one pod)
+#   - Docs:           https://tailscale.com/kb/1282/docker
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/blackbox-probe/values.yaml
+# --------------------
+# Nothing but this file's ConfigMap is created until the client secret is set. Add with `sops` under stringData:
+#   TS_CLIENT_SECRET     terraform output probe_client_secret of the tailscale module
+vantage: tailscale
+client: tailscale
+# Preferably on the node away from home, like a remote client.
+affinity:
+    nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values:
+                        - k3s-oci-m3
+stringData:
+    TS_CLIENT_SECRET: ENC[AES256_GCM,data:d+Mu0WwYPkXNssYMbuoZdAz6+eek0KpjxBYs2rAtRER5S5Y07NIvF29C9dimgIF9Q/fOhLwKHwxt1HCKtui9,iv:cOT27LUT/BbGzra7Ivp0BsbSYz0LYhC/yDqV9oRToeg=,tag:Ta3ZaKu6S3TR7m8bJbcs+w==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlN3NQT3BpNjgxbGhYb3ov
+            c2hLQkxzTDJhOE9lSWQ3UGZrM0NwQ2ZSRFJrClY4UGdXL2RDT1RjdmFNWE9LT003
+            RTc4SG9GVkJaY2g2Ulo5QnVmNk5Jd0kKLS0tIHdBc1dFRkUzMTk3R3dDV1VvaUdU
+            VlBONGpCMWYzQTVrY1JHOVBaanZyOXcK0chogoUzKl3nIaM+hBKHhDQK3DFIuwUD
+            x70rtBKtutKmo1QR9oI2qeLGxkDeTM3wmSndQUGuIdxH8Kvcobbckg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T15:06:16Z"
+    mac: ENC[AES256_GCM,data:De/6jnRj3XMslgYRQbTsmMAwKFsn71I/zmOr28G+9CfcbBuRM7/frDBG98XWld7TiHkKIdM+IhWWdUe6zS0qHffAovy+p5/qJ9sLFZ0EkIp3l1zu2cmf+HxbZDLvtA0XvUcVJsBhpjTwqjyPzyGSQqYM3+CN5VTsHGt1QRgiWMY=,iv:Ilt43tQyW+BqxSUJirYYtAtDJiapK9aUvtxgw/E7+qA=,tag:W06mxZO2gg7B7p+Uk/3uiA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

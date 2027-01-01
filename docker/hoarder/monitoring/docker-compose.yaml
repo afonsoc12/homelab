@@ -1,0 +1,93 @@
+---
+# --------------------
+# Monitoring
+#   - node-exporter: https://github.com/prometheus/node_exporter
+#   - unraid-metrics: array and disk state for the node-exporter textfile collector
+#   - smartctl-exporter: https://github.com/prometheus-community/smartctl_exporter
+#   - cAdvisor: https://github.com/google/cadvisor
+#   - Alloy: https://grafana.com/docs/alloy/latest/
+#
+# All services use the host network: the ports are only opened to Tailscale
+# by the unraid_monitoring_firewall role.
+# --------------------
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - "--web.listen-address=:9100"
+      - "--path.rootfs=/host"
+      - "--collector.textfile.directory=/textfile"
+      # drivetemp sensors query the disk, which can wake it. Disk temperatures come from Unraid instead.
+      - "--collector.hwmon.chip-exclude=^target"
+    volumes:
+      # No rslave: Unraid's root mount is not shared. The array is mounted before Docker starts.
+      - "/:/host:ro"
+      # In RAM: written every minute, must not touch a disk.
+      - "/tmp/homelab-textfile:/textfile:ro"
+
+  unraid-metrics:
+    image: docker.io/library/busybox:1.38.0
+    container_name: unraid-metrics
+    restart: unless-stopped
+    network_mode: none
+    command: ["sh", "/script/unraid-metrics.sh"]
+    volumes:
+      - "./metrics:/script:ro"
+      # State files emhttpd keeps in RAM. Reading them never touches a disk.
+      - "/var/local/emhttp:/emhttp:ro"
+      - "/tmp/homelab-textfile:/textfile"
+
+  smartctl-exporter:
+    image: quay.io/prometheuscommunity/smartctl-exporter:v0.15.0
+    container_name: smartctl-exporter
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    user: "0:0"
+    command:
+      - "--web.listen-address=:9633"
+      # Skip disks that are spun down, so they stay asleep.
+      - "--smartctl.powermode-check=standby"
+      - "--smartctl.interval=5m"
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.62.0
+    container_name: cadvisor
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    command:
+      - "--port=9338"
+      - "--docker_only=true"
+      - "--housekeeping_interval=30s"
+      - "--store_container_labels=false"
+      - "--disable_metrics=advtcp,cpu_topology,cpuset,disk,hugetlb,memory_numa,percpu,perf_event,process,referenced_memory,resctrl,sched,tcp,udp"
+    volumes:
+      - "/:/rootfs:ro"
+      - "/var/run:/var/run:ro"
+      - "/sys:/sys:ro"
+      - "/var/lib/docker:/var/lib/docker:ro"
+      - "/dev/disk:/dev/disk:ro"
+
+  alloy:
+    image: docker.io/grafana/alloy:v1.23.0
+    container_name: alloy
+    restart: unless-stopped
+    network_mode: host
+    user: "0:0"
+    command:
+      - "run"
+      - "--server.http.listen-addr=127.0.0.1:12345"
+      - "--storage.path=/var/lib/alloy/data"
+      - "/etc/alloy/config.alloy"
+    environment:
+      DOMAIN: "${DOMAIN}"
+    volumes:
+      - "./alloy:/etc/alloy:ro"
+      - "/mnt/user/appdata/monitoring/alloy:/var/lib/alloy/data"
+      - "/var/log:/var/log:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"

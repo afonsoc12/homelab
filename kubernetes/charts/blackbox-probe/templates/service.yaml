@@ -1,0 +1,35 @@
+{{- if include "probe.workload" . }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "probe.name" . }}
+  labels:
+    {{- include "probe.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "probe.labels" . | nindent 4 }}
+  ports:
+    - {name: http, port: 9115, targetPort: http}
+---
+# /probe requests any target it is given, over the VPN or tailnet and (external) with the Access token attached,
+# so only Prometheus may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "probe.name" . }}
+  labels:
+    {{- include "probe.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "probe.labels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - {protocol: TCP, port: 9115}
+{{- end }}

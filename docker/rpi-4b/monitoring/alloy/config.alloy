@@ -1,0 +1,161 @@
+// Logs of rpi-4b, plus the syslog it receives from the Pi Zero, to Loki. Indexed labels: hostname, namespace, app, container.
+logging {
+	level = "warn"
+}
+
+// systemd journal of this host. Raspberry Pi OS keeps it in /run (RAM); /var is read too in case that changes.
+loki.relabel "journal" {
+	forward_to = []
+
+	rule {
+		target_label = "app"
+		replacement  = "system"
+	}
+
+	rule {
+		source_labels = ["__journal_syslog_identifier"]
+		regex         = "(tailscaled|k3s)"
+		target_label  = "app"
+	}
+
+	rule {
+		source_labels = ["__journal_syslog_identifier"]
+		regex         = "sshd(-session)?"
+		target_label  = "app"
+		replacement   = "sshd"
+	}
+
+	rule {
+		source_labels = ["__journal__transport"]
+		regex         = "kernel"
+		target_label  = "app"
+		replacement   = "kernel"
+	}
+}
+
+loki.source.journal "volatile" {
+	path          = "/run/log/journal"
+	relabel_rules = loki.relabel.journal.rules
+	labels        = {"hostname" = "rpi-4b", "namespace" = "host"}
+	forward_to    = [loki.process.redact.receiver]
+}
+
+loki.source.journal "persistent" {
+	path          = "/var/log/journal"
+	relabel_rules = loki.relabel.journal.rules
+	labels        = {"hostname" = "rpi-4b", "namespace" = "host"}
+	forward_to    = [loki.process.redact.receiver]
+}
+
+// Syslog from the Pi Zero (rsyslog, see the ansible role syslog_forwarder). The host firewall only lets it in.
+loki.relabel "pi_zero" {
+	forward_to = []
+
+	rule {
+		target_label = "app"
+		replacement  = "system"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_app_name"]
+		regex         = "(kernel|tailscaled|k3s)"
+		target_label  = "app"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_app_name"]
+		regex         = "sshd(-session)?"
+		target_label  = "app"
+		replacement   = "sshd"
+	}
+}
+
+loki.source.syslog "pi_zero" {
+	listener {
+		address                = "0.0.0.0:1514"
+		protocol               = "tcp"
+		syslog_format          = "rfc5424"
+		use_incoming_timestamp = true
+		labels                 = {"hostname" = "rpi-z2w-hyperion", "namespace" = "host"}
+	}
+	relabel_rules = loki.relabel.pi_zero.rules
+	forward_to    = [loki.process.redact.receiver]
+}
+
+// Every container on the host.
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+	targets = discovery.docker.containers.targets
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["container"]
+		target_label  = "app"
+	}
+
+	rule {
+		target_label = "namespace"
+		replacement  = "docker"
+	}
+
+	rule {
+		target_label = "hostname"
+		replacement  = "rpi-4b"
+	}
+}
+
+loki.source.docker "containers" {
+	host       = "unix:///var/run/docker.sock"
+	targets    = discovery.relabel.containers.output
+	forward_to = [loki.process.redact.receiver]
+}
+
+// Tokens and passwords are removed before anything leaves the host. Only the captured value is replaced.
+loki.process "redact" {
+	forward_to = [loki.write.default.receiver]
+
+	// key=value, key: value and URL-encoded forms: X-Plex-Token, apikey, api_key, X-Api-Key, *_PASS, ...
+	stage.replace {
+		expression = "(?i)(?:token|api[_-]?key|passwd|password|_pass|secret)[\"']?(?:\\s*[:=]\\s*|%3D)[\"']?([^\\s\"'&,;<>]+)"
+		replace    = "REDACTED"
+	}
+	// Start-up lines of the form: SOME_PASS defined as 'value'
+	stage.replace {
+		expression = "(?i)(?:pass|password|token|key|secret)\\w* defined as '([^']+)'"
+		replace    = "REDACTED"
+	}
+	// Authorization headers.
+	stage.replace {
+		expression = "(?i)(?:bearer|basic)\\s+([A-Za-z0-9._~+/=-]{16,})"
+		replace    = "REDACTED"
+	}
+	// Credentials in URLs.
+	stage.replace {
+		expression = "://[^/\\s:@\"']+:([^/\\s@\"']+)@"
+		replace    = "REDACTED"
+	}
+	// JSON web tokens and Tailscale keys.
+	stage.replace {
+		expression = "(eyJ[\\w-]+\\.eyJ[\\w-]+\\.[\\w-]+|tskey-[\\w-]+)"
+		replace    = "REDACTED"
+	}
+
+	stage.label_keep {
+		values = ["hostname", "namespace", "app", "container"]
+	}
+}
+
+loki.write "default" {
+	endpoint {
+		url                 = "https://loki.local." + sys.env("DOMAIN") + "/loki/api/v1/push"
+		max_backoff_retries = 20
+	}
+}

@@ -1,0 +1,33 @@
+# --------------------
+# Reachability probes: external viewpoint (Gluetun VPN and Blackbox in one pod)
+#   - Repo:           https://github.com/qdm12/gluetun
+#   - Docs:           https://github.com/qdm12/gluetun-wiki
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/blackbox-probe/values.yaml
+# --------------------
+# Nothing but this file's ConfigMap is created until the VPN credentials are set, under stringData:
+#   OPENVPN_USER, OPENVPN_PASSWORD                   Surfshark service credentials (manual setup)
+#   CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET     terraform output of the cloudflare module (optional:
+#                                                    without them, sites behind Access only show the login redirect)
+vantage: external
+client: gluetun
+stringData:
+    CF_ACCESS_CLIENT_ID: ENC[AES256_GCM,data:jATUq/bHtJPx5GwYt4SeqVRnkTvF0Nj8tQUJoMqHNawfekiCQvcT,iv:Qm/QNxnPk90pTWBvQoZqP6tSVhM3EUR1ZL70d7obRlw=,tag:wqri8FvoHZp5wCU4ylr7pw==,type:str]
+    CF_ACCESS_CLIENT_SECRET: ENC[AES256_GCM,data:67XyNhy6W0khuijUQiRn1DcnVh/ufLJ0KXMZgx70vQpdESbBevuPHSeUBv/jfxwj0uDXTXRk,iv:QLtRmCj9/chG4SK3mvQWci/JfDSiTMI5u7lpIQDmgrQ=,tag:dAs8OlM33z8SxMY9tGUWig==,type:str]
+    OPENVPN_USER: ENC[AES256_GCM,data:vA4dtYUpVgrmi4fxVkAValnRz4fE+YEG,iv:yOs+HAK0bj5lJZgojvLFkjq9NjOVkKaKQQdxKu4t5Yk=,tag:9oaMy1ubTDlIrTe3Y91cxQ==,type:str]
+    OPENVPN_PASSWORD: ENC[AES256_GCM,data:9zRc3jBm5LJDgxhv8oLp5e9frznTiBVp,iv:oDxbojuF4hpY0VDj8x8MYmnzPGdehKRjDP1waWjwmXU=,tag:GKIffqLtgdE+7KrHjcyYZg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBXb1g3QTEwTkMwUFA0QWtj
+            WklCR3lPVEovTUxxWTlIdzY5YzBDSlgxcVZZCnNNV210dUY1OU9oSWFNeUhYaUFm
+            VGFxQjdJa285OTJnRVhiMk9GMTBETVUKLS0tIEt4Szc2YzZFM0t2NU5nRTFncHdV
+            eUFrTWRmQzhJcEVnSlBTbWV1VVBveGcKLTNO6lXVJlDkV9JnXsLtDRLHpRt3i/5V
+            W28ssIw/AVPunzpOWmnNpZmOu6lYteEYq3Hj/sFNZ4xgkxQo94wipQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^(stringData|loadBalancerIP)$
+    lastmodified: "2027-01-01T15:12:15Z"
+    mac: ENC[AES256_GCM,data:q26xiKLbj11quis85gix+2Bj0XYfSaNt7xYCAWGV5l40QVgTjaldb3JA+vMqU+sLMZK1y2W9lDIaZFxNseB4X9mr0oXLwa8lQB9ucDCQSIxM0+5VPRSiIWvCTbxe6z9NqDf6t31TpGwGujilsr9aD9uDzlltqJmpd5cmEkeoXnU=,iv:WgxaRx8Xl+WBQmqyGwIHR/Z91bgS/Vpdd1uJ8+2SHwU=,tag:5TTDh5q91AqQH9ZsCXNgMA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

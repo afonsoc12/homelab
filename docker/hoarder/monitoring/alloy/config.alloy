@@ -1,0 +1,110 @@
+// Logs of the Unraid host to Loki. Indexed labels: hostname, namespace, app, container.
+logging {
+	level = "warn"
+}
+
+// Unraid syslog (array, parity and disk errors).
+local.file_match "syslog" {
+	path_targets = [{"__path__" = "/var/log/syslog", "hostname" = "hoarder", "namespace" = "host"}]
+}
+
+loki.source.file "syslog" {
+	targets       = local.file_match.syslog.targets
+	forward_to    = [loki.process.syslog.receiver]
+	tail_from_end = true
+}
+
+loki.process "syslog" {
+	forward_to = [loki.process.redact.receiver]
+
+	stage.regex {
+		expression = "^\\w{3}\\s+\\d+ [\\d:]{8} \\S+ (?P<ident>[^\\[:\\s]+)"
+	}
+
+	stage.template {
+		source   = "app"
+		template = "{{ if eq .ident \"kernel\" }}kernel{{ else if or (eq .ident \"sshd\") (eq .ident \"sshd-session\") }}sshd{{ else if eq .ident \"tailscaled\" }}tailscaled{{ else }}system{{ end }}"
+	}
+
+	stage.labels {
+		values = {"app" = ""}
+	}
+}
+
+// Every container on the host.
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+	targets = discovery.docker.containers.targets
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["container"]
+		target_label  = "app"
+	}
+
+	rule {
+		target_label = "namespace"
+		replacement  = "docker"
+	}
+
+	rule {
+		target_label = "hostname"
+		replacement  = "hoarder"
+	}
+}
+
+loki.source.docker "containers" {
+	host       = "unix:///var/run/docker.sock"
+	targets    = discovery.relabel.containers.output
+	forward_to = [loki.process.redact.receiver]
+}
+
+// Tokens and passwords are removed before anything leaves the host. Only the captured value is replaced.
+loki.process "redact" {
+	forward_to = [loki.write.default.receiver]
+
+	// key=value, key: value and URL-encoded forms: X-Plex-Token, apikey, api_key, X-Api-Key, *_PASS, ...
+	stage.replace {
+		expression = "(?i)(?:token|api[_-]?key|passwd|password|_pass|secret)[\"']?(?:\\s*[:=]\\s*|%3D)[\"']?([^\\s\"'&,;<>]+)"
+		replace    = "REDACTED"
+	}
+	// Start-up lines of the form: SOME_PASS defined as 'value'
+	stage.replace {
+		expression = "(?i)(?:pass|password|token|key|secret)\\w* defined as '([^']+)'"
+		replace    = "REDACTED"
+	}
+	// Authorization headers.
+	stage.replace {
+		expression = "(?i)(?:bearer|basic)\\s+([A-Za-z0-9._~+/=-]{16,})"
+		replace    = "REDACTED"
+	}
+	// Credentials in URLs.
+	stage.replace {
+		expression = "://[^/\\s:@\"']+:([^/\\s@\"']+)@"
+		replace    = "REDACTED"
+	}
+	// JSON web tokens and Tailscale keys.
+	stage.replace {
+		expression = "(eyJ[\\w-]+\\.eyJ[\\w-]+\\.[\\w-]+|tskey-[\\w-]+)"
+		replace    = "REDACTED"
+	}
+
+	stage.label_keep {
+		values = ["hostname", "namespace", "app", "container"]
+	}
+}
+
+loki.write "default" {
+	endpoint {
+		url                 = "https://loki.local." + sys.env("DOMAIN") + "/loki/api/v1/push"
+		max_backoff_retries = 20
+	}
+}

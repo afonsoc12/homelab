@@ -31,6 +31,7 @@
       }}
     delete: true
   loop: "{{ docker_compose_stacks.files }}"
+  register: docker_compose_sync
 
 - name: "Unraid | Check for template metadata (pre-deploy label pass)"
   ansible.builtin.stat:

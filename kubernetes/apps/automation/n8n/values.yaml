@@ -42,6 +42,12 @@ configmap:
   data:
     N8N_PORT: "5678"
     NODE_OPTIONS: "--max-old-space-size=450"
+    # /metrics is on the web port. The ingress goes through the Authentik proxy, which asks for a
+    # sign-in on every path, so only in-cluster clients read it without one.
+    N8N_METRICS: "true"
+
+serviceMonitor:
+  enabled: true
 
 ingress:
   enabled: true

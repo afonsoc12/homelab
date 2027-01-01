@@ -64,6 +64,14 @@ volumeClaimTemplates: {}
 #   storageClass: storagecls
 #   storage: 1Gi
 
+# Scrapes the pod directly, so the metrics port does not need to be on the (LoadBalancer) Service.
+podMonitor:
+  enabled: false
+  # name of a container port
+  port: metrics
+  interval: 60s
+  metricRelabelings: []
+
 ingress:
   enabled: false
   className: "contour"

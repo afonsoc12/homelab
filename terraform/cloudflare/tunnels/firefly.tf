@@ -29,5 +29,8 @@ resource "cloudflare_zero_trust_access_application" "firefly" {
   policies = [{
     id         = cloudflare_zero_trust_access_policy.firefly.id
     precedence = 1
+    }, {
+    id         = cloudflare_zero_trust_access_policy.probe.id
+    precedence = 2
   }]
 }

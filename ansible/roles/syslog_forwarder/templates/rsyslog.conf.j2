@@ -1,0 +1,21 @@
+# Managed by Ansible (role syslog_forwarder). Forwards everything journald passes on; writes no log files.
+global(workDirectory="/var/spool/rsyslog")
+
+# journald hands over each message on the syslog socket, kernel messages included.
+module(load="imuxsock")
+
+*.* action(
+  type="omfwd"
+  target="{{ syslog_forwarder_target }}"
+  port="{{ syslog_forwarder_port }}"
+  protocol="tcp"
+  TCP_Framing="octet-counted"
+  template="RSYSLOG_SyslogProtocol23Format"
+  # Buffer while the receiver is down, on disk if needed, and keep retrying.
+  queue.type="LinkedList"
+  queue.size="5000"
+  queue.filename="forward"
+  queue.maxDiskSpace="32m"
+  queue.saveOnShutdown="on"
+  action.resumeRetryCount="-1"
+)

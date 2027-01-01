@@ -1,0 +1,55 @@
+# --------------------
+# Exportarr, one release per *arr app (addons/argocd-apps/templates/homelab/exportarr.yaml)
+#   - Repo:           https://github.com/onedr0p/exportarr
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# Each app's values.sops.yaml holds its API key (the app UI: Settings, General) and stays at
+# replicas 0 until the key is set.
+# --------------------
+---
+image:
+  repository: ghcr.io/onedr0p/exportarr
+  tag: v2.3.0
+  pullPolicy: IfNotPresent
+ports:
+  - containerPort: 9707
+    name: metrics
+    protocol: TCP
+    service: true
+service:
+  enabled: true
+serviceMonitor:
+  enabled: true
+  endpoints:
+    - port: metrics
+      relabelings:
+        # The metrics belong to the app being watched, not to the exporter.
+        - sourceLabels: [__meta_kubernetes_service_label_app_kubernetes_io_instance]
+          regex: (.+)-exporter
+          targetLabel: app
+          replacement: $1
+        # The app runs on the NAS, which is often off: same labels as its logs there, and no
+        # target-down alert.
+        - targetLabel: namespace
+          replacement: docker
+        - targetLabel: hostname
+          replacement: hoarder
+        - targetLabel: on_demand
+          replacement: "true"
+      scrapeTimeout: 45s
+resources:
+  requests:
+    cpu: 5m
+    memory: 24Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+automountServiceAccountToken: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL

@@ -1,0 +1,6 @@
+---
+apiVersion: v2
+name: blackbox-probe
+description: One reachability viewpoint. A Blackbox exporter behind its own VPN or Tailscale client, and its Probe resources
+type: application
+version: 0.1.0

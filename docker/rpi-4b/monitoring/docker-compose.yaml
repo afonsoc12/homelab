@@ -1,0 +1,41 @@
+---
+# --------------------
+# Monitoring
+#   - node-exporter: https://github.com/prometheus/node_exporter
+#   - Alloy: https://grafana.com/docs/alloy/latest/
+#
+# Host network; the host_firewall role limits who can reach the ports.
+# --------------------
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - "--web.listen-address=:9100"
+      - "--path.rootfs=/host"
+    volumes:
+      - "/:/host:ro,rslave"
+
+  alloy:
+    image: docker.io/grafana/alloy:v1.23.0
+    container_name: alloy
+    restart: unless-stopped
+    network_mode: host
+    user: "0:0"
+    command:
+      - "run"
+      - "--server.http.listen-addr=127.0.0.1:12345"
+      - "--storage.path=/var/lib/alloy/data"
+      - "/etc/alloy/config.alloy"
+    environment:
+      DOMAIN: "${DOMAIN}"
+    volumes:
+      - "./alloy:/etc/alloy:ro"
+      - "/opt/docker/monitoring/alloy:/var/lib/alloy/data"
+      - "/run/log/journal:/run/log/journal:ro"
+      - "/var/log/journal:/var/log/journal:ro"
+      - "/etc/machine-id:/etc/machine-id:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
