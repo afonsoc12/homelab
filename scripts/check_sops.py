@@ -18,7 +18,8 @@ def unencrypted_paths(value, pattern, path=(), protected=False):
     elif isinstance(value, list):
         for index, child in enumerate(value):
             yield from unencrypted_paths(child, pattern, (*path, str(index)), protected)
-    elif protected and value is not None:
+    # SOPS leaves empty strings as they are (e.g. the Kubernetes core API group, "").
+    elif protected and value is not None and value != "":
         if not isinstance(value, str) or not value.startswith("ENC[AES256_GCM,"):
             yield ".".join(path)
 
