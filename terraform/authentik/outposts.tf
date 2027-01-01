@@ -76,7 +76,7 @@ locals {
     monitoring = {
       providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "monitoring"]
       config = merge(local.outpost_ingress_config, {
-        kubernetes_ingress_secret_name = "status-cert"
+        kubernetes_ingress_secret_name = "local-wildcard-cert"
         kubernetes_disabled_components = local.outpost_disabled_components
       })
     }

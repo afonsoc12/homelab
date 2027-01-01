@@ -87,11 +87,6 @@ certificates:
       reflectNamespaces:
         - homelab
         - sandbox
-    - name: status
-      dnsNames:
-        - '*.local.{{ .Values.domain }}'
-      reflectNamespaces:
-        - monitoring
     - name: sso
       dnsNames:
         - sso.{{ .Values.domain }}
