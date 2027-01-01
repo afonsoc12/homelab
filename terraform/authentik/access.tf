@@ -22,7 +22,6 @@ locals {
       "oidc-vaultwarden"  = authentik_application.vaultwarden.uuid
       "oidc-freshrss"     = authentik_application.native_oidc["freshrss"].uuid
       "oidc-airflow"      = authentik_application.airflow_oidc.uuid
-      "uptime-kuma"       = authentik_application.uptime_kuma.uuid
       "firefly"           = authentik_application.firefly.uuid
       "argo_cd"           = authentik_application.argo_cd.uuid
       "grafana"           = authentik_application.grafana.uuid

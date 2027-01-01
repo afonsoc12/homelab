@@ -24,7 +24,7 @@ Traffic routing, VPN, DNS filtering, identity, and authentication.
 
 Metrics, logs, dashboards, alerting, and uptime monitoring.
 
-→ [Observability](monitoring.md) — Grafana, Prometheus Stack, Loki, Alloy, Uptime Kuma, ntfy, Speedtest Exporter, Unpoller, Cluster Heartbeat, OctoTrack
+→ [Observability](monitoring.md) — Grafana, Prometheus Stack, Loki, Alloy, Blackbox probes, ntfy, Speedtest Exporter, Unpoller, Cluster Heartbeat, OctoTrack
 
 ---
 

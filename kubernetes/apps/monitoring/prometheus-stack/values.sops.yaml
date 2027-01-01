@@ -30,6 +30,15 @@ alertmanager:
                   group_wait: 0s
                   group_interval: 1m
                   repeat_interval: 2m
+                # Plex users get an email when it goes down and when it is back; Discord as well
+                - matchers:
+                    - alertname = "PlexDown"
+                  receiver: plex-users
+                  repeat_interval: 4w
+                  continue: true
+                - matchers:
+                    - alertname = "PlexDown"
+                  receiver: discord
                 - matchers:
                     - severity = "info"
                   receiver: "null"
@@ -74,12 +83,24 @@ alertmanager:
         receivers:
             - name: discord
               discord_configs:
-                - webhook_url: ENC[AES256_GCM,data:mz5I1M/zX1eWVu5BEtHyHwVZLVqrJ0ZRHedqGUc4cZuca/uuTp7C9foolV6gwPW7XSPzACcCc1tlmJ1083csUZQzJxPNil1hg886Sp5Klq8WAa0RleXe0VErYCfToYHTQ/HMTPufVBphpg7+BUBUxxv+Qzx69NYBPg==,iv:4LX3lYfc5Zup5ZM8EWgIur/ZeFGaYcKrXP9qwcTf0/I=,tag:AJ575QXV1JLmlBX+3Ji32Q==,type:str]
+                - webhook_url: ENC[AES256_GCM,data:8R65arnowftiDhmSFXOj3XL4HR1fhD/bufDUE6eAyzLWb0pzsEUPs8TLV1266AzxtZmHTAv1HRCrZjHYTGIV/mbj5vwPRBZmTe5GG4sXAqkvLdryzGCJ0eX7Zz+bxlCxxUchk6/WXF22DC0JCNyys9EXMsVJzK45pw==,iv:StwB5pX8o8q2Sn932hGctDKqF6nybcFB8rH27EYMWnM=,tag:vJ3gQdgdgA2ny/6N+QaUNQ==,type:str]
                   send_resolved: true
                   username: Alertmanager
                   avatar_url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alertmanager.png
                   title: "{{ if eq .Status \"firing\" }}{{ if eq .CommonLabels.severity \"critical\" }}\U0001F534{{ else }}\U0001F7E1{{ end }}{{ else }}\U0001F7E2{{ end }} {{ .GroupLabels.alertname }}{{ if .GroupLabels.hostname }} · `{{ .GroupLabels.hostname }}`{{ end }}{{ if gt (len .Alerts) 1 }} ({{ .Alerts | len }}){{ end }}"
                   message: "{{ $root := . }}{{ $grafana := .ExternalURL | reReplaceAll \"alertmanager\" \"grafana\" }}{{ range .Alerts }}> **{{ .Annotations.summary }}**\n> {{ .Annotations.description }}\n> {{ if .Labels.hostname }}\U0001F5A5️ `{{ .Labels.hostname }}` · {{ end }}\U0001F552 {{ .StartsAt.Format \"2006-01-02 15:04 UTC\" }}\n> [\U0001F50D Query]({{ .GeneratorURL }}) · [\U0001F515 Silence]({{ $root.ExternalURL }}/#/silences/new?filter=%7Balertname%3D%22{{ .Labels.alertname }}%22{{ if .Labels.container }}%2Ccontainer%3D%22{{ .Labels.container }}%22%2Cpod%3D%22{{ .Labels.pod }}%22%2Cnamespace%3D%22{{ .Labels.namespace }}%22{{ else if .Labels.hostname }}%2Chostname%3D%22{{ .Labels.hostname }}%22{{ end }}%7D) · [\U0001F4CA Dashboard]({{ $grafana }}/d/{{ with .Annotations.dashboard_uid }}{{ . }}{{ else }}ai-overview{{ end }}?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }}) · [\U0001F4DC Logs]({{ $grafana }}/d/ai-logs?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }})\n\n{{ end }}"
+            - name: plex-users
+              email_configs:
+                - to: ENC[AES256_GCM,data:Rh6qkbZC+M+C0uxjcOLCptayxr97Ov/hIIRYvSVbYbAyORBD3GvbJHILvisMDZcPH3TCM60MBLtrVpquwGCJFVJWYA==,iv:8Fh3Mim5gMSDPePocwHCT3+qR5KI7ikBeVsxsaByOJY=,tag:oDCuvRPRBscpWB7gFBmFzg==,type:str]
+                  from: ENC[AES256_GCM,data:AizLTnVyosAkOrxjQspXTZVS1Oi3Nq7D5ie0wyLQQ4I=,iv:a6A3qcvxUQnS+Q0vAxw2si78VCkaqox6tQh0leNy54w=,tag:3iFgiRQp3n+owXplonOxKA==,type:str]
+                  smarthost: in-v3.mailjet.com:587
+                  auth_username: ENC[AES256_GCM,data:V4mhyTBVdrQgXY+engrygSTnpCSW0o/GCh5Ct6CcDJg=,iv:DBFjqU0knCGOrIGFvvVClXWN64f32Dd2coxiRnY39DM=,tag:L+Xc/8ORxbK8N/d7tJUUSQ==,type:str]
+                  auth_password: ENC[AES256_GCM,data:E19dLMTnB67VA/dQMkW/VjoniU5v9Uj0/I8BBMlAIDk=,iv:xx3ehuCm6+yPz6PLsP08Evw6Q2Ret0NkutZPQXbBc2U=,tag:PZSxUuCtBERVJus2p2/dRA==,type:str]
+                  send_resolved: true
+                  headers:
+                    subject: '{{ if eq .Status "firing" }}Plex is down{{ else }}Plex is back on{{ end }}'
+                  html: ""
+                  text: '{{ if eq .Status "firing" }}Plex is not answering at the moment.{{ else }}Plex is working again.{{ end }}'
             - name: healthchecks
               webhook_configs:
                 - url_file: /etc/alertmanager/secrets/alertmanager-deadmansswitch/webhook_url
@@ -90,7 +111,7 @@ alertmanager:
         ingressClassName: contour
         annotations: {}
         hosts:
-            - ENC[AES256_GCM,data:6R4L0n9NBSVvSJwJpNd1lWueeELO6+cW4xpRuJrPSWY=,iv:gRUGANc3c0bxIvNgKOWJfC+Srm3wjmLPr+EToG6G14E=,tag:/jjUhaO//XQCAjCafOdw8w==,type:str]
+            - ENC[AES256_GCM,data:eY10RbdWv63kiNhQCu0IQ6+TNne49V75fgZourYqSRE=,iv:Fr9r8sPWUQ0wTCyZ/+7xFigVR0KQp70fr12t0Hk5Pt0=,tag:hncozw8eKDpyxMD+einycQ==,type:str]
         tls:
             - secretName: local-wildcard-cert
     serviceMonitor:
@@ -100,7 +121,7 @@ alertmanager:
     extraSecret:
         name: alertmanager-deadmansswitch
         data:
-            webhook_url: ENC[AES256_GCM,data:lu3zZYP4NeTYFkTdzq2LcacjSEPd+xxTKa8JxdoMVleQomciU2kfmvaa+78fPc3nMiQZEwDysqw=,iv:fIwrCfBKWGJOA3+Uvz3AT/K/hJsLq/gdSg0655mpQMs=,tag:a0LmzBQu4V9BzVWxaZabng==,type:str]
+            webhook_url: ENC[AES256_GCM,data:yHvy6ny+Nfq0Hi6/7n9W4hnL1sptO7fmbJKVlQvofl0bKyAOIaJ7BtHF3N7nXS+sr7LYdKB/+q8=,iv:sXPm01wKvLfczAnciilIsE8+c+UIvNNL09EfJ1gLgcw=,tag:tBkQQhBC6BkfjSo/aI7fMg==,type:str]
     alertmanagerSpec:
         secrets:
             - alertmanager-deadmansswitch
@@ -118,7 +139,7 @@ alertmanager:
                     resources:
                         requests:
                             storage: 1Gi
-        externalUrl: ENC[AES256_GCM,data:3PnTk3B5WNeP+04E0ZzERalkZRShhQg9iMYjEvbE+RrD7ofotrs7LA==,iv:bqDbUa6mGmb3Wcrz6kIBIj4ZwbkTGVosmK0GqpOVwjk=,tag:5pjorBrt4ZqHtaasYRLX1w==,type:str]
+        externalUrl: ENC[AES256_GCM,data:LiazZ2Yk25Ir1VYBJXlc7Uox1A3kRjk3wMsNBhZuAaCiFHgicKLJMw==,iv:OdC4bh+ITqmJaqdXXEr9GBRY9nozbFikpcMFTtB9foM=,tag:lZbei3YIju8FvWXTB7SwHA==,type:str]
         resources:
             requests:
                 cpu: 5m
@@ -247,7 +268,7 @@ prometheus:
         ingressClassName: contour
         annotations: {}
         hosts:
-            - ENC[AES256_GCM,data:BIaLAfob8OnUSxoI3CD5gcnvvc3OGff9Rv1CSQCO,iv:kE6P54I1MdAMC55a1l4BartjWSx/zhJ5GLyLOtOwH7Q=,tag:WaYzWREjkpOL7hodYBSV3A==,type:str]
+            - ENC[AES256_GCM,data:kGhVgog6bNaGpg/MA9a3/KkEgwaHr91ULkPFXkkj,iv:0n+bJF6Ivo07mLpFgzDdZ/FwXT+8DtaCfrkZUq8lsK0=,tag:ylPoHUcdsoy+erj6sr9M0w==,type:str]
         tls:
             - secretName: local-wildcard-cert
     prometheusSpec:
@@ -307,15 +328,15 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUZGduUVBndjVkM28vbjV1
-            ZEl5czhUMDhQWFJwY29iM0dtQXlLVDZRVGhZClFKbzFRNDR5QWhlMDd1ZUtudHd0
-            N09MeG1KR2h6WGRVYTh0QkVEN2pCM00KLS0tIDYwbEF1SFRoRmppY1V1aUdPRkZC
-            Q3BSMVNJMVJMNTRZc0xZUWt4OEJNMDQKjrlKhbW9+fCZ903goofIlh65nlVAD2pp
-            DfrMqK7LqGkYtg5b9iFN1llBTrtYxThTeuNKBsTe9UyuubGgnvrR7Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB4c0JEcUkwTGVRcEdSM25G
+            QXRZVUlUS0FabkZEaTNNK2hTOHpQVXlUTFd3CnZTbllpU2sxQVoxOWgyZmxRalpj
+            QkYvVWgxOUJqTllxQmNqU0tRcHVjNncKLS0tIHM2d1J6WUgvZG9DU1VmMUFTY0VE
+            b1pYR0dLRUpIdGRnQTNzWHZQUHNya0UK6CYuuxRU5yTkpBjW11Y2hy6jB0v1A7M0
+            L5lydF3aof32PNhjzhvZNw+WmE1Ki0A8zBU+5mu9qlzjzpSpwsQTBQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
-    encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard)$
-    lastmodified: "2027-01-01T15:06:16Z"
-    mac: ENC[AES256_GCM,data:dGIen+tQ0cZqMiEc7cNm3dptaDHlk9MbKtH9Nx9A9s/Jp3UPu6p1KJpCa4JVsceN9ffg1Vvbubxv8R9mlri93RlAUBc4P62L1nnOy4GT9BY5iOG/BGq1QzQIHZI6GAeVZQ0foPmficFNA91yGBVYX1q69uF4Sgx9QDu7d8yRSks=,iv:mQSFPWSaeMoHJSVzoBByj+leAJlbHKcZr4UdJOsIwOI=,tag:5lrE4I3VGJDj4zgD6csxjw==,type:str]
+    encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard|to|from|auth_username|auth_password)$
+    lastmodified: "2027-01-01T20:26:14Z"
+    mac: ENC[AES256_GCM,data:NWPs6pNlw6WXbTiKmXKzFt0D02e+5CllkAl7myhUbTXJKpoIdMFyHnWBKraE/O3r0BRRV5CHUrXjmuoHJaJ7EK7KlhyW63Yn3bwf89s/j0XiHhHWFmSCcyN0O8tg9PpLzNqQqgn+yiVIiGKi5WylxY1bKoH1dqBO4KGKW8vgcoo=,iv:W1QRAim32UTapWPxrCA4DjHov3X/WvVlezlOsPYUMe0=,tag:G7eHGNKIzoLOypjCs2NJyA==,type:str]
     mac_only_encrypted: true
     version: 3.13.3

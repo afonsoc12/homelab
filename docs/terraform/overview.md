@@ -37,7 +37,7 @@ account lifecycle flows, access policies, and memberships are retained.
 
 | File | Purpose |
 |------|---------|
-| `applications.tf`, `mappings.tf` | OAuth2 providers, Uptime Kuma proxy, applications, and claims |
+| `applications.tf`, `mappings.tf` | OAuth2 providers, applications, and claims |
 | `flows.tf`, `stages.tf`, `policies.tf`, `policy_bindings.tf` | Login, MFA, account lifecycle, and authorization |
 | `notifications.tf`, `system.tf` | Event rules and certificate |
 | `outposts.tf` | Proxy outpost configuration |
@@ -68,7 +68,7 @@ remain disabled, except the user-attribute schema, so
 removed configuration is not recreated. The embedded outpost retains its
 API-enforced system name.
 
-ArgoCD, Mealie, Node-RED, and Uptime Kuma integrations remain. Node-RED uses its
+ArgoCD, Mealie and Node-RED integrations remain. Node-RED uses its
 existing OpenID strategy in persistent settings; its consumer configuration still
 needs reconciliation with Git. Grafana has no configured OAuth consumer, so its
 unused Authentik application/provider are removed.

@@ -22,6 +22,16 @@ groups:
           summary: "{{ $labels.instance }} is down"
           description: "Every viewpoint that probes it fails, so the app or the ingress is at fault."
           dashboard_uid: ai-websites
+      # Plex users are emailed about this one (Alertmanager receiver plex-users).
+      - alert: PlexDown
+        expr: max by (instance, namespace, app) (probe_success{job="probe-http",check="",app="plex",vantage="lan"}) == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Plex is down"
+          description: "Plex has not answered on its own address for 5 minutes."
+          dashboard_uid: ai-websites
       - alert: SiteDownFromOutside
         expr: |
           max by (instance, namespace, app) (instance_vantage:probe_site_up:max{vantage="external"}) == 0

@@ -20,10 +20,6 @@ targets:
           app: freshrss
           namespace: homelab
           onDemand: false
-        - host: status
-          app: uptime-kuma
-          namespace: monitoring
-          onDemand: false
         - host: wallabag
           app: wallabag
           namespace: homelab
