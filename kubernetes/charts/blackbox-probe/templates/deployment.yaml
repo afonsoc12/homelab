@@ -80,14 +80,14 @@ spec:
               exec /gluetun-entrypoint
           env:
             - {name: VPN_SERVICE_PROVIDER, value: surfshark}
-            - {name: VPN_TYPE, value: wireguard}
+            - {name: VPN_TYPE, value: openvpn}
             - {name: SERVER_COUNTRIES, value: {{ .Values.vpn.serverCountries | quote }}}
-            - name: WIREGUARD_PRIVATE_KEY
+            - name: OPENVPN_USER
               valueFrom:
-                secretKeyRef: {name: {{ $name }}, key: WIREGUARD_PRIVATE_KEY}
-            - name: WIREGUARD_ADDRESSES
+                secretKeyRef: {name: {{ $name }}, key: OPENVPN_USER}
+            - name: OPENVPN_PASSWORD
               valueFrom:
-                secretKeyRef: {name: {{ $name }}, key: WIREGUARD_ADDRESSES}
+                secretKeyRef: {name: {{ $name }}, key: OPENVPN_PASSWORD}
             # Lets Prometheus and the kubelet reach Blackbox.
             - {name: FIREWALL_INPUT_PORTS, value: "9115"}
             - {name: DNS_UPSTREAM_RESOLVERS, value: cloudflare}
