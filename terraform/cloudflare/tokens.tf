@@ -6,6 +6,9 @@ data "cloudflare_account_api_token_permission_groups_list" "all" {
 }
 
 locals {
+  # Rotate before this date: DNS-01 challenges and DDNS updates stop when a token expires.
+  token_expires_on = "2028-01-01T00:00:00Z"
+
   # Look permissions up by name instead of hard-coding IDs.
   perm_ids = {
     for g in data.cloudflare_account_api_token_permission_groups_list.all.result : g.name => g.id
@@ -22,6 +25,7 @@ locals {
 resource "cloudflare_account_token" "cert_manager" {
   account_id = data.sops_file.secrets.data["account_id"]
   name       = "k3s cert-manager"
+  expires_on = local.token_expires_on
 
   policies = [{
     effect = "allow"
@@ -38,6 +42,7 @@ resource "cloudflare_account_token" "cert_manager" {
 resource "cloudflare_account_token" "ddns" {
   account_id = data.sops_file.secrets.data["account_id"]
   name       = "cloudflare-ddns"
+  expires_on = local.token_expires_on
 
   policies = [{
     effect = "allow"

@@ -8,11 +8,6 @@ records:
       content: ENC[AES256_GCM,data:p3DOg0caBA==,iv:U4c2k65CB9HHxXleFIeNBmp3gz/khCsXDhWeiouGzbg=,tag:c/Tj/aZB/BMPdvu1c9aYwQ==,type:str]
       dynamic: true
       proxied: false
-    - name: ENC[AES256_GCM,data:C7aijak=,iv:DA3OagAuBU8dnPub4SfdprNWFJmtL1iHgr1JIrxs1S8=,tag:KbZPyEO7ld5zp/Gtb//fVg==,type:str]
-      type: A
-      content: ENC[AES256_GCM,data:p3DOg0caBA==,iv:U4c2k65CB9HHxXleFIeNBmp3gz/khCsXDhWeiouGzbg=,tag:c/Tj/aZB/BMPdvu1c9aYwQ==,type:str]
-      dynamic: true
-      proxied: false
     - name: ENC[AES256_GCM,data:CkaLeEpH,iv:j6q5U4h6HgV3HfslwcT5nZPSJi+6K0uAmG/Ac6DOw0c=,tag:pdqZ3t4SKCvz6oFUWLTTQA==,type:str]
       type: TXT
       content: ENC[AES256_GCM,data:Pjytl7EwJKB7t1ofkshVCmOB/oP/8Wc6UtbrON74wpBVxHNSRQoJ/74=,iv:n1Q3PolnTRWLjNka1dqAK0IQhWlXrXYYl7jdczrJTu0=,tag:ubjtkfpU11zj8Af00JlTgw==,type:str]
@@ -29,7 +24,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(name|content)$
-    lastmodified: "2026-12-31T17:45:00Z"
-    mac: ENC[AES256_GCM,data:ks3KY1BVUy4CPSO0k01Svfl4gxJRblMxZtwYdrMft1Bp77Gsu+ukZYTnvQ/+giFHO0vB1onhc4KPEfM5mpvuEAHTJIEJRPs3G6HqREqc9i7K2cl6LoiwjNYqDoySXEv58vROaUOPgBxy1E4vbYZOzBU86Tus9vKuxxGp10C7wVo=,iv:rq7vhwl57h05yARcOMeZMmVzoEuQW2BeXg0pb68P+BQ=,tag:hiDSiyLaSP7UbwDYnp5Rew==,type:str]
+    lastmodified: "2027-01-01T13:16:13Z"
+    mac: ENC[AES256_GCM,data:C66C5VWNM3JIsMxd1djqb1TzuYz/Txn2kNJmVNzLl4KjDdpwAUB5N63YAKWzyulDOvy9K2zH93JsxxvwBq+rxvBD253l51JZp1ylfCMCSe5MxCOInzMYfjT0UNbFeh5r4saJqoHAqqIphonDKUShz3ou4RrY7mAVlDtSX29g/Qs=,iv:7On0LZv2lyGrYYpg6wiljgbaPcd1Q//gx02YJCzhgk0=,tag:e7X5g966lXnV5szYVx1CVQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
