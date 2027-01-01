@@ -10,7 +10,7 @@ strategy:
     type: Recreate
 image:
     repository: ghcr.io/we-promise/sure
-    tag: 2026.12.9
+    tag: 2026.12.31
     pullPolicy: IfNotPresent
 ports:
     - containerPort: 3000
@@ -25,7 +25,7 @@ podSecurityContext:
 # Sidekiq worker, in the same pod so both share the uploads volume
 additionalContainers:
     - name: worker
-      image: ghcr.io/we-promise/sure:2026.12.9
+      image: ghcr.io/we-promise/sure:2026.12.31
       command:
         - bundle
         - exec
