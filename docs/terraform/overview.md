@@ -218,14 +218,14 @@ creates and verifies the DKIM key. It creates no DNS records, like `mailjet`: it
 Zoho API console Self Client (`client_id`, `client_secret` and a `refresh_token`, from exchanging a grant code with the
 `ZohoMail.organization.domains.ALL` scope). The access token is fetched on each run.
 
-Zoho cannot verify what is not yet in DNS, so a domain is set up in stages, with `-var stage=N`. After each, apply
+Zoho cannot verify what is not yet in DNS, so a new domain is set up in stages, with `-var stage=N` (the default is 3, for the domain that is already set up). After each, apply
 `cloudflare` to publish the records:
 
 | Stage | `zoho` does |
 |-------|-------------|
-| 1 (default) | Adds the domain. Records: MX, SPF, DMARC, verification. |
+| 1 | Adds the domain. Records: MX, SPF, DMARC, verification. |
 | 2 | Verifies the domain, enables mail hosting and creates the DKIM key. Adds the DKIM record. |
-| 3 | Verifies DKIM, MX and SPF. |
+| 3 (default) | Verifies DKIM, MX and SPF. |
 
 Always apply `zoho` first, then `cloudflare`. A check at the end of the run fails when Zoho has not verified yet.
 
