@@ -46,22 +46,6 @@ resource "authentik_application" "node_red" {
   uuid                  = data.sops_file.secrets.data["value_073"]
 }
 
-resource "authentik_application" "uptime_kuma" {
-  backchannel_providers = []
-  group                 = "ingress"
-  meta_description      = ""
-  meta_hide             = true
-  meta_icon             = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png"
-  meta_launch_url       = ""
-  meta_publisher        = ""
-  name                  = "Uptime Kuma"
-  open_in_new_tab       = false
-  policy_engine_mode    = "any"
-  protocol_provider     = authentik_provider_proxy.uptime_kuma.id
-  slug                  = data.sops_file.secrets.data["value_075"]
-  uuid                  = data.sops_file.secrets.data["value_076"]
-}
-
 resource "authentik_provider_oauth2" "argo_cd" {
   access_code_validity       = "minutes=1"
   access_token_validity      = "hours=1"
@@ -158,24 +142,3 @@ resource "authentik_provider_oauth2" "node_red" {
   }
 }
 
-resource "authentik_provider_proxy" "uptime_kuma" {
-  access_token_validity         = "hours=1"
-  authentication_flow           = authentik_flow.login_choice.uuid
-  depends_on                    = [authentik_flow_stage_binding.login_choice]
-  authorization_flow            = authentik_flow.provider_consent.uuid
-  basic_auth_enabled            = false
-  basic_auth_password_attribute = ""
-  cookie_domain                 = "status.${local.apps_domain}"
-  external_host                 = "https://status.${local.apps_domain}"
-  intercept_header_auth         = false
-  internal_host                 = "http://uptime-kuma.monitoring.svc.cluster.local:3001"
-  internal_host_ssl_validation  = true
-  invalidation_flow             = authentik_flow.provider_logout.uuid
-  jwt_federation_providers      = []
-  jwt_federation_sources        = []
-  mode                          = "proxy"
-  name                          = "Uptime Kuma Proxy"
-  property_mappings             = [authentik_property_mapping_provider_scope.proxy_outpost.id, authentik_property_mapping_provider_scope.oidc_entitlements.id, authentik_property_mapping_provider_scope.oidc_openid.id, authentik_property_mapping_provider_scope.oidc_email.id, authentik_property_mapping_provider_scope.oidc_profile.id]
-  refresh_token_validity        = "hours=8"
-  skip_path_regex               = ""
-}

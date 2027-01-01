@@ -8,16 +8,6 @@ resource "authentik_policy_binding" "notification_update" {
   timeout        = 30
 }
 
-resource "authentik_policy_binding" "access_uptime_kuma" {
-  enabled        = true
-  failure_result = false
-  negate         = false
-  order          = 0
-  target         = authentik_application.uptime_kuma.uuid
-  timeout        = 30
-  group          = authentik_group.access["g1"].id
-}
-
 resource "authentik_policy_binding" "access_node_red" {
   enabled        = true
   failure_result = false

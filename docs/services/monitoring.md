@@ -50,16 +50,6 @@ OpenTelemetry collector and telemetry pipeline. Scrapes metrics, tails logs, and
 
 ---
 
-## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png" class="svc-icon"> Uptime Kuma
-
-<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>
-
-Service uptime monitoring. Checks HTTP endpoints, TCP ports, and DNS records at configurable intervals and sends alerts on downtime.
-
-[:octicons-book-16: Documentation](https://github.com/louislam/uptime-kuma/wiki) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/monitoring/uptime-kuma/values.yaml)
-
----
-
 ## <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/ntfy.png" class="svc-icon"> ntfy
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>monitoring</code></em>

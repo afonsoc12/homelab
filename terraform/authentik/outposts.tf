@@ -74,7 +74,7 @@ locals {
       })
     }
     monitoring = {
-      providers = concat([for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "monitoring"], [authentik_provider_proxy.uptime_kuma.id])
+      providers = [for key, app in local.lan_proxy_apps : authentik_provider_proxy.lan[key].id if app.namespace == "monitoring"]
       config = merge(local.outpost_ingress_config, {
         kubernetes_ingress_secret_name = "status-cert"
         kubernetes_disabled_components = local.outpost_disabled_components
@@ -90,7 +90,6 @@ resource "authentik_outpost" "lan" {
     authentik_policy_binding.automation_admins,
     authentik_policy_binding.firefly_admins,
     authentik_policy_binding.unifi_admins,
-    authentik_policy_binding.access_uptime_kuma,
   ]
 
   name               = "k8s ${each.key} LAN Proxy"

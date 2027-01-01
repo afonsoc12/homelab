@@ -26,7 +26,6 @@ locals {
     seerr    = "Seerr"
     calibre  = "Calibre-Web"
     rss      = "FreshRSS"
-    status   = "Uptime Kuma"
     wallabag = "Wallabag"
     sure     = "Sure"
   }
