@@ -104,6 +104,53 @@ alloy:
         // containerd writes CRI lines (timestamp, stream, flags, message).
         stage.cri {}
 
+        // Colour codes make lines unreadable and hide the level.
+        stage.decolorize {}
+
+        // A level for formats Loki does not recognise. Lines with none of these are left to Loki.
+        // HTTP access log: 5xx is an error, the rest info
+        stage.regex {
+          expression = "\" (?P<l>5)\\d\\d[ ]"
+        }
+        stage.regex {
+          expression = "\" (?P<l>[1-4])\\d\\d[ ]"
+        }
+        // Envoy JSON access log
+        stage.regex {
+          expression = "\"response_code\":(?P<l>[1-5])\\d\\d"
+        }
+        // klog
+        stage.regex {
+          expression = "^(?P<l>[IWEF])\\d{4} \\d\\d:"
+        }
+        // [INFO] style tags
+        stage.regex {
+          expression = "\\[\\s*(?P<l>INF|INFO|WARN|WARNING|WRN|ERR|ERROR|DBG|DEBUG|FTL|FATAL)\\s*\\]"
+        }
+        // timestamp then level, inside brackets
+        stage.regex {
+          expression = "^\\[\\d{4}-\\d\\d-\\d\\d[ T][0-9:.]+Z?\\]?\\s+(?P<l>INFO|WARN|ERROR|DEBUG|info|warn|warning|error|debug)[ :]"
+        }
+        // PostgreSQL
+        stage.regex {
+          expression = " [A-Z]{3,4} \\[\\d+\\] (?P<l>LOG|NOTICE|WARNING|ERROR|FATAL|PANIC|DEBUG):"
+        }
+        // Redis: the mark after the time
+        stage.regex {
+          expression = "^\\d+:[XCSM] \\d{2} \\w{3} \\d{4} [0-9:.]+ (?P<l>[.*#-]) "
+        }
+        // Python traceback end
+        stage.regex {
+          expression = "^[A-Za-z_.]*(?P<l>Error|Exception): "
+        }
+        stage.template {
+          source   = "level"
+          template = {{`"{{ if .l }}{{ $l := ToLower .l }}{{ if or (eq $l \"e\") (eq $l \"f\") (eq $l \"5\") (eq $l \"err\") (eq $l \"error\") (eq $l \"exception\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") }}error{{ else if or (eq $l \"w\") (eq $l \"wrn\") (eq $l \"warn\") (eq $l \"warning\") (eq $l \"#\") }}warn{{ else if or (eq $l \"dbg\") (eq $l \"debug\") }}debug{{ else }}info{{ end }}{{ end }}"`}}
+        }
+        stage.structured_metadata {
+          values = { level = "" }
+        }
+
         // Loki rejects lines older than 7 days, which a first read of a quiet container can contain.
         stage.drop {
           older_than          = "167h"

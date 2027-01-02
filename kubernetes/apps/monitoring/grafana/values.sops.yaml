@@ -27,6 +27,9 @@ initChownData:
 env:
     GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: true
 grafana.ini:
+    # The page shown after sign-in
+    dashboards:
+        default_home_dashboard_path: /var/lib/grafana/dashboards/ai/AI dashboards/ai-home.json
     paths:
         data: /var/lib/grafana/
         logs: /var/log/grafana
@@ -127,13 +130,13 @@ dashboardProviders:
         providers:
             - name: ai-dashboards
               orgId: 1
-              folder: AI dashboards
-              folderUid: ai-dashboards
               type: file
               disableDeletion: false
               allowUiUpdates: true
               updateIntervalSeconds: 60
               options:
+                  # Each directory is a folder, subfolders included
+                  foldersFromFilesStructure: true
                   path: /var/lib/grafana/dashboards/ai
 # Not the chart's serviceMonitor: it sets its own `release` label, which Prometheus does not select.
 extraObjects:

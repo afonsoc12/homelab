@@ -94,8 +94,8 @@ alertmanager:
                 - to: ENC[AES256_GCM,data:Rh6qkbZC+M+C0uxjcOLCptayxr97Ov/hIIRYvSVbYbAyORBD3GvbJHILvisMDZcPH3TCM60MBLtrVpquwGCJFVJWYA==,iv:8Fh3Mim5gMSDPePocwHCT3+qR5KI7ikBeVsxsaByOJY=,tag:oDCuvRPRBscpWB7gFBmFzg==,type:str]
                   from: ENC[AES256_GCM,data:AizLTnVyosAkOrxjQspXTZVS1Oi3Nq7D5ie0wyLQQ4I=,iv:a6A3qcvxUQnS+Q0vAxw2si78VCkaqox6tQh0leNy54w=,tag:3iFgiRQp3n+owXplonOxKA==,type:str]
                   smarthost: in-v3.mailjet.com:587
-                  auth_username: ENC[AES256_GCM,data:V4mhyTBVdrQgXY+engrygSTnpCSW0o/GCh5Ct6CcDJg=,iv:DBFjqU0knCGOrIGFvvVClXWN64f32Dd2coxiRnY39DM=,tag:L+Xc/8ORxbK8N/d7tJUUSQ==,type:str]
-                  auth_password: ENC[AES256_GCM,data:E19dLMTnB67VA/dQMkW/VjoniU5v9Uj0/I8BBMlAIDk=,iv:xx3ehuCm6+yPz6PLsP08Evw6Q2Ret0NkutZPQXbBc2U=,tag:PZSxUuCtBERVJus2p2/dRA==,type:str]
+                  auth_username: ENC[AES256_GCM,data:n480s4eN3myqHtiuLTwOXPf8aONNpf+Wj4iXPr3mk7Y=,iv:SIhFPQ8Mjcr+ei3kxhP6kpgsJq+7s68lOh8FI8SnAMY=,tag:HfPvtmlgFhvf6d/e970mkA==,type:str]
+                  auth_password: ENC[AES256_GCM,data:1+CuLUU4zmCy0QeaNf1KH7DQlCAOCv+6FI3cL74ARng=,iv:B2xYPMpjlPt5vWTBsJc0C6Bo/oEd32Y7VpiCkXpqmwE=,tag:QWsHNBrzszvh3DO9ecNCKA==,type:str]
                   send_resolved: true
                   headers:
                     subject: '{{ if eq .Status "firing" }}Plex is down{{ else }}Plex is back on{{ end }}'
@@ -324,6 +324,20 @@ prometheus:
                   regex: ;*([^;]+).*
                   replacement: $1
                   targetLabel: app
+                # "instance" is a name, never an address: the pod, or the host for the per-node exporters
+                - action: replace
+                  sourceLabels:
+                    - __meta_kubernetes_pod_name
+                  regex: (.+)
+                  targetLabel: instance
+                - action: replace
+                  sourceLabels:
+                    - job
+                    - hostname
+                  separator: ;
+                  regex: (node-exporter|kubelet);(.+)
+                  replacement: $2
+                  targetLabel: instance
 sops:
     age:
         - enc: |
@@ -336,7 +350,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard|to|from|auth_username|auth_password)$
-    lastmodified: "2027-01-01T20:26:14Z"
-    mac: ENC[AES256_GCM,data:NWPs6pNlw6WXbTiKmXKzFt0D02e+5CllkAl7myhUbTXJKpoIdMFyHnWBKraE/O3r0BRRV5CHUrXjmuoHJaJ7EK7KlhyW63Yn3bwf89s/j0XiHhHWFmSCcyN0O8tg9PpLzNqQqgn+yiVIiGKi5WylxY1bKoH1dqBO4KGKW8vgcoo=,iv:W1QRAim32UTapWPxrCA4DjHov3X/WvVlezlOsPYUMe0=,tag:G7eHGNKIzoLOypjCs2NJyA==,type:str]
+    lastmodified: "2027-01-02T12:10:40Z"
+    mac: ENC[AES256_GCM,data:AJMBJ22FbwwMkOsY3FVW6xUzTCStrNYW8s5leRujCQFE2j7i5TRwHW79PkcG24TVPGSGUfwQ6YhRBcJu6AhEKhWj86Zlkd7yDCS/5gcY8t9EIAuM5DQM6nBpsOHpW4cxSp9VOItprQoLsNXU4NCKu9zzkN/wPP8iMfFMkRJPkU8=,iv:2zZJv52SwTqEz+dbWHr7S1+qjWYVblt5mSwxDE3Nuso=,tag:4QSJYNrQGmI3ZY365w9nhQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
