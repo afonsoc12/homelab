@@ -177,6 +177,27 @@ ingress:
           #   name: authentication-proxy
           #   port: 9000
 
+# Alternative to `ingress` for routes that need response headers. Enable one or the other.
+httpProxy:
+  enabled: false
+  className: "contour"
+  annotations: {}
+  tls: []
+  #  - secretName: mydomain-cert
+  hosts: []
+  #  - host: chart-example.local
+  #    paths:
+  #      - path: /
+  #        pathType: Prefix  # or Exact
+  #        # Optional Service override; otherwise uses the app Service and port.
+  #        # service:
+  #        #   name: authentication-proxy
+  #        #   port: 9000
+  enableWebsockets: false
+  responseTimeout: ""  # e.g. 300s
+  responseHeaders: {}
+  #  X-Frame-Options: SAMEORIGIN
+
 livenessProbe: {}
 readinessProbe: {}
 startupProbe: {}

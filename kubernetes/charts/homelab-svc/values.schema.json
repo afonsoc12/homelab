@@ -34,6 +34,54 @@
           ]
         }
       }
+    },
+    "httpProxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "contour"
+          ]
+        },
+        "annotations": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tls": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "hosts": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "enableWebsockets": {
+          "type": "boolean"
+        },
+        "responseTimeout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "responseHeaders": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
     }
   }
 }
