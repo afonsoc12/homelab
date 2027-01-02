@@ -166,6 +166,10 @@ configmap:
                         description: PDF tools
                         icon: di:bentopdf
                         url: https://pdf.local.{{ .Values.domain }}
+                      - title: PDF Translate
+                        description: Translate PDFs
+                        icon: di:libretranslate
+                        url: https://translate.local.{{ .Values.domain }}
                       - title: Vaultwarden
                         description: Password manager
                         icon: di:vaultwarden

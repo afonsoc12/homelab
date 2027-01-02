@@ -5,7 +5,7 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
 # CPU-only LLM server for the AI namespace. llama-swap starts llama-server on the first request
 # for a model and stops it after `ttl` idle seconds, so unused models cost no RAM.
-# Runs on any node except k3s-m1. Inside the cluster, Home Assistant and
+# Runs on k3s-oci-m3. Inside the cluster, Home Assistant and
 # agentgateway call the Service directly. The browser UI is at llm.local behind the Authentik proxy
 # (admin-only); llama-swap has no OIDC or login of its own.
 #
@@ -33,15 +33,15 @@ args:
   - -listen
   - 0.0.0.0:8080
 
-# Any node except k3s-m1.
+# Only k3s-oci-m3 has enough free memory for the 9B model.
 affinity:
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
       nodeSelectorTerms:
         - matchExpressions:
             - key: kubernetes.io/hostname
-              operator: NotIn
-              values: [k3s-m1]
+              operator: In
+              values: [k3s-oci-m3]
 
 podSecurityContext:
   runAsNonRoot: true
@@ -91,10 +91,19 @@ configmap:
             --model /models/DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf
             --ctx-size 8192 --threads 3
             --reasoning-format deepseek
+        amalia-9b:
+          name: AMALIA 9B DPO (European Portuguese)
+          ttl: 900
+          cmd: >
+            /app/llama-server
+            --host 127.0.0.1 --port ${PORT}
+            --model /models/AMALIA-9B-0626-DPO-Q4_K_M.gguf
+            --ctx-size 8192 --parallel 1 --threads 3
     # sha256, URL (Hugging Face commit hash, never a branch), file name. One model per line.
     # yamllint disable rule:line-length
     models.txt: |
       20ad8fbd18fcf24656c457bc6929e4491324f63f7fdc239417bed5598d0133ec https://huggingface.co/mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-abliterated-GGUF/resolve/b4c8f307c8040a1697c035419688c929ea421cb6/DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf DeepSeek-R1-Distill-Qwen-1.5B-abliterated.Q4_K_M.gguf
+      86b8e576153638b3bb638dd1e774f64750226deab6f86ddc4307e95c0236bcad https://huggingface.co/duarteocarmo/AMALIA-9B-0626-DPO-GGUF/resolve/7e7e339b7e2a22c2bdb9bd0e3f5853be7f094c0f/AMALIA-9B-0626-DPO-Q4_K_M.gguf AMALIA-9B-0626-DPO-Q4_K_M.gguf
     # yamllint enable rule:line-length
     fetch-models.sh: |
       #!/bin/sh
@@ -189,7 +198,7 @@ pvc:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 5Gi
+      storage: 15Gi
 
 ingress:
   enabled: true
@@ -215,10 +224,10 @@ ingress:
 resources:
   requests:
     cpu: 5m
-    memory: 880Mi
+    memory: 7Gi
   limits:
     cpu: "3"
-    memory: 3Gi
+    memory: 9Gi
 
 livenessProbe:
   httpGet:

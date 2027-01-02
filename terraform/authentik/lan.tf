@@ -136,6 +136,13 @@ locals {
       host      = "electricity.local"
       upstream  = "http://octo-track.monitoring.svc.cluster.local:8501"
     }
+    "pdf-translate" = {
+      name      = "PDF Translate"
+      icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/libretranslate.png"
+      namespace = "homelab"
+      host      = "translate.local"
+      upstream  = "http://pdf-translate.homelab.svc.cluster.local:7860"
+    }
     "prometheus" = {
       name      = "prometheus"
       icon      = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png"
