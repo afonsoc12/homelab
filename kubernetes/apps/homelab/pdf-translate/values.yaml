@@ -6,8 +6,7 @@
 # --------------------
 # Translates PDFs, keeping the layout, with the AMALIA model on llama-swap. The app has no SSO,
 # so the Authentik proxy is the only gate. Only the local model is enabled: the other services
-# in the app send documents to third parties. A network policy also blocks all traffic out except
-# DNS and llama-swap, and only the Authentik proxy can connect.
+# in the app send documents to third parties.
 # --------------------
 ---
 replicas: 1
@@ -29,7 +28,7 @@ service:
 configmap:
   mountEnv: true
   data:
-    # No telemetry or downloads: the network policy below would block them anyway.
+    # No telemetry or model downloads at runtime.
     GRADIO_ANALYTICS_ENABLED: "False"
     HF_HUB_OFFLINE: "1"
     PDF2ZH_OPENAICOMPATIBLE: "true"
@@ -49,50 +48,6 @@ configmap:
     PDF2ZH_QPS: "1"
     PDF2ZH_POOL_MAX_WORKERS: "1"
     PDF2ZH_NO_AUTO_EXTRACT_GLOSSARY: "true"
-
-extraResources:
-  - apiVersion: networking.k8s.io/v1
-    kind: NetworkPolicy
-    metadata:
-      name: pdf-translate
-    spec:
-      podSelector:
-        matchLabels:
-          app.kubernetes.io/instance: pdf-translate
-      policyTypes:
-        - Ingress
-        - Egress
-      ingress:
-        - from:
-            - podSelector:
-                matchLabels:
-                  goauthentik.io/outpost-name: k8s-homelab-lan-proxy
-          ports:
-            - port: 7860
-              protocol: TCP
-      egress:
-        - to:
-            - namespaceSelector:
-                matchLabels:
-                  kubernetes.io/metadata.name: kube-system
-              podSelector:
-                matchLabels:
-                  k8s-app: kube-dns
-          ports:
-            - port: 53
-              protocol: UDP
-            - port: 53
-              protocol: TCP
-        - to:
-            - namespaceSelector:
-                matchLabels:
-                  kubernetes.io/metadata.name: ai
-              podSelector:
-                matchLabels:
-                  app.kubernetes.io/instance: llama-swap
-          ports:
-            - port: 8080
-              protocol: TCP
 
 securityContext:
   allowPrivilegeEscalation: false
