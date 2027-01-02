@@ -16,8 +16,41 @@ def render(chart, values):
     )
 
 
+def check_http_proxy():
+    route = {
+        "className": "contour", "tls": [{"secretName": "test-certificate"}],
+        "hosts": [{"host": "app.{{ .Values.domain }}", "paths": [{
+            "path": "/", "pathType": "Prefix",
+            "service": {"name": "authentik-proxy", "port": 9000},
+        }]}],
+    }
+    values = {
+        "domain": "placeholder",
+        "image": {"repository": "test", "tag": "1"},
+        "ports": [{"containerPort": 8080, "service": True}],
+        "httpProxy": {"enabled": True, **route},
+    }
+    result = render("homelab-svc", values)
+    assert result.returncode == 0, result.stderr
+    docs = [d for d in yaml.safe_load_all(result.stdout) if isinstance(d, dict)]
+    assert not any(d["kind"] == "Ingress" for d in docs)
+    proxy = next(d for d in docs if d["kind"] == "HTTPProxy")["spec"]
+    assert proxy["ingressClassName"] == "contour"
+    assert proxy["virtualhost"] == {"fqdn": "app.placeholder", "tls": {"secretName": "test-certificate"}}
+    assert proxy["routes"][0]["services"] == [{"name": "authentik-proxy", "port": 9000}]
+    both = {**values, "ingress": {"enabled": True, **route}}
+    result = render("homelab-svc", both)
+    assert result.returncode != 0 and "not both" in result.stderr
+    invalid = deepcopy(values)
+    invalid["httpProxy"]["obsoleteAuthenticationFlag"] = True
+    result = render("homelab-svc", invalid)
+    assert result.returncode != 0 and "obsoleteAuthenticationFlag" in result.stderr
+    return 3
+
+
 def main():
     checks = 0
+    checks += check_http_proxy()
     for chart in ("homelab-svc", "external-svc"):
         values = {
             "domain": "placeholder",

@@ -1,0 +1,71 @@
+{{- /* Same shape as `ingress`, for routes that need what an Ingress cannot express (response headers). */ -}}
+{{- if .Values.httpProxy.enabled -}}
+{{- if .Values.ingress.enabled -}}
+{{- fail "Enable either ingress or httpProxy, not both" -}}
+{{- end -}}
+{{- if ne .Values.httpProxy.className "contour" -}}
+{{- fail "HTTPProxy requires the contour class" -}}
+{{- end -}}
+{{- range $index, $entry := .Values.httpProxy.hosts }}
+{{- $host := tpl $entry.host $ }}
+{{- $secret := "" }}
+{{- range $tls := $.Values.httpProxy.tls }}
+{{- $names := list }}
+{{- range $tls.hosts }}
+{{- $names = append $names (tpl . $) }}
+{{- end }}
+{{- if and (empty $secret) (or (empty $names) (has $host $names)) }}
+{{- $secret = $tls.secretName }}
+{{- end }}
+{{- end }}
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: {{ include "homelab-svc.fullname" $ }}{{ if $index }}-{{ add1 $index }}{{ end }}
+  labels:
+    {{- include "homelab-svc.labels" $ | nindent 4 }}
+  {{- with $.Values.httpProxy.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ $.Values.httpProxy.className }}
+  virtualhost:
+    fqdn: {{ $host | quote }}
+    {{- with $secret }}
+    tls:
+      secretName: {{ . }}
+    {{- end }}
+  routes:
+    {{- range $entry.paths }}
+    - conditions:
+        - {{ if eq .pathType "Exact" }}exact{{ else }}prefix{{ end }}: {{ .path }}
+      {{- if $.Values.httpProxy.enableWebsockets }}
+      enableWebsockets: true
+      {{- end }}
+      {{- with $.Values.httpProxy.responseTimeout }}
+      timeoutPolicy:
+        response: {{ . }}
+      {{- end }}
+      {{- with $.Values.httpProxy.responseHeaders }}
+      responseHeadersPolicy:
+        set:
+          {{- range $name, $value := . }}
+          - name: {{ $name }}
+            value: {{ $value | quote }}
+          {{- end }}
+      {{- end }}
+      services:
+        {{- if .service }}
+        - name: {{ .service.name }}
+          port: {{ .service.port }}
+        {{- else }}
+        - name: {{ include "homelab-svc.fullname" $ }}
+          {{- with (first $.Values.ports) | required "Must specify at least one in .Values.ports" }}
+          port: {{ .containerPort }}
+          {{- end }}
+        {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}

@@ -34,13 +34,16 @@ pvc:
     resources:
         requests:
             storage: 10Gi
-ingress:
+# An HTTPProxy rather than an Ingress, to set the frame header.
+httpProxy:
     enabled: true
     className: contour
-    annotations:
-        ingress.kubernetes.io/force-ssl-redirect: "true"
-        projectcontour.io/response-timeout: 300s
-        projectcontour.io/websocket-routes: /
+    enableWebsockets: true
+    responseTimeout: 300s
+    # Home Assistant allows framing so a wall panel on the LAN can embed it directly.
+    # The proxy keeps refusing cross-origin frames on the hostname.
+    responseHeaders:
+        X-Frame-Options: SAMEORIGIN
     tls:
         - secretName: home-cert
     # Will assume the first element in .ports, regardless of service
