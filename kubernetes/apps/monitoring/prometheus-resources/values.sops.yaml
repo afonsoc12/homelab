@@ -165,6 +165,39 @@ scrapeConfigs:
           sourceLabels:
             - __name__
           regex: adguard_(queries_details.*|top_queried_domains|top_blocked_domains|top_clients|dhcp_leases)
+    - name: cadvisor-rpi-4b
+      namespace: monitoring
+      metricsPath: /metrics
+      scrapeInterval: 60s
+      staticConfigs:
+        - targets:
+            - ENC[AES256_GCM,data:QT8R8BPkP7nD2eeNl60Mp9Pc,iv:2pUSh4uRPXA3nhJPY+CTZQz0qlJs9Zf/z0YAq3tGlic=,tag:VQaOf4FPsQ5p8KLdGm79kA==,type:str]
+          labels:
+            hostname: ENC[AES256_GCM,data:sRNXPG8D,iv:1C2iDLD4zxKncxjb7HYlDzg6YLwVySisD+DpwTd892I=,tag:2q4bxB1hxBuhTon8DkvvRA==,type:str]
+            instance: ENC[AES256_GCM,data:6JHPXaH2,iv:+i/i/+K2U9ozP49VNMPUvzuDF3O/4UBHuDq2FUK0/dM=,tag:tkI7ENAuE10uFwPJjXq9Gg==,type:str]
+            namespace: docker
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: cadvisor-docker
+        - action: labeldrop
+          regex: cluster
+      metricRelabelings:
+        - action: drop
+          sourceLabels:
+            - __name__
+            - name
+          regex: container_.*;
+        - action: replace
+          sourceLabels:
+            - name
+          regex: (.+)
+          targetLabel: app
+        - action: replace
+          sourceLabels:
+            - name
+          regex: (.+)
+          targetLabel: container
 sops:
     age:
         - enc: |
@@ -177,7 +210,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(targets|hostname|instance)$
-    lastmodified: "2027-01-01T21:09:42Z"
-    mac: ENC[AES256_GCM,data:ulE2IlrAJeaHO9Uql22JrEqy6Vl2HRQof5izOdCBuzGVAMzKEeXF32jtXgjcPSL8bZxVaE+BKAm+D/6P7DPRIH2pKKVjpWTnxjs5MAzZqFKjexupVj6iXxRHR42qvc0sG24wbr/1Oew0Fbeu0vkVM9Vlw60vMaG+dJNP/nczkag=,iv:QGOrT/nBelCrIS55mG5tTHiounOuPdJI2IarlU5LbSI=,tag:1tWRAA7YvYEqtpjFwKc6Rg==,type:str]
+    lastmodified: "2027-01-02T12:13:47Z"
+    mac: ENC[AES256_GCM,data:sK7bKIHHCaTYlBWTGnIXPFKYT/ZhjuRieiimytadB9ct0l4rtrmyYvHodqXg6VkSKW8hyy2Z1I2yweO3U09JBFPpvT9Iynn+STN+zu20ZIUyU5A8Wg1FRkpp0Jb2U7sU144GSW2i6QfbdlzNRF1B8th8N5jvefC+42t9ksjejXY=,iv:S6lMbrWB2tprtQo6WrsAp2J34Gr4j5CxDVvMytos2w4=,tag:yv4nBZsB5gAdNmoNNCHBWw==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
