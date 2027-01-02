@@ -7,6 +7,6 @@ docker_compose_recreate_policy: auto
 docker_compose_unraid_templates_dir: /boot/config/plugins/dockerMan/templates-user
 # Unraid's native autostart format accepts a delay after each container starts.
 docker_compose_unraid_start_delays:
-  privoxyvpn: 30
+  gluetun: 30
 # Leaked btrfs layers younger than this (minutes) are kept: a pull may still be registering them.
 docker_compose_btrfs_orphan_min_age: 60
