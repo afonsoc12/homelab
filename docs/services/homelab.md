@@ -243,6 +243,6 @@ Password manager compatible with the Bitwarden apps, reachable on the LAN and VP
 <em><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unraid.png" style="height:1em;vertical-align:middle;margin-right:4px"> hoarder · Docker</em>
 
 Bulk Git repository cloning and synchronization tool. Mirrors selected GitHub repositories and organisations to the NAS once a day.
-The selection is in `docker/hoarder/ghorg/reclone.yaml`.
+The selection is in `docker/hoarder/ghorg/config/reclone.yaml`.
 
 [:octicons-book-16: Documentation](https://github.com/gabrie30/ghorg)
