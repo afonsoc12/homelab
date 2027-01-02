@@ -34,6 +34,27 @@ groups:
           summary: "Plex is down"
           description: "Plex has not answered on its own address for 5 minutes."
           dashboard_uid: ai-websites
+      # The app itself, past the login proxy
+      - alert: AppBackendDown
+        expr: max by (app, namespace) (probe_success{check="backend",on_demand!="true"}) == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.app }} is not answering"
+          description: "The app behind the login page does not answer, although its website may look up."
+          dashboard_uid: ai-websites
+      - alert: NasAppBackendDown
+        expr: |
+          max by (app, namespace) (probe_success{check="backend",on_demand="true"}) == 0
+          and on () max(up{job="node-exporter",hostname="hoarder"}) == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.app }} is not answering"
+          description: "The NAS is on but the app does not answer."
+          dashboard_uid: ai-websites
       - alert: SiteDownFromOutside
         expr: |
           max by (instance, namespace, app) (instance_vantage:probe_site_up:max{vantage="external"}) == 0

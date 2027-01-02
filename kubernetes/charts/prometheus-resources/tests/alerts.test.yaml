@@ -1031,3 +1031,47 @@ tests:
       - expr: count(ALERTS{alertname="PlexDown",alertstate="firing"})
         eval_time: 10m
         exp_samples: []
+  - name: AppBackendDown fires
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-backend",check="backend",app="x",namespace="a",instance="x"}
+        values: '0x60'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="AppBackendDown",alertstate="firing"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: AppBackendDown stays quiet
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-backend",check="backend",app="x",namespace="a",instance="x"}
+        values: '1x60'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="AppBackendDown",alertstate="firing"})
+        eval_time: 20m
+        exp_samples: []
+  - name: NasAppBackendDown fires
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-backend",check="backend",app="x",namespace="a",instance="x",on_demand="true"}
+        values: '0x60'
+      - series: up{job="node-exporter",hostname="hoarder"}
+        values: '1x60'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="NasAppBackendDown",alertstate="firing"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: NasAppBackendDown stays quiet while the NAS is off
+    interval: 30s
+    input_series:
+      - series: probe_success{job="probe-backend",check="backend",app="x",namespace="a",instance="x",on_demand="true"}
+        values: '0x60'
+      - series: up{job="node-exporter",hostname="hoarder"}
+        values: '0x60'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="NasAppBackendDown",alertstate="firing"})
+        eval_time: 20m
+        exp_samples: []

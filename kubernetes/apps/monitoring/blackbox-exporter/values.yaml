@@ -12,6 +12,14 @@ config:
       timeout: 5s
       tcp:
         preferred_ip_protocol: ip4
+    # Any answer from the app counts, login pages and redirects included
+    http_backend:
+      prober: http
+      timeout: 5s
+      http:
+        preferred_ip_protocol: ip4
+        follow_redirects: false
+        valid_status_codes: [200, 204, 301, 302, 303, 307, 308, 401, 403]
 
 resources:
   requests:
@@ -29,3 +37,103 @@ serviceMonitor:
     scrapeTimeout: 10s
     labels:
       release: prometheus-stack
+
+# Checks each app behind the login proxy directly, past Envoy and Authentik: a website check alone passes for
+# a dead app, because the login redirect answers first. Keep in step with terraform/authentik/lan.tf.
+# grocy is left out: its NetworkPolicy only admits the proxy.
+extraManifests:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: Probe
+    metadata:
+      name: backend-apps
+      namespace: monitoring
+      labels:
+        release: prometheus-stack
+    spec:
+      jobName: probe-backend
+      interval: 60s
+      module: http_backend
+      prober:
+        url: blackbox-exporter.monitoring.svc:9115
+      targets:
+        staticConfig:
+          labels:
+            check: backend
+          static:
+            - http://adguard-external-external-svc.homelab.svc.cluster.local:80
+            - http://promstack-alertmanager.monitoring.svc.cluster.local:9093
+            - http://bentopdf.homelab.svc.cluster.local:8080
+            - http://changedetection.homelab.svc.cluster.local:5000
+            - http://cookistash.homelab.svc.cluster.local:8000
+            - http://docuseal.homelab.svc.cluster.local:3000
+            - http://glance.homelab.svc.cluster.local:8080
+            - http://hyperion-external-external-svc.homelab.svc.cluster.local:8090
+            - http://longhorn-frontend.longhorn-system.svc.cluster.local:80
+            - http://n8n.automation.svc.cluster.local:5678
+            - http://ntfy.monitoring.svc.cluster.local:80
+            - http://octo-track.monitoring.svc.cluster.local:8501
+            - http://promstack-prometheus.monitoring.svc.cluster.local:9090
+            - http://tracktor.homelab.svc.cluster.local:3000
+            - http://wedding-site.homelab.svc.cluster.local:80
+            - http://wled-kitchen-external-external-svc.homelab.svc.cluster.local:80
+            - http://llama-swap.ai.svc.cluster.local:8080
+            - http://wallabag.homelab.svc.cluster.local:80
+          relabelingConfigs:
+            # app and namespace come from the Service address
+            - sourceLabels: [__param_target]
+              regex: http://(.+?)(-external-external-svc)?\.([a-z0-9-]+)\.svc.*
+              targetLabel: app
+              replacement: $1
+            - sourceLabels: [__param_target]
+              regex: http://[^.]+\.([a-z0-9-]+)\.svc.*
+              targetLabel: namespace
+              replacement: $1
+            - sourceLabels: [app]
+              targetLabel: instance
+  - apiVersion: monitoring.coreos.com/v1
+    kind: Probe
+    metadata:
+      name: backend-apps-nas
+      namespace: monitoring
+      labels:
+        release: prometheus-stack
+    spec:
+      jobName: probe-backend
+      interval: 60s
+      module: http_backend
+      prober:
+        url: blackbox-exporter.monitoring.svc:9115
+      targets:
+        staticConfig:
+          labels:
+            check: backend
+            on_demand: "true"
+          static:
+            - http://calibre-web-external-external-svc.homelab.svc.cluster.local:8083
+            - http://bazarr-external-external-svc.homelab.svc.cluster.local:6767
+            - http://booklore-external-external-svc.homelab.svc.cluster.local:6060
+            - http://decide-external-external-svc.homelab.svc.cluster.local:8090
+            - http://lidarr-external-external-svc.homelab.svc.cluster.local:8686
+            - http://navidrome-external-external-svc.homelab.svc.cluster.local:4533
+            - http://prowlarr-external-external-svc.homelab.svc.cluster.local:9696
+            - http://qbittorrent-external-external-svc.homelab.svc.cluster.local:6880
+            - http://radarr-external-external-svc.homelab.svc.cluster.local:7878
+            - http://radarr-4k-external-external-svc.homelab.svc.cluster.local:7879
+            - http://scrutiny-external-external-svc.homelab.svc.cluster.local:8084
+            - http://seerr-external-external-svc.homelab.svc.cluster.local:5055
+            - http://sonarr-external-external-svc.homelab.svc.cluster.local:8989
+            - http://tautulli-external-external-svc.homelab.svc.cluster.local:8181
+            - http://tdarr-external-external-svc.homelab.svc.cluster.local:8265
+            - http://unraid-external-external-svc.homelab.svc.cluster.local:8080
+          relabelingConfigs:
+            # app and namespace come from the Service address
+            - sourceLabels: [__param_target]
+              regex: http://(.+?)(-external-external-svc)?\.([a-z0-9-]+)\.svc.*
+              targetLabel: app
+              replacement: $1
+            - sourceLabels: [__param_target]
+              regex: http://[^.]+\.([a-z0-9-]+)\.svc.*
+              targetLabel: namespace
+              replacement: $1
+            - sourceLabels: [app]
+              targetLabel: instance

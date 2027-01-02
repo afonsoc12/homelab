@@ -31,6 +31,12 @@ loki.relabel "journal" {
 		target_label  = "app"
 		replacement   = "kernel"
 	}
+
+	// Used as the level of lines that carry none
+	rule {
+		source_labels = ["__journal_priority_keyword"]
+		target_label  = "priority"
+	}
 }
 
 loki.source.journal "volatile" {
@@ -67,6 +73,12 @@ loki.relabel "pi_zero" {
 		regex         = "sshd(-session)?"
 		target_label  = "app"
 		replacement   = "sshd"
+	}
+
+	// Used as the level of lines that carry none
+	rule {
+		source_labels = ["__syslog_message_severity"]
+		target_label  = "priority"
 	}
 }
 
@@ -157,16 +169,24 @@ loki.process "redact" {
 	stage.regex {
 		expression = "^\\d+:[XCSM] \\d{2} \\w{3} \\d{4} [0-9:.]+ (?P<l>[.*#-]) "
 	}
+	// key=value logs
+	stage.regex {
+		expression = "\\blevel=(?P<l>[a-z]+)\\b"
+	}
 	// Python traceback end
 	stage.regex {
 		expression = "^[A-Za-z_.]*(?P<l>Error|Exception): "
 	}
 	stage.template {
 		source   = "level"
-		template = "{{ if .l }}{{ $l := ToLower .l }}{{ if or (eq $l \"e\") (eq $l \"f\") (eq $l \"5\") (eq $l \"err\") (eq $l \"error\") (eq $l \"exception\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") }}error{{ else if or (eq $l \"w\") (eq $l \"wrn\") (eq $l \"warn\") (eq $l \"warning\") (eq $l \"#\") }}warn{{ else if or (eq $l \"dbg\") (eq $l \"debug\") }}debug{{ else }}info{{ end }}{{ end }}"
+		template = "{{ $l := ToLower (or .l .priority \"\") }}{{ if $l }}{{ if or (eq $l \"e\") (eq $l \"f\") (eq $l \"5\") (eq $l \"err\") (eq $l \"error\") (eq $l \"exception\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"alert\") (eq $l \"emerg\") }}error{{ else if or (eq $l \"w\") (eq $l \"wrn\") (eq $l \"warn\") (eq $l \"warning\") (eq $l \"#\") }}warn{{ else if or (eq $l \"dbg\") (eq $l \"debug\") }}debug{{ else }}info{{ end }}{{ end }}"
 	}
 	stage.structured_metadata {
 		values = { level = "" }
+	}
+
+	stage.label_drop {
+		values = ["priority"]
 	}
 
 	// key=value, key: value and URL-encoded forms: X-Plex-Token, apikey, api_key, X-Api-Key, *_PASS, ...
