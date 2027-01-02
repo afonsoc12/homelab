@@ -34,21 +34,36 @@ pvc:
     resources:
         requests:
             storage: 10Gi
+# The route is an HTTPProxy (below) because an Ingress cannot add response headers.
 ingress:
-    enabled: true
-    className: contour
-    annotations:
-        ingress.kubernetes.io/force-ssl-redirect: "true"
-        projectcontour.io/response-timeout: 300s
-        projectcontour.io/websocket-routes: /
-    tls:
-        - secretName: home-cert
-    # Will assume the first element in .ports, regardless of service
-    hosts:
-        - host: home.{{ .Values.domain }}
-          paths:
-            - path: /
-              pathType: Prefix
+    enabled: false
+extraResources:
+    # Home Assistant allows framing so a wall panel on the LAN can embed it directly.
+    # The proxy keeps refusing cross-origin frames on the hostname.
+    - apiVersion: projectcontour.io/v1
+      kind: HTTPProxy
+      metadata:
+        name: home-assistant
+        namespace: automation
+      spec:
+        ingressClassName: contour
+        virtualhost:
+            fqdn: home.{{ .Values.domain }}
+            tls:
+                secretName: home-cert
+        routes:
+            - conditions:
+                - prefix: /
+              enableWebsockets: true
+              timeoutPolicy:
+                response: 300s
+              responseHeadersPolicy:
+                set:
+                    - name: X-Frame-Options
+                      value: SAMEORIGIN
+              services:
+                - name: home-assistant
+                  port: 8123
 nodeSelector:
     kubernetes.io/hostname: k3s-m1
 tolerations: []
