@@ -3,6 +3,7 @@
 # Monitoring
 #   - node-exporter: https://github.com/prometheus/node_exporter
 #   - Alloy: https://grafana.com/docs/alloy/latest/
+#   - cAdvisor: https://github.com/google/cadvisor
 #   - AdGuard exporter: https://github.com/henrywhitaker3/adguard-exporter
 #
 # Host network; the host_firewall role limits who can reach the ports.
@@ -36,6 +37,25 @@ services:
       ADGUARD_USERNAMES: "${ADGUARD_EXPORTER_USERNAME}"
       ADGUARD_PASSWORDS: "${ADGUARD_EXPORTER_PASSWORD}"
       INTERVAL: "60s"
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.62.0
+    container_name: cadvisor
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    command:
+      - "--port=9338"
+      - "--docker_only=true"
+      - "--housekeeping_interval=30s"
+      - "--store_container_labels=false"
+      - "--disable_metrics=advtcp,cpu_topology,cpuset,disk,hugetlb,memory_numa,percpu,perf_event,process,referenced_memory,resctrl,sched,tcp,udp"
+    volumes:
+      - "/:/rootfs:ro"
+      - "/var/run:/var/run:ro"
+      - "/sys:/sys:ro"
+      - "/var/lib/docker:/var/lib/docker:ro"
+      - "/dev/disk:/dev/disk:ro"
 
   alloy:
     image: docker.io/grafana/alloy:v1.23.0
