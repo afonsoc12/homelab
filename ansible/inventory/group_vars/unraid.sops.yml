@@ -1,0 +1,17 @@
+appdata_backup_ping_url: ENC[AES256_GCM,data:rO7+Gyrwlqk0LGzq7xekoTbWWDaO5ZpGUan/TGOsMQPAEHCO1qEqfd+gc80NvUWA+3+k6WI3X+Q=,iv:id2gmJq4FprFmIm2gsUidi6dNW+Zp3XDjRNuBPb7FdE=,tag:ivadi/1ntNzGqi4nENGmow==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlVTBhcUF5RExBOGNhaVFD
+            dHNVU3NiWHhCRXZQTGlnNm9idFZVZER1S1dVCjhKUStsMlQxaU4yRit1SWZBb2Mz
+            Um5oVDZNUjdmL2NQNnFINk9xRjFvTFEKLS0tIGp0WXBhQXErV3NqRUk0VUNKRjF3
+            d29vRDREeXJGejVZbUJqMVJ0bFNNUWsKURKUdy+GOnYFsQWGHBr7quuVEjTbn3rt
+            fYxCjC0c57lxa1X+1dSMhHT0llrMaYbdiygZJ90DIzkW/yBLqtAO7w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
+    encrypted_regex: ^appdata_backup_ping_url$
+    lastmodified: "2027-01-02T15:03:29Z"
+    mac: ENC[AES256_GCM,data:x8zSeHeWMrNIN9SSu+aJsXHZmGWqX16wQ1uH8pD2tb8Tv69PbkeSEGXLa4dL8K17OCC2vaOzGkMb3rX4yVyr3bdmfpj3RFFdKYTNOb+8N3N38m5dLJYudUuOQcpBIbyWyErS1YRHeq1P6ZEjBYKHBhRWbO/y0eNP9j+qT9H7Lns=,iv:+KN27E7IZ89wwE8f34QBjKpI8pYxsTBItIiYnO3QWiQ=,tag:SYM/L5lFP6cpxo9ofogv+w==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

@@ -86,6 +86,14 @@ locals {
       schedule = "30 2 * * *"
       grace    = 7200 # 2 hours
     }
+    # The NAS's Appdata Backup plugin: its hook script (ansible, docker_compose role) pings /start, then
+    # success, or /fail. The schedule is in the server's time zone.
+    "appdata-backup" = {
+      desc     = "Weekly appdata and flash backup (hoarder)"
+      schedule = "0 22 * * 5"
+      timezone = "Europe/London"
+      grace    = 21600 # 6 hours
+    }
   }
 }
 
@@ -96,7 +104,7 @@ resource "healthchecksio_check" "backup" {
   slug     = each.key
   desc     = each.value.desc
   schedule = each.value.schedule
-  timezone = "UTC"
+  timezone = lookup(each.value, "timezone", "UTC")
   grace    = each.value.grace
   channels = local.backup_channels
 
@@ -109,4 +117,10 @@ resource "healthchecksio_check" "backup" {
       error_message = "A Discord or email channel is missing in Healthchecks.io."
     }
   }
+}
+
+# Goes in ansible/inventory/group_vars/unraid.sops.yml.
+output "appdata_backup_ping_url" {
+  value     = healthchecksio_check.backup["appdata-backup"].ping_url
+  sensitive = true
 }

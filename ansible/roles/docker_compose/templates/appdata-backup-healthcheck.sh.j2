@@ -1,0 +1,16 @@
+#!/bin/bash
+# Appdata Backup pre-run and post-run script: reports the run to Healthchecks.io and to syslog.
+# Arguments from the plugin: pre-run <destination> | post-run <destination> <true|false>
+url={{ appdata_backup_ping_url | quote }}
+
+case "$1" in
+  pre-run) suffix=/start result=started ;;
+  post-run) if [ "$3" = true ]; then suffix= result=succeeded; else suffix=/fail result=failed; fi ;;
+  *) exit 0 ;;
+esac
+
+logger -t appdata-backup "backup $result"
+curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "backup $result: ${2##*/}" "$url$suffix" ||
+  logger -t appdata-backup "could not ping Healthchecks.io"
+# A failed ping must not fail the backup.
+exit 0

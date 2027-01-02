@@ -9,6 +9,7 @@
 locals {
   local_domain = "local.${data.sops_file.secrets.data["domain"]}"
   sso_domain   = "sso.${data.sops_file.secrets.data["domain"]}"
+  nas_domain   = "hoarder.srv.${data.sops_file.secrets.data["domain"]}"
   dns_servers  = toset(["adguard", "fallback_1", "fallback_2"])
 }
 
@@ -40,6 +41,17 @@ resource "tailscale_dns_configuration" "this" {
   # is the only path where the admin interface is reachable (the internet edge blocks it). Only this one
   # name is sent to the resolvers, not the whole domain, so every other public name keeps working
   # if they are down.
+  # The NAS web interface: an internal name that only these resolvers know.
+  split_dns {
+    domain = local.nas_domain
+    dynamic "nameservers" {
+      for_each = ["adguard", "fallback_1", "fallback_2"]
+      content {
+        address = local.dns_ipv4[nameservers.value]
+      }
+    }
+  }
+
   split_dns {
     domain = local.sso_domain
     dynamic "nameservers" {

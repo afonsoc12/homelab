@@ -132,6 +132,9 @@ Deploys Docker Compose stacks to hosts in the `docker` group (`rpi-4b`) and `unr
 
 Full guide, including all the Unraid-specific gotchas below: `.agents/skills/unraid-docker/SKILL.md`.
 
+On `unraid` hosts, scheduled jobs are listed in `docker_compose_unraid_cron`, and the appdata backup is scheduled and
+monitored through `docker_compose_unraid_appdata_backup`.
+
 ### Unraid DockerMan Templates
 
 For hosts in the `unraid` group, the role additionally renders one DockerMan XML template per compose service into `/boot/config/plugins/dockerMan/templates-user/`, so containers deployed via `docker_compose_v2` show up as native, editable apps in the Unraid GUI (icon, WebUI link, port/volume/env fields) instead of "unmanaged" containers.

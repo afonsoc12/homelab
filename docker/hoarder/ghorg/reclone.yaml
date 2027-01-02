@@ -1,0 +1,514 @@
+# One entry per owner, run by `ghorg reclone`. To mirror another repository, add its name to the
+# owner's --match-regex. Entries without a regex mirror everything the token can see.
+
+aaif-goose:
+  description: AI agents, coding and security
+  cmd: ghorg clone aaif-goose --match-regex ^(goose)(\.wiki)?$
+acsystems-dev:
+  description: Everything
+  cmd: ghorg clone acsystems-dev
+  token_cmd: printenv GITHUB_TOKEN_ACSYSTEMS
+adguardteam:
+  description: Network, security, access
+  cmd: ghorg clone AdguardTeam --match-regex ^(AdGuardHome)(\.wiki)?$
+afonsoc12:
+  description: Everything
+  cmd: ghorg clone afonsoc12 --clone-type user
+agentgateway:
+  description: AI inference and apps
+  cmd: ghorg clone agentgateway --match-regex ^(agentgateway)(\.wiki)?$
+ahmetb:
+  description: Kubernetes
+  cmd: ghorg clone ahmetb --clone-type user --match-regex ^(kubectx)(\.wiki)?$
+aider-ai:
+  description: AI agents, coding and security
+  cmd: ghorg clone Aider-AI --match-regex ^(aider)(\.wiki)?$
+alam00000:
+  description: Self-hosted apps
+  cmd: ghorg clone alam00000 --clone-type user --match-regex ^(bentopdf)(\.wiki)?$
+analogj:
+  description: Monitoring
+  cmd: ghorg clone AnalogJ --clone-type user --match-regex ^(scrutiny)(\.wiki)?$
+anomalyco:
+  description: AI agents, coding and security
+  cmd: ghorg clone anomalyco --match-regex ^(opencode)(\.wiki)?$
+ansible:
+  description: Infra as code and automation
+  cmd: ghorg clone ansible --match-regex ^(ansible|ansible-lint)(\.wiki)?$
+anthropics:
+  description: AI agents, coding and security
+  cmd: ghorg clone anthropics --match-regex ^(anthropic-sdk-python|claude-agent-sdk-python|claude-code|skills)(\.wiki)?$
+apache:
+  description: Self-hosted apps
+  cmd: ghorg clone apache --match-regex ^(airflow)(\.wiki)?$
+argoproj:
+  description: Kubernetes
+  cmd: ghorg clone argoproj --match-regex ^(argo-cd)(\.wiki)?$
+astral-sh:
+  description: Dev and shell
+  cmd: ghorg clone astral-sh --match-regex ^(ruff|uv)(\.wiki)?$
+berriai:
+  description: AI inference and apps
+  cmd: ghorg clone BerriAI --match-regex ^(litellm)(\.wiki)?$
+binhex:
+  description: Images and base
+  cmd: ghorg clone binhex --clone-type user --match-regex ^(arch-privoxyvpn)(\.wiki)?$
+binwiederhier:
+  description: Monitoring
+  cmd: ghorg clone binwiederhier --clone-type user --match-regex ^(ntfy)(\.wiki)?$
+bitcoin:
+  description: Crypto
+  cmd: ghorg clone bitcoin --match-regex ^(bips|bitcoin)(\.wiki)?$
+bittersecurity:
+  description: AI agents, coding and security
+  cmd: ghorg clone BitterSecurity --match-regex ^(Decepticon)(\.wiki)?$
+bitwarden:
+  description: Network, security, access
+  cmd: ghorg clone bitwarden --match-regex ^(clients)(\.wiki)?$
+blockstream:
+  description: Crypto
+  cmd: ghorg clone Blockstream --match-regex ^(green_android)(\.wiki)?$
+booklore-app:
+  description: Media
+  cmd: ghorg clone booklore-app --match-regex ^(booklore)(\.wiki)?$
+burntsushi:
+  description: Dev and shell
+  cmd: ghorg clone BurntSushi --clone-type user --match-regex ^(ripgrep)(\.wiki)?$
+carlpett:
+  description: Infra as code and automation
+  cmd: ghorg clone carlpett --clone-type user --match-regex ^(terraform-provider-sops)(\.wiki)?$
+cert-manager:
+  description: Kubernetes
+  cmd: ghorg clone cert-manager --match-regex ^(cert-manager)(\.wiki)?$
+cli:
+  description: Dev and shell
+  cmd: ghorg clone cli --match-regex ^(cli)(\.wiki)?$
+cline:
+  description: AI agents, coding and security
+  cmd: ghorg clone cline --match-regex ^(cline)(\.wiki)?$
+cloudflare:
+  description: Infra as code and automation, Network, security, access
+  cmd: ghorg clone cloudflare --match-regex ^(cf-terraforming|cloudflared)(\.wiki)?$
+cloudnative-pg:
+  description: Kubernetes
+  cmd: ghorg clone cloudnative-pg --match-regex ^(cloudnative-pg)(\.wiki)?$
+coderabbitai:
+  description: Dev and shell
+  cmd: ghorg clone coderabbitai --match-regex ^(git-worktree-runner)(\.wiki)?$
+containerd:
+  description: Containers
+  cmd: ghorg clone containerd --match-regex ^(containerd)(\.wiki)?$
+coredns:
+  description: Kubernetes
+  cmd: ghorg clone coredns --match-regex ^(coredns)(\.wiki)?$
+dani-garcia:
+  description: Network, security, access
+  cmd: ghorg clone dani-garcia --clone-type user --match-regex ^(vaultwarden)(\.wiki)?$
+dbt-labs:
+  description: Databases and data
+  cmd: ghorg clone dbt-labs --match-regex ^(dbt)(\.wiki)?$
+derailed:
+  description: Kubernetes
+  cmd: ghorg clone derailed --clone-type user --match-regex ^(k9s)(\.wiki)?$
+dgtlmoon:
+  description: Self-hosted apps
+  cmd: ghorg clone dgtlmoon --clone-type user --match-regex ^(changedetection\.io)(\.wiki)?$
+django:
+  description: Python web
+  cmd: ghorg clone django --match-regex ^(django)(\.wiki)?$
+docker:
+  description: Containers
+  cmd: ghorg clone docker --match-regex ^(compose)(\.wiki)?$
+docusealco:
+  description: Self-hosted apps
+  cmd: ghorg clone docusealco --match-regex ^(docuseal)(\.wiki)?$
+duckdb:
+  description: Databases and data
+  cmd: ghorg clone duckdb --match-regex ^(duckdb)(\.wiki)?$
+eclipse-mosquitto:
+  description: Home automation
+  cmd: ghorg clone eclipse-mosquitto --match-regex ^(mosquitto)(\.wiki)?$
+emberstack:
+  description: Kubernetes
+  cmd: ghorg clone emberstack --match-regex ^(kubernetes-reflector)(\.wiki)?$
+esphome:
+  description: Home automation
+  cmd: ghorg clone esphome --match-regex ^(esphome)(\.wiki)?$
+etcd-io:
+  description: Kubernetes
+  cmd: ghorg clone etcd-io --match-regex ^(etcd)(\.wiki)?$
+ethereum:
+  description: Crypto
+  cmd: ghorg clone ethereum --match-regex ^(go-ethereum)(\.wiki)?$
+eza-community:
+  description: Dev and shell
+  cmd: ghorg clone eza-community --match-regex ^(eza)(\.wiki)?$
+fail2ban:
+  description: Network, security, access
+  cmd: ghorg clone fail2ban --match-regex ^(fail2ban)(\.wiki)?$
+fastapi:
+  description: Python web
+  cmd: ghorg clone fastapi --match-regex ^(fastapi)(\.wiki)?$
+ffmpeg:
+  description: Media
+  cmd: ghorg clone FFmpeg --match-regex ^(FFmpeg)(\.wiki)?$
+filosottile:
+  description: Infra as code and automation
+  cmd: ghorg clone FiloSottile --clone-type user --match-regex ^(age)(\.wiki)?$
+firefly-iii:
+  description: Self-hosted apps
+  cmd: ghorg clone firefly-iii --match-regex ^(data-importer|firefly-iii)(\.wiki)?$
+freshrss:
+  description: Self-hosted apps
+  cmd: ghorg clone FreshRSS --match-regex ^(FreshRSS)(\.wiki)?$
+gabrie30:
+  description: Dev and shell
+  cmd: ghorg clone gabrie30 --clone-type user --match-regex ^(ghorg)(\.wiki)?$
+geerlingguy:
+  description: Infra as code and automation
+  cmd: ghorg clone geerlingguy --clone-type user --match-regex ^(ansible-role-docker|mac-dev-playbook)(\.wiki)?$
+getsops:
+  description: Infra as code and automation
+  cmd: ghorg clone getsops --match-regex ^(sops)(\.wiki)?$
+ggml-org:
+  description: AI inference and apps
+  cmd: ghorg clone ggml-org --match-regex ^(llama\.cpp|whisper\.cpp)(\.wiki)?$
+gitleaks:
+  description: Containers
+  cmd: ghorg clone gitleaks --match-regex ^(gitleaks)(\.wiki)?$
+glanceapp:
+  description: Self-hosted apps
+  cmd: ghorg clone glanceapp --match-regex ^(glance)(\.wiki)?$
+go-gitea:
+  description: Self-hosted apps
+  cmd: ghorg clone go-gitea --match-regex ^(gitea)(\.wiki)?$
+goauthentik:
+  description: Infra as code and automation, Network, security, access
+  cmd: ghorg clone goauthentik --match-regex ^(authentik|terraform-provider-authentik)(\.wiki)?$
+golang:
+  description: Dev and shell
+  cmd: ghorg clone golang --match-regex ^(go)(\.wiki)?$
+google:
+  description: Monitoring
+  cmd: ghorg clone google --match-regex ^(cadvisor)(\.wiki)?$
+google-gemini:
+  description: AI agents, coding and security
+  cmd: ghorg clone google-gemini --match-regex ^(gemini-cli)(\.wiki)?$
+gotenberg:
+  description: Self-hosted apps
+  cmd: ghorg clone gotenberg --match-regex ^(gotenberg)(\.wiki)?$
+grafana:
+  description: Monitoring
+  cmd: ghorg clone grafana --match-regex ^(alloy|grafana|loki|mcp-grafana|tempo)(\.wiki)?$
+grocy:
+  description: Self-hosted apps
+  cmd: ghorg clone grocy --match-regex ^(grocy)(\.wiki)?$
+hashicorp:
+  description: Infra as code and automation
+  cmd: ghorg clone hashicorp --match-regex ^(terraform)(\.wiki)?$
+haveagitgat:
+  description: Media
+  cmd: ghorg clone HaveAGitGat --clone-type user --match-regex ^(Tdarr)(\.wiki)?$
+helm:
+  description: Kubernetes
+  cmd: ghorg clone helm --match-regex ^(helm)(\.wiki)?$
+helmfile:
+  description: Kubernetes
+  cmd: ghorg clone helmfile --match-regex ^(helmfile)(\.wiki)?$
+henrywhitaker3:
+  description: Monitoring
+  cmd: ghorg clone henrywhitaker3 --clone-type user --match-regex ^(adguard-exporter)(\.wiki)?$
+hk21x:
+  description: Media
+  cmd: ghorg clone hk21x --clone-type user --match-regex ^(decide)(\.wiki)?$
+homarr-labs:
+  description: Self-hosted apps
+  cmd: ghorg clone homarr-labs --match-regex ^(dashboard-icons)(\.wiki)?$
+home-assistant:
+  description: Home automation
+  cmd: ghorg clone home-assistant --match-regex ^(core|frontend|operating-system)(\.wiki)?$
+homeassistant-ai:
+  description: Home automation
+  cmd: ghorg clone homeassistant-ai --match-regex ^(ha-mcp)(\.wiki)?$
+horizontalsystems:
+  description: Crypto
+  cmd: ghorg clone horizontalsystems --match-regex ^(unstoppable-wallet-android)(\.wiki)?$
+huggingface:
+  description: AI inference and apps
+  cmd: ghorg clone huggingface --match-regex ^(transformers)(\.wiki)?$
+hyperion-project:
+  description: Home automation
+  cmd: ghorg clone hyperion-project --match-regex ^(hyperion\.ng)(\.wiki)?$
+immich-app:
+  description: Media
+  cmd: ghorg clone immich-app --match-regex ^(immich)(\.wiki)?$
+influxdata:
+  description: Databases and data
+  cmd: ghorg clone influxdata --match-regex ^(influxdb|telegraf)(\.wiki)?$
+invoiceshelf:
+  description: Self-hosted apps
+  cmd: ghorg clone InvoiceShelf --match-regex ^(InvoiceShelf)(\.wiki)?$
+janeczku:
+  description: Media
+  cmd: ghorg clone janeczku --clone-type user --match-regex ^(calibre-web)(\.wiki)?$
+javedh-dev:
+  description: Self-hosted apps
+  cmd: ghorg clone javedh-dev --clone-type user --match-regex ^(tracktor)(\.wiki)?$
+jellyfin:
+  description: Media
+  cmd: ghorg clone jellyfin --match-regex ^(jellyfin)(\.wiki)?$
+jesseduffield:
+  description: Dev and shell
+  cmd: ghorg clone jesseduffield --clone-type user --match-regex ^(lazygit)(\.wiki)?$
+jqlang:
+  description: Dev and shell
+  cmd: ghorg clone jqlang --match-regex ^(jq)(\.wiki)?$
+juanfont:
+  description: Network, security, access
+  cmd: ghorg clone juanfont --clone-type user --match-regex ^(headscale)(\.wiki)?$
+juliusbrussee:
+  description: AI agents, coding and security
+  cmd: ghorg clone JuliusBrussee --clone-type user --match-regex ^(caveman)(\.wiki)?$
+junegunn:
+  description: Dev and shell
+  cmd: ghorg clone junegunn --clone-type user --match-regex ^(fzf)(\.wiki)?$
+k3s-io:
+  description: Infra as code and automation, Kubernetes
+  cmd: ghorg clone k3s-io --match-regex ^(k3s|k3s-ansible)(\.wiki)?$
+keepassxreboot:
+  description: Network, security, access
+  cmd: ghorg clone keepassxreboot --match-regex ^(keepassxc)(\.wiki)?$
+keygraphhq:
+  description: AI agents, coding and security
+  cmd: ghorg clone KeygraphHQ --match-regex ^(shannon)(\.wiki)?$
+koenkk:
+  description: Home automation
+  cmd: ghorg clone Koenkk --clone-type user --match-regex ^(zigbee-herdsman-converters|zigbee2mqtt)(\.wiki)?$
+kometa-team:
+  description: Media
+  cmd: ghorg clone Kometa-Team --match-regex ^(Kometa)(\.wiki)?$
+kopia:
+  description: Backup and storage
+  cmd: ghorg clone kopia --match-regex ^(kopia)(\.wiki)?$
+kubernetes:
+  description: Kubernetes
+  cmd: ghorg clone kubernetes --match-regex ^(kubernetes)(\.wiki)?$
+kubernetes-sigs:
+  description: Kubernetes
+  cmd: ghorg clone kubernetes-sigs --match-regex ^(external-dns|kind)(\.wiki)?$
+langchain-ai:
+  description: AI inference and apps
+  cmd: ghorg clone langchain-ai --match-regex ^(langgraph)(\.wiki)?$
+lidarr:
+  description: Media
+  cmd: ghorg clone Lidarr --match-regex ^(Lidarr)(\.wiki)?$
+linuxserver:
+  description: Images and base
+  cmd: ghorg clone linuxserver --match-regex ^(docker-baseimage-alpine|docker-plex|docker-qbittorrent|docker-radarr|docker-sonarr)(\.wiki)?$
+lldap:
+  description: Network, security, access
+  cmd: ghorg clone lldap --match-regex ^(lldap)(\.wiki)?$
+longhorn:
+  description: Kubernetes
+  cmd: ghorg clone longhorn --match-regex ^(longhorn)(\.wiki)?$
+mariadb:
+  description: Databases and data
+  cmd: ghorg clone MariaDB --match-regex ^(server)(\.wiki)?$
+maziggy:
+  description: Self-hosted apps
+  cmd: ghorg clone maziggy --clone-type user --match-regex ^(bambuddy)(\.wiki)?$
+mealie-recipes:
+  description: Self-hosted apps
+  cmd: ghorg clone mealie-recipes --match-regex ^(mealie)(\.wiki)?$
+metallb:
+  description: Kubernetes
+  cmd: ghorg clone metallb --match-regex ^(metallb)(\.wiki)?$
+mikefarah:
+  description: Dev and shell
+  cmd: ghorg clone mikefarah --clone-type user --match-regex ^(yq)(\.wiki)?$
+moby:
+  description: Containers
+  cmd: ghorg clone moby --match-regex ^(moby)(\.wiki)?$
+modelcontextprotocol:
+  description: AI agents, coding and security
+  cmd: ghorg clone modelcontextprotocol --match-regex ^(modelcontextprotocol|python-sdk|servers)(\.wiki)?$
+morpheus65535:
+  description: Media
+  cmd: ghorg clone morpheus65535 --clone-type user --match-regex ^(bazarr)(\.wiki)?$
+mostlygeek:
+  description: AI inference and apps
+  cmd: ghorg clone mostlygeek --clone-type user --match-regex ^(llama-swap)(\.wiki)?$
+n8n-io:
+  description: Self-hosted apps
+  cmd: ghorg clone n8n-io --match-regex ^(n8n)(\.wiki)?$
+navidrome:
+  description: Media
+  cmd: ghorg clone navidrome --match-regex ^(navidrome)(\.wiki)?$
+nektos:
+  description: Containers
+  cmd: ghorg clone nektos --match-regex ^(act)(\.wiki)?$
+nlnetlabs:
+  description: Network, security, access
+  cmd: ghorg clone NLnetLabs --match-regex ^(unbound)(\.wiki)?$
+node-red:
+  description: Home automation
+  cmd: ghorg clone node-red --match-regex ^(node-red)(\.wiki)?$
+ohf-voice:
+  description: AI inference and apps
+  cmd: ghorg clone OHF-Voice --match-regex ^(piper1-gpl|wyoming-faster-whisper|wyoming-piper)(\.wiki)?$
+ohmyzsh:
+  description: Dev and shell
+  cmd: ghorg clone ohmyzsh --match-regex ^(ohmyzsh)(\.wiki)?$
+oliver006:
+  description: Monitoring
+  cmd: ghorg clone oliver006 --clone-type user --match-regex ^(redis_exporter)(\.wiki)?$
+ollama:
+  description: AI inference and apps
+  cmd: ghorg clone ollama --match-regex ^(ollama)(\.wiki)?$
+open-webui:
+  description: AI inference and apps
+  cmd: ghorg clone open-webui --match-regex ^(open-webui)(\.wiki)?$
+openai:
+  description: AI agents, coding and security, Containers
+  cmd: ghorg clone openai --match-regex ^(codex|tart)(\.wiki)?$
+openhands:
+  description: AI agents, coding and security
+  cmd: ghorg clone OpenHands --match-regex ^(OpenHands)(\.wiki)?$
+opentofu:
+  description: Infra as code and automation
+  cmd: ghorg clone opentofu --match-regex ^(opentofu)(\.wiki)?$
+pallets:
+  description: Python web
+  cmd: ghorg clone pallets --match-regex ^(click|flask)(\.wiki)?$
+paperless-ngx:
+  description: Self-hosted apps
+  cmd: ghorg clone paperless-ngx --match-regex ^(paperless-ngx)(\.wiki)?$
+passteque:
+  description: Network, security, access
+  cmd: ghorg clone passteque --match-regex ^(gluetun)(\.wiki)?$
+postgres:
+  description: Databases and data
+  cmd: ghorg clone postgres --match-regex ^(postgres)(\.wiki)?$
+prometheus:
+  description: Monitoring
+  cmd: ghorg clone prometheus --match-regex ^(alertmanager|blackbox_exporter|mysqld_exporter|node_exporter|prometheus)(\.wiki)?$
+prometheus-community:
+  description: Monitoring
+  cmd: ghorg clone prometheus-community --match-regex ^(helm-charts|postgres_exporter|smartctl_exporter)(\.wiki)?$
+prowlarr:
+  description: Media
+  cmd: ghorg clone Prowlarr --match-regex ^(Prowlarr)(\.wiki)?$
+pydantic:
+  description: Python web
+  cmd: ghorg clone pydantic --match-regex ^(pydantic)(\.wiki)?$
+pyenv:
+  description: Dev and shell
+  cmd: ghorg clone pyenv --match-regex ^(pyenv)(\.wiki)?$
+python:
+  description: Dev and shell
+  cmd: ghorg clone python --match-regex ^(cpython)(\.wiki)?$
+qbittorrent:
+  description: Media
+  cmd: ghorg clone qbittorrent --match-regex ^(qBittorrent)(\.wiki)?$
+radarr:
+  description: Media
+  cmd: ghorg clone Radarr --match-regex ^(Radarr)(\.wiki)?$
+rclone:
+  description: Backup and storage
+  cmd: ghorg clone rclone --match-regex ^(rclone)(\.wiki)?$
+redis:
+  description: Databases and data
+  cmd: ghorg clone redis --match-regex ^(redis)(\.wiki)?$
+restic:
+  description: Backup and storage
+  cmd: ghorg clone restic --match-regex ^(restic)(\.wiki)?$
+rhysd:
+  description: Containers
+  cmd: ghorg clone rhysd --clone-type user --match-regex ^(actionlint)(\.wiki)?$
+romkatv:
+  description: Dev and shell
+  cmd: ghorg clone romkatv --clone-type user --match-regex ^(powerlevel10k)(\.wiki)?$
+rsyncproject:
+  description: Backup and storage
+  cmd: ghorg clone RsyncProject --match-regex ^(rsync)(\.wiki)?$
+seaweedfs:
+  description: Backup and storage
+  cmd: ghorg clone seaweedfs --match-regex ^(seaweedfs)(\.wiki)?$
+seerr-team:
+  description: Media
+  cmd: ghorg clone seerr-team --match-regex ^(seerr)(\.wiki)?$
+sharkdp:
+  description: Dev and shell
+  cmd: ghorg clone sharkdp --clone-type user --match-regex ^(bat)(\.wiki)?$
+sonarr:
+  description: Media
+  cmd: ghorg clone Sonarr --match-regex ^(Sonarr)(\.wiki)?$
+stern:
+  description: Kubernetes
+  cmd: ghorg clone stern --match-regex ^(stern)(\.wiki)?$
+tailscale:
+  description: Network, security, access
+  cmd: ghorg clone tailscale --match-regex ^(tailscale)(\.wiki)?$
+tautulli:
+  description: Media
+  cmd: ghorg clone Tautulli --match-regex ^(Tautulli)(\.wiki)?$
+thecfu:
+  description: Monitoring
+  cmd: ghorg clone thecfu --match-regex ^(scraparr)(\.wiki)?$
+thephaseless:
+  description: Media
+  cmd: ghorg clone ThePhaseless --clone-type user --match-regex ^(Byparr)(\.wiki)?$
+tmux:
+  description: Dev and shell
+  cmd: ghorg clone tmux --match-regex ^(tmux)(\.wiki)?$
+traefik:
+  description: Kubernetes
+  cmd: ghorg clone traefik --match-regex ^(traefik)(\.wiki)?$
+trapexit:
+  description: Backup and storage
+  cmd: ghorg clone trapexit --clone-type user --match-regex ^(mergerfs)(\.wiki)?$
+trezor:
+  description: Crypto
+  cmd: ghorg clone trezor --match-regex ^(trezor-firmware|trezor-suite)(\.wiki)?$
+unpoller:
+  description: Monitoring
+  cmd: ghorg clone unpoller --match-regex ^(unpoller)(\.wiki)?$
+upstash:
+  description: AI agents, coding and security
+  cmd: ghorg clone upstash --match-regex ^(context7)(\.wiki)?$
+usebruno:
+  description: Dev and shell
+  cmd: ghorg clone usebruno --match-regex ^(bruno)(\.wiki)?$
+usestrix:
+  description: AI agents, coding and security
+  cmd: ghorg clone usestrix --match-regex ^(strix)(\.wiki)?$
+valkey-io:
+  description: Databases and data
+  cmd: ghorg clone valkey-io --match-regex ^(valkey)(\.wiki)?$
+velero-io:
+  description: Kubernetes
+  cmd: ghorg clone velero-io --match-regex ^(velero)(\.wiki)?$
+veracrypt:
+  description: Network, security, access
+  cmd: ghorg clone veracrypt --match-regex ^(VeraCrypt)(\.wiki)?$
+vllm-project:
+  description: AI inference and apps
+  cmd: ghorg clone vllm-project --match-regex ^(vllm)(\.wiki)?$
+vxcontrol:
+  description: AI agents, coding and security
+  cmd: ghorg clone vxcontrol --match-regex ^(pentagi)(\.wiki)?$
+wallabag:
+  description: Self-hosted apps
+  cmd: ghorg clone wallabag --match-regex ^(wallabag)(\.wiki)?$
+we-promise:
+  description: Self-hosted apps
+  cmd: ghorg clone we-promise --match-regex ^(sure)(\.wiki)?$
+wez:
+  description: Home automation
+  cmd: ghorg clone wez --clone-type user --match-regex ^(govee2mqtt)(\.wiki)?$
+wg-easy:
+  description: Network, security, access
+  cmd: ghorg clone wg-easy --match-regex ^(wg-easy)(\.wiki)?$
+yt-dlp:
+  description: Media
+  cmd: ghorg clone yt-dlp --match-regex ^(yt-dlp)(\.wiki)?$

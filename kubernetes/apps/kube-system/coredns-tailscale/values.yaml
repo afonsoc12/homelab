@@ -136,6 +136,12 @@ configmap:
           errors
           import /zone/metrics.conf
       }
+      hoarder.srv.{{ .Values.domain }}:53 {
+          bind tailscale0
+          file /zone/nas.zone
+          errors
+          import /zone/metrics.conf
+      }
     zone.sh: |
       set -eu
       # Metrics only on the node's cluster address, never on a public interface.
@@ -161,6 +167,15 @@ configmap:
       \$TTL 60
       @ IN SOA ns.$S. hostmaster.$S. 1 60 60 3600 60
       @ IN NS ns.$S.
+      ns IN A $LB
+      @ IN A $LB
+      ZONE
+      N="hoarder.srv.{{ .Values.domain }}"
+      cat > /zone/nas.zone <<ZONE
+      \$ORIGIN $N.
+      \$TTL 60
+      @ IN SOA ns.$N. hostmaster.$N. 1 60 60 3600 60
+      @ IN NS ns.$N.
       ns IN A $LB
       @ IN A $LB
       ZONE

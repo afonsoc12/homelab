@@ -26,7 +26,7 @@
     dest: "{{ docker_compose_base_dir }}/{{ item.path | basename }}"
     rsync_opts: >-
       {{
-        ['--omit-dir-times', '--exclude=secrets.sops.yaml', '--exclude=.env']
+        ['--omit-dir-times', '--exclude=secrets.sops.yaml', '--exclude=*.private.sops.yaml', '--exclude=.env']
         + (['--exclude=docker-compose.yaml'] if 'unraid' in group_names else [])
       }}
     delete: true
@@ -81,6 +81,28 @@
   no_log: true
   loop: "{{ docker_compose_env_contents.results }}"
   when: item.stdout is defined
+
+# Configuration that may not be public: <stack>/<name>.private.sops.yaml holds the file in its `content` key
+# and is written to the stack's volume directory as <name>.private.yaml.
+- name: Find private configuration files
+  ansible.builtin.find:
+    paths: "{{ item.path }}"
+    patterns: "*.private.sops.yaml"
+  delegate_to: localhost
+  register: docker_compose_private_files
+  loop: "{{ docker_compose_stacks.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Write private configuration files
+  ansible.builtin.copy:
+    content: "{{ lookup('community.sops.sops', item.1.path, extract='[\\"content\\"]') }}"
+    dest: >-
+      {{ docker_compose_volumes_dir }}/{{ item.0.item.path | basename }}/{{ item.1.path | basename | replace('.sops.yaml', '.yaml') }}
+    mode: "0644"
+  become: true
+  no_log: true
+  loop: "{{ docker_compose_private_files.results | subelements('files') }}"
 
 - name: Create docker networks
   community.docker.docker_network:
@@ -206,6 +228,89 @@
   when:
     - "'unraid' in group_names"
     - docker_compose_unraid_legacy_boot.stat.exists
+
+# Unraid rebuilds root's crontab from the *.cron files on the flash drive.
+- name: "Unraid | Write scheduled jobs"
+  ansible.builtin.copy:
+    content: "{{ docker_compose_unraid_cron | join('\\n') }}\n"
+    dest: /boot/config/plugins/dynamix/ansible.cron
+    mode: "0600"
+  register: docker_compose_unraid_cron_file
+  when: "'unraid' in group_names"
+
+# Unraid's script starts with a broken shebang, so it needs an explicit shell. It runs every time, so that a
+# run that stopped after writing the file is repaired by the next one.
+- name: "Unraid | Apply scheduled jobs"
+  ansible.builtin.command:
+    argv: [/bin/bash, /usr/local/sbin/update_cron]
+  changed_when: docker_compose_unraid_cron_file is changed
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Check for the user script that scheduled ghorg before"
+  ansible.builtin.stat:
+    path: /boot/config/plugins/user.scripts/scripts/ghorg_reclone/script
+  register: docker_compose_unraid_legacy_ghorg
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Retire the ghorg user script"
+  ansible.builtin.copy:
+    content: |
+      #!/bin/bash
+      # Scheduled by /boot/config/plugins/dynamix/ansible.cron now.
+      exit 0
+    dest: /boot/config/plugins/user.scripts/scripts/ghorg_reclone/script
+    mode: "0700"
+  when:
+    - "'unraid' in group_names"
+    - docker_compose_unraid_legacy_ghorg.stat.exists
+
+# The flash drive is FAT, which cannot mark a file executable, so the script lives with the app data.
+- name: "Unraid | Create the Appdata Backup hook directory"
+  ansible.builtin.file:
+    path: "{{ docker_compose_volumes_dir }}/appdata-backup-hooks"
+    state: directory
+    mode: "0700"
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Write the Appdata Backup hook script"
+  ansible.builtin.template:
+    src: appdata-backup-healthcheck.sh.j2
+    dest: "{{ docker_compose_volumes_dir }}/appdata-backup-hooks/healthcheck.sh"
+    mode: "0700"
+  no_log: true
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Check for the Appdata Backup plugin"
+  ansible.builtin.stat:
+    path: /boot/config/plugins/appdata.backup/config.json
+  register: docker_compose_unraid_backup_config
+  when: "'unraid' in group_names"
+
+- name: "Unraid | Read the Appdata Backup settings"
+  ansible.builtin.slurp:
+    src: /boot/config/plugins/appdata.backup/config.json
+  register: docker_compose_unraid_backup_raw
+  when: "'unraid' in group_names and docker_compose_unraid_backup_config.stat.exists"
+
+- name: "Unraid | Enforce the Appdata Backup settings"
+  ansible.builtin.copy:
+    content: "{{ wanted | to_nice_json }}\n"
+    dest: /boot/config/plugins/appdata.backup/config.json
+    mode: "0600"
+  vars:
+    current: "{{ docker_compose_unraid_backup_raw.content | b64decode | from_json }}"
+    wanted: "{{ current | combine(docker_compose_unraid_appdata_backup, recursive=True) }}"
+  register: docker_compose_unraid_backup_settings
+  when:
+    - "'unraid' in group_names and docker_compose_unraid_backup_config.stat.exists"
+    - wanted != current
+
+# The plugin writes its own cron file from the settings.
+- name: "Unraid | Schedule the Appdata Backup"
+  ansible.builtin.command:
+    argv: [php, /usr/local/emhttp/plugins/appdata.backup/scripts/checkCron.php]
+  changed_when: true
+  when: docker_compose_unraid_backup_settings is changed
 
 - name: Remove leftovers of earlier deployments
   ansible.builtin.include_tasks: cleanup.yml
