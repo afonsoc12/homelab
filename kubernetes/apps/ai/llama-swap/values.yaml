@@ -33,7 +33,7 @@ args:
   - -listen
   - 0.0.0.0:8080
 
-# Only k3s-oci-m3 has enough free memory for the 9B model.
+# Only k3s-oci-m3 has enough free memory for the 9B model; the memory request does not ensure it.
 affinity:
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
@@ -219,15 +219,16 @@ ingress:
             name: authentik-ai-proxy
             port: 9000
 
-# A low CPU request lets this schedule on a busy node (the OCI node is ~90% requested but ~20% used) and
-# keeps k3s and etcd ahead of inference under contention; the limit still allows 3 cores when idle.
+# Requests cover the idle server only, so a loaded model borrows free memory on the node.
+# The low CPU request keeps k3s and etcd ahead of inference under contention; the limit still
+# allows 3 cores when idle.
 resources:
   requests:
-    cpu: 5m
-    memory: 7Gi
+    cpu: 50m
+    memory: 32Mi
   limits:
     cpu: "3"
-    memory: 9Gi
+    memory: 10Gi
 
 livenessProbe:
   httpGet:
