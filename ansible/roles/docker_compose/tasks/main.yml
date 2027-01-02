@@ -96,7 +96,7 @@
 
 - name: Write private configuration files
   ansible.builtin.copy:
-    content: "{{ lookup('community.sops.sops', item.1.path, extract='[\\"content\\"]') }}"
+    content: "{{ lookup('community.sops.sops', item.1.path, extract='[\"content\"]') }}"
     dest: >-
       {{ docker_compose_volumes_dir }}/{{ item.0.item.path | basename }}/{{ item.1.path | basename | replace('.sops.yaml', '.yaml') }}
     mode: "0644"
@@ -306,7 +306,7 @@
     - wanted != current
 
 # The plugin writes its own cron file from the settings.
-- name: "Unraid | Schedule the Appdata Backup"
+- name: "Unraid | Schedule the Appdata Backup" # noqa: no-handler (must follow the edit directly)
   ansible.builtin.command:
     argv: [php, /usr/local/emhttp/plugins/appdata.backup/scripts/checkCron.php]
   changed_when: true
