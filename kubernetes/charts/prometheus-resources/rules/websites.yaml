@@ -22,9 +22,11 @@ groups:
           summary: "{{ $labels.instance }} is down"
           description: "Every viewpoint that probes it fails, so the app or the ingress is at fault."
           dashboard_uid: ai-websites
-      # Plex users are emailed about this one (Alertmanager receiver plex-users).
+      # Plex runs on the NAS, which is often off on purpose: only alert while the NAS is answering.
       - alert: PlexDown
-        expr: max by (instance, namespace, app) (probe_success{job="probe-http",check="",app="plex",vantage="lan"}) == 0
+        expr: |
+          max by (instance, namespace, app) (probe_success{job="probe-http",check="",app="plex",vantage="lan"}) == 0
+          and on () max(up{job="node-exporter",hostname="hoarder"}) == 1
         for: 5m
         labels:
           severity: warning

@@ -25,13 +25,6 @@ alertmanager:
             routes:
                 # dead man's switch: pings the Healthchecks.io check "alerting" every 2 to 3 minutes
                 - matchers:
-                    - alertname = "PrometheusAlertmanagerE2eDeadManSwitch"
-                  receiver: healthchecks
-                  group_wait: 0s
-                  group_interval: 1m
-                  repeat_interval: 2m
-                # Plex users get an email when it goes down and when it is back; Discord as well
-                - matchers:
                     - alertname = "PlexDown"
                   receiver: plex-users
                   repeat_interval: 4w
@@ -89,18 +82,6 @@ alertmanager:
                   avatar_url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alertmanager.png
                   title: "{{ if eq .Status \"firing\" }}{{ if eq .CommonLabels.severity \"critical\" }}\U0001F534{{ else }}\U0001F7E1{{ end }}{{ else }}\U0001F7E2{{ end }} {{ .GroupLabels.alertname }}{{ if .GroupLabels.hostname }} · `{{ .GroupLabels.hostname }}`{{ end }}{{ if gt (len .Alerts) 1 }} ({{ .Alerts | len }}){{ end }}"
                   message: "{{ $root := . }}{{ $grafana := .ExternalURL | reReplaceAll \"alertmanager\" \"grafana\" }}{{ range .Alerts }}> **{{ .Annotations.summary }}**\n> {{ .Annotations.description }}\n> {{ if .Labels.hostname }}\U0001F5A5️ `{{ .Labels.hostname }}` · {{ end }}\U0001F552 {{ .StartsAt.Format \"2006-01-02 15:04 UTC\" }}\n> [\U0001F50D Query]({{ .GeneratorURL }}) · [\U0001F515 Silence]({{ $root.ExternalURL }}/#/silences/new?filter=%7Balertname%3D%22{{ .Labels.alertname }}%22{{ if .Labels.container }}%2Ccontainer%3D%22{{ .Labels.container }}%22%2Cpod%3D%22{{ .Labels.pod }}%22%2Cnamespace%3D%22{{ .Labels.namespace }}%22{{ else if .Labels.hostname }}%2Chostname%3D%22{{ .Labels.hostname }}%22{{ end }}%7D) · [\U0001F4CA Dashboard]({{ $grafana }}/d/{{ with .Annotations.dashboard_uid }}{{ . }}{{ else }}ai-overview{{ end }}?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }}) · [\U0001F4DC Logs]({{ $grafana }}/d/ai-logs?orgId=1{{ if ne .Labels.job \"node-exporter\" }}{{ with .Labels.namespace }}&var-namespace={{ . }}{{ end }}{{ with .Labels.app }}&var-app={{ . }}{{ end }}{{ end }}{{ with .Labels.hostname }}&var-hostname={{ . }}{{ end }})\n\n{{ end }}"
-            - name: plex-users
-              email_configs:
-                - to: ENC[AES256_GCM,data:Rh6qkbZC+M+C0uxjcOLCptayxr97Ov/hIIRYvSVbYbAyORBD3GvbJHILvisMDZcPH3TCM60MBLtrVpquwGCJFVJWYA==,iv:8Fh3Mim5gMSDPePocwHCT3+qR5KI7ikBeVsxsaByOJY=,tag:oDCuvRPRBscpWB7gFBmFzg==,type:str]
-                  from: ENC[AES256_GCM,data:AizLTnVyosAkOrxjQspXTZVS1Oi3Nq7D5ie0wyLQQ4I=,iv:a6A3qcvxUQnS+Q0vAxw2si78VCkaqox6tQh0leNy54w=,tag:3iFgiRQp3n+owXplonOxKA==,type:str]
-                  smarthost: in-v3.mailjet.com:587
-                  auth_username: ENC[AES256_GCM,data:n480s4eN3myqHtiuLTwOXPf8aONNpf+Wj4iXPr3mk7Y=,iv:SIhFPQ8Mjcr+ei3kxhP6kpgsJq+7s68lOh8FI8SnAMY=,tag:HfPvtmlgFhvf6d/e970mkA==,type:str]
-                  auth_password: ENC[AES256_GCM,data:1+CuLUU4zmCy0QeaNf1KH7DQlCAOCv+6FI3cL74ARng=,iv:B2xYPMpjlPt5vWTBsJc0C6Bo/oEd32Y7VpiCkXpqmwE=,tag:QWsHNBrzszvh3DO9ecNCKA==,type:str]
-                  send_resolved: true
-                  headers:
-                    subject: '{{ if eq .Status "firing" }}Plex is down{{ else }}Plex is back on{{ end }}'
-                  html: ""
-                  text: '{{ if eq .Status "firing" }}Plex is not answering at the moment.{{ else }}Plex is working again.{{ end }}'
             - name: healthchecks
               webhook_configs:
                 - url_file: /etc/alertmanager/secrets/alertmanager-deadmansswitch/webhook_url
@@ -350,7 +331,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(webhook_url|hosts|externalUrl|dashboard|to|from|auth_username|auth_password)$
-    lastmodified: "2027-01-02T12:10:40Z"
-    mac: ENC[AES256_GCM,data:AJMBJ22FbwwMkOsY3FVW6xUzTCStrNYW8s5leRujCQFE2j7i5TRwHW79PkcG24TVPGSGUfwQ6YhRBcJu6AhEKhWj86Zlkd7yDCS/5gcY8t9EIAuM5DQM6nBpsOHpW4cxSp9VOItprQoLsNXU4NCKu9zzkN/wPP8iMfFMkRJPkU8=,iv:2zZJv52SwTqEz+dbWHr7S1+qjWYVblt5mSwxDE3Nuso=,tag:4QSJYNrQGmI3ZY365w9nhQ==,type:str]
+    lastmodified: "2027-01-02T12:37:18Z"
+    mac: ENC[AES256_GCM,data:XAr3te62GODoNMWXJb+4r9XhupSVFbuTLnJDSyUWMuK65kfKTVTwSCfNpE4wrrR1z6orLoPg1Ll6qUBP6jPYwOaJncNIJUoxdIhFpL9KQodMfFuB1zsJStzZZd6qQeMUmW0OZZ2WfXBoDj6W1zCR9fEI94tRfRCanMZnXZsw6aE=,iv:2wMsUvH6HfRPRimUPM0Rby7jo0vrr6LHDHu6HSlH26w=,tag:va8UWXuG5vV9jJELU3K4ww==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
