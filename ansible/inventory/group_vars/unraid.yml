@@ -10,7 +10,9 @@ ansible_python_interpreter: /usr/bin/python3
 docker_compose_base_dir: /mnt/user/appdata/ansible-stacks
 docker_compose_volumes_dir: /mnt/user/appdata
 docker_compose_unraid_cron:
-  - "0 22 * * * (docker exec ghorg ghorg reclone; docker exec ghorg ghorg reclone --reclone-path /config/reclone.private.yaml) > /var/log/ghorg-reclone.log 2>&1"
+  - >-
+    0 22 * * * (docker exec ghorg ghorg reclone; docker exec ghorg ghorg reclone --reclone-path /config/reclone.private.yaml)
+    > /var/log/ghorg-reclone.log 2>&1
 # Fridays at 22:00, including the flash drive.
 docker_compose_unraid_appdata_backup:
   backupFrequency: weekly
