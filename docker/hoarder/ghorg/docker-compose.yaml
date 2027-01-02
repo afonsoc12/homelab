@@ -8,9 +8,18 @@ services:
     container_name: ghorg
     restart: unless-stopped
     network_mode: bridge
+    # Stays idle; `ghorg reclone` is run daily by the host's cron (docker_compose_unraid_cron).
     entrypoint: "sh"
     tty: true
     stdin_open: true
+    environment:
+      GHORG_CONFIG: /config-git/conf.yaml
+      GHORG_RECLONE_PATH: /config-git/reclone.yaml
+      GITHUB_TOKEN_PERSONAL: "${GITHUB_TOKEN_PERSONAL}"
+      GITHUB_TOKEN_ORG2: "${GITHUB_TOKEN_ORG2}"
+      GITHUB_TOKEN_ACSYSTEMS: "${GITHUB_TOKEN_ACSYSTEMS}"
     volumes:
       - "/mnt/user/appdata/ghorg/:/config"
+      # The directory rather than each file: a single-file mount on the array can go stale while running.
+      - "./config:/config-git:ro"
       - "/mnt/user/hoarded/ghorg/:/data"

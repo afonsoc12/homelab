@@ -6,6 +6,10 @@ docker_compose_networks: {}
 docker_compose_recreate_policy: auto
 docker_compose_unraid_templates_dir: /boot/config/plugins/dockerMan/templates-user
 # Unraid's native autostart format accepts a delay after each container starts.
+# Lines for the Unraid host's crontab, in the server's time zone.
+docker_compose_unraid_cron: []
+# Keys of the Appdata Backup plugin's config.json to enforce. The others stay as set in its interface.
+docker_compose_unraid_appdata_backup: {}
 docker_compose_unraid_start_delays:
   privoxyvpn: 30
 # Leaked btrfs layers younger than this (minutes) are kept: a pull may still be registering them.

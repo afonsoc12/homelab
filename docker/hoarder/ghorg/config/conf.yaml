@@ -1,0 +1,16 @@
+---
+# ghorg settings: https://github.com/gabrie30/ghorg/blob/master/sample-conf.yaml
+# The token comes from the environment (secrets.sops.yaml). Do not set GHORG_GITHUB_TOKEN here: it would take
+# precedence over the token_cmd of the reclone.yaml entries.
+GHORG_TOKEN_CMD: printenv GITHUB_TOKEN_PERSONAL
+# Without it ghorg clones into its home directory, inside the container (that filled docker.img once).
+GHORG_ABSOLUTE_PATH_TO_CLONE_TO: /data
+GHORG_BACKUP: true
+GHORG_CLONE_WIKI: true
+GHORG_INCLUDE_SUBMODULES: true
+GHORG_SKIP_ARCHIVED: false
+GHORG_SKIP_FORKS: false
+# Pruning deletes local clones that the token or the filters no longer return.
+GHORG_PRUNE: false
+# `ghorg reclone` stops at the first entry that fails, so one broken repository must not fail its entry.
+GHORG_EXIT_CODE_ON_CLONE_ISSUES: 0
