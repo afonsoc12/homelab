@@ -22,7 +22,66 @@ docker_compose_unraid_appdata_backup:
   flashBackup: "yes"
   preRunScript: /mnt/user/appdata/appdata-backup-hooks/healthcheck.sh
   postRunScript: /mnt/user/appdata/appdata-backup-hooks/healthcheck.sh
+  # Excludes are only what an app downloads or rebuilds by itself. Databases and settings are kept.
   containerSettings:
     # ghorg's nightly run starts at the same time, and its volume only holds configuration.
     ghorg:
       dontStop: "yes"
+    bazarr:
+      exclude: |-
+        /mnt/user/appdata/bazarr/cache
+    booklore:
+      exclude: |-
+        /mnt/user/appdata/booklore/pdf_cache
+    kometa:
+      exclude: |-
+        /mnt/user/appdata/kometa/logs
+        /mnt/user/appdata/kometa/overlays
+    kopia:
+      exclude: |-
+        /mnt/user/appdata/kopia/cache
+        /mnt/user/appdata/kopia/logs
+    lidarr:
+      exclude: |-
+        /mnt/user/appdata/lidarr/MediaCover
+        /mnt/user/appdata/lidarr/logs
+    navidrome:
+      exclude: |-
+        /mnt/user/appdata/navidrome/cache
+    plex:
+      exclude: |-
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Cache
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Codecs
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Crash Reports
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Logs
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Media
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Metadata
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Plug-in Support/Databases/*.db-20*
+    prowlarr:
+      exclude: |-
+        /mnt/user/appdata/prowlarr/logs
+    radarr:
+      exclude: |-
+        /mnt/user/appdata/radarr/MediaCover
+        /mnt/user/appdata/radarr/logs
+    radarr-4k:
+      exclude: |-
+        /mnt/user/appdata/radarr-4k/MediaCover
+        /mnt/user/appdata/radarr-4k/logs
+    seerr:
+      exclude: |-
+        /mnt/user/appdata/seerr/cache
+    sonarr:
+      exclude: |-
+        /mnt/user/appdata/sonarr/MediaCover
+        /mnt/user/appdata/sonarr/logs
+    # Plex's logs are mounted into Tautulli and change while they are being archived.
+    tautulli:
+      exclude: |-
+        /mnt/user/appdata/tautulli/cache
+        /mnt/user/appdata/tautulli/logs
+        /mnt/user/appdata/plex/Library/Application Support/Plex Media Server/Logs
+    tdarr:
+      exclude: |-
+        /mnt/user/appdata/tdarr/cache
+        /mnt/user/appdata/tdarr/logs
