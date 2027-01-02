@@ -1,70 +1,93 @@
 ---
 # --------------------
 # media-stack
-#   privoxyvpn + *arr apps + seerr/plex/decide/kometa/tautulli/tdarr, one
+#   gluetun (VPN) + *arr apps + seerr/plex/decide/kometa/tautulli/tdarr, one
 #   project so seerr can reach the *arr apps via the shared "media" network.
-#   *arr containers use network_mode: service:privoxyvpn, which Docker does
+#   *arr containers use network_mode: service:gluetun, which Docker does
 #   not allow combining with a networks: entry - they're not directly on
-#   "media", they share privoxyvpn's network namespace instead.
+#   "media", they share gluetun's network namespace instead.
 # --------------------
 services:
-  privoxyvpn:
-    image: binhex/arch-privoxyvpn:4.2.0-1-02
-    container_name: privoxyvpn
+  # VPN for the download apps: they share this container's network, and its firewall is the kill switch.
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.4
+    container_name: gluetun
     restart: unless-stopped
-    privileged: true
-    sysctls:
-      - "net.ipv4.conf.all.src_valid_mark=1"
+    cap_add: ["NET_ADMIN"]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    networks:
+      default:
+        # the old name still resolves for apps that point at it
+        aliases: ["privoxyvpn"]
     ports:
-      - "8118:8118/tcp"
-      - "9118:9118/tcp"
-      - "8112:8112/tcp"
-      - "58846:58846/tcp"
-      - "58946:58946/tcp"
+      - "8888:8888/tcp" # HTTP proxy
+      - "1080:1080/tcp" # SOCKS5 proxy
       - "8989:8989/tcp"
       - "7878:7878/tcp"
       - "7879:7879/tcp"
       - "6767:6767/tcp"
       - "9696:9696/tcp"
       - "8686:8686/tcp"
-      - "8221:8221/tcp"
       - "6880:6880/tcp"
-      - "9191:9191/tcp"
     environment:
-      VPN_ENABLED: "yes"
-      VPN_USER: "${VPN_USER}"
-      VPN_PASS: "${VPN_PASS}"
-      VPN_PROV: "custom"
-      VPN_CLIENT: "openvpn"
-      VPN_OPTIONS: ""
-      LAN_NETWORK: "${LAN_NETWORK}"
-      NAME_SERVERS: "1.1.1.1,1.0.0.1,8.8.8.8"
-      SOCKS_USER: "${SOCKS_USER}"
-      SOCKS_PASS: "${SOCKS_PASS}"
-      ENABLE_SOCKS: "no"
-      ENABLE_PRIVOXY: "no"
-      VPN_INPUT_PORTS: "6880,6881,8112,8989,7878,7879,9696,6767,8686,8221,58946,9191"
-      VPN_OUTPUT_PORTS: ""
-      DEBUG: "false"
-      UMASK: "000"
-      PUID: "99"
-      PGID: "100"
+      VPN_SERVICE_PROVIDER: "surfshark"
+      VPN_TYPE: "wireguard"
+      WIREGUARD_PRIVATE_KEY: "${WIREGUARD_PRIVATE_KEY}"
+      WIREGUARD_ADDRESSES: "${WIREGUARD_ADDRESSES}"
+      SERVER_COUNTRIES: "United States,France,Spain,Italy,Netherlands"
+      FIREWALL_INPUT_PORTS: "8888,1080,8989,7878,7879,6767,9696,8686,6880"
+      FIREWALL_OUTBOUND_SUBNETS: "${LAN_NETWORK}"
+      HTTPPROXY: "on"
+      HTTPPROXY_USER: "${PROXY_USER}"
+      HTTPPROXY_PASSWORD: "${PROXY_PASSWORD}"
+      # Only reachable from containers sharing this network: used by gluetun-rotate
+      HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"apikey","apikey":"${GLUETUN_APIKEY}"}'
+      TZ: "Europe/London"
     volumes:
-      - "/mnt/user/appdata/privoxyvpn:/config"
-    healthcheck:
-      test: ["CMD-SHELL", "ip addr show tun0 2>/dev/null | grep -q 'inet '"]
-      interval: 15s
-      timeout: 5s
-      retries: 6
-      start_period: 60s
+      - "/mnt/user/appdata/gluetun:/gluetun"
+
+  # A new exit server every few hours, picked at random from SERVER_COUNTRIES.
+  gluetun-rotate:
+    image: curlimages/curl:8.24.0
+    container_name: gluetun-rotate
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      GLUETUN_APIKEY: "${GLUETUN_APIKEY}"
+      ROTATE_SECONDS: "21600"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        while sleep "$$ROTATE_SECONDS"; do
+        for s in stopped running; do
+        curl -fsS -m 60 -X PUT -H "X-API-Key: $$GLUETUN_APIKEY" -d "{\"status\":\"$$s\"}"
+        http://127.0.0.1:8000/v1/vpn/status; echo; sleep 5;
+        done; done
+
+  # Gluetun releases have no SOCKS5 server yet
+  socks5:
+    image: serjs/go-socks5-proxy:v0.0.4
+    container_name: socks5
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      PROXY_PORT: "1080"
+      PROXY_USER: "${PROXY_USER}"
+      PROXY_PASSWORD: "${PROXY_PASSWORD}"
 
   bazarr:
     image: ghcr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       PUID: "99"
@@ -78,9 +101,9 @@ services:
     image: ghcr.io/linuxserver/lidarr:3.1.6
     container_name: lidarr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       PUID: "99"
@@ -91,23 +114,23 @@ services:
       - "/mnt/user/appdata/lidarr:/config"
 
   byparr:
-    # Cloudflare-challenge solver for Prowlarr indexers - shares privoxyvpn's
+    # Cloudflare-challenge solver for Prowlarr indexers - shares gluetun's
     # network namespace so prowlarr can reach it at localhost:8191.
     image: ghcr.io/thephaseless/byparr:3.1.1
     container_name: byparr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
 
   prowlarr:
     image: ghcr.io/linuxserver/prowlarr:3.2.1
     container_name: prowlarr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
       byparr:
         condition: service_started
@@ -122,9 +145,9 @@ services:
     image: ghcr.io/linuxserver/qbittorrent:5.3.2
     container_name: qbittorrent
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       WEBUI_PORT: "6880"
@@ -140,9 +163,9 @@ services:
     image: ghcr.io/linuxserver/radarr:7.1.2
     container_name: radarr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       PUID: "99"
@@ -156,9 +179,9 @@ services:
     image: ghcr.io/linuxserver/radarr:7.1.2
     container_name: radarr-4k
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       PUID: "99"
@@ -172,9 +195,9 @@ services:
     image: ghcr.io/linuxserver/sonarr:4.0.20
     container_name: sonarr
     restart: unless-stopped
-    network_mode: "service:privoxyvpn"
+    network_mode: "service:gluetun"
     depends_on:
-      privoxyvpn:
+      gluetun:
         condition: service_healthy
     environment:
       PUID: "99"
@@ -189,7 +212,7 @@ services:
     container_name: seerr
     restart: unless-stopped
     depends_on:
-      - privoxyvpn
+      - gluetun
     ports:
       - "5055:5055/tcp"
     environment:

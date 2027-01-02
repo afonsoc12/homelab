@@ -10,7 +10,7 @@ app.kubernetes.io/instance: {{ include "probe.name" . }}
 {{/* "true" when the pod has its credentials, so nothing crash-loops before they exist. */}}
 {{- define "probe.workload" -}}
 {{- $s := .Values.stringData | default dict -}}
-{{- if and (eq .Values.client "gluetun") $s.OPENVPN_USER $s.OPENVPN_PASSWORD -}}
+{{- if and (eq .Values.client "gluetun") $s.WIREGUARD_PRIVATE_KEY $s.WIREGUARD_ADDRESSES -}}
 true
 {{- else if and (eq .Values.client "tailscale") $s.TS_CLIENT_SECRET -}}
 true

@@ -5,7 +5,7 @@
 #   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/blackbox-probe/values.yaml
 # --------------------
 # Nothing but this file's ConfigMap is created until the VPN credentials are set, under stringData:
-#   OPENVPN_USER, OPENVPN_PASSWORD                   Surfshark service credentials (manual setup)
+#   WIREGUARD_PRIVATE_KEY, WIREGUARD_ADDRESSES                   Surfshark service credentials (manual setup)
 #   CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET     terraform output of the cloudflare module (optional:
 #                                                    without them, sites behind Access only show the login redirect)
 nameOverride: gluetun-external
@@ -14,8 +14,8 @@ client: gluetun
 stringData:
     CF_ACCESS_CLIENT_ID: ENC[AES256_GCM,data:jATUq/bHtJPx5GwYt4SeqVRnkTvF0Nj8tQUJoMqHNawfekiCQvcT,iv:Qm/QNxnPk90pTWBvQoZqP6tSVhM3EUR1ZL70d7obRlw=,tag:wqri8FvoHZp5wCU4ylr7pw==,type:str]
     CF_ACCESS_CLIENT_SECRET: ENC[AES256_GCM,data:67XyNhy6W0khuijUQiRn1DcnVh/ufLJ0KXMZgx70vQpdESbBevuPHSeUBv/jfxwj0uDXTXRk,iv:QLtRmCj9/chG4SK3mvQWci/JfDSiTMI5u7lpIQDmgrQ=,tag:dAs8OlM33z8SxMY9tGUWig==,type:str]
-    OPENVPN_USER: ENC[AES256_GCM,data:vA4dtYUpVgrmi4fxVkAValnRz4fE+YEG,iv:yOs+HAK0bj5lJZgojvLFkjq9NjOVkKaKQQdxKu4t5Yk=,tag:9oaMy1ubTDlIrTe3Y91cxQ==,type:str]
-    OPENVPN_PASSWORD: ENC[AES256_GCM,data:9zRc3jBm5LJDgxhv8oLp5e9frznTiBVp,iv:oDxbojuF4hpY0VDj8x8MYmnzPGdehKRjDP1waWjwmXU=,tag:GKIffqLtgdE+7KrHjcyYZg==,type:str]
+    WIREGUARD_PRIVATE_KEY: ENC[AES256_GCM,data:nC80apgZwZaZ5hXfYiI9RKf+p8I2ZXr+pZIaA8HwQXKcGHn6aNCM7oPNsB8=,iv:+BMGA3o3i8LLVdzl3WN8Q0F9anhEi4N8zKqhzEn+qQ8=,tag:QByu8gnGWOeK3XXXybWpPw==,type:str]
+    WIREGUARD_ADDRESSES: ENC[AES256_GCM,data:9ne1MygzQoxetIuE,iv:T7fazPD42n+qWzGFe2xpxqFKw1anPeizytIw+P5aBJs=,tag:Z7lT81NlwC8JWZOVW+jspw==,type:str]
 sops:
     age:
         - enc: |
@@ -28,7 +28,7 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1ngk54jt0dprum0egtyugnxek099al4ha2mz6ycl7gvhmyt063vqs0mlvhg
     encrypted_regex: ^(stringData|loadBalancerIP)$
-    lastmodified: "2027-01-01T15:12:15Z"
-    mac: ENC[AES256_GCM,data:q26xiKLbj11quis85gix+2Bj0XYfSaNt7xYCAWGV5l40QVgTjaldb3JA+vMqU+sLMZK1y2W9lDIaZFxNseB4X9mr0oXLwa8lQB9ucDCQSIxM0+5VPRSiIWvCTbxe6z9NqDf6t31TpGwGujilsr9aD9uDzlltqJmpd5cmEkeoXnU=,iv:WgxaRx8Xl+WBQmqyGwIHR/Z91bgS/Vpdd1uJ8+2SHwU=,tag:5TTDh5q91AqQH9ZsCXNgMA==,type:str]
+    lastmodified: "2027-01-02T15:17:46Z"
+    mac: ENC[AES256_GCM,data:SchBaJ9PNwVLJoL+5CYKFUYYpmxMRYzPsWAj9RjRkQGreXOnrYRgdZySsm8A20T4cISLN9zrtkaEwVsOQSNIX2pjTZJRlXh9q5FnOj7IDuk9hv3s77LkDvfzwclf1+XLIKIfP+daJh8pomgM19ph/C4kurtDWL+7uSgtXumm6PU=,iv:W9zV38pw6+hLj+9D/SXUu/ROA4x6x9MITDojfT2FeF0=,tag:mRLg6vGI4hbNlXDB9+5sXQ==,type:str]
     mac_only_encrypted: true
     version: 3.13.3
