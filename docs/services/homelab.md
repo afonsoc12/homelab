@@ -96,6 +96,16 @@ Self-hosted PDF toolbox. Merge, split, compress, convert, rotate, and watermark 
 
 ---
 
+### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/libretranslate.png" class="svc-icon"> PDF Translate
+
+<em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>
+
+Translates PDF documents while keeping their layout, using a local model.
+
+[:octicons-book-16: Documentation](https://github.com/PDFMathTranslate/PDFMathTranslate-next) &nbsp;·&nbsp; [:octicons-file-code-16: values.yaml](https://github.com/afonsoc12/homelab/blob/master/kubernetes/apps/homelab/pdf-translate/values.yaml)
+
+---
+
 ### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/changedetection.png" class="svc-icon"> ChangeDetection
 
 <em><img src="https://cdn.simpleicons.org/k3s" style="height:1em;vertical-align:middle;margin-right:4px"> k3s-cluster · <code>homelab</code></em>

@@ -1,0 +1,104 @@
+# --------------------
+# pdf-translate (PDFMathTranslate-next)
+#   - Repo:           https://github.com/PDFMathTranslate/PDFMathTranslate-next
+#   - Image:          docker.io/awwaawwa/pdfmathtranslate-next
+#   - Chart Defaults: https://github.com/afonsoc12/homelab/blob/master/kubernetes/charts/homelab-svc/values.yaml
+# --------------------
+# Translates PDFs, keeping the layout, with the AMALIA model on llama-swap. The app has no SSO,
+# so the Authentik proxy is the only gate. Only the local model is enabled: the other services
+# in the app send documents to third parties.
+# --------------------
+---
+replicas: 1
+strategy:
+  type: Recreate
+
+image:
+  repository: docker.io/awwaawwa/pdfmathtranslate-next
+  tag: 2.10.2
+  pullPolicy: IfNotPresent
+
+ports:
+  - containerPort: 7860
+    service: true
+
+service:
+  enabled: true
+
+configmap:
+  mountEnv: true
+  data:
+    # No telemetry or model downloads at runtime.
+    GRADIO_ANALYTICS_ENABLED: "False"
+    HF_HUB_OFFLINE: "1"
+    PDF2ZH_OPENAICOMPATIBLE: "true"
+    PDF2ZH_OPENAI_COMPATIBLE_BASE_URL: http://llama-swap.ai.svc.cluster.local:8080/v1
+    PDF2ZH_OPENAI_COMPATIBLE_MODEL: amalia-9b
+    # Placeholder: llama-swap has no authentication, but the app refuses an empty key.
+    PDF2ZH_OPENAI_COMPATIBLE_API_KEY: unused
+    PDF2ZH_OPENAI_COMPATIBLE_TIMEOUT: "1800"
+    PDF2ZH_ENABLED_SERVICES: OpenAICompatible
+    PDF2ZH_DISABLE_GUI_SENSITIVE_INPUT: "true"
+    PDF2ZH_LANG_IN: en
+    PDF2ZH_LANG_OUT: pt
+    PDF2ZH_CUSTOM_SYSTEM_PROMPT: >-
+      You are a professional translator. Always write European Portuguese (pt-PT),
+      never Brazilian Portuguese.
+    # CPU inference handles one request at a time.
+    PDF2ZH_QPS: "1"
+    PDF2ZH_POOL_MAX_WORKERS: "1"
+    PDF2ZH_NO_AUTO_EXTRACT_GLOSSARY: "true"
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+ingress:
+  enabled: true
+  className: contour
+  annotations:
+    ingress.kubernetes.io/force-ssl-redirect: "true"
+    projectcontour.io/websocket-routes: /
+    # Progress is streamed for as long as a translation runs.
+    projectcontour.io/response-timeout: 3600s
+  tls:
+    - secretName: local-wildcard-cert
+  hosts:
+    - host: translate.local.{{ .Values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: authentik-homelab-proxy
+            port: 9000
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 768Mi
+  limits:
+    cpu: "1"
+    memory: 3Gi
+
+livenessProbe:
+  tcpSocket:
+    port: 7860
+  periodSeconds: 20
+  failureThreshold: 6
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 7860
+  periodSeconds: 10
+  timeoutSeconds: 5
+
+startupProbe:
+  httpGet:
+    path: /
+    port: 7860
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 60
